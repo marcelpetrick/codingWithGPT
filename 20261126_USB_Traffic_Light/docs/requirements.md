@@ -46,6 +46,7 @@ All requirements pass. Release `usb-traffic-light-v0.2.4` is on GitHub. Open ite
 
 - The flash timing needs a visual check.
 - The project workflow runs only in a standalone checkout. The monorepo has no root workflow for it.
+- The monitor does not start after a reboot. See [review 2026-12-04](review_20261204.md), finding R4.
 
 To check the light again:
 
