@@ -1,0 +1,113 @@
+# v7: Qwen4-35B-A3B on the Ollama box
+
+This file is the living document of the task. It holds the verdict, the plan, the status and the
+"Resume here" section. The report (`report.html`) is generated from the result files.
+
+## Verdict
+
+None yet. The plan is written and reviewed. **Blocked:** the box needs Ollama 0.40.21 (owner's decision, see P1).
+
+## The task
+
+The owner wants to test [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) on the
+40 GB box `192.168.100.67`, profile it and benchmark it the usual way (round 11-02 harness), and
+compare it with Qwen3.6-35B-A3B and with the published benchmark values. Output: `report.html`.
+
+## What the model is (pre-evaluation, 2026-12-04)
+
+| item | fact | source |
+|---|---|---|
+| size | 35B total, 3B active, plus a 20B n-gram embedding and a 2B MTP layer. 56.8B parameters in the safetensors | card, HF API |
+| layers | 40: 30 Gated DeltaNet + 10 sparse attention (2 KV heads, head dim 256). MoE 256 experts, 8 + 1 shared active | `config.json` |
+| type | vision-language (`Qwen4MoeForConditionalGeneration`); GGUF arch `qwen4exp` | config, GGUF pages |
+| context | 1,048,576 native | card |
+| thinking | on by default, effort `high`; levels `xhigh`, `high`, `low`, `off` | card |
+| sampler (thinking) | temperature 1.0, top_p 0.95, top_k 20, min_p 0, presence_penalty 0 | card |
+| license | Apache-2.0; repo created 2026-12-03 | HF API |
+| Ollama | `qwen4:35b-a3b-q4_K_M`, 37 GB, tools + thinking + vision. **Needs Ollama 0.40.21** (released 2026-12-04, llama.cpp b12973). The box runs 0.40.11 | ollama.com, GitHub release notes |
+| other GGUF | unsloth UD-Q4_K_M 35.2 GB; bartowski Q4_K_M 37.3 GB, Q4_K_S 35.8 GB | HF |
+| community | 53 threads; mixed-language output in Japanese/Chinese (#45), `trust_remote_code` (#50). No llama.cpp or Ollama bug thread. Reddit RSS answered HTTP 429 | HF discussions |
+
+### Published benchmark values (claims, not our measurements)
+
+| benchmark | Qwen4-35B-A3B | Qwen3.6-35B-A3B | source |
+|---|---|---|---|
+| SWE-bench Verified | not published | 73.4 | vendor card (3.6) |
+| SWE-bench Pro | not published | 49.5 | vendor card (3.6) |
+| Terminal-Bench 4.1 | 21.2 | not comparable (TB 2.0: 51.5) | AA (4), vendor (3.6) |
+| Deep SWE | 61.8 (community entry) | not published | HF eval results |
+| LiveCodeBench v6 | not published | 80.4 | vendor card (3.6) |
+| GPQA Diamond | 86.9 (community entry) | 86.0 vendor, 84.1 AA | HF, AA |
+| AA HLE-Diamond | 11.1% | 6.9% | Artificial Analysis |
+| AA MMMU-Pro | 76% | 75% | Artificial Analysis |
+| AA output speed (Alibaba API) | 218 tok/s | 95 tok/s | Artificial Analysis |
+
+The Qwen4 benchmark table on the card is an image, and the blog did not load. There is no
+like-for-like coding number yet. That is the reason to measure here.
+
+## The VRAM question (fixed before the data)
+
+The weights (37 GB) are larger than the usable VRAM (~35.5 GB, `AGENTS.md`). The 20B n-gram
+embedding is a lookup table. llama.cpp keeps token-embedding lookups in host RAM, so the GPU part
+may be only ~23 GB. Nobody has published this for Ollama. P3 measures it with `/api/ps`.
+
+## Plan
+
+| step | what | est. | status |
+|---|---|---|---|
+| P0 | pre-evaluate, write the plan, red team, fix the rule | 30 min | done 12:55 |
+| P1 | **owner:** upgrade `.67` from 0.40.11 to 0.40.21 (the only version that loads `qwen4exp`) | 10 min | **waiting for the owner** |
+| P2 | pull `qwen4:35b-a3b-q4_K_M` (37 GB); bake `qwen4:35b-a3b-q4km-ctx200k-agentic` (num_ctx 200000, card sampler, presence_penalty 0) | 30 min | open |
+| P3 | profile: residency at 200k, gen + prefill tok/s short and at 150k, repeat prefill (cache), thinking chars, overflow past `num_ctx`, one tool call | 20 min | open |
+| P4 | measure: s15 harness, arm `q4w1204`, n=3: Qwen4, qwen3.6 control, KAT champion. Same client, same server state | ~2 h, detached | open |
+| P5 | read every failure and void run in the transcripts; then believe the score | 30 min | open |
+| P6 | `make_report.py` → `report.html` (sortable, (i) per column and per model, published values section); verdict; review file; commit | 45 min | open |
+
+Thinking stays as shipped (Claude Code sends effort `high`; all three models get it). Thinking
+characters are recorded per run. A thinking-off arm is a later item, only if P4 shows long sessions.
+
+## The rule (fixed before the data)
+
+The round 11-02 rule applies unchanged (`../ollamaClaudeCode_v4_tielCoder/ROUND_2026-11-02.md`, "The rule"):
+correctness = mean over four tasks of the median share of checks; T5 ≥ 7/8 or not ranked; n=3 final;
+a session stops at 600 s and keeps the score of its final state.
+
+1. **Residency:** the tag must be 100% on the GPU (`size_vram == size`) at `num_ctx`. Else step down
+   200000 → 160000 → 131072. At 131072 the summary task (~150k tokens) is reported "does not fit" and scores 0.
+   If no step fits, stop: no quant below Q4_K_M (owner's floor).
+2. **vs Qwen3.6 (the owner's question):** "better" if correctness is more than 3 points higher; "same" within 3 points;
+   "faster" if the median session is ≥ 25% shorter with non-overlapping ranges.
+3. **Default alias:** T5 ≥ 7/8 and correctness more than 3 points above KAT. **Extra alias:** within 3 points of KAT. Else not used.
+
+## Red team of the plan
+
+| # | attack | consequence if true | counter-measure |
+|---|---|---|---|
+| 1 | the 0.40.21 upgrade changes the speed of the other models (0.32.15 moved them 0% to +221%) | Qwen4 compared with stale numbers | qwen3.6 and KAT run again in arm `q4w1204`; no cross-arm comparison |
+| 2 | the client moved too: 2.1.327 (v6) → 2.1.336 now | a client effect read as a model effect | same arm, same client for all three; the version is in every row |
+| 3 | 37 GB does not fit; a partial spill looks like a slow model | 5× slower, wrong verdict | P3 residency check stops the run; void rule |
+| 4 | the n-gram embedding sits in host RAM and is slow per token | lower tok/s that is real | reported as the real speed; it is how the box runs it |
+| 5 | thinking at `high` makes sessions long (AA: 175M tokens for its index) | 600 s timeouts | the rule counts it; transcripts say why; thinking-off arm as follow-up |
+| 6 | the Ollama renderer or parser for `qwen4exp` is new and wrong for tool calls | false T5 fail | read raw tool calls (P5); compare with the card's chat template |
+| 7 | past `num_ctx` the context is silently halved (7 of 10 models) | confident wrong work | overflow probe in P3; the alias caps Claude Code below `num_ctx` |
+| 8 | the box is in use by its colleague owner | foreign model, void runs | `idle.sh` waits, never evicts |
+| 9 | the model is one day old; vendor numbers are an image | false confidence | n=3; published values are labelled claims |
+| 10 | the box disk is full (v6: HTTP 500 at 28.6 GB) | pull fails | check free space after P1; the pull error stops the job |
+
+## Status
+
+| time | step | result |
+|---|---|---|
+| 12-04 12:30 | P0 | box `.67` idle, Ollama 0.40.11; client 2.1.336. Server found in `../ollamaClaudeCode_v4_tielCoder/ollama_systems.md` |
+| 12-04 12:40 | P0 | card read; Ollama tag exists, needs 0.40.21 |
+| 12-04 12:55 | P0 | plan, rule and red team written |
+
+## Resume here
+
+State: P1 waits for the owner (upgrade `.67` to 0.40.21). Nothing runs.
+
+Check the state:
+```bash
+curl --noproxy '*' -fsS http://192.168.100.67:11434/api/version   # must say 0.40.21
+curl --noproxy '*' -fsS http://192.168.100.67:11434/api/ps        # must be {"models":[]}
+```
