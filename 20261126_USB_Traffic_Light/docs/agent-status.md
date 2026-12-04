@@ -63,7 +63,7 @@ The monitor prints its Semantic Version at startup and with `--version`.
 It adds the color counts at the end of each status line.
 
 ```text
-Cleware agent monitor 0.2.1
+Cleware agent monitor 0.2.2
 yellow claude=running claude-dmo=waiting codex=running codex-dmo=idle shown=red:0,yellow:1,green:2,off:0
 ```
 
@@ -91,6 +91,8 @@ Claude uses `claude agents --json` with `CLAUDE_CONFIG_DIR` set to each profile.
 Claude quotas come from the local `abtop-rate-limits.json` cache when that cache is at most five minutes old.
 Codex reads the loaded threads and goals on each profile's local App Server socket.
 A failed thread read adds an unavailable state. Other threads can still report red or yellow.
+A Codex profile without a listening App Server has no loaded threads. The monitor shows it as idle.
+A missing socket or a refused connection means this. Other socket errors still add an unavailable state.
 Codex quota refreshes at most once a minute per profile while that profile has loaded threads.
 If a refresh fails, the monitor uses the last quota response for up to five minutes. It respects the reported window reset.
 The monitor covers sessions exposed by these local interfaces. Separate Codex servers and cloud-only sessions are outside that view.

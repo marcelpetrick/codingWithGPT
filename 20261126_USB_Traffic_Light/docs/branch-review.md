@@ -71,3 +71,17 @@ The clean checkout at `bf702dc` passed 39 tests and covered 299 of 299 executabl
 The tests caught all 13 mutations. The release archive and its checksums passed.
 The live dry run printed version 0.2.1 and queried both Claude and both Codex profiles.
 The hosted CI and GitHub publication decisions remain open.
+
+## Field fix 2026-12-04
+
+| Time (CET) | Result |
+| --- | --- |
+| 09:15 | The light stayed off. The monitor showed `codex-dmo=unavailable` and once `claude-dmo=unavailable`. |
+| 09:17 | Found the cause. The DMO Codex App Server has not run since 1 December, so its socket is missing. |
+| 09:18 | A missing socket raised an error. The monitor booked it as unavailable, and unavailable forces the light off. |
+| 09:20 | Version 0.2.2 treats a missing socket or a refused connection as no threads. 41 tests passed, 303 of 303 lines covered, all mutations caught. |
+| 09:21 | The dry run showed `codex-dmo=idle` and red. The red is real: the Codex five-hour quota is at 100%. |
+
+The `claude-dmo=unavailable` reading did not repeat in five later calls. Each call took less than 0.1 s.
+It probably came from a slow first CLI start after login, which exceeded the 4-second limit.
+The replug test for USB-04 passed: the node now has the `uaccess` tag and the account ACL.

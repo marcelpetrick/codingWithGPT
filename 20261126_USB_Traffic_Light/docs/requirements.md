@@ -121,4 +121,4 @@ The `uaccess` tag grants an ACL to the active local login.
 The same check before the rule did not add that tag.
 The rule did not match the attached Dell dock HID node.
 The user installed and reloaded the rule. The installed file matches the project file and passes `udevadm verify`.
-The existing HID node still has the temporary ACL and no `uaccess` tag. The replug test is open.
+After a replug on 2026-12-04 the node had the `uaccess` and `seat` tags and an ACL for the account. The replug test passed.
