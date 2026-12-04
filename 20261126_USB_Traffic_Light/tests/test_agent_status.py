@@ -74,6 +74,14 @@ class StatusTest(unittest.TestCase):
         self.assertTrue(monitor.codex_quota(quota, 10))
         self.assertFalse(monitor.codex_quota(quota, 20))
 
+    def test_codex_spend_control_blocks(self):
+        self.assertTrue(
+            monitor.codex_quota({"rateLimits": {"spendControlReached": True}}, 10)
+        )
+        self.assertFalse(
+            monitor.codex_quota({"rateLimits": {"spendControlReached": None}}, 10)
+        )
+
     def test_profiles_skip_missing_and_report_errors(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)

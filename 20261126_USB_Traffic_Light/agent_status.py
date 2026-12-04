@@ -17,7 +17,7 @@ from websockets.sync.client import unix_connect
 
 from traffic_light import find_device, set_lights
 
-__version__ = "0.2.3"
+__version__ = "0.2.4"
 POLL_SECONDS = 5
 QUOTA_SECONDS = 60
 # A cold CLI start after login can take several seconds.
@@ -237,6 +237,8 @@ def codex_quota(quota, now):
     limits = quota.get("rateLimits") or {}
     if not isinstance(limits, dict):
         return False
+    if limits.get("spendControlReached") is True:
+        return True
     return any(
         exhausted(window.get("usedPercent"), window.get("resetsAt"), now)
         for name in ("primary", "secondary")
