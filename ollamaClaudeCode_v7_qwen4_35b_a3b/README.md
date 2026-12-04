@@ -89,6 +89,10 @@ a session stops at 600 s and keeps the score of its final state.
    of Qwen3.6's and its largest total is below Qwen3.6's smallest (`v7lib.faster`).
 4. **Window:** a rung counts only if `size_vram == size` and `/api/ps` `context_length` equals the asked `num_ctx`.
    A silent cap is not a fit. MAX is the largest fit, to 32768 tokens (`v7lib.probe`).
+5. **Shared GPU (12-04 13:20):** another program (a webcam job) now uses GPU time and VRAM on `.67`.
+   The benchmark window is MAX minus 2 GB of VRAM, converted to tokens with the slope of the
+   ladder (`v7lib.bench_ctx`), on the 32768 grid. The control's speed is measured before and after the
+   benchmark; a drop of more than 10% marks the speed numbers "GPU shared". Correctness is not affected.
 3. **Default alias:** T5 ≥ 7/8 and correctness more than 3 points above KAT. **Extra alias:** within 3 points of KAT. Else not used.
 
 ## Red team of the plan
@@ -108,6 +112,9 @@ a session stops at 600 s and keeps the score of its final state.
 | 11 | Ollama loads a smaller window than asked and reports success | a false "fits at 1M" | the ladder compares `context_length` with `num_ctx`; tested (`test_chain.py`) |
 | 12 | s15 stage A pulls its old NEW list (MiniCPM, Distill: deleted 11-18) | ~50 GB unwanted pulls | `SKIP_PREPARE=1` (commit a75fb34) |
 | 13 | `idle.sh` sees `qwen4:` as foreign and waits out our own model | the chain stops as "busy" | `qwen4:` added to OURS (commit a75fb34) |
+| 14 | the webcam job takes more VRAM after the ladder | Qwen4 spills mid-run; s15 leaves it out and still says DONE | 2 GB headroom; the chain stops if s15 left Qwen4 out (pattern tested against every s15 message) |
+| 15 | the webcam job takes GPU time | lower tok/s for all models | same arm, interleaved; control speed before and after; label the speed numbers |
+| 16 | Ollama cancels a pull when its client disconnects | a restart looks like a stuck pull | measured: the pull resumes (2.42 → 4.92 GB after the restart) |
 
 ## Status
 
@@ -121,6 +128,9 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-04 13:06 | P1 | the chain saw Ollama 0.40.21 on `.67` |
 | 12-04 13:11 | check | quick check (owner): box idle; registry tag 36.08 GB weights + 0.9 GB vision projector; control qwen3.6 loads 32.74 GB at 262144, 100% GPU, 129–135 tok/s (v1: 131.5). The first reply ran at 0.1 tok/s: a one-time warm-up after the restart, gone on the second |
 | 12-04 13:12 | P3 | chain stopped by hand: the owner wants the benchmark at the largest fitting window. Bisection added; 23 tests green. The chain test caught a defect in this edit (a text match cut half the script); restored from git |
+| 12-04 13:14 | P2 | chain restarted; pull at ~24 MB/s (36.08 GB) |
+| 12-04 13:17 | P3 | chain stopped by hand again: the colleague reported a webcam job that shares the GPU and VRAM on `.67`. Added rule 5 (2 GB headroom), the s15 left-out guard and the control speed after the benchmark. 31 tests green |
+| 12-04 13:18 | P2 | chain restarted; the pull resumed at 2.4 GB; end expected ~13:41 |
 
 ## Files
 
@@ -131,11 +141,11 @@ a session stops at 600 s and keeps the score of its final state.
 | `v7profile.py` | one smoke profile of a loaded tag (tool call, thinking, speed, residency) |
 | `make_report.py` | `report.html` from the result files; never edit the HTML |
 | `published.json` | the published benchmark values (claims) for the report |
-| `test_*.py` | 23 tests; `test_chain.py` runs the chain steps 1–3 against a fake Ollama server |
+| `test_*.py` | 31 tests; `test_chain.py` runs the chain steps 1–3 against a fake Ollama server |
 
 ## Resume here
 
-State: `.67` runs 0.40.21 since 12-04 ~13:00. `v7-chain.sh` runs (restarted 13:2x with `V7_SETTLE=0`).
+State: `.67` runs 0.40.21 since 12-04 ~13:00. `v7-chain.sh` runs (restarted 13:18). A webcam job shares the GPU (rule 5).
 
 Check the state:
 ```bash
@@ -143,7 +153,7 @@ curl --noproxy '*' -fsS http://192.168.100.67:11434/api/version   # must say 0.4
 curl --noproxy '*' -fsS http://192.168.100.67:11434/api/ps        # {"models":[]} when idle
 pgrep -af '^bash .*v7-chain\.sh'                                    # is the chain running?
 tail -5 results/v7.log
-python3 -m pytest -q                                               # 23 passed
+python3 -m pytest -q                                               # 31 passed
 ```
 
 Start (or restart: it skips every finished step; a marker `results/done-*` per step):
