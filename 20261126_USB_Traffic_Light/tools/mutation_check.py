@@ -33,8 +33,16 @@ USB_MUTATIONS = (
 
 
 MONITOR_MUTATIONS = (
-    ("blocked beats waiting", '(State.BLOCKED, "red")', '(State.BLOCKED, "green")'),
-    ("waiting turns yellow", '(State.WAITING, "yellow")', '(State.WAITING, "green")'),
+    ("blocked beats waiting", 'else "red"\n', 'else "green"\n'),
+    ("hide a question behind red", 'return "red+yellow" if', 'return "red" if'),
+    ("waiting turns yellow", 'return "yellow"\n', 'return "green"\n'),
+    ("never blink", "dark if step % 2 == 0 else color", "color"),
+    ("blink during a dry run", "if not args.dry_run and shown", "if shown"),
+    (
+        "keep blinking after a failed write",
+        "            time.sleep(BLINK_SECONDS * (steps - step - 1))\n            return\n",
+        "            pass\n",
+    ),
     ("ignore reset time", "and resets_at > now", "and resets_at >= now"),
     (
         "inflate repeated color counts",

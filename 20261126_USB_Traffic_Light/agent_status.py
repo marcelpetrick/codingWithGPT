@@ -17,8 +17,10 @@ from websockets.sync.client import unix_connect
 
 from traffic_light import find_device, set_lights
 
-__version__ = "0.2.4"
+__version__ = "0.3.0"
 POLL_SECONDS = 5
+# Yellow blinks at 1 Hz between scans, so a question stays visible.
+BLINK_SECONDS = 0.5
 QUOTA_SECONDS = 60
 # A cold CLI start after login can take several seconds.
 CLAUDE_TIMEOUT_SECONDS = 10
@@ -43,15 +45,16 @@ class State(StrEnum):
 
 
 def color_for(states):
+    """Return the light label. A waiting agent adds yellow beside red."""
     states = set(states)
-    for state, color in (
-        (State.BLOCKED, "red"),
-        (State.WAITING, "yellow"),
-        (State.UNKNOWN, "off"),
-        (State.RUNNING, "green"),
-    ):
-        if state in states:
-            return color
+    if State.BLOCKED in states:
+        return "red+yellow" if State.WAITING in states else "red"
+    if State.WAITING in states:
+        return "yellow"
+    if State.UNKNOWN in states:
+        return "off"
+    if State.RUNNING in states:
+        return "green"
     return "off"
 
 
@@ -264,7 +267,20 @@ def read_profiles(home, codex, now):
 def show_color(color, port=None):
     with find_device(None, port).open("wb", buffering=0) as device:
         fcntl.flock(device, fcntl.LOCK_EX)
-        set_lights(device, () if color == "off" else (color,))
+        set_lights(device, () if color == "off" else tuple(color.split("+")))
+
+
+def blink(color, port):
+    """Blink the yellow part of color until the next scan. Other colors stay on."""
+    dark = color.removesuffix("yellow").removesuffix("+") or "off"
+    steps = round(POLL_SECONDS / BLINK_SECONDS)
+    for step in range(steps):
+        time.sleep(BLINK_SECONDS)
+        try:
+            show_color(dark if step % 2 == 0 else color, port)
+        except OSError:
+            time.sleep(BLINK_SECONDS * (steps - step - 1))
+            return
 
 
 def main(argv=None):
@@ -287,7 +303,7 @@ def main(argv=None):
     previous = None
     last_usb_error = None
     attempted_output = False
-    counts = dict.fromkeys(("red", "yellow", "green", "off"), 0)
+    counts = dict.fromkeys(("red", "red+yellow", "yellow", "green", "off"), 0)
     last_shown = None
     count_label = "planned" if args.dry_run else "shown"
     try:
@@ -323,7 +339,10 @@ def main(argv=None):
                 previous = line
             if args.once:
                 return
-            time.sleep(POLL_SECONDS)
+            if not args.dry_run and shown is not None and "yellow" in shown:
+                blink(shown, args.usb_port)
+            else:
+                time.sleep(POLL_SECONDS)
     except KeyboardInterrupt:
         if attempted_output and not args.once:
             try:

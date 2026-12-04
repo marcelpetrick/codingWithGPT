@@ -22,7 +22,8 @@ class StatusTest(unittest.TestCase):
             ([State.IDLE], "off"),
             ([State.RUNNING], "green"),
             ([State.RUNNING, State.WAITING], "yellow"),
-            ([State.WAITING, State.BLOCKED, State.RUNNING], "red"),
+            ([State.BLOCKED, State.RUNNING], "red"),
+            ([State.WAITING, State.BLOCKED, State.RUNNING], "red+yellow"),
             ([State.RUNNING, State.UNKNOWN], "off"),
         ):
             self.assertEqual(monitor.color_for(states), color)
@@ -349,10 +350,13 @@ class CliTest(unittest.TestCase):
             status_lines = output.getvalue().splitlines()[1:]
             self.assertEqual(len(status_lines), 2)
             self.assertIn(
-                "usb=unavailable shown=red:0,yellow:0,green:0,off:0", status_lines[0]
+                "usb=unavailable shown=red:0,red+yellow:0,yellow:0,green:0,off:0",
+                status_lines[0],
             )
             self.assertTrue(
-                status_lines[1].endswith("shown=red:0,yellow:0,green:1,off:0")
+                status_lines[1].endswith(
+                    "shown=red:0,red+yellow:0,yellow:0,green:1,off:0"
+                )
             )
             self.assertEqual(errors.getvalue(), "unplugged\n")
             show.side_effect = OSError("unplugged")
@@ -415,6 +419,10 @@ class CliTest(unittest.TestCase):
                 self.assertEqual(
                     fixture.read_bytes(), bytes.fromhex("00001000 00001100 00001200")
                 )
+                monitor.show_color("red+yellow")
+                self.assertEqual(
+                    fixture.read_bytes(), bytes.fromhex("00001200 00001001 00001101")
+                )
 
     def test_counts_distinct_display_periods_and_reports_version(self):
         observations = [
@@ -429,7 +437,7 @@ class CliTest(unittest.TestCase):
             patch.object(monitor, "read_profiles", side_effect=observations),
             patch.object(monitor, "show_color"),
             patch.object(
-                monitor.time, "sleep", side_effect=[None] * 5 + [KeyboardInterrupt]
+                monitor.time, "sleep", side_effect=[None] * 14 + [KeyboardInterrupt]
             ),
             contextlib.redirect_stdout(io.StringIO()) as output,
         ):
@@ -438,12 +446,81 @@ class CliTest(unittest.TestCase):
             output.getvalue().splitlines()
         )
         self.assertRegex(banner, r"^Cleware agent monitor [0-9]+\.[0-9]+\.[0-9]+$")
-        self.assertIn("shown=red:0,yellow:0,green:1,off:0", first)
-        self.assertIn("shown=red:0,yellow:0,green:1,off:0", same)
-        self.assertTrue(waiting.endswith("shown=red:0,yellow:1,green:1,off:0"))
-        self.assertTrue(blocked.endswith("shown=red:1,yellow:1,green:1,off:0"))
-        self.assertTrue(running.endswith("shown=red:1,yellow:1,green:2,off:0"))
-        self.assertTrue(idle.endswith("shown=red:1,yellow:1,green:2,off:1"))
+        self.assertIn("shown=red:0,red+yellow:0,yellow:0,green:1,off:0", first)
+        self.assertIn("shown=red:0,red+yellow:0,yellow:0,green:1,off:0", same)
+        self.assertTrue(
+            waiting.endswith("shown=red:0,red+yellow:0,yellow:1,green:1,off:0")
+        )
+        self.assertTrue(
+            blocked.endswith("shown=red:1,red+yellow:0,yellow:1,green:1,off:0")
+        )
+        self.assertTrue(
+            running.endswith("shown=red:1,red+yellow:0,yellow:1,green:2,off:0")
+        )
+        self.assertTrue(
+            idle.endswith("shown=red:1,red+yellow:0,yellow:1,green:2,off:1")
+        )
+
+    def run_blinking(self, states, shows=None, sleeps=10):
+        with (
+            patch.object(monitor, "read_profiles", return_value={"claude": states}),
+            patch.object(monitor, "show_color", side_effect=shows) as show,
+            patch.object(
+                monitor.time, "sleep", side_effect=[None] * sleeps + [KeyboardInterrupt]
+            ) as wait,
+            contextlib.redirect_stdout(io.StringIO()) as output,
+        ):
+            monitor.main([])
+        return (
+            [call.args[0] for call in show.call_args_list],
+            [call.args[0] for call in wait.call_args_list],
+            output.getvalue(),
+        )
+
+    def test_waiting_blinks_yellow_between_scans(self):
+        shows, sleeps, _ = self.run_blinking([State.WAITING])
+        self.assertEqual(shows, ["yellow", *["off", "yellow"] * 5, "yellow", "off"])
+        self.assertEqual(sleeps, [0.5] * 11)
+
+    def test_a_question_blinks_yellow_beside_steady_red(self):
+        shows, _, output = self.run_blinking([State.BLOCKED, State.WAITING])
+        self.assertEqual(
+            shows, ["red+yellow", *["red", "red+yellow"] * 5, "red+yellow", "off"]
+        )
+        self.assertIn("red+yellow claude=blocked,waiting", output)
+        self.assertIn("shown=red:0,red+yellow:1,yellow:0,green:0,off:0", output)
+
+    def test_steady_colors_wait_for_the_full_scan_interval(self):
+        shows, sleeps, _ = self.run_blinking([State.BLOCKED], sleeps=1)
+        self.assertEqual(shows, ["red", "red", "off"])
+        self.assertEqual(sleeps, [5, 5])
+
+    def test_a_failed_blink_write_waits_out_the_scan(self):
+        shows, sleeps, _ = self.run_blinking(
+            [State.WAITING], shows=[None, OSError("unplugged"), None, None], sleeps=2
+        )
+        self.assertEqual(shows, ["yellow", "off", "yellow", "off"])
+        self.assertEqual(sleeps, [0.5, 4.5, 0.5])
+
+    def test_a_failed_scan_write_does_not_blink(self):
+        shows, sleeps, _ = self.run_blinking(
+            [State.WAITING], shows=[OSError("unplugged"), None], sleeps=0
+        )
+        self.assertEqual(shows, ["yellow", "off"])
+        self.assertEqual(sleeps, [5])
+
+    def test_dry_run_does_not_blink(self):
+        with (
+            patch.object(
+                monitor, "read_profiles", return_value={"claude": [State.WAITING]}
+            ),
+            patch.object(monitor, "show_color") as show,
+            patch.object(monitor.time, "sleep", side_effect=KeyboardInterrupt) as wait,
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            monitor.main(["--dry-run"])
+        show.assert_not_called()
+        wait.assert_called_once_with(5)
 
     def test_reconnect_counts_a_new_period_for_the_same_color(self):
         with (
@@ -463,11 +540,17 @@ class CliTest(unittest.TestCase):
         ):
             monitor.main([])
         _, first, disconnected, recovered = output.getvalue().splitlines()
-        self.assertTrue(first.endswith("shown=red:0,yellow:0,green:1,off:0"))
         self.assertTrue(
-            disconnected.endswith("usb=unavailable shown=red:0,yellow:0,green:1,off:0")
+            first.endswith("shown=red:0,red+yellow:0,yellow:0,green:1,off:0")
         )
-        self.assertTrue(recovered.endswith("shown=red:0,yellow:0,green:2,off:0"))
+        self.assertTrue(
+            disconnected.endswith(
+                "usb=unavailable shown=red:0,red+yellow:0,yellow:0,green:1,off:0"
+            )
+        )
+        self.assertTrue(
+            recovered.endswith("shown=red:0,red+yellow:0,yellow:0,green:2,off:0")
+        )
 
     def test_dry_run_counts_without_usb_and_version_exits_before_scanning(self):
         with (
@@ -483,7 +566,9 @@ class CliTest(unittest.TestCase):
             read.assert_not_called()
             monitor.main(["--dry-run", "--once"])
             show.assert_not_called()
-        self.assertIn("planned=red:0,yellow:1,green:0,off:0", output.getvalue())
+        self.assertIn(
+            "planned=red:0,red+yellow:0,yellow:1,green:0,off:0", output.getvalue()
+        )
 
     def test_normal_cli_entrypoint(self):
         result = subprocess.run(
