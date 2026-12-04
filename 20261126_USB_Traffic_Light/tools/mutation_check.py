@@ -16,8 +16,18 @@ USB_MUTATIONS = (
     ("accept short writes", "!= len(report)", "< 0"),
     (
         "skip cycle cleanup",
-        "    finally:\n        set_lights(device, ())",
-        "    finally:\n        pass",
+        "            time.sleep(1)\n    finally:\n        set_lights(device, ())",
+        "            time.sleep(1)\n    finally:\n        pass",
+    ),
+    (
+        "skip flash cleanup",
+        "            blinks += 1\n    finally:\n        set_lights(device, ())",
+        "            blinks += 1\n    finally:\n        pass",
+    ),
+    (
+        "never switch off during a blink",
+        "            set_lights(device, ())\n            time.sleep(interval)\n            blinks",
+        "            time.sleep(interval)\n            blinks",
     ),
 )
 

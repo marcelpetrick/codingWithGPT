@@ -77,14 +77,32 @@ class CommandsTest(unittest.TestCase):
             self.device.read_bytes(), bytes.fromhex("00001000 00001100 00001200")
         )
 
-    def test_flash(self):
-        for interval, state in [("0.5", "10"), ("1", "11"), ("2", "12")]:
+    def test_flash_blinks_in_software_and_ends_off(self):
+        on = "00001000 00001100 00001201 "
+        off = "00001000 00001100 00001200 "
+        for interval, seconds in [("0.5", 0.5), ("1", 1.0), ("2", 2.0)]:
             with self.subTest(interval=interval):
-                self.assertEqual(self.run_cli("flash", interval, "green"), 0)
+                self.device.write_bytes(b"")
+                self.wait.reset_mock()
                 self.assertEqual(
-                    self.device.read_bytes(),
-                    bytes.fromhex(f"00001000 00001100 000012{state}"),
+                    self.run_cli("flash", interval, "green", "--count", "2"), 0
                 )
+                self.assertEqual(
+                    self.device.read_bytes(), bytes.fromhex(on + off + on + off + off)
+                )
+                self.assertEqual(
+                    [call.args for call in self.wait.call_args_list], [(seconds,)] * 4
+                )
+
+    def test_flash_without_count_runs_until_interrupted(self):
+        self.wait.side_effect = [None] * 5 + [KeyboardInterrupt]
+        self.assertEqual(self.run_cli("flash", "1", "red", "yellow"), 130)
+        self.assertEqual(self.wait.call_count, 6)
+        self.assertTrue(
+            self.device.read_bytes().endswith(
+                bytes.fromhex("00001000 00001100 00001200")
+            )
+        )
 
     def test_cycle(self):
         self.assertEqual(self.run_cli("cycle"), 0)

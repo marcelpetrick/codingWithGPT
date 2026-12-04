@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 CHANNELS = {"red": 0x10, "yellow": 0x11, "green": 0x12}
-FLASH = {"0.5": 16, "1": 17, "2": 18}
+FLASH_INTERVALS = ("0.5", "1", "2")
 DEVICE_DIR = Path("/dev")
 HIDRAW_SYSFS_DIR = Path("/sys/class/hidraw")
 HID_ID = "0003:00000D50:00000008"
@@ -69,6 +69,23 @@ def cycle(device):
         set_lights(device, ())
 
 
+def flash(device, colors, interval, count=0):
+    """Blink the colors in software until count blinks or an interrupt.
+
+    Firmware 0x0080 ignores Cleware's flash states 16 to 18 and shows steady light.
+    """
+    blinks = 0
+    try:
+        while count == 0 or blinks < count:
+            set_lights(device, colors)
+            time.sleep(interval)
+            set_lights(device, ())
+            time.sleep(interval)
+            blinks += 1
+    finally:
+        set_lights(device, ())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--usb-serial", help="USB descriptor serial string")
@@ -78,9 +95,14 @@ def main():
     steady.add_argument("colors", nargs="+", choices=CHANNELS)
     commands.add_parser("off", help="Turn all colors off")
     commands.add_parser("cycle", help="Show red, yellow and green for one second each")
-    blink = commands.add_parser("flash", help="Use the device's built-in flashing")
-    blink.add_argument("interval", choices=FLASH, help="Flash interval in seconds")
+    blink = commands.add_parser("flash", help="Blink the listed colors until Ctrl+C")
+    blink.add_argument(
+        "interval", choices=FLASH_INTERVALS, help="On time and off time in seconds"
+    )
     blink.add_argument("colors", nargs="+", choices=CHANNELS)
+    blink.add_argument(
+        "--count", type=int, default=0, help="Stop after this many blinks (0: never)"
+    )
 
     args = parser.parse_args()
     try:
@@ -92,7 +114,7 @@ def main():
             elif args.command == "set":
                 set_lights(device, args.colors)
             elif args.command == "flash":
-                set_lights(device, args.colors, FLASH[args.interval])
+                flash(device, args.colors, float(args.interval), args.count)
             else:
                 set_lights(device, ())
     except KeyboardInterrupt:
