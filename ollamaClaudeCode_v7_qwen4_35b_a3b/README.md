@@ -5,7 +5,7 @@ This file is the living document of the task. It holds the verdict, the plan, th
 
 ## Verdict
 
-None yet. The plan is written and reviewed. **On hold (owner, 12-04 13:00): no upgrade of `.67` now.** Qwen4 needs Ollama 0.40.21; the box runs 0.40.11.
+None yet. The plan is written and reviewed. **Waiting for the upgrade of `.67`.** Qwen4 needs Ollama 0.40.21; the box runs 0.40.11. The owner asked the colleague who runs `.67` to upgrade it (12-04). We do not upgrade it ourselves.
 
 ## The task
 
@@ -56,7 +56,7 @@ may be only ~23 GB. Nobody has published this for Ollama. P3 measures it with `/
 | step | what | est. | status |
 |---|---|---|---|
 | P0 | pre-evaluate, write the plan, red team, fix the rule | 30 min | done 12:55 |
-| P1 | **owner:** upgrade `.67` from 0.40.11 to 0.40.21 (the only version that loads `qwen4exp`) | 10 min | **on hold: owner said no upgrade now (12-04 13:00)** |
+| P1 | **owner:** upgrade `.67` from 0.40.11 to 0.40.21 (the only version that loads `qwen4exp`) | 10 min | **waiting: the colleague who runs `.67` does the upgrade** |
 | P2 | pull `qwen4:35b-a3b-q4_K_M` (37 GB); bake `qwen4:35b-a3b-q4km-ctx200k-agentic` (num_ctx 200000, card sampler, presence_penalty 0) | 30 min | open |
 | P3 | profile: residency at 200k, gen + prefill tok/s short and at 150k, repeat prefill (cache), thinking chars, overflow past `num_ctx`, one tool call | 20 min | open |
 | P4 | measure: s15 harness, arm `q4w1204`, n=3: Qwen4, qwen3.6 control, KAT champion. Same client, same server state | ~2 h, detached | open |
@@ -101,13 +101,21 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-04 12:30 | P0 | box `.67` idle, Ollama 0.40.11; client 2.1.336. Server found in `../ollamaClaudeCode_v4_tielCoder/ollama_systems.md` |
 | 12-04 12:40 | P0 | card read; Ollama tag exists, needs 0.40.21 |
 | 12-04 12:55 | P0 | plan, rule and red team written |
-| 12-04 13:00 | P1 | owner: no upgrade now. Round on hold. Nothing ran on the box |
+| 12-04 13:00 | P1 | owner: we do not upgrade `.67`. The colleague who runs `.67` has access and was asked to upgrade it. Round waits. Nothing ran on the box |
 
 ## Resume here
 
-State: on hold since 12-04 13:00. The owner decided not to upgrade `.67` now. Nothing runs, and nothing was pulled.
+State: waiting since 12-04 13:00 for the colleague who runs `.67` to upgrade it to 0.40.21. Nothing runs, and nothing was pulled.
 
-To restart: the owner upgrades `.67` to 0.40.21 (or newer: then record the version and keep the same arm for all three models). Then start at P2.
+To restart:
+1. Check that `/api/version` says 0.40.21 or newer. Record the exact version in the status table.
+2. Check that `/api/ps` is empty (the upgrade restarts the server).
+3. Start at P2. Run all three models in arm `q4w1204` on the new version, never mixed with 0.40.11 rows.
+
+Get a desktop note when the upgrade is done (one line, detached):
+```bash
+setsid nohup bash -c 'until curl --noproxy "*" -fsS -m 8 http://192.168.100.67:11434/api/version | grep -qE "0\.(4[1-9]|40\.(2[1-9]|[3-9][0-9]))"; do sleep 300; done; notify-send "v7" ".67 upgraded: start P2"' >/dev/null 2>&1 & disown
+```
 
 Check the state:
 ```bash
