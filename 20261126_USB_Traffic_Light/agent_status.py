@@ -17,7 +17,7 @@ from websockets.sync.client import unix_connect
 
 from traffic_light import find_device, set_lights
 
-__version__ = "0.2.1"
+__version__ = "0.2.2"
 POLL_SECONDS = 5
 QUOTA_SECONDS = 60
 CODEX_QUOTA_MAX_AGE = 300
@@ -140,9 +140,14 @@ class CodexSource:
 
     def status(self, now):
         scan_deadline = time.monotonic() + 8
-        with unix_connect(
-            str(self.path), uri="ws://localhost/", open_timeout=2, close_timeout=0.2
-        ) as connection:
+        try:
+            client = unix_connect(
+                str(self.path), uri="ws://localhost/", open_timeout=2, close_timeout=0.2
+            )
+        except FileNotFoundError, ConnectionRefusedError:
+            # No App Server listens for this profile, so it has no loaded threads.
+            return []
+        with client as connection:
             request_id = 0
 
             def rpc(method, **params):

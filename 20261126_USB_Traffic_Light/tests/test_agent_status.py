@@ -183,6 +183,21 @@ class CodexSocketTest(unittest.TestCase):
         requests = [json.loads(call.args[0]) for call in connection.send.call_args_list]
         self.assertEqual(requests[3]["params"], {"cursor": "next"})
 
+    def test_treats_a_missing_or_dead_server_as_no_threads(self):
+        for error in (FileNotFoundError(), ConnectionRefusedError()):
+            with (
+                self.subTest(error=type(error).__name__),
+                patch.object(monitor, "unix_connect", side_effect=error),
+            ):
+                self.assertEqual(monitor.CodexSource(Path("socket")).status(10), [])
+
+    def test_reports_other_connection_errors_as_unavailable(self):
+        with (
+            patch.object(monitor, "unix_connect", side_effect=PermissionError()),
+            self.assertRaises(PermissionError),
+        ):
+            monitor.CodexSource(Path("socket")).status(10)
+
     def test_preserves_a_blocker_when_threads_vanish_or_return_invalid_json(self):
         connection = Mock()
         connection.recv.side_effect = [
