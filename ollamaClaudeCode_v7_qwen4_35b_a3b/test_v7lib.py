@@ -1,0 +1,110 @@
+import io
+import json
+
+import pytest
+
+import v7lib
+
+
+def ps(*models):
+    return json.dumps({"models": list(models)})
+
+
+def test_version():
+    assert v7lib.version_ok("0.40.21")
+    assert v7lib.version_ok("0.41.0")
+    assert v7lib.version_ok("v0.40.22-rc1")
+    assert not v7lib.version_ok("0.40.11")
+    assert not v7lib.version_ok("0.40.2")      # numeric, not string compare
+    with pytest.raises(ValueError):
+        v7lib.parse_version("")
+
+
+def test_tag_and_body():
+    assert v7lib.tag(200000) == "qwen4:35b-a3b-q4km-ctx200k-agentic"
+    assert v7lib.tag(1048576) == "qwen4:35b-a3b-q4km-ctx1048k-agentic"
+    b = v7lib.create_body(131072)
+    assert b["from"] == "qwen4:35b-a3b-q4_K_M"
+    assert b["parameters"]["num_ctx"] == 131072 and b["parameters"]["presence_penalty"] == 0
+    assert list(v7lib.LADDER) == sorted(v7lib.LADDER, reverse=True)
+    assert v7lib.BENCH_CTX in v7lib.LADDER
+
+
+def test_residency_states():
+    t = "x:1"
+    assert v7lib.residency(ps({"name": t, "size": 10, "size_vram": 10}), t)[0] == "resident"
+    assert v7lib.residency(ps({"name": t, "size": 10, "size_vram": 9}), t)[0] == "spilled"
+    assert v7lib.residency(ps({"model": t, "size": 10}), t)[0] == "spilled"
+    assert v7lib.residency(ps({"name": "other", "size": 1, "size_vram": 1}), t) == ("absent", 0, 0, 0)
+    capped = ps({"name": t, "size": 10, "size_vram": 10, "context_length": 4096})
+    assert v7lib.residency(capped, t, 200000)[0] == "capped"
+    assert v7lib.residency(capped, t)[0] == "resident"
+    for bad in ("", "{}", "null", "not json"):
+        with pytest.raises(ValueError):
+            v7lib.residency(bad, t)
+
+
+def test_assess_chat():
+    r = v7lib.assess_chat({"message": {"thinking": "abc", "content": "", "tool_calls": [
+        {"function": {"name": "write_file", "arguments": {"path": "a"}}}]},
+        "eval_count": 100, "eval_duration": 2e9})
+    assert r == {"tools": ["write_file"], "args_ok": True, "thinking_chars": 3, "content_chars": 0, "gen_tps": 50.0}
+    r = v7lib.assess_chat({"message": {"content": "no tool"}})
+    assert r["tools"] == [] and r["args_ok"] is False and r["gen_tps"] is None
+    r = v7lib.assess_chat({"message": {"tool_calls": [{"function": {"name": "w", "arguments": "{}"}}]}})
+    assert r["args_ok"] is False                 # arguments as a string is a parser defect
+
+
+def test_totals_and_faster():
+    assert v7lib.run_totals({1: {"a": 1, "b": 2, "c": 3}, 2: {"a": 1}}) == [6]
+    assert v7lib.faster([50, 60, 70], [100, 110, 120])
+    assert not v7lib.faster([50, 60, 101], [100, 110, 120])   # ranges overlap
+    assert not v7lib.faster([80, 85, 90], [100, 110, 120])    # not 25% shorter
+    assert not v7lib.faster([], [1])
+
+
+def m(correct, t5="8/8", n=3, totals=None):
+    return {"correct": correct, "t5": t5, "n": n, "totals": totals or []}
+
+
+def test_verdict_branches():
+    assert v7lib.verdict(None, None, None)[0].startswith("Not enough")
+    assert v7lib.verdict(m(None), None, None)[0].startswith("Not enough")
+    assert "new default" in v7lib.verdict(m(95), m(90), m(90))[0]
+    assert "extra alias" in v7lib.verdict(m(92), m(90), m(90))[0]
+    assert "less correct" in v7lib.verdict(m(80), m(90), m(90))[0]
+    assert "tool-call gate" in v7lib.verdict(m(99, t5="6/8"), m(90), m(90))[0]
+    assert "tool-call gate" in v7lib.verdict(m(99, t5="-"), m(90), m(90))[0]
+    assert "KAT has no score" in v7lib.verdict(m(95), None, None)[0]
+    assert v7lib.verdict(m(95, n=2), m(90), m(90))[0].startswith("Preliminary")
+    assert v7lib.verdict(m(95), m(90), None)[0].startswith("Preliminary")
+
+
+def test_verdict_vs_qwen36():
+    fast, slow = [50, 55, 60], [100, 110, 120]
+    line = v7lib.verdict(m(95, totals=fast), m(90, totals=slow), m(90))[1][0]
+    assert "better than" in line and "clearly faster" in line
+    line = v7lib.verdict(m(91, totals=slow), m(90, totals=fast), m(90))[1][0]
+    assert "the same as" in line and "clearly slower" in line
+    line = v7lib.verdict(m(80, totals=fast), m(90, totals=fast), m(90))[1][0]
+    assert "worse than" in line and "not clearly" in line
+
+
+def test_cli(capsys):
+    assert v7lib.main(["x", "version-ok", "0.40.21"]) == 0
+    assert v7lib.main(["x", "version-ok", "0.40.11"]) == 1
+    assert v7lib.main(["x", "tag", "200000"]) == 0
+    assert v7lib.main(["x", "create-body", "200000"]) == 0
+    assert v7lib.main(["x", "ladder"]) == 0
+    out = capsys.readouterr().out.split("\n")
+    assert out[0] == "qwen4:35b-a3b-q4km-ctx200k-agentic"
+    assert json.loads(out[1])["parameters"]["num_ctx"] == 200000
+    assert out[2].split()[0] == "1048576"
+    good = io.StringIO(ps({"name": "t", "size": 5, "size_vram": 5, "context_length": 9}))
+    assert v7lib.main(["x", "residency", "t", "9"], good) == 0
+    assert capsys.readouterr().out.strip() == "resident 5 5 9"
+    assert v7lib.main(["x", "residency", "t"], io.StringIO(ps())) == 1
+    assert v7lib.main(["x", "residency", "t"], io.StringIO("")) == 3
+    assert "READ-FAILED" in capsys.readouterr().out
+    assert v7lib.main(["x"]) == 2
+    assert v7lib.main(["x", "nope"]) == 2

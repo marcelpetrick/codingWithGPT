@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+"""make_report.py -- generate report.html for round v7 (Qwen4-35B-A3B) from the result files.
+
+Never edit the HTML. It reuses refresh-compare.py (round 11-02) for validity and scoring, so the
+report and the rule cannot disagree. The verdict comes from v7lib.verdict (the rule in README.md).
+Inputs: ../ollamaClaudeCode_v4_tielCoder/results (arm q4w1204, tokrate.tsv, overflow.tsv),
+results/ladder.tsv, results/profile.json, results/bench_tag, published.json.
+
+Usage: python3 make_report.py            -> report.html
+"""
+import csv
+import html
+import importlib.util
+import json
+import statistics
+from datetime import datetime
+from pathlib import Path
+
+import v7lib
+
+HERE = Path(__file__).resolve().parent
+V4 = HERE.parent / "ollamaClaudeCode_v4_tielCoder"
+ARM = "q4w1204"
+spec = importlib.util.spec_from_file_location("rc", V4 / "refresh-compare.py")
+rc = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(rc)
+
+
+def bench_tag(res=HERE / "results"):
+    f = res / "bench_tag"
+    return f.read_text().strip() if f.exists() else v7lib.tag(v7lib.BENCH_CTX)
+
+
+Q4 = bench_tag()
+Q36 = "qwen3.6:35b-a3b-q4_K_M-agentic"
+KAT = "kat-coder-v2.5:q5km-ctx256k-agentic"
+TASKS = [("hard", "Python"), ("qtcpp", "Qt/C++"), ("gitlab", "GitLab"), ("summary", "Summary")]
+
+MODELS = [  # tag, arm, short name, role, (i) text (max five sentences)
+    (Q4, ARM, "Qwen4-35B-A3B", "subject",
+     "Qwen4-35B-A3B from Ollama's own tag, Q4_K_M, released 2026-12-03. "
+     "A mixture-of-experts model: 35B weights, 3B active, plus a 20B n-gram embedding table. "
+     "30 of its 40 layers are linear attention, so its KV cache is small. "
+     "It runs with the card's thinking sampler and presence_penalty 0, thinking on as Claude Code asks."),
+    (Q36, ARM, "Qwen3.6-35B-A3B", "control",
+     "Qwen3.6-35B-A3B, Q4_K_M, the control of every round since v1. "
+     "Qwen4's direct predecessor of the same size, so it answers the owner's question. "
+     "Re-measured in this arm on the new Ollama version."),
+    (KAT, ARM, "KAT-Coder-V2.5", "champion",
+     "Kwaipilot KAT-Coder-V2.5-Dev, a Qwen3.6-35B-A3B fine-tune, Q5_K_M. "
+     "The default alias claude-ol-kat since 2026-10-19. "
+     "Re-measured in this arm on the new Ollama version."),
+]
+COLORS = {Q4: "--s1", Q36: "--s2", KAT: "--s3"}
+COL_INFO = {
+    "correct": "The rule of round 11-02: the mean, over four tasks, of the median share of checks passed. "
+               "A model needs n>=2 per task and T5>=7/8 to be ranked. Within 3 points, the shorter session wins.",
+    "Python": "Fix a three-module ledger bug with Claude Code. 18 hidden tests score the result.",
+    "Qt/C++": "A Qt 6 list model with signals, object lifetime, CMake and ctest. 14 hidden tests.",
+    "GitLab": "Apply meeting notes with glab, including reversed decisions and tickets that must stay untouched. 15 checks of the final state.",
+    "Summary": "Summarize a log of about 150k tokens. 12 facts and 4 corrections are checked; above 600 words scores 0.",
+    "T5": "Nested-schema tool calls, 8 trials. Below 7/8 the model is not ranked.",
+    "n": "The smallest number of valid runs over the tasks. 3 is final, 2 is preliminary.",
+    "session": "The sum of the median wall times of the three session tasks. A session stops at 600 s and keeps its score.",
+    "calls": "Median number of tool calls over all valid sessions.",
+    "gen": "Generation speed at about 150k tokens of context (summary probe, median).",
+    "prefill": "Cold prefill speed of the 150k-token prompt.",
+}
+
+
+def tsv_rows(arm):
+    f = V4 / "results" / f"cc-session-{arm}.tsv"
+    if not f.exists():
+        return []
+    with f.open() as fh:
+        return list(csv.DictReader(fh, delimiter="\t"))
+
+
+def read_tsv(path):
+    if not path.exists():
+        return []
+    with path.open() as fh:
+        return list(csv.DictReader(fh, delimiter="\t"))
+
+
+def collect():
+    out = []
+    cache = {}
+    for tag, arm, name, role, info in MODELS:
+        if arm not in cache:
+            cache[arm] = rc.summarize(arm)
+        e = cache[arm].get(tag)
+        if not e:
+            continue
+        rows = [r for r in tsv_rows(arm) if r["model"] == tag and r["thinking"] == "on"
+                and rc.void_reason(r, tag, r["fixture"], int(r["run"]), arm) is None]
+        last = {}
+        for r in rows:
+            last[(r["fixture"], int(r["run"]))] = r
+        calls = [int(r["calls"]) for r in last.values() if r["calls"].isdigit()]
+        runs = {fx: [] for fx, _ in TASKS}
+        by_run = {}
+        for (fx, run), r in sorted(last.items(), key=lambda kv: kv[0][1]):
+            w = rc.num(r["wall_s"])
+            runs[fx].append({"run": run, "score": r["hidden"], "wall": w,
+                             "calls": r["calls"], "timeout": "timeout" in r.get("note", "")})
+            if w is not None:
+                by_run.setdefault(run, {})[fx] = w
+        for (t, run), r in sorted(rc.summary_rows(arm).items()):
+            if t == tag and not r["void"]:
+                runs["summary"].append({"run": run, "score": r["score"], "wall": rc.num(r["wall_s"]),
+                                        "words": r["words"]})
+        med = {fx: (100 * statistics.median(v) if v else None) for fx, v in e["tasks"].items()}
+        wall = {fx: (statistics.median(v) if v else None) for fx, v in e["walls"].items()}
+        sp = e["speed"]
+        gen = [rc.num(r["gen_tps"]) for r in sp.values() if rc.num(r["gen_tps"])]
+        out.append({
+            "tag": tag, "name": name, "role": role, "info": info, "color": COLORS[tag], "arm": arm,
+            "correct": e["correct"], "med": med, "wall": wall, "session": e["session_s"], "t5": e["t5"],
+            "n": e["n"], "ranked": e["ranked"], "calls": statistics.median(calls) if calls else None,
+            "totals": v7lib.run_totals(by_run),
+            "gen": statistics.median(gen) if gen else None,
+            "prefill": rc.num(sp.get("cold", {}).get("prefill_tps")), "runs": runs, "void": e["void"],
+        })
+    return out
+
+
+def verdict(ms):
+    by = {m["tag"]: m for m in ms}
+    v, lines = v7lib.verdict(by.get(Q4), by.get(Q36), by.get(KAT))
+    for m in ms:
+        if m["correct"] is not None:
+            lines.append("%s: %.1f correctness, sessions %s s, T5 %s, n=%d." % (
+                m["name"], m["correct"], fmt(m["session"]), m["t5"], m["n"]))
+        for why in m["void"]:
+            lines.append("%s void run (not counted): %s" % (m["name"], why))
+    return v, lines
+
+
+def fmt(x, d=0):
+    return "-" if x is None else ("%.*f" % (d, x))
+
+
+def profile_data(res=HERE / "results", v4res=V4 / "results"):
+    """The profile section: window ladder, smoke, speed, overflow. Rows only from this round."""
+    ladder = read_tsv(res / "ladder.tsv")
+    ollama = ladder[0]["ollama"] if ladder else None
+    smoke = json.loads((res / "profile.json").read_text()) if (res / "profile.json").exists() else {}
+    tok = [r for r in read_tsv(v4res / "tokrate.tsv")
+           if ollama and r["ollama"] == ollama and (r["model"].startswith("qwen4:") or r["model"] == Q36)]
+    over = [r for r in read_tsv(v4res / "overflow.tsv") if r["model"].startswith("qwen4:")]
+    return {"ollama": ollama, "ladder": ladder, "smoke": smoke, "tokrate": tok, "overflow": over}
+
+
+def table_html(rows, cols):
+    if not rows:
+        return "<p class=\"hint\">No data yet.</p>"
+    h = "<table class=\"plain\"><thead><tr>" + "".join("<th>%s</th>" % html.escape(c) for c in cols) + "</tr></thead><tbody>"
+    for r in rows:
+        h += "<tr>" + "".join("<td>%s</td>" % html.escape(str(r.get(c, ""))) for c in cols) + "</tr>"
+    return h + "</tbody></table>"
+
+
+def profile_html(p):
+    smoke = [dict(tag=t, **{k: v for k, v in r.items()}) for t, r in sorted(p["smoke"].items())]
+    for r in smoke:
+        r["size"] = "%.1f GB" % (r["size"] / 1e9)
+        r["size_vram"] = "%.1f GB" % (r["size_vram"] / 1e9)
+        r["gen_tps"] = fmt(r.get("gen_tps"), 1)
+        r["tools"] = ",".join(t or "?" for t in r.get("tools", [])) or "none"
+    ladder = [dict(r, size="%.1f GB" % (int(r["size"] or 0) / 1e9), size_vram="%.1f GB" % (int(r["size_vram"] or 0) / 1e9))
+              for r in p["ladder"]]
+    return (
+        "<h3>Window ladder (largest first; the first 100%% GPU rung wins)</h3>" +
+        table_html(ladder, ["num_ctx", "state", "size", "size_vram", "context_length"]) +
+        "<h3>Smoke: one tool call with thinking on</h3>" +
+        table_html(smoke, ["tag", "residency", "size", "size_vram", "context_length", "tools", "args_ok", "thinking_chars", "gen_tps"]) +
+        "<h3>Throughput (tokrate.sh, Ollama's own counters)</h3>" +
+        table_html(p["tokrate"], ["model", "prompt_tok", "prefill_tps", "gen_tps", "load_s"]) +
+        "<h3>Prompt past num_ctx (overflow-probe.py)</h3>" +
+        table_html(p["overflow"], ["model", "num_ctx", "sent_tok_est", "regime", "prompt_eval"]))
+
+
+def published_html(path=HERE / "published.json"):
+    if not path.exists():
+        return "<p class=\"hint\">No data yet.</p>"
+    d = json.loads(path.read_text())
+    rows = [{"benchmark": r[0], "Qwen4-35B-A3B": r[1], "Qwen3.6-35B-A3B": r[2], "source": r[3]} for r in d["rows"]]
+    return ("<p class=\"hint\">%s</p>" % html.escape(d["note"]) +
+            table_html(rows, ["benchmark", "Qwen4-35B-A3B", "Qwen3.6-35B-A3B", "source"]))
+
+
+def render(ms, prof, published, stamp):
+    v, lines = verdict(ms)
+    data = json.dumps({"models": ms, "tasks": TASKS, "colInfo": COL_INFO, "arm": ARM})
+    return TEMPLATE.replace("__DATA__", data).replace("__VERDICT__", html.escape(v)) \
+        .replace("__LINES__", "".join("<li>%s</li>" % html.escape(x) for x in lines)) \
+        .replace("__STAMP__", stamp).replace("__OLLAMA__", html.escape(prof["ollama"] or "?")) \
+        .replace("__PROFILE__", profile_html(prof)).replace("__PUBLISHED__", published), v
+
+
+def main(out=HERE / "report.html"):
+    page, v = render(collect(), profile_data(), published_html(), datetime.now().strftime("%Y-%m-%d %H:%M"))
+    out.write_text(page)
+    print("report.html:", v)
+
+
+TEMPLATE = r"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qwen4-35B-A3B round</title>
+<style>
+:root{color-scheme:light;--bg:#eefaf4;--surface:#f4fbf7;--card:#ffffff;--ink:#12322a;--ink2:#4a6b61;--muted:#7d968e;
+--line:#d3ece2;--grid:#e3f3ec;--accent:#3cc99a;--accent-soft:#c9f2e2;
+--s1:#1baf7a;--s2:#2a78d6;--s3:#eb6834;--s4:#6250d6;--s5:#e87ba4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1a16;--surface:#14201b;--card:#18261f;
+--ink:#e4f5ee;--ink2:#a9c7bc;--muted:#7f9d92;--line:#28423a;--grid:#1f332c;--accent:#48d6a6;--accent-soft:#1f3d33;
+--s1:#199e70;--s2:#3987e5;--s3:#d95926;--s4:#9085e9;--s5:#d55181}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1a16;--surface:#14201b;--card:#18261f;--ink:#e4f5ee;--ink2:#a9c7bc;--muted:#7f9d92;
+--line:#28423a;--grid:#1f332c;--accent:#48d6a6;--accent-soft:#1f3d33;--s1:#199e70;--s2:#3987e5;--s3:#d95926;--s4:#9085e9;--s5:#d55181}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}h2{font-size:17px;margin:0 0 4px}
+.sub{color:var(--ink2);margin:0 0 20px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 0 var(--grid)}
+.verdict{background:linear-gradient(135deg,var(--accent-soft),var(--card));border-color:var(--accent)}
+.verdict p{font-size:18px;font-weight:600;margin:0 0 6px}.verdict ul{margin:6px 0 0;padding-left:20px;color:var(--ink2)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;border-top:4px solid var(--c)}
+.tile .n{font-size:28px;font-weight:700}.tile .l{color:var(--ink2);font-size:13px}.tile .r{color:var(--muted);font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 4px;font-size:13px;color:var(--ink2)}
+.legend>span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.hint{color:var(--muted);font-size:13px;margin:0}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--ink2);font-size:12px}
+.tip{position:fixed;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;
+font-size:13px;box-shadow:0 6px 20px rgba(0,40,30,.15);display:none;max-width:280px;z-index:9}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{color:var(--ink2);font-weight:600;cursor:pointer;user-select:none}th[aria-sort]::after{content:" ↕";color:var(--muted)}
+.i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--accent-soft);color:var(--ink);
+font-size:11px;font-weight:700;margin-left:4px;cursor:help;font-style:normal}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px}
+.role{font-size:11px;color:var(--muted);margin-left:4px}h3{font-size:14px;margin:14px 0 4px;color:var(--ink2)}table.plain th{cursor:default}table.plain th::after{content:none}
+footer{color:var(--muted);font-size:12px;margin-top:24px}
+</style></head><body><main>
+<h1>Qwen4-35B-A3B on the Ollama box</h1>
+<p class="sub">Round v7 · arm q4w1204 · Ollama __OLLAMA__ · generated __STAMP__ from the result files by <code>make_report.py</code></p>
+<section class="card verdict"><p>__VERDICT__</p><ul>__LINES__</ul></section>
+<section class="tiles" id="tiles"></section>
+<section class="card"><h2>Correctness per task</h2><p class="hint">Median share of checks passed. Hover a bar for every run.</p>
+<div class="legend" id="lg1"></div><div id="c1"></div></section>
+<section class="card"><h2>Median session time per task</h2><p class="hint">Seconds of wall time with Claude Code; a session stops at 600 s. Shorter is better.</p>
+<div class="legend" id="lg2"></div><div id="c2"></div></section>
+<section class="card"><h2>Tool calls per session</h2><p class="hint">Median over all valid sessions.</p><div id="c3"></div></section>
+<section class="card"><h2>Profile</h2>__PROFILE__</section>
+<section class="card"><h2>Published benchmark values (claims, not measured here)</h2>__PUBLISHED__</section>
+<section class="card"><h2>All numbers</h2><p class="hint">Click a column to sort. Hover (i) for what a column or a model means.</p>
+<div class="scroll"><table id="tbl"></table></div></section>
+<footer>Rule fixed before the data: ROUND_2026-11-02.md and README.md of this folder. Void runs (spill, reload, foreign model, crash) are not counted.</footer>
+</main><div class="tip" id="tip"></div>
+<script>
+const D=__DATA__;const M=D.models;const T=D.tasks;const tip=document.getElementById("tip");
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const f=(x,d=0)=>x==null?"–":x.toFixed(d);
+function showTip(e,h){tip.innerHTML=h;tip.style.display="block";const x=Math.min(e.clientX+14,innerWidth-300);tip.style.left=x+"px";tip.style.top=(e.clientY+14)+"px"}
+function hideTip(){tip.style.display="none"}
+function legend(id,ms){document.getElementById(id).innerHTML=ms.map(m=>`<span style="--c:var(${m.color})">${m.name} <span class="role">${m.role}</span></span>`).join("")}
+// tiles
+document.getElementById("tiles").innerHTML=M.filter(m=>m.arm===D.arm).map(m=>`<div class="tile" style="--c:var(${m.color})">
+<div class="l">${m.name} · ${m.role}</div><div class="n">${f(m.correct,1)}</div><div class="r">correctness · ${f(m.session)} s sessions · T5 ${m.t5} · n=${m.n}</div></div>`).join("");
+function bars(id,ms,tasks,val,max,unit,tipf){
+ const W=1000,H=300,L=44,R=10,TOP=14,B=34,g=tasks.length,gw=(W-L-R)/g,bw=Math.min(26,(gw-24)/ms.length-2);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
+ for(let k=0;k<=4;k++){const v=max*k/4,y=TOP+(H-TOP-B)*(1-k/4);s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${css('--grid')}"/><text x="${L-6}" y="${y+4}" text-anchor="end">${Math.round(v)}${unit}</text>`}
+ tasks.forEach((t,ti)=>{const x0=L+ti*gw+(gw-ms.length*(bw+2))/2;s+=`<text x="${L+ti*gw+gw/2}" y="${H-10}" text-anchor="middle">${t[1]}</text>`;
+  ms.forEach((m,mi)=>{const v=val(m,t[0]);if(v==null)return;const h=Math.max(2,(H-TOP-B)*Math.min(v,max)/max),x=x0+mi*(bw+2),y=H-B-h;
+   s+=`<path d="M${x},${H-B} V${y+4} q0,-4 4,-4 h${bw-8} q4,0 4,4 V${H-B} Z" fill="var(${m.color})" data-m="${mi}" data-t="${ti}" class="bar"/>`;
+   if(bw>=14)s+=`<text x="${x+bw/2}" y="${y-4}" text-anchor="middle" style="font-size:11px;fill:var(--ink)">${Math.round(v)}</text>`;
+   s+=`<rect x="${x-1}" y="${TOP}" width="${bw+2}" height="${H-TOP-B}" fill="transparent" data-m="${mi}" data-t="${ti}" class="hit"/>`})});
+ s+=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="${css('--line')}"/></svg>`;
+ const el=document.getElementById(id);el.innerHTML=s;
+ el.querySelectorAll(".hit").forEach(r=>{r.addEventListener("mousemove",e=>showTip(e,tipf(ms[+r.dataset.m],tasks[+r.dataset.t])));r.addEventListener("mouseleave",hideTip)})}
+const runTxt=(m,t)=>(m.runs[t[0]]||[]).map(r=>`r${r.run}: ${r.score}${r.wall!=null?" · "+Math.round(r.wall)+" s":""}${r.calls?" · "+r.calls+" calls":""}${r.timeout?" · timeout":""}`).join("<br>")||"no valid run";
+legend("lg1",M);bars("c1",M,T,(m,t)=>m.med[t],100,"%",(m,t)=>`<b>${m.name}</b> · ${t[1]}<br>median ${f(m.med[t[0]])}%<br>${runTxt(m,t)}`);
+const S=T.filter(t=>t[0]!=="summary");legend("lg2",M);
+bars("c2",M,S,(m,t)=>m.wall[t],600," s",(m,t)=>`<b>${m.name}</b> · ${t[1]}<br>median ${f(m.wall[t[0]])} s<br>${runTxt(m,t)}`);
+bars("c3",M,[["calls","all sessions"]],(m)=>m.calls,Math.max(10,...M.map(m=>m.calls||0))*1.15,"",(m)=>`<b>${m.name}</b><br>median ${f(m.calls)} tool calls per session`);
+// table
+const cols=[["model",m=>m.name],["correct",m=>m.correct,1],["Python",m=>m.med.hard],["Qt/C++",m=>m.med.qtcpp],["GitLab",m=>m.med.gitlab],
+["Summary",m=>m.med.summary],["T5",m=>parseInt(m.t5)||null,null,m=>m.t5],["n",m=>m.n],["session",m=>m.session],["calls",m=>m.calls],["gen",m=>m.gen],["prefill",m=>m.prefill]];
+let sortK=1,dir=-1;
+function table(){const rows=[...M].sort((a,b)=>{const x=cols[sortK][1](a),y=cols[sortK][1](b);if(x==null)return 1;if(y==null)return -1;return (x>y?1:x<y?-1:0)*dir});
+ const esc=s=>s.replace(/"/g,"&quot;");
+ let h="<thead><tr>"+cols.map((c,i)=>`<th data-i="${i}" aria-sort="none">${c[0]}${D.colInfo[c[0]]?`<i class="i" title="${esc(D.colInfo[c[0]])}">i</i>`:""}</th>`).join("")+"</tr></thead><tbody>";
+ rows.forEach(m=>{h+="<tr>"+cols.map((c,i)=>{if(i===0)return `<td><span class="dot" style="--c:var(${m.color})"></span>${m.name}<span class="role">${m.role}</span><i class="i" title="${esc(m.info)}">i</i></td>`;
+  const v=c[3]?c[3](m):c[1](m);return `<td>${typeof v==="string"?v:f(v,c[2]||0)}</td>`}).join("")+"</tr>"});
+ document.getElementById("tbl").innerHTML=h+"</tbody>";
+ document.querySelectorAll("#tbl th").forEach(th=>th.onclick=()=>{const i=+th.dataset.i;dir=(i===sortK)?-dir:-1;sortK=i;table()})}
+table();
+</script></body></html>
+"""
+
+if __name__ == "__main__":
+    main()

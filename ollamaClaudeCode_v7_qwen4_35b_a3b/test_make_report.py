@@ -1,0 +1,99 @@
+import json
+
+import make_report as mr
+
+
+def entry(correct, walls=100.0):
+    return {"tasks": {"hard": [1.0], "qtcpp": [0.9], "gitlab": [0.8], "summary": [0.75]},
+            "walls": {"hard": [walls], "qtcpp": [walls], "gitlab": [walls]},
+            "void": [], "speed": {"cold": {"prefill_tps": "3000", "gen_tps": "80"}},
+            "correct": correct, "session_s": 3 * walls, "t5": "8/8", "n": 3, "ranked": True}
+
+
+def session_rows(tag, wall):
+    return [{"model": tag, "thinking": "on", "fixture": fx, "run": str(r), "hidden": "9/10",
+             "wall_s": str(wall), "calls": "7", "note": "timeout" if r == 3 else ""}
+            for fx in ("hard", "qtcpp", "gitlab") for r in (1, 2, 3)]
+
+
+def fake_data(monkeypatch, by):
+    monkeypatch.setattr(mr.rc, "summarize", lambda arm: by)
+    monkeypatch.setattr(mr.rc, "void_reason", lambda *a: None)
+    monkeypatch.setattr(mr.rc, "summary_rows", lambda arm: {
+        (mr.Q4, 1): {"void": "", "score": "12/16", "wall_s": "200", "words": "440"},
+        (mr.Q36, 1): {"void": "spill", "score": "", "wall_s": "", "words": ""}})
+    rows = session_rows(mr.Q4, 50) + session_rows(mr.Q36, 120)
+    monkeypatch.setattr(mr, "tsv_rows", lambda arm: rows)
+
+
+def test_bench_tag(tmp_path):
+    assert mr.bench_tag(tmp_path) == "qwen4:35b-a3b-q4km-ctx200k-agentic"
+    (tmp_path / "bench_tag").write_text("qwen4:35b-a3b-q4km-ctx160k-agentic\n")
+    assert mr.bench_tag(tmp_path) == "qwen4:35b-a3b-q4km-ctx160k-agentic"
+
+
+def test_collect_and_verdict(monkeypatch):
+    by = {mr.Q4: entry(95.0, 50), mr.Q36: entry(90.0, 120), mr.KAT: entry(90.0, 60)}
+    by[mr.Q36]["void"] = ["hard r2: spill"]
+    fake_data(monkeypatch, by)
+    ms = mr.collect()
+    assert [m["tag"] for m in ms] == [mr.Q4, mr.Q36, mr.KAT]
+    q4 = ms[0]
+    assert q4["totals"] == [150.0, 150.0, 150.0] and q4["calls"] == 7 and q4["gen"] == 80.0
+    assert q4["runs"]["summary"][0]["score"] == "12/16" and q4["runs"]["hard"][2]["timeout"]
+    assert ms[2]["totals"] == []                   # KAT has no session rows in the fake TSV
+    v, lines = mr.verdict(ms)
+    assert "new default" in v
+    assert any("better than" in x and "clearly faster" in x for x in lines)
+    assert any("void run" in x for x in lines)
+
+
+def test_collect_skips_missing(monkeypatch):
+    fake_data(monkeypatch, {mr.KAT: entry(90.0)})
+    assert [m["tag"] for m in mr.collect()] == [mr.KAT]
+
+
+def test_tsv_and_profile(tmp_path):
+    assert mr.read_tsv(tmp_path / "none.tsv") == []
+    res, v4 = tmp_path / "r", tmp_path / "v4"
+    res.mkdir(), v4.mkdir()
+    (res / "ladder.tsv").write_text("ollama\tnum_ctx\ttag\tstate\tsize\tsize_vram\tcontext_length\n"
+                                    "0.40.21\t1048576\tt1\tspilled\t50000000000\t35000000000\t1048576\n"
+                                    "0.40.21\t786432\tt2\tresident\t34000000000\t34000000000\t786432\n")
+    (res / "profile.json").write_text(json.dumps({"t2": {
+        "residency": "resident", "size": 34e9, "size_vram": 34e9, "context_length": 786432,
+        "tools": ["write_file"], "args_ok": True, "thinking_chars": 10, "gen_tps": 90.5}}))
+    (v4 / "tokrate.tsv").write_text("ollama\tmodel\tprompt_words\tprompt_tok\tgen_tok\tprefill_tps\tgen_tps\tload_s\ttotal_s\n"
+                                    "0.40.21\tqwen4:x\t0\t20\t100\t80\t95\t9\t10\n"
+                                    "0.33.3\tqwen4:x\t0\t20\t100\t80\t95\t9\t10\n"
+                                    "0.40.21\t%s\t0\t20\t100\t80\t130\t9\t10\n"
+                                    "0.40.21\tother\t0\t20\t100\t80\t130\t9\t10\n" % mr.Q36)
+    (v4 / "overflow.tsv").write_text("model\tnum_ctx\tsent_tok_est\tregime\tprompt_eval\tdetail\n"
+                                     "qwen4:x\t786432\t825000\tERROR_400\t\tx\nother\t1\t1\tOTHER\t1\tx\n")
+    p = mr.profile_data(res, v4)
+    assert p["ollama"] == "0.40.21" and len(p["tokrate"]) == 2 and len(p["overflow"]) == 1
+    h = mr.profile_html(p)
+    assert "35.0 GB" in h and "write_file" in h and "ERROR_400" in h and "90.5" in h
+    empty = mr.profile_data(tmp_path / "x", tmp_path / "y")
+    assert empty["ollama"] is None and "No data yet" in mr.profile_html(empty)
+
+
+def test_published(tmp_path):
+    assert "No data yet" in mr.published_html(tmp_path / "none.json")
+    h = mr.published_html(mr.HERE / "published.json")
+    assert "SWE-bench Verified" in h and "73.4" in h
+
+
+def test_render_and_main(monkeypatch, tmp_path):
+    fake_data(monkeypatch, {})
+    out = tmp_path / "report.html"
+    mr.main(out)
+    page = out.read_text()
+    assert page.startswith("<!doctype html>") and "Not enough data" in page
+    for marker in ("__DATA__", "__VERDICT__", "__PROFILE__", "__PUBLISHED__", "__OLLAMA__", "__STAMP__", "pi1118"):
+        assert marker not in page
+    data = json.loads(page.split("const D=")[1].split(";const M=")[0])
+    assert data["arm"] == "q4w1204" and set(data["colInfo"]) >= {"correct", "T5", "session"}
+    for tag, _, _, _, info in mr.MODELS:      # the (i) text: at most five sentences
+        assert info.count(". ") + 1 <= 5, tag
+    assert mr.fmt(None) == "-" and mr.fmt(1.26, 1) == "1.3"

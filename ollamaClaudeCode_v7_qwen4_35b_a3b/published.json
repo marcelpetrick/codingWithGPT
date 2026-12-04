@@ -1,0 +1,14 @@
+{
+ "note": "Read on 2026-12-04. Vendor numbers are claims. The Qwen4 card has its table only as an image, so most Qwen4 vendor values are missing. Terminal-Bench versions differ and are not comparable.",
+ "rows": [
+  ["SWE-bench Verified", "not published", "73.4", "vendor card (Qwen3.6)"],
+  ["SWE-bench Pro", "not published", "49.5", "vendor card (Qwen3.6)"],
+  ["Terminal-Bench", "21.2 (4.1, AA)", "51.5 (2.0, vendor)", "Artificial Analysis; vendor card"],
+  ["Deep SWE", "61.8 (community entry)", "not published", "HF eval results"],
+  ["LiveCodeBench v6", "not published", "80.4", "vendor card (Qwen3.6)"],
+  ["GPQA Diamond", "86.9 (community entry)", "86.0 vendor / 84.1 AA", "HF eval results; vendor card; AA"],
+  ["AA HLE-Diamond", "11.1%", "6.9%", "Artificial Analysis"],
+  ["AA MMMU-Pro", "76%", "75%", "Artificial Analysis"],
+  ["AA output speed (Alibaba API)", "218 tok/s", "95 tok/s", "Artificial Analysis"]
+ ]
+}
