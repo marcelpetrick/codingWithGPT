@@ -1,0 +1,30 @@
+{
+ "qwen4:35b-a3b-q4km-ctx131k-agentic": {
+  "args_ok": true,
+  "content_chars": 0,
+  "context_length": 131072,
+  "gen_tps": 28.421371587888277,
+  "ollama": "0.40.21",
+  "residency": "resident",
+  "size": 23480059820,
+  "size_vram": 23480059820,
+  "thinking_chars": 0,
+  "tools": [
+   "write_file"
+  ]
+ },
+ "qwen4:35b-a3b-q4km-ctx327k-agentic": {
+  "args_ok": true,
+  "content_chars": 0,
+  "context_length": 327680,
+  "gen_tps": 71.18575872154504,
+  "ollama": "0.40.21",
+  "residency": "resident",
+  "size": 25199934174,
+  "size_vram": 25199934174,
+  "thinking_chars": 28,
+  "tools": [
+   "write_file"
+  ]
+ }
+}

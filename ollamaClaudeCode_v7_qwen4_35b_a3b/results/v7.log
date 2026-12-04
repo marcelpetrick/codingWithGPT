@@ -1,0 +1,37 @@
+[12-04 12:41:28] START 2.1.336 (Claude Code)
+[12-04 12:41:28] 1. waiting for Ollama >= 0.40.21 (now: 0.40.11)
+[12-04 13:06:28] 1. upgrade seen (0.40.21); 10 min to settle
+[12-04 13:12:57] chain stopped by hand at 13:12: the owner wants the benchmark at the largest fitting window. Box checked: control 129-135 tok/s, 32.74 GB at 262144, 100% GPU
+[12-04 13:13:59] START 2.1.336 (Claude Code)
+[12-04 13:13:59] 1. upgrade seen (0.40.21); 10 min to settle
+[12-04 13:13:59] 1. Ollama 0.40.21
+idle: nothing resident on 192.168.100.67
+[12-04 13:13:59] 2. pull qwen4:35b-a3b-q4_K_M, try 1
+[12-04 13:16:52] chain stopped by hand during the pull: another program now shares the GPU; added 2 GB VRAM headroom, an s15 left-out guard and a control speed check after the benchmark
+[12-04 13:18:04] START 2.1.336 (Claude Code)
+[12-04 13:18:04] 1. Ollama 0.40.21
+idle: nothing resident on 192.168.100.67
+[12-04 13:18:04] 2. pull qwen4:35b-a3b-q4_K_M, try 1
+{"error":"max retries exceeded: unexpected EOF"}
+[12-04 15:05:12] 2. pull qwen4:35b-a3b-q4_K_M, try 2
+{"status":"success"}
+idle: nothing resident on 192.168.100.67
+[12-04 15:32:19] 3. qwen4:35b-a3b-q4km-ctx1048k-agentic: spilled 28138211896 11703586648 1048576
+idle: nothing resident on 192.168.100.67
+[12-04 15:32:42] 3. qwen4:35b-a3b-q4km-ctx786k-agentic: spilled 27354978052 13013289529 786432
+idle: nothing resident on 192.168.100.67
+[12-04 15:33:06] 3. qwen4:35b-a3b-q4km-ctx524k-agentic: spilled 33448913792 19178266293 524288
+idle: nothing resident on 192.168.100.67
+[12-04 15:33:28] 3. qwen4:35b-a3b-q4km-ctx393k-agentic: spilled 38390275763 24155143533 393216
+idle: nothing resident on 192.168.100.67
+[12-04 15:33:44] 3. qwen4:35b-a3b-q4km-ctx262k-agentic: resident 24605706156 24605706156 262144
+idle: nothing resident on 192.168.100.67
+[12-04 15:34:05] 3. qwen4:35b-a3b-q4km-ctx327k-agentic: resident 25199934174 25199934174 327680
+idle: nothing resident on 192.168.100.67
+[12-04 15:34:26] 3. qwen4:35b-a3b-q4km-ctx360k-agentic: spilled 38896517770 24670266978 360448
+[12-04 15:34:27] 3. largest window at 100% GPU: 327680; benchmark window 131072 (2 GB headroom), tag qwen4:35b-a3b-q4km-ctx131k-agentic
+idle: nothing resident on 192.168.100.67
+{"tools": ["write_file"], "args_ok": true, "thinking_chars": 0, "content_chars": 0, "gen_tps": 28.421371587888277, "ollama": "0.40.21", "residency": "resident", "size": 23480059820, "size_vram": 23480059820, "context_length": 131072}
+idle: nothing resident on 192.168.100.67
+[12-04 15:35:04] chain stopped by hand in step 4: bench window 131072 came from a slope over spilled rows; Qwen4 at 28 tok/s and 23.5 GB resident for a 36 GB file; check the harness first
+{"tools": ["write_file"], "args_ok": true, "thinking_chars": 28, "content_chars": 0, "gen_tps": 71.18575872154504, "ollama": "0.40.21", "residency": "resident", "size": 25199934174, "size_vram": 25199934174, "context_length": 327680}
