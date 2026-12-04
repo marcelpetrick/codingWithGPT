@@ -52,7 +52,8 @@ the three models stay comparable, and the longest task (summary) needs only ~150
 of Qwen4. Only 10 of its 40 layers keep a KV cache (2 KV heads, head dim 256). That is about
 20 KB per token at f16: 200k ≈ 4 GB, 524k ≈ 10.7 GB, 1M ≈ 21 GB. So a larger window may fit if the
 weights leave room. P3 finds the largest window at 100% GPU, and a needle test checks that the model
-can really read it. That window becomes the daily-use alias; the benchmark stays at 200k.
+can really read it. **Owner, 12-04 13:10: "more context is better". The benchmark uses the largest
+fitting window too** (it replaces the 200k of the first plan). The other two models keep their tags.
 
 The weights (37 GB) are larger than the usable VRAM (~35.5 GB, `AGENTS.md`). The 20B n-gram
 embedding is a lookup table. llama.cpp keeps token-embedding lookups in host RAM, so the GPU part
@@ -65,8 +66,8 @@ may be only ~23 GB. Nobody has published this for Ollama. P3 measures it with `/
 | P0 | pre-evaluate, write the plan, red team, fix the rule | 30 min | done 12:55 |
 | P1 | **owner:** upgrade `.67` from 0.40.11 to 0.40.21 (the only version that loads `qwen4exp`) | 10 min | **waiting: the colleague who runs `.67` does the upgrade** |
 | P2 | pull `qwen4:35b-a3b-q4_K_M` (37 GB) | 20 min | open |
-| P3 | window ladder: bake and load 1048576, 786432, 524288, 393216, 262144, 200000, 160000, 131072; the first at 100% GPU with the full `context_length` is MAX. Then profile: smoke (tool call, thinking chars, gen tok/s), `tokrate.sh` (Qwen4 and qwen3.6 on the new version), overflow past MAX, needle at ~90% of MAX | 40 min | open |
-| P4 | measure: s15 harness, arm `q4w1204`, n=3, tag `qwen4:35b-a3b-q4km-ctx200k-agentic` (or MAX if MAX < 200k): Qwen4, qwen3.6 control, KAT champion. Same client, same server state | ~2 h, detached | open |
+| P3 | window ladder: bake and load 1048576, 786432, 524288, 393216, 262144, 200000, 160000, 131072; the first at 100% GPU with the full `context_length`, then bisection toward the failing rung above in 32768-token steps, gives MAX. Then profile: smoke (tool call, thinking chars, gen tok/s), `tokrate.sh` (Qwen4 and qwen3.6 on the new version), overflow past MAX, needle at ~90% of MAX | 40 min | open |
+| P4 | measure: s15 harness, arm `q4w1204`, n=3, tag at MAX: Qwen4, qwen3.6 control, KAT champion. Same client, same server state | ~2 h, detached | open |
 | — | P2–P4 and the report run as one chain: `v7-chain.sh`. It waits for the upgrade by itself | — | ready, tested |
 | P5 | read every failure and void run in the transcripts; then believe the score | 30 min | open |
 | P6 | `make_report.py` → `report.html` (sortable, (i) per column and per model, published values section); verdict; review file; commit | 45 min | open |
@@ -87,7 +88,7 @@ a session stops at 600 s and keeps the score of its final state.
    "Faster": per run, add the wall times of the three session tasks. Qwen4 is faster if its median total is ≤ 75%
    of Qwen3.6's and its largest total is below Qwen3.6's smallest (`v7lib.faster`).
 4. **Window:** a rung counts only if `size_vram == size` and `/api/ps` `context_length` equals the asked `num_ctx`.
-   A silent cap is not a fit.
+   A silent cap is not a fit. MAX is the largest fit, to 32768 tokens (`v7lib.probe`).
 3. **Default alias:** T5 ≥ 7/8 and correctness more than 3 points above KAT. **Extra alias:** within 3 points of KAT. Else not used.
 
 ## Red team of the plan
@@ -117,6 +118,9 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-04 12:55 | P0 | plan, rule and red team written |
 | 12-04 13:00 | P1 | owner: we do not upgrade `.67`. The colleague who runs `.67` has access and was asked to upgrade it. Round waits. Nothing ran on the box |
 | 12-04 13:45 | P2–P6 | `v7-chain.sh`, `v7lib.py`, `v7profile.py`, `make_report.py` written; 20 tests green, 98% coverage. The chain test caught a harness defect: a JSON match that only fits compact JSON. The owner asked why only 200k: the window ladder up to 1M was added to P3 |
+| 12-04 13:06 | P1 | the chain saw Ollama 0.40.21 on `.67` |
+| 12-04 13:11 | check | quick check (owner): box idle; registry tag 36.08 GB weights + 0.9 GB vision projector; control qwen3.6 loads 32.74 GB at 262144, 100% GPU, 129–135 tok/s (v1: 131.5). The first reply ran at 0.1 tok/s: a one-time warm-up after the restart, gone on the second |
+| 12-04 13:12 | P3 | chain stopped by hand: the owner wants the benchmark at the largest fitting window. Bisection added; 23 tests green. The chain test caught a defect in this edit (a text match cut half the script); restored from git |
 
 ## Files
 
@@ -127,12 +131,11 @@ a session stops at 600 s and keeps the score of its final state.
 | `v7profile.py` | one smoke profile of a loaded tag (tool call, thinking, speed, residency) |
 | `make_report.py` | `report.html` from the result files; never edit the HTML |
 | `published.json` | the published benchmark values (claims) for the report |
-| `test_*.py` | 20 tests; `test_chain.py` runs the chain steps 1–3 against a fake Ollama server |
+| `test_*.py` | 23 tests; `test_chain.py` runs the chain steps 1–3 against a fake Ollama server |
 
 ## Resume here
 
-State: waiting since 12-04 13:00 for the colleague who runs `.67` to upgrade it to 0.40.21.
-`v7-chain.sh` is ready and tested. Nothing was pulled.
+State: `.67` runs 0.40.21 since 12-04 ~13:00. `v7-chain.sh` runs (restarted 13:2x with `V7_SETTLE=0`).
 
 Check the state:
 ```bash
@@ -140,7 +143,7 @@ curl --noproxy '*' -fsS http://192.168.100.67:11434/api/version   # must say 0.4
 curl --noproxy '*' -fsS http://192.168.100.67:11434/api/ps        # {"models":[]} when idle
 pgrep -af '^bash .*v7-chain\.sh'                                    # is the chain running?
 tail -5 results/v7.log
-python3 -m pytest -q                                               # 20 passed
+python3 -m pytest -q                                               # 23 passed
 ```
 
 Start (or restart: it skips every finished step; a marker `results/done-*` per step):
