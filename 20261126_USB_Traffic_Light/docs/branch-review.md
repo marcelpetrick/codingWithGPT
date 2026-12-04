@@ -79,7 +79,7 @@ The hosted CI and GitHub publication decisions remain open.
 | 09:15 | The light stayed off. The monitor showed `codex-dmo=unavailable` and once `claude-dmo=unavailable`. |
 | 09:17 | Found the cause. The DMO Codex App Server has not run since 1 December, so its socket is missing. |
 | 09:18 | A missing socket raised an error. The monitor booked it as unavailable, and unavailable forces the light off. |
-| 09:20 | Version 0.2.2 treats a missing socket or a refused connection as no threads. 40 tests passed, 303 of 303 lines covered, all mutations caught. |
+| 09:20 | Version 0.2.2 treats a missing socket or a refused connection as no threads. 41 tests passed, 303 of 303 lines covered, all mutations caught. |
 | 09:21 | The dry run showed `codex-dmo=idle` and red. The red is real: the Codex five-hour quota is at 100%. |
 | 09:30 | Version 0.2.3 allows 10 s for the Claude CLI call. Moved the stale `~/.claude-dmo/.claude.json` aside. |
 | 09:35 | Claude Code 2.1.336 and Codex 0.174.0 are the latest releases. The Codex schema has every field and value the monitor reads. |
