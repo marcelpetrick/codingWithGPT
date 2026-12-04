@@ -114,6 +114,7 @@ class StatusTest(unittest.TestCase):
                 self.assertEqual(
                     run.call_args.kwargs["env"]["CLAUDE_CONFIG_DIR"], str(home)
                 )
+                self.assertEqual(run.call_args.kwargs["timeout"], 10)
                 self.assertEqual(monitor.claude_status(home, 400), [State.RUNNING])
                 run.return_value.stdout = "{}"
                 with self.assertRaises(ValueError):

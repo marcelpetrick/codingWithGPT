@@ -17,9 +17,11 @@ from websockets.sync.client import unix_connect
 
 from traffic_light import find_device, set_lights
 
-__version__ = "0.2.2"
+__version__ = "0.2.3"
 POLL_SECONDS = 5
 QUOTA_SECONDS = 60
+# A cold CLI start after login can take several seconds.
+CLAUDE_TIMEOUT_SECONDS = 10
 CODEX_QUOTA_MAX_AGE = 300
 CLAUDE_QUOTA_MAX_AGE = 300
 READ_ERRORS = (
@@ -119,7 +121,7 @@ def claude_status(root, now):
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
         encoding="utf-8",
-        timeout=4,
+        timeout=CLAUDE_TIMEOUT_SECONDS,
         check=True,
     )
     rows = json.loads(result.stdout)
