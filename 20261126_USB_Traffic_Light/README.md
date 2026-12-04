@@ -38,7 +38,7 @@ The shop offers cable length and splash protection options. The USB descriptors 
 | Show red, yellow or green | Cleware documents three independent channels. |
 | Show two colors together | Cleware shows red and yellow together in the device manual. The Python command sends one report per channel. |
 | Switch all channels off | Cleware provides a command to clear all channels. |
-| Flash a channel | Cleware documents state values 16, 17 and 18 for 0.5, 1 and 2 second flash intervals. |
+| Flash a channel | Cleware documents states 16, 17 and 18 for firmware version 104 or later. The attached unit (`0x0080`) shows steady light for them, so `flash` blinks in software. |
 | Report switch state | Cleware's API defines `GetSwitch`. This reports the logical switch state. |
 | Run as USB-WatchLight | Cleware documents a heartbeat mode for supported firmware. It shows one color at a time and starts at red. |
 
@@ -47,7 +47,7 @@ The shop offers cable length and splash protection options. The USB descriptors 
 [Cleware command FAQ](https://www.cleware-shop.de/FAQs/en)
 
 The attached light reported red, yellow, green, off, and red plus yellow during live tests.
-The flash command set yellow. The HID reports did not show the physical flash timing.
+On 2026-12-04 the hardware flash states gave steady light at 0.5 s and 2 s. The software blink passed the same test.
 
 ## USB control
 
@@ -115,12 +115,14 @@ Run the commands from this directory.
    python3 traffic_light.py set green
    python3 traffic_light.py set red yellow
    python3 traffic_light.py set red yellow green
-   python3 traffic_light.py flash 0.5 yellow
+   python3 traffic_light.py flash 0.5 yellow --count 10
    python3 traffic_light.py off
    ```
 
 Use `set` to replace the full light state. It switches off any color you do not name.
-Use `flash` with an interval of `0.5`, `1` or `2` seconds.
+Use `flash` with an interval of `0.5`, `1` or `2` seconds. Each color stays on for the interval, then off for the interval.
+`flash` runs until you press Ctrl+C, or for the number of blinks in `--count`. It ends with all lights off.
+Stop the agent monitor before you use `flash`. If not, the monitor sets its own color within five seconds.
 The program sends changes in separate reports, one per channel.
 The channel changes can therefore take effect at slightly different times.
 If you connect more than one light, use `--usb-serial` when the USB descriptor strings differ.

@@ -16,7 +16,7 @@ The attached light reports the requested steady channel states after the user gr
 | ID | Outcome | Decision and implementation | Acceptance check |
 | --- | --- | --- | --- |
 | USB-01 | Identify the hardware and describe what it can do. | Compare the USB descriptors with Cleware's Linux source and the controller data sheet. Record observed and inferred details in [README.md](../README.md). | Match the IDs and report sizes against the attached light. Check the controller claim against both sources. |
-| USB-02 | Change the light from Python. | Use the Python standard library and Linux hidraw to avoid a third-party runtime dependency. Implement steady colors, a color cycle, all off, and documented flash intervals. | Check the reports for each operation with a fixture. Confirm changes with the attached light when the account can open its control port. |
+| USB-02 | Change the light from Python. | Use the Python standard library and Linux hidraw to avoid a third-party runtime dependency. Implement steady colors, a color cycle, all off, and a software blink at 0.5, 1 and 2 seconds. | Check the reports for each operation with a fixture. Confirm changes with the attached light when the account can open its control port. |
 | USB-05 | Show the state of local agents. | Use the profile status interfaces and color priority in the [monitor work record](agent-status.md). | Verify mixed states and read back live USB output. |
 | USB-04 | Keep access after reboot and replug. | Install a udev rule for the USB-Ampel hidraw interface. Let systemd grant access to the active local login. | Verify the rule and simulate events for the light and an unrelated device. Replug after installation and check the account ACL. |
 | USB-03 | Keep tests, documentation and release checks in this directory. | Use Python unittest, Ruff, Black, coverage.py and pinned check tools. Use GitHub Actions for a standalone checkout of this directory. | Run the checks from a clean clone. Check the release archive, checksum, SBOM and changelog. Record the hosted workflow status. |
@@ -44,7 +44,6 @@ Use Python 3.14 for the verification and release pipeline.
 
 All requirements pass. Release `usb-traffic-light-v0.2.4` is on GitHub. Open items:
 
-- The flash timing needs a visual check.
 - The project workflow runs only in a standalone checkout. The monorepo has no root workflow for it.
 
 To check the light again:
@@ -52,7 +51,7 @@ To check the light again:
 1. Run `lsusb -d 0d50:0008` to check for the light.
 2. Run `getfacl /dev/input/by-id/usb-Cleware_GmbH_USB-Ampel_63813-hidraw`. Look for your account with `rw-`.
 3. Run `python3 traffic_light.py cycle`. Look for red, yellow, green, then off.
-4. Run `python3 traffic_light.py flash 0.5 yellow`. Look for a yellow flash every half second.
+4. Run `python3 traffic_light.py flash 1 yellow --count 3`. Look for three yellow blinks, then off.
 5. Run `.venv/bin/python agent_status.py --once --dry-run` to see the agent colors.
 
 ## Python checks
@@ -110,7 +109,9 @@ Cleware's `GetSwitch` uses bits 0, 2 and 4 in the first byte for red, yellow and
 | --- | --- | --- |
 | `cycle` | Red, yellow, green, then off. | `8b`, `8e`, `9a`, `8a` in the first byte |
 | `set red yellow` | Red and yellow together. | `8f 00 00 00 00 00` |
-| `flash 0.5 yellow` | Yellow selected. Flash timing needs visual observation. | `8e 00 00 00 00 00` |
+| `flash 0.5 yellow` | Steady yellow on 2026-12-04. The firmware ignores the hardware flash state. | `8e 00 00 00 00 00` |
+| `flash 2 red yellow green` | Steady red, yellow and green for 10 s on 2026-12-04. | `9f 00 00 00 00 00` |
+| Software `flash 1 yellow --count 6` | Yellow on for 1 s, then off for 1 s. | `8e` and `8a` changing about every second |
 | `off` | All three channels off. | `8a 00 00 00 00 00` |
 | `set green` | Green on at the end of the test. | `9a 00 00 00 00 00` |
 

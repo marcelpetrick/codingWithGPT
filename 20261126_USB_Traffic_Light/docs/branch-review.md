@@ -85,6 +85,8 @@ The hosted CI and GitHub publication decisions remain open.
 | 09:35 | Claude Code 2.1.336 and Codex 0.174.0 are the latest releases. The Codex schema has every field and value the monitor reads. |
 | 09:38 | Version 0.2.4 shows red for a reached Codex spend control. 42 tests passed, 306 of 306 lines covered, 13 mutations caught. |
 | 09:40 | Restarted the monitor on 0.2.4. It showed red for the Codex quota. |
+| 12:25 | The owner saw steady light for `flash 0.5 yellow` and `flash 2 red yellow green`. |
+| 12:35 | `flash` now blinks in software. 44 tests passed, 317 of 317 lines covered, 15 mutations caught. |
 
 The `claude-dmo=unavailable` reading did not come back in five later calls. Each call took less than 0.1 s.
 The likely cause is a slow first CLI start after login that went over the 4-second limit.
