@@ -152,6 +152,19 @@ def profile_data(res=HERE / "results", v4res=V4 / "results"):
     return {"ollama": ollama, "ladder": ladder, "smoke": smoke, "tokrate": tok, "overflow": over}
 
 
+def gpu_shared(tok, model=None, limit=0.10):
+    """Rule 5: the control's generation speed before (step 4) and after (step 6) the benchmark.
+
+    tokrate.sh writes one row per prompt size, so the first half of the control rows is "before"
+    and the second half "after". Returns (before, after, shared) or None without both runs."""
+    rows = [rc.num(r["gen_tps"]) for r in tok if r["model"] == (model or Q36) and rc.num(r["gen_tps"])]
+    if len(rows) < 2 or len(rows) % 2:
+        return None
+    half = len(rows) // 2
+    before, after = statistics.median(rows[:half]), statistics.median(rows[half:])
+    return before, after, after < (1 - limit) * before
+
+
 def table_html(rows, cols):
     if not rows:
         return "<p class=\"hint\">No data yet.</p>"
@@ -170,7 +183,13 @@ def profile_html(p):
         r["tools"] = ",".join(t or "?" for t in r.get("tools", [])) or "none"
     ladder = [dict(r, size="%.1f GB" % (int(r["size"] or 0) / 1e9), size_vram="%.1f GB" % (int(r["size_vram"] or 0) / 1e9))
               for r in p["ladder"]]
+    g = gpu_shared(p["tokrate"])
+    shared = ("<p class=\"hint\">Control speed before / after the benchmark: %.1f / %.1f tok/s. %s</p>" % (
+        g[0], g[1], "<b>GPU shared</b>: speed numbers of this round are lower than on an idle GPU (rule 5)."
+        if g[2] else "No drop above 10%: the speed numbers stand.") if g else
+        "<p class=\"hint\">Control speed before / after the benchmark: not both measured yet.</p>")
     return (
+        shared +
         "<h3>Window ladder (largest first; the first 100%% GPU rung wins)</h3>" +
         table_html(ladder, ["num_ctx", "state", "size", "size_vram", "context_length"]) +
         "<h3>Smoke: one tool call with thinking on</h3>" +

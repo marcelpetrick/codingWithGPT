@@ -97,3 +97,15 @@ def test_render_and_main(monkeypatch, tmp_path):
     for tag, _, _, _, info in mr.MODELS:      # the (i) text: at most five sentences
         assert info.count(". ") + 1 <= 5, tag
     assert mr.fmt(None) == "-" and mr.fmt(1.26, 1) == "1.3"
+
+
+def test_gpu_shared():
+    def t(*v):
+        return [{"model": mr.Q36, "gen_tps": str(x)} for x in v] + [{"model": "other", "gen_tps": "1"}]
+    assert mr.gpu_shared(t(130, 130)) == (130, 130, False)
+    assert mr.gpu_shared(t(130, 131, 129, 100, 101, 99))[2] is True
+    assert mr.gpu_shared(t(130)) is None and mr.gpu_shared(t(1, 2, 3)) is None
+    p = {"ollama": "x", "ladder": [], "smoke": {}, "tokrate": t(130, 100), "overflow": []}
+    assert "GPU shared" in mr.profile_html(p)
+    p["tokrate"] = t(130, 128)
+    assert "speed numbers stand" in mr.profile_html(p)
