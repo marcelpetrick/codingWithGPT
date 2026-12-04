@@ -37,7 +37,7 @@ C4Container
     Rel(operator, monitor, "Starts monitoring", "Terminal")
     Rel(monitor, claude, "Reads agent state and cached limits", "CLI JSON and file")
     Rel(monitor, codex, "Reads thread, goal and quota state", "Unix socket")
-    Rel(monitor, kernel, "Writes the combined color with the shared controller", "Device file")
+    Rel(monitor, kernel, "Writes the combined color and the yellow blink with the shared controller", "Device file")
     Rel(cli, kernel, "Writes output reports", "Device file")
     Rel(kernel, light, "Sends channel reports", "USB HID")
 ```

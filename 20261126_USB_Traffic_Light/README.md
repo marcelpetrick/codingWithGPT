@@ -2,7 +2,7 @@
 
 [![Pipeline status: local checks](https://img.shields.io/badge/pipeline-local%20checks-blue)](docs/requirements.md)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
-[![Latest release: v0.3.0](https://img.shields.io/badge/latest%20release-v0.3.0-blue)](https://github.com/marcelpetrick/codingWithGPT/releases/tag/usb-traffic-light-v0.3.0)
+[![Latest release: v0.4.0](https://img.shields.io/badge/latest%20release-v0.4.0-blue)](https://github.com/marcelpetrick/codingWithGPT/releases/tag/usb-traffic-light-v0.4.0)
 
 Control a Cleware USB-Ampel on Linux from Python. The light has red, yellow and green channels.
 
@@ -151,6 +151,7 @@ Each CLI invocation locks the device while it sends reports. Use the CLI for con
 ## Monitor Claude and Codex agents
 
 Run the optional Python monitor to show the combined state of Claude, Claude DMO, Codex and Codex DMO.
+Red stays steady for a blocker. Yellow blinks when an agent waits for you, also beside red.
 The monitor prints its version at startup and keeps color counts for the current run.
 See [agent status](docs/agent-status.md) for installation, color priority and coverage.
 

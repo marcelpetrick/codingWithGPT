@@ -10,7 +10,7 @@
 
 | ID | Outcome | Decision | Acceptance |
 | --- | --- | --- | --- |
-| USB-05 | Show local Claude and Codex agent status on the light. | Read each default and DMO profile. Red overrides yellow. Yellow overrides green. Show off when no agent is active. | Cover mixed states in fixtures. Query both live Codex sockets and Claude profiles. Read the result from the light. |
+| USB-05 | Show local Claude and Codex agent status on the light. | Read each default and DMO profile. Red stays steady for a blocker. Yellow blinks for a waiting agent, also beside red. Yellow overrides green. Show off when no agent is active. | Cover mixed states in fixtures. Query both live Codex sockets and Claude profiles. Read the result from the light. |
 
 Use existing Codex App Server sockets and Claude's agent list command.
 Keep each profile separate. Ignore idle sessions that have finished their turn.
@@ -70,8 +70,8 @@ The monitor prints its Semantic Version at startup and with `--version`.
 It adds the color counts at the end of each status line.
 
 ```text
-Cleware agent monitor 0.2.4
-yellow claude=running claude-dmo=waiting codex=running codex-dmo=idle shown=red:0,yellow:1,green:2,off:0
+Cleware agent monitor 0.3.0
+red+yellow claude=blocked claude-dmo=waiting codex=running codex-dmo=idle shown=red:1,red+yellow:1,yellow:0,green:2,off:0
 ```
 
 Each count records a new display period after a successful USB write.
@@ -87,11 +87,13 @@ Use the [udev setup](../README.md#setup-and-use) for USB access after replug.
 | Color | Condition |
 | --- | --- |
 | Red | An agent reports a blocker or a system error, a Codex goal exceeds its budget, or an account runs out of quota or reaches its spend control. |
-| Yellow | An agent waits for a question reply or an approval. |
+| Yellow, blinking | An agent waits for a question reply or an approval. Yellow blinks at 1 Hz between scans. |
+| Red and blinking yellow | A blocker and a waiting agent at the same time. The label is `red+yellow`. |
 | Green | At least one agent runs, and the monitor sees no blocker, wait or unavailable profile. |
 | Off | All sessions are idle, no session is present, or a profile cannot be read. The terminal shows `unavailable` for the last case. |
 
-Red takes priority over yellow. Yellow takes priority over off and green.
+Red takes priority over green and off. Red does not hide a question: yellow blinks beside it. Yellow takes priority over off and green.
+A dry run never blinks. If a blink write fails, the monitor waits for the next scan.
 An ordinary idle chat adds no wait. A completed answer that ends in a question needs a structured wait signal to turn the light yellow.
 
 Claude uses `claude agents --json` with `CLAUDE_CONFIG_DIR` set to each profile. Each call can take up to 10 seconds.

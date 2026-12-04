@@ -87,6 +87,9 @@ The hosted CI and GitHub publication decisions remain open.
 | 09:40 | Restarted the monitor on 0.2.4. It showed red for the Codex quota. |
 | 12:25 | The owner saw steady light for `flash 0.5 yellow` and `flash 2 red yellow green`. |
 | 12:35 | `flash` now blinks in software. 44 tests passed, 317 of 317 lines covered, 15 mutations caught. |
+| 13:00 | Monitor 0.3.0 blinks yellow for a waiting agent, also beside steady red. The tests came first and failed. |
+| 13:05 | 50 tests passed, 335 of 335 lines covered, 19 mutations caught. A new test found a dry-run blink write before the commit. |
+| 13:06 | On the live light, yellow switched about every 0.5 s while an agent waited. The light went off at SIGTERM. |
 
 The `claude-dmo=unavailable` reading did not come back in five later calls. Each call took less than 0.1 s.
 The likely cause is a slow first CLI start after login that went over the 4-second limit.
