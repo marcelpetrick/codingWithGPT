@@ -45,7 +45,14 @@ compare it with Qwen3.6-35B-A3B and with the published benchmark values. Output:
 The Qwen4 benchmark table on the card is an image, and the blog did not load. There is no
 like-for-like coding number yet. That is the reason to measure here.
 
-## The VRAM question (fixed before the data)
+## The VRAM and window question (fixed before the data)
+
+**Why the benchmark uses 200k and the profile goes up to 1M.** 200k is the window of round v6, so
+the three models stay comparable, and the longest task (summary) needs only ~150k. It is not a limit
+of Qwen4. Only 10 of its 40 layers keep a KV cache (2 KV heads, head dim 256). That is about
+20 KB per token at f16: 200k ≈ 4 GB, 524k ≈ 10.7 GB, 1M ≈ 21 GB. So a larger window may fit if the
+weights leave room. P3 finds the largest window at 100% GPU, and a needle test checks that the model
+can really read it. That window becomes the daily-use alias; the benchmark stays at 200k.
 
 The weights (37 GB) are larger than the usable VRAM (~35.5 GB, `AGENTS.md`). The 20B n-gram
 embedding is a lookup table. llama.cpp keeps token-embedding lookups in host RAM, so the GPU part
@@ -57,9 +64,10 @@ may be only ~23 GB. Nobody has published this for Ollama. P3 measures it with `/
 |---|---|---|---|
 | P0 | pre-evaluate, write the plan, red team, fix the rule | 30 min | done 12:55 |
 | P1 | **owner:** upgrade `.67` from 0.40.11 to 0.40.21 (the only version that loads `qwen4exp`) | 10 min | **waiting: the colleague who runs `.67` does the upgrade** |
-| P2 | pull `qwen4:35b-a3b-q4_K_M` (37 GB); bake `qwen4:35b-a3b-q4km-ctx200k-agentic` (num_ctx 200000, card sampler, presence_penalty 0) | 30 min | open |
-| P3 | profile: residency at 200k, gen + prefill tok/s short and at 150k, repeat prefill (cache), thinking chars, overflow past `num_ctx`, one tool call | 20 min | open |
-| P4 | measure: s15 harness, arm `q4w1204`, n=3: Qwen4, qwen3.6 control, KAT champion. Same client, same server state | ~2 h, detached | open |
+| P2 | pull `qwen4:35b-a3b-q4_K_M` (37 GB) | 20 min | open |
+| P3 | window ladder: bake and load 1048576, 786432, 524288, 393216, 262144, 200000, 160000, 131072; the first at 100% GPU with the full `context_length` is MAX. Then profile: smoke (tool call, thinking chars, gen tok/s), `tokrate.sh` (Qwen4 and qwen3.6 on the new version), overflow past MAX, needle at ~90% of MAX | 40 min | open |
+| P4 | measure: s15 harness, arm `q4w1204`, n=3, tag `qwen4:35b-a3b-q4km-ctx200k-agentic` (or MAX if MAX < 200k): Qwen4, qwen3.6 control, KAT champion. Same client, same server state | ~2 h, detached | open |
+| — | P2–P4 and the report run as one chain: `v7-chain.sh`. It waits for the upgrade by itself | — | ready, tested |
 | P5 | read every failure and void run in the transcripts; then believe the score | 30 min | open |
 | P6 | `make_report.py` → `report.html` (sortable, (i) per column and per model, published values section); verdict; review file; commit | 45 min | open |
 
@@ -75,8 +83,11 @@ a session stops at 600 s and keeps the score of its final state.
 1. **Residency:** the tag must be 100% on the GPU (`size_vram == size`) at `num_ctx`. Else step down
    200000 → 160000 → 131072. At 131072 the summary task (~150k tokens) is reported "does not fit" and scores 0.
    If no step fits, stop: no quant below Q4_K_M (owner's floor).
-2. **vs Qwen3.6 (the owner's question):** "better" if correctness is more than 3 points higher; "same" within 3 points;
-   "faster" if the median session is ≥ 25% shorter with non-overlapping ranges.
+2. **vs Qwen3.6 (the owner's question):** "better" if correctness is more than 3 points higher; "same" within 3 points.
+   "Faster": per run, add the wall times of the three session tasks. Qwen4 is faster if its median total is ≤ 75%
+   of Qwen3.6's and its largest total is below Qwen3.6's smallest (`v7lib.faster`).
+4. **Window:** a rung counts only if `size_vram == size` and `/api/ps` `context_length` equals the asked `num_ctx`.
+   A silent cap is not a fit.
 3. **Default alias:** T5 ≥ 7/8 and correctness more than 3 points above KAT. **Extra alias:** within 3 points of KAT. Else not used.
 
 ## Red team of the plan
@@ -92,7 +103,10 @@ a session stops at 600 s and keeps the score of its final state.
 | 7 | past `num_ctx` the context is silently halved (7 of 10 models) | confident wrong work | overflow probe in P3; the alias caps Claude Code below `num_ctx` |
 | 8 | the box is in use by its colleague owner | foreign model, void runs | `idle.sh` waits, never evicts |
 | 9 | the model is one day old; vendor numbers are an image | false confidence | n=3; published values are labelled claims |
-| 10 | the box disk is full (v6: HTTP 500 at 28.6 GB) | pull fails | check free space after P1; the pull error stops the job |
+| 10 | the box disk is full (v6: HTTP 500 at 28.6 GB) | pull fails | the pull error stops the job |
+| 11 | Ollama loads a smaller window than asked and reports success | a false "fits at 1M" | the ladder compares `context_length` with `num_ctx`; tested (`test_chain.py`) |
+| 12 | s15 stage A pulls its old NEW list (MiniCPM, Distill: deleted 11-18) | ~50 GB unwanted pulls | `SKIP_PREPARE=1` (commit a75fb34) |
+| 13 | `idle.sh` sees `qwen4:` as foreign and waits out our own model | the chain stops as "busy" | `qwen4:` added to OURS (commit a75fb34) |
 
 ## Status
 
@@ -102,23 +116,36 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-04 12:40 | P0 | card read; Ollama tag exists, needs 0.40.21 |
 | 12-04 12:55 | P0 | plan, rule and red team written |
 | 12-04 13:00 | P1 | owner: we do not upgrade `.67`. The colleague who runs `.67` has access and was asked to upgrade it. Round waits. Nothing ran on the box |
+| 12-04 13:45 | P2–P6 | `v7-chain.sh`, `v7lib.py`, `v7profile.py`, `make_report.py` written; 20 tests green, 98% coverage. The chain test caught a harness defect: a JSON match that only fits compact JSON. The owner asked why only 200k: the window ladder up to 1M was added to P3 |
+
+## Files
+
+| file | what |
+|---|---|
+| `v7-chain.sh` | the whole round as one idempotent chain: wait for the upgrade, pull, ladder, profile, s15, report |
+| `v7lib.py` | the pure logic: version check, tags, residency, smoke assessment, the verdict rule |
+| `v7profile.py` | one smoke profile of a loaded tag (tool call, thinking, speed, residency) |
+| `make_report.py` | `report.html` from the result files; never edit the HTML |
+| `published.json` | the published benchmark values (claims) for the report |
+| `test_*.py` | 20 tests; `test_chain.py` runs the chain steps 1–3 against a fake Ollama server |
 
 ## Resume here
 
-State: waiting since 12-04 13:00 for the colleague who runs `.67` to upgrade it to 0.40.21. Nothing runs, and nothing was pulled.
-
-To restart:
-1. Check that `/api/version` says 0.40.21 or newer. Record the exact version in the status table.
-2. Check that `/api/ps` is empty (the upgrade restarts the server).
-3. Start at P2. Run all three models in arm `q4w1204` on the new version, never mixed with 0.40.11 rows.
-
-Get a desktop note when the upgrade is done (one line, detached):
-```bash
-setsid nohup bash -c 'until curl --noproxy "*" -fsS -m 8 http://192.168.100.67:11434/api/version | grep -qE "0\.(4[1-9]|40\.(2[1-9]|[3-9][0-9]))"; do sleep 300; done; notify-send "v7" ".67 upgraded: start P2"' >/dev/null 2>&1 & disown
-```
+State: waiting since 12-04 13:00 for the colleague who runs `.67` to upgrade it to 0.40.21.
+`v7-chain.sh` is ready and tested. Nothing was pulled.
 
 Check the state:
 ```bash
-curl --noproxy '*' -fsS http://192.168.100.67:11434/api/version   # must say 0.40.21
-curl --noproxy '*' -fsS http://192.168.100.67:11434/api/ps        # must be {"models":[]}
+curl --noproxy '*' -fsS http://192.168.100.67:11434/api/version   # must say 0.40.21 or newer
+curl --noproxy '*' -fsS http://192.168.100.67:11434/api/ps        # {"models":[]} when idle
+pgrep -af '^bash .*v7-chain\.sh'                                    # is the chain running?
+tail -5 results/v7.log
+python3 -m pytest -q                                               # 20 passed
 ```
+
+Start (or restart: it skips every finished step; a marker `results/done-*` per step):
+```bash
+cd ~/repos/codingWithGPT/ollamaClaudeCode_v7_qwen4_35b_a3b
+setsid nohup systemd-inhibit --what=sleep:idle ./v7-chain.sh >/dev/null 2>&1 & disown
+```
+It sends a desktop note when the upgrade is seen, when it stops, and when `report.html` is ready.
