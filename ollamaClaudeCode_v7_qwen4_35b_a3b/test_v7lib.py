@@ -124,3 +124,24 @@ def test_cli_probe(capsys):
     assert v7lib.main(["x", "probe", "524288", "786432"]) == 0
     assert capsys.readouterr().out.strip() == "655360"
     assert v7lib.main(["x", "probe", "524288", "557056"]) == 1
+
+
+def rows(*pts):
+    return [{"num_ctx": str(c), "size": str(sz)} for c, sz in pts]
+
+
+def test_headroom():
+    GB = 10**9
+    lad = rows((1048576, 50 * GB), (524288, 30 * GB), (655360, 0))       # the absent rung has no size
+    assert abs(v7lib.bytes_per_token(lad) - 20 * GB / 524288) < 1e-6
+    assert v7lib.bench_ctx(589824, lad) == 524288
+    assert v7lib.bench_ctx(1048576, rows((1048576, 30 * GB))) == 1048576 - 2 * v7lib.STEP   # no slope
+    assert v7lib.bytes_per_token(rows((1, 5), (2, 5))) is None                               # flat
+    assert v7lib.bench_ctx(140000, lad) == 131072                                            # floor
+    assert v7lib.bench_ctx(100000, lad) == 100000                                            # never above max
+
+
+def test_cli_bench_ctx(capsys):
+    tsv = "num_ctx\tsize\n1048576\t50000000000\n524288\t30000000000\n"
+    assert v7lib.main(["x", "bench-ctx", "589824"], io.StringIO(tsv)) == 0
+    assert capsys.readouterr().out.strip() == "524288"

@@ -9,6 +9,7 @@ Shell use (each prints one line, exit 0 = yes):
                                       exit 0 only for resident, 3 on a bad read
   v7lib.py ladder                     the window ladder, largest first
   v7lib.py probe LO HI                the next window to try between a fit LO and a failure HI; exit 1 if done
+  v7lib.py bench-ctx MAX < ladder.tsv the benchmark window: MAX minus the VRAM headroom, on the step grid
 """
 import json
 import re
@@ -23,6 +24,7 @@ SAMPLER = {"temperature": 1.0, "top_p": 0.95, "top_k": 20, "min_p": 0, "presence
 TIE_POINTS = 3.0
 T5_MIN = 7
 STEP = 32768                            # bisection resolution of the window search
+HEADROOM = 2 * 10**9                    # VRAM left free for the other GPU user on the box (webcam job, 12-04)
 FASTER = 0.75                           # "faster" = median session <= 75% of the other, no range overlap
 
 
@@ -32,6 +34,26 @@ def probe(lo, hi, step=STEP):
         return None
     mid = (lo + hi) // 2 // step * step
     return mid if lo < mid < hi else None
+
+
+def bytes_per_token(rows):
+    """Slope of model size over num_ctx, from the loaded ladder rows (absent rows have no size)."""
+    pts = sorted({(int(r["num_ctx"]), int(r["size"])) for r in rows if r.get("size") and int(r["size"]) > 0})
+    if len(pts) < 2:
+        return None
+    (c0, s0), (c1, s1) = pts[0], pts[-1]
+    return (s1 - s0) / (c1 - c0) if c1 > c0 and s1 > s0 else None
+
+
+def bench_ctx(max_ctx, rows, headroom=HEADROOM, step=STEP, floor=131072):
+    """The benchmark window: max_ctx minus `headroom` bytes of window, rounded down to the step grid.
+
+    Without a measurable slope (one loaded rung only), keep 2 steps of margin. Never below floor,
+    and never above max_ctx."""
+    bpt = bytes_per_token(rows)
+    cut = int(headroom / bpt) if bpt else 2 * step
+    ctx = (max_ctx - cut) // step * step
+    return max(min(ctx, max_ctx), min(floor, max_ctx))
 
 
 def parse_version(v):
@@ -144,6 +166,10 @@ def main(argv, stdin=sys.stdin):
         return 0
     if cmd == "ladder":
         print(" ".join(str(c) for c in LADDER))
+        return 0
+    if cmd == "bench-ctx":
+        import csv
+        print(bench_ctx(int(args[0]), list(csv.DictReader(stdin, delimiter="\t"))))
         return 0
     if cmd == "probe":
         p = probe(int(args[0]), int(args[1]))

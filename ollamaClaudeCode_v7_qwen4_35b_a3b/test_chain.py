@@ -118,7 +118,8 @@ def test_ladder_picks_largest_real_fit(tmp_path):
         ("1048576", "spilled"), ("786432", "capped"), ("524288", "resident"),      # the ladder
         ("655360", "spilled"), ("589824", "resident"), ("622592", "spilled")]      # the bisection
     assert (res / "max_ctx").read_text().strip() == "589824"
-    assert (res / "bench_tag").read_text().strip() == "qwen4:35b-a3b-q4km-ctx589k-agentic"
+    # 2 GB headroom: slope 20 GB / 524288 tokens -> 52428 tokens -> 524288 on the 32768 grid
+    assert (res / "bench_tag").read_text().strip() == "qwen4:35b-a3b-q4km-ctx524k-agentic"
     assert fake.loaded == {}                                        # everything unloaded again
     assert ("/api/pull", {"name": SRC, "stream": False}) in fake.log
     for m in ("upgraded", "pulled", "ladder"):
@@ -152,3 +153,25 @@ def test_first_rung_fits_no_bisection(tmp_path):
     assert p.returncode == 0
     assert (res / "max_ctx").read_text().strip() == "1048576"
     assert len((res / "ladder.tsv").read_text().splitlines()) == 2
+
+
+S15_LINES = {
+    "  {t} spilled: size 50 size_vram 30": True,
+    "  {t} did not load: out of memory": True,
+    "  {t} is left out of this run; nothing deleted": True,
+    "  void twice: {t} is left out of the remaining rounds": True,
+    "  {t} resident: 33 GB, 100% GPU": False,
+    "  qwen3.6:35b-a3b-q4_K_M-agentic spilled: size 1 size_vram 0": False,
+}
+
+
+@pytest.mark.parametrize("line,hit", S15_LINES.items())
+def test_s15_left_out_guard_pattern(tmp_path, line, hit):
+    """The grep in step 5 must catch every way s15 leaves Qwen4 out, and nothing else."""
+    t = "qwen4:35b-a3b-q4km-ctx524k-agentic"
+    src = (HERE / "v7-chain.sh").read_text()
+    pat = src.split('grep -E "')[1].split('" "$SLOG"')[0]
+    log = tmp_path / "s15.log"
+    log.write_text(line.format(t=t) + "\n")
+    r = subprocess.run(["bash", "-c", 'BT="$1"; grep -E "%s" "$2" >/dev/null' % pat, "x", t, str(log)])
+    assert (r.returncode == 0) is hit

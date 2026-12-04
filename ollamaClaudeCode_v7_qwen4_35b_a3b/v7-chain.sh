@@ -94,10 +94,13 @@ if ! done_ ladder; then
   fi
   echo "$MAX" >"$RES/max_ctx"; mark ladder
 fi
-MAX="$(cat "$RES/max_ctx")"; MT="$(lib tag "$MAX")"; BT="$MT"
-exists "$BT" || api 600 /api/create "$(lib create-body "$MAX")" | grep -qE '"status": ?"success"' || stop "bake failed: $BT"
+MAX="$(cat "$RES/max_ctx")"; MT="$(lib tag "$MAX")"
+# Another program shares the GPU (12-04). The benchmark keeps 2 GB of VRAM free below the largest fit,
+# so a later rise of that program does not spill Qwen4 mid-run.
+BCTX="$(lib bench-ctx "$MAX" <"$LAD")"; BT="$(lib tag "$BCTX")"
+exists "$BT" || api 600 /api/create "$(lib create-body "$BCTX")" | grep -qE '"status": ?"success"' || stop "bake failed: $BT"
 echo "$BT" >"$RES/bench_tag"
-say "3. largest window at 100% GPU: $MAX; benchmark tag $BT"
+say "3. largest window at 100% GPU: $MAX; benchmark window $BCTX (2 GB headroom), tag $BT"
 [ "${V7_STOP_AFTER:-}" = ladder ] && { say "V7-TEST-STOP"; exit 0; }
 
 # 4. profile
@@ -107,7 +110,7 @@ if ! done_ profile; then
     python3 "$HERE/v7profile.py" --host "$BASE" "$T" >>"$LOG" 2>&1 || stop "profile failed on $T"
     unload "$T"
   done
-  for T in "$BT" "$CONTROL"; do   # the control too: its old tokrate rows are from 0.33.3
+  for T in "$BT" "$CONTROL"; do   # the control too: its old tokrate rows are from 0.33.3; and it shows GPU sharing
     assert_v; idle --mine "$BT" --mine "$CONTROL"
     "$V4/tokrate.sh" --host "$HOST" "$T" >>"$LOG" 2>&1 || stop "tokrate failed on $T"
     unload "$T"
@@ -131,7 +134,11 @@ if ! done_ bench; then
     (cd "$V4" && ./s15-refresh.sh); rc=$?
     last="$(grep -E 'STOPPED:|S15-REFRESH-DONE' "$SLOG" | tail -1)"
     case "$last" in
-      *S15-REFRESH-DONE*) mark bench; break ;;
+      *S15-REFRESH-DONE*)
+        # s15 leaves a spilled or failed model out and still reports DONE: that must not pass as a result
+        grep -E "  $BT (spilled|did not load|is left out)|void twice: $BT " "$SLOG" >/dev/null \
+          && stop "s15 left $BT out (spill? another GPU user?); see $SLOG"
+        mark bench; break ;;
       *"STOPPED: time budget"*) continue ;;
       *) stop "s15 exit $rc: $last" ;;
     esac
@@ -139,7 +146,14 @@ if ! done_ bench; then
   done_ bench || stop "s15 not done after 6 passes"
 fi
 
-# 6. report
+# 6. the control speed again: a drop against step 4 means the GPU was shared during the benchmark
+if ! done_ after; then
+  assert_v; idle --mine "$CONTROL"
+  "$V4/tokrate.sh" --host "$HOST" "$CONTROL" >>"$LOG" 2>&1 || say "tokrate after the benchmark failed (not fatal)"
+  unload "$CONTROL"; mark after
+fi
+
+# 7. report
 python3 "$V4/refresh-compare.py" --arm "$ARM" >"$RES/refresh-$ARM.md" 2>>"$LOG"
 python3 "$HERE/make_report.py" >>"$LOG" 2>&1 || stop "report failed"
 say "V7-CHAIN-DONE"; note "done: report.html"
