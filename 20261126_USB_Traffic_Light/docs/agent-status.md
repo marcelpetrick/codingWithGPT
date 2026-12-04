@@ -29,8 +29,9 @@ The monitor reads status. It sends output only to the USB light.
 ## Resume here
 
 1. Install the pinned requirements for the monitor.
-2. Run `python3 agent_status.py --once --dry-run` to inspect the colors and reasons.
-3. Run `python3 agent_status.py` to drive the light.
+2. Run `.venv/bin/python agent_status.py --once --dry-run` to see the colors and reasons.
+3. Run `.venv/bin/python agent_status.py` to drive the light.
+4. To run the monitor in the background, use the command in [Install and run](#install-and-run).
 
 ## Install and run
 
@@ -55,6 +56,12 @@ Use Python 3.14 on Linux. Run the commands from the project directory.
    .venv/bin/python agent_status.py
    ```
 
+To run the monitor without a terminal, start it detached. Stop it with `pkill -f 'python agent_status.py'`.
+
+```sh
+setsid nohup .venv/bin/python agent_status.py > monitor.log 2>&1 < /dev/null &
+```
+
 The monitor waits five seconds between scans. Use `--once` to write one color and exit.
 The monitor switches the light off on Ctrl+C or SIGTERM. A one-shot command leaves its color on.
 Use `--usb-port` to select one light when several are connected.
@@ -63,7 +70,7 @@ The monitor prints its Semantic Version at startup and with `--version`.
 It adds the color counts at the end of each status line.
 
 ```text
-Cleware agent monitor 0.2.2
+Cleware agent monitor 0.2.4
 yellow claude=running claude-dmo=waiting codex=running codex-dmo=idle shown=red:0,yellow:1,green:2,off:0
 ```
 
@@ -79,20 +86,20 @@ Use the [udev setup](../README.md#setup-and-use) for USB access after replug.
 
 | Color | Condition |
 | --- | --- |
-| Red | An agent reports a blocker, a Codex goal exceeds its budget, or a tracked account runs out of quota. |
+| Red | An agent reports a blocker or a system error, a Codex goal exceeds its budget, or an account runs out of quota or reaches its spend control. |
 | Yellow | An agent waits for a question reply or an approval. |
 | Green | At least one agent runs, and the monitor sees no blocker, wait or unavailable profile. |
-| Off | All detected sessions are idle, no session is present, or a profile cannot be read. The terminal shows `unavailable` for the last case. |
+| Off | All sessions are idle, no session is present, or a profile cannot be read. The terminal shows `unavailable` for the last case. |
 
 Red takes priority over yellow. Yellow takes priority over off and green.
 An ordinary idle chat adds no wait. A completed answer that ends in a question needs a structured wait signal to turn the light yellow.
 
-Claude uses `claude agents --json` with `CLAUDE_CONFIG_DIR` set to each profile.
+Claude uses `claude agents --json` with `CLAUDE_CONFIG_DIR` set to each profile. Each call can take up to 10 seconds.
 Claude quotas come from the local `abtop-rate-limits.json` cache when that cache is at most five minutes old.
 Codex reads the loaded threads and goals on each profile's local App Server socket.
 A failed thread read adds an unavailable state. Other threads can still report red or yellow.
-A Codex profile without a listening App Server has no loaded threads. The monitor shows it as idle.
-A missing socket or a refused connection means this. Other socket errors still add an unavailable state.
+A Codex profile without a running App Server has no loaded threads. The monitor shows it as idle.
+A missing socket or a refused connection shows this. Other socket errors add an unavailable state.
 Codex quota refreshes at most once a minute per profile while that profile has loaded threads.
 If a refresh fails, the monitor uses the last quota response for up to five minutes. It respects the reported window reset.
 The monitor covers sessions exposed by these local interfaces. Separate Codex servers and cloud-only sessions are outside that view.
@@ -119,4 +126,4 @@ The clean clone passed 23 tests, covered 233 of 233 executable lines, and caught
 The archive passed the packaged command checks and SHA-256 verification.
 The device returned `8b`, `8e` and `9a` as the first input bytes for red, yellow and green with fixture states.
 Live reads confirmed both local Codex sockets and both Claude profile commands.
-A live quota exhaustion and a live Codex input wait remain unobserved.
+On 2026-12-04 a live Codex quota exhaustion turned the light red. A live Codex input wait remains unobserved.

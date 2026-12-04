@@ -2,7 +2,7 @@
 
 [![Pipeline status: local checks](https://img.shields.io/badge/pipeline-local%20checks-blue)](docs/requirements.md)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
-[![Latest release: none](https://img.shields.io/badge/latest%20release-none-lightgrey)](docs/requirements.md)
+[![Latest release: v0.2.4](https://img.shields.io/badge/latest%20release-v0.2.4-blue)](https://github.com/marcelpetrick/codingWithGPT/releases/tag/usb-traffic-light-v0.2.4)
 
 Control a Cleware USB-Ampel on Linux from Python. The light has red, yellow and green channels.
 
@@ -177,7 +177,7 @@ python tools/build_release.py v0.0.0
 
 The tests check reports without a USB device. The release build runs the packaged command and checks the missing-device error.
 The build writes a Linux source archive, SHA-256 checksums, an SPDX SBOM and a changelog in `dist/`.
-The local build uses `v0.0.0` as a test version. Publishing uses a checked Git tag through the release job.
+The local build uses `v0.0.0` as a test version. For a release, use the version and the steps in the [work record](docs/requirements.md#ci-and-release-decisions).
 The project workflow also runs actionlint on its YAML and embedded shell commands.
 GitHub runs it when this directory is a repository root. The parent repository does not discover a workflow below its root.
 See the [architecture](docs/architecture.md) and [work record](docs/requirements.md).

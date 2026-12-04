@@ -42,13 +42,18 @@ Use Python 3.14 for the verification and release pipeline.
 
 ## Resume here
 
+All requirements pass. Release `usb-traffic-light-v0.2.4` is on GitHub. Open items:
+
+- The flash timing needs a visual check.
+- The project workflow runs only in a standalone checkout. The monorepo has no root workflow for it.
+
+To check the light again:
+
 1. Run `lsusb -d 0d50:0008` to check for the light.
-2. Run `getfacl /dev/input/by-id/usb-Cleware_GmbH_USB-Ampel_63813-hidraw` to check access.
-3. Grant access with the command in [README.md](../README.md).
-4. Run `python3 traffic_light.py cycle` and observe red, yellow, green, then off.
-5. Run `python3 traffic_light.py set red yellow` and observe both colors together.
-6. Run `python3 traffic_light.py flash 0.5 yellow` and observe the yellow channel.
-7. Run `python3 traffic_light.py off` and observe that every channel is off.
+2. Run `getfacl /dev/input/by-id/usb-Cleware_GmbH_USB-Ampel_63813-hidraw`. Look for your account with `rw-`.
+3. Run `python3 traffic_light.py cycle`. Look for red, yellow, green, then off.
+4. Run `python3 traffic_light.py flash 0.5 yellow`. Look for a yellow flash every half second.
+5. Run `.venv/bin/python agent_status.py --once --dry-run` to see the agent colors.
 
 ## Python checks
 
@@ -71,7 +76,8 @@ The project boundary keeps the parent repository workflows outside this change.
 The release job uses GitHub's `GH_TOKEN` from the workflow context. No project secrets are required.
 It accepts tags such as `v1.2.3`. Use the major, minor and patch rules in Semantic Versioning.
 The changelog selects Conventional Commit subjects since the highest reachable previous release tag.
-No release tag exists for this project.
+The monorepo cannot run that job, so releases use a prefixed tag such as `usb-traffic-light-v0.2.4`.
+Build the archive with `tools/build_release.py`, then attach it to a GitHub release with `gh release create`.
 
 Both Mermaid views rendered with Mermaid CLI 12.2.0 and Chromium.
 They describe the Python process and the Linux HID driver observed on the host.
