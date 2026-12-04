@@ -42,7 +42,7 @@ Use Python 3.14 for the verification and release pipeline.
 
 ## Resume here
 
-All requirements pass. Release `usb-traffic-light-v0.2.4` is on GitHub. Open items:
+All requirements pass. Release `usb-traffic-light-v0.3.0` is on GitHub. Open item:
 
 - The project workflow runs only in a standalone checkout. The monorepo has no root workflow for it.
 

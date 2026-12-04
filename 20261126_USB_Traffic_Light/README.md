@@ -2,7 +2,7 @@
 
 [![Pipeline status: local checks](https://img.shields.io/badge/pipeline-local%20checks-blue)](docs/requirements.md)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
-[![Latest release: v0.2.4](https://img.shields.io/badge/latest%20release-v0.2.4-blue)](https://github.com/marcelpetrick/codingWithGPT/releases/tag/usb-traffic-light-v0.2.4)
+[![Latest release: v0.3.0](https://img.shields.io/badge/latest%20release-v0.3.0-blue)](https://github.com/marcelpetrick/codingWithGPT/releases/tag/usb-traffic-light-v0.3.0)
 
 Control a Cleware USB-Ampel on Linux from Python. The light has red, yellow and green channels.
 
