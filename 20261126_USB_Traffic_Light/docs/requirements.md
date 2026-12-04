@@ -111,7 +111,7 @@ Cleware's `GetSwitch` uses bits 0, 2 and 4 in the first byte for red, yellow and
 | `set red yellow` | Red and yellow together. | `8f 00 00 00 00 00` |
 | `flash 0.5 yellow` | Steady yellow on 2026-12-04. The firmware ignores the hardware flash state. | `8e 00 00 00 00 00` |
 | `flash 2 red yellow green` | Steady red, yellow and green for 10 s on 2026-12-04. | `9f 00 00 00 00 00` |
-| Software `flash 1 yellow --count 6` | Yellow on for 1 s, then off for 1 s. | `8e` and `8a` changing about every second |
+| Software `flash 1 yellow --count 30` | The owner saw the yellow blink. On for 1 s, then off for 1 s. | `8e` and `8a` changing about every second |
 | `off` | All three channels off. | `8a 00 00 00 00 00` |
 | `set green` | Green on at the end of the test. | `9a 00 00 00 00 00` |
 
