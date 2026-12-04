@@ -32,6 +32,7 @@ MODELS=(
   ornith-1.5-35b:q5km-ctx256k-agentic
 )
 [ -n "${MODELS_OVERRIDE:-}" ] && read -r -a MODELS <<<"$MODELS_OVERRIDE"
+[ "${SKIP_PREPARE:-0}" = 1 ] && NEW=()   # v7: pull nothing; MiniCPM and the Distill were deleted 11-18
 TASKS=(hard qtcpp gitlab)
 RUNS="${RUNS:-3}"
 SESSION_TIMEOUT=600   # the slowest Python median is 156 s; a longer session is a failed session
