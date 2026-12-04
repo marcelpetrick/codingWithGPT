@@ -3,8 +3,8 @@
 #
 # 1. wait until .67 runs Ollama >= 0.40.21 (polls every 5 min, up to 72 h), then 10 min to settle
 # 2. pull qwen4:35b-a3b-q4_K_M
-# 3. window ladder: bake each rung (1M down to 131072), load it, read /api/ps; the largest
-#    window at 100% GPU is MAX. The benchmark tag is 200000 (or MAX, if MAX is smaller)
+# 3. window ladder: bake each rung (1M down to 131072), load it, read /api/ps, then bisect in
+#    32768 steps; the largest window at 100% GPU is MAX, and the benchmark uses MAX
 # 4. profile: smoke (tool call, thinking, speed), tokrate, overflow, needle at MAX
 # 5. s15 harness, arm q4w1204, n=3: Qwen4, qwen3.6 control, KAT champion
 # 6. make_report.py -> report.html, desktop note
@@ -62,29 +62,40 @@ if ! done_ pulled; then
   mark pulled
 fi
 
-# 3. window ladder, largest first; stop at the first rung that is 100% on the GPU
+# 3. window ladder, largest first, to the first rung that is 100% on the GPU at the full window;
+#    then bisect between that rung and the failing one above it, in 32768-token steps.
+#    The benchmark uses the largest fitting window (owner, 12-04 13:10: "more context is better").
 LAD="$RES/ladder.tsv"
+try_ctx () {  # <ctx>: bake, load, read /api/ps, log, unload. Returns 0 only for a full fit.
+  local ctx="$1" T r rc
+  assert_v; T="$(lib tag "$ctx")"
+  exists "$T" || api 600 /api/create "$(lib create-body "$ctx")" | grep -qE '"status": ?"success"' || stop "bake failed: $T"
+  idle --mine "$T"
+  api 1800 /api/generate "{\"model\":\"$T\",\"prompt\":\"hi\",\"stream\":false,\"options\":{\"num_predict\":1}}" >/dev/null
+  r="$(api 10 /api/ps | lib residency "$T" "$ctx")"; rc=$?
+  [ "$rc" = 3 ] && stop "empty read from /api/ps"
+  set -- $r; printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$V0" "$ctx" "$T" "$1" "${2:-}" "${3:-}" "${4:-}" >>"$LAD"
+  say "3. $T: $r"
+  [ "$1" = absent ] || unload "$T"
+  return "$rc"
+}
 if ! done_ ladder; then
   [ -s "$LAD" ] || printf 'ollama\tnum_ctx\ttag\tstate\tsize\tsize_vram\tcontext_length\n' >"$LAD"
-  MAX=""
+  MAX=""; HI=""
   for ctx in $(lib ladder); do
-    assert_v; T="$(lib tag "$ctx")"
-    exists "$T" || api 600 /api/create "$(lib create-body "$ctx")" | grep -qE '"status": ?"success"' || stop "bake failed: $T"
-    idle --mine "$T"
-    api 1800 /api/generate "{\"model\":\"$T\",\"prompt\":\"hi\",\"stream\":false,\"options\":{\"num_predict\":1}}" >/dev/null
-    r="$(api 10 /api/ps | lib residency "$T" "$ctx")"; rc=$?
-    [ "$rc" = 3 ] && stop "empty read from /api/ps"
-    set -- $r; printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$V0" "$ctx" "$T" "$1" "${2:-}" "${3:-}" "${4:-}" >>"$LAD"
-    say "3. $T: $r"
-    [ "$1" = absent ] || unload "$T"
-    [ "$rc" = 0 ] && { MAX="$ctx"; break; }
+    try_ctx "$ctx" && { MAX="$ctx"; break; }
+    HI="$ctx"
   done
   [ -n "$MAX" ] || stop "Q4_K_M does not fit at 131072: no quant below Q4_K_M (owner's floor)"
+  if [ -n "$HI" ]; then
+    while P="$(lib probe "$MAX" "$HI")"; do
+      if try_ctx "$P"; then MAX="$P"; else HI="$P"; fi
+    done
+  fi
   echo "$MAX" >"$RES/max_ctx"; mark ladder
 fi
-MAX="$(cat "$RES/max_ctx")"
-BCTX=$(( MAX < 200000 ? MAX : 200000 )); BT="$(lib tag "$BCTX")"; MT="$(lib tag "$MAX")"
-exists "$BT" || api 600 /api/create "$(lib create-body "$BCTX")" | grep -qE '"status": ?"success"' || stop "bake failed: $BT"
+MAX="$(cat "$RES/max_ctx")"; MT="$(lib tag "$MAX")"; BT="$MT"
+exists "$BT" || api 600 /api/create "$(lib create-body "$MAX")" | grep -qE '"status": ?"success"' || stop "bake failed: $BT"
 echo "$BT" >"$RES/bench_tag"
 say "3. largest window at 100% GPU: $MAX; benchmark tag $BT"
 [ "${V7_STOP_AFTER:-}" = ladder ] && { say "V7-TEST-STOP"; exit 0; }

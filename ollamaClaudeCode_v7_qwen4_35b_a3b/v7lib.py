@@ -8,6 +8,7 @@ Shell use (each prints one line, exit 0 = yes):
   v7lib.py residency TAG [CTX] < ps   resident | spilled | capped | absent, then SIZE VRAM CTX;
                                       exit 0 only for resident, 3 on a bad read
   v7lib.py ladder                     the window ladder, largest first
+  v7lib.py probe LO HI                the next window to try between a fit LO and a failure HI; exit 1 if done
 """
 import json
 import re
@@ -21,7 +22,16 @@ LADDER = (1048576, 786432, 524288, 393216, 262144, 200000, 160000, 131072)
 SAMPLER = {"temperature": 1.0, "top_p": 0.95, "top_k": 20, "min_p": 0, "presence_penalty": 0}
 TIE_POINTS = 3.0
 T5_MIN = 7
+STEP = 32768                            # bisection resolution of the window search
 FASTER = 0.75                           # "faster" = median session <= 75% of the other, no range overlap
+
+
+def probe(lo, hi, step=STEP):
+    """Next window between a fitting lo and a failing hi, on the step grid; None when hi - lo <= step."""
+    if hi - lo <= step:
+        return None
+    mid = (lo + hi) // 2 // step * step
+    return mid if lo < mid < hi else None
 
 
 def parse_version(v):
@@ -134,6 +144,12 @@ def main(argv, stdin=sys.stdin):
         return 0
     if cmd == "ladder":
         print(" ".join(str(c) for c in LADDER))
+        return 0
+    if cmd == "probe":
+        p = probe(int(args[0]), int(args[1]))
+        if p is None:
+            return 1
+        print(p)
         return 0
     if cmd == "residency":
         try:

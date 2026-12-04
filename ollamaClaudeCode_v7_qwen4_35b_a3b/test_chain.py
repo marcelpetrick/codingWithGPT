@@ -22,7 +22,7 @@ class Fake:
         self.polls = 0
         self.models = set()
         self.loaded = {}
-        self.fits = fits            # ctx -> (size, vram, context_length)
+        self.fits = fits if callable(fits) else fits.get   # ctx -> (size, vram, context_length) or None
         self.log = []
 
 
@@ -70,9 +70,9 @@ def handler(fake):
                 if b.get("keep_alive") == 0:
                     fake.loaded.pop(name, None)
                 else:
-                    ctx = fake.ctx[name]
-                    if ctx in fake.fits:
-                        fake.loaded[name] = fake.fits[ctx]
+                    got = fake.fits(fake.ctx[name])
+                    if got:
+                        fake.loaded[name] = got
                 return self.reply({"response": "", "done": True})
             self.send_error(404)
     return H
@@ -98,18 +98,27 @@ def run_chain(tmp_path, fits):
 GB = 10**9
 
 
+def box(ctx):
+    """A fake box: 1M spills, 786432 is silently capped, anything up to 600000 fits."""
+    if ctx == 786432:
+        return (34 * GB, 34 * GB, 262144)
+    if ctx <= 600000:
+        return (30 * GB, 30 * GB, ctx)
+    return (50 * GB, 35 * GB, ctx)
+
+
 def test_ladder_picks_largest_real_fit(tmp_path):
-    fits = {1048576: (50 * GB, 35 * GB, 1048576),     # spilled
-            786432: (34 * GB, 34 * GB, 262144),       # silently capped: must not count as a fit
-            524288: (33 * GB, 33 * GB, 524288)}       # the real fit
+    fits = box
     p, fake, res = run_chain(tmp_path, fits)
     log = (res / "v7.log").read_text()
     assert p.returncode == 0, log + p.stderr
     assert "V7-TEST-STOP" in log and "Ollama 0.40.21" in log
     rows = [r.split("\t") for r in (res / "ladder.tsv").read_text().splitlines()[1:]]
-    assert [(r[1], r[3]) for r in rows] == [("1048576", "spilled"), ("786432", "capped"), ("524288", "resident")]
-    assert (res / "max_ctx").read_text().strip() == "524288"
-    assert (res / "bench_tag").read_text().strip() == "qwen4:35b-a3b-q4km-ctx200k-agentic"
+    assert [(r[1], r[3]) for r in rows] == [
+        ("1048576", "spilled"), ("786432", "capped"), ("524288", "resident"),      # the ladder
+        ("655360", "spilled"), ("589824", "resident"), ("622592", "spilled")]      # the bisection
+    assert (res / "max_ctx").read_text().strip() == "589824"
+    assert (res / "bench_tag").read_text().strip() == "qwen4:35b-a3b-q4km-ctx589k-agentic"
     assert fake.loaded == {}                                        # everything unloaded again
     assert ("/api/pull", {"name": SRC, "stream": False}) in fake.log
     for m in ("upgraded", "pulled", "ladder"):
@@ -119,7 +128,7 @@ def test_ladder_picks_largest_real_fit(tmp_path):
     p2, fake2, _ = run_chain(tmp_path, fits)
     assert p2.returncode == 0
     assert not any(path in ("/api/pull", "/api/generate") for path, _ in fake2.log)
-    assert len((res / "ladder.tsv").read_text().splitlines()) == 4
+    assert len((res / "ladder.tsv").read_text().splitlines()) == 7
     assert n > 0
 
 
@@ -136,3 +145,10 @@ def test_load_failure_is_absent_not_fit(tmp_path, fits):
     p, _, res = run_chain(tmp_path, fits)
     assert p.returncode == 3
     assert set(r.split("\t")[3] for r in (res / "ladder.tsv").read_text().splitlines()[1:]) == {"absent"}
+
+
+def test_first_rung_fits_no_bisection(tmp_path):
+    p, _, res = run_chain(tmp_path, lambda c: (30 * GB, 30 * GB, c))
+    assert p.returncode == 0
+    assert (res / "max_ctx").read_text().strip() == "1048576"
+    assert len((res / "ladder.tsv").read_text().splitlines()) == 2

@@ -108,3 +108,19 @@ def test_cli(capsys):
     assert "READ-FAILED" in capsys.readouterr().out
     assert v7lib.main(["x"]) == 2
     assert v7lib.main(["x", "nope"]) == 2
+
+
+def test_probe():
+    assert v7lib.probe(524288, 786432) == 655360
+    assert v7lib.probe(524288, 557056) is None          # one step apart: done
+    assert v7lib.probe(131072, 160000) is None          # mid rounds down onto lo
+    lo, hi = 524288, 786432                             # converges on a box that fits up to 600000
+    while (p := v7lib.probe(lo, hi)) is not None:
+        lo, hi = (p, hi) if p <= 600000 else (lo, p)
+    assert lo == 589824 and hi - lo <= v7lib.STEP
+
+
+def test_cli_probe(capsys):
+    assert v7lib.main(["x", "probe", "524288", "786432"]) == 0
+    assert capsys.readouterr().out.strip() == "655360"
+    assert v7lib.main(["x", "probe", "524288", "557056"]) == 1
