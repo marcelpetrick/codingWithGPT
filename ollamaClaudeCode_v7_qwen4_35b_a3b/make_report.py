@@ -149,7 +149,26 @@ def profile_data(res=HERE / "results", v4res=V4 / "results"):
     tok = [r for r in read_tsv(v4res / "tokrate.tsv")
            if ollama and r["ollama"] == ollama and (r["model"].startswith("qwen4:") or r["model"] == Q36)]
     over = [r for r in read_tsv(v4res / "overflow.tsv") if r["model"].startswith("qwen4:")]
-    return {"ollama": ollama, "ladder": ladder, "smoke": smoke, "tokrate": tok, "overflow": over}
+    ours = {Q4, Q36, KAT}
+    t5 = {}   # gate-rerun.tsv has no header: model, gate, score, label. The last row per model wins
+    if (v4res / "gate-rerun.tsv").exists():
+        for line in (v4res / "gate-rerun.tsv").read_text().splitlines():
+            f = line.split("\t")
+            if len(f) >= 4 and f[0] in ours and f[1] == "T5":
+                t5[f[0]] = {"model": f[0], "T5": f[2], "label": f[3]}
+    probe = [r for r in read_tsv(v4res / ("summary-%s.tsv" % ARM)) if r["model"] in ours]
+    needle = []
+    if (v4res / "needle-v2.raw.jsonl").exists():
+        for line in (v4res / "needle-v2.raw.jsonl").read_text().splitlines():
+            try:
+                d = json.loads(line)
+            except ValueError:
+                continue
+            if d.get("model", "").startswith("qwen4:") and "prompt_eval_count" in d:
+                needle.append({"model": d["model"], "prompt_tok": d["prompt_eval_count"],
+                               "answer": d.get("message", {}).get("content", "")[:60], "done": d.get("done_reason")})
+    return {"ollama": ollama, "ladder": ladder, "smoke": smoke, "tokrate": tok, "overflow": over,
+            "t5": [t5[m] for m in (Q4, Q36, KAT) if m in t5], "probe": probe, "needle": needle}
 
 
 def gpu_shared(tok, model=None, limit=0.10):
@@ -197,7 +216,13 @@ def profile_html(p):
         "<h3>Throughput (tokrate.sh, Ollama's own counters)</h3>" +
         table_html(p["tokrate"], ["model", "prompt_tok", "prefill_tps", "gen_tps", "load_s"]) +
         "<h3>Prompt past num_ctx (overflow-probe.py)</h3>" +
-        table_html(p["overflow"], ["model", "num_ctx", "sent_tok_est", "regime", "prompt_eval"]))
+        table_html(p["overflow"], ["model", "num_ctx", "sent_tok_est", "regime", "prompt_eval"]) +
+        "<h3>Needle in the window (needle-v2.sh; the expected answer is CRIMSON-PANGOLIN-4471)</h3>" +
+        table_html(p.get("needle", []), ["model", "prompt_tok", "answer", "done"]) +
+        "<h3>T5 tool-call test, 8 tries (ranked only at 7/8 or better)</h3>" +
+        table_html(p.get("t5", []), ["model", "T5", "label"]) +
+        "<h3>Summary probe (one ~150k-token summary: cold, repeat, extend)</h3>" +
+        table_html(p.get("probe", []), ["model", "phase", "score", "prompt_tok", "prefill_s", "gen_tps", "wall_s", "void"]))
 
 
 def published_html(path=HERE / "published.json"):

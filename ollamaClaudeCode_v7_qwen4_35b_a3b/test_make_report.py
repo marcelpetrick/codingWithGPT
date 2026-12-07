@@ -70,10 +70,18 @@ def test_tsv_and_profile(tmp_path):
                                     "0.40.21\tother\t0\t20\t100\t80\t130\t9\t10\n" % mr.Q36)
     (v4 / "overflow.tsv").write_text("model\tnum_ctx\tsent_tok_est\tregime\tprompt_eval\tdetail\n"
                                      "qwen4:x\t786432\t825000\tERROR_400\t\tx\nother\t1\t1\tOTHER\t1\tx\n")
+    (v4 / "gate-rerun.tsv").write_text("other\tT5\t6/8\tflaky\n%s\tT5\t6/8\tflaky\nbad line\n%s\tT5\t7/8\tflaky\n" % (mr.Q4, mr.Q4))
+    (v4 / ("summary-%s.tsv" % mr.ARM)).write_text("model\trun\tphase\tscore\tprompt_tok\tprefill_s\tgen_tps\twall_s\tvoid\n"
+                                                  "%s\t1\tcold\t14/16\t151432\t82.5\t67.6\t126.5\t\nother\t1\tcold\t1/16\t1\t1\t1\t1\t\n" % mr.Q4)
+    (v4 / "needle-v2.raw.jsonl").write_text(json.dumps({"model": "qwen4:x", "prompt_eval_count": 146968, "done_reason": "stop",
+                                                        "message": {"content": "CRIMSON-PANGOLIN-4471"}}) +
+                                            "\nnot json\n" + json.dumps({"error": "too long"}) + "\n")
     p = mr.profile_data(res, v4)
     assert p["ollama"] == "0.40.21" and len(p["tokrate"]) == 2 and len(p["overflow"]) == 1
+    assert p["t5"] == [{"model": mr.Q4, "T5": "7/8", "label": "flaky"}] and len(p["probe"]) == 1 and len(p["needle"]) == 1
     h = mr.profile_html(p)
     assert "35.0 GB" in h and "write_file" in h and "ERROR_400" in h and "90.5" in h
+    assert "7/8" in h and "14/16" in h and "146968" in h
     empty = mr.profile_data(tmp_path / "x", tmp_path / "y")
     assert empty["ollama"] is None and "No data yet" in mr.profile_html(empty)
 
