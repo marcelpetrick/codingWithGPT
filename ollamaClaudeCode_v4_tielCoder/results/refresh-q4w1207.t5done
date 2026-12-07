@@ -1,0 +1,3 @@
+qwen4:35b-a3b-q4km-ctx327k-agentic
+qwen3.6:35b-a3b-q4_K_M-agentic
+kat-coder-v2.5:q5km-ctx256k-agentic

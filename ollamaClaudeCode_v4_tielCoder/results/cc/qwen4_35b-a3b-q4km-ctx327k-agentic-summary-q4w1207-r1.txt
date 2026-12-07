@@ -1,0 +1,32 @@
+## Summary for the Project Lead
+
+**Overall state:** All routine work logged (merges, refactors, tests, profiling, documentation across the driver, parser, scheduler, cache, queue, widget, dialog, module, exporter, adapter, logger and report areas) reports the affected component "on schedule with no change for the lead." No schedule impact arises from the routine tickets. Only the items below need the lead's attention.
+
+### Decisions still valid
+- Release freeze for version 7.4 starts **14 March**.
+- Windows installer moves to **WiX 5** — owner **Nadia**.
+- Telemetry retention drops to **45 days**, because of the audit.
+- Customer pilot moves from **Graz to Linz**.
+- Support hotline for the pilot opens at **7 a.m.**
+
+### Corrected items (superseded figures — use only the current state)
+- **Hamburg trade fair budget: 65,000 euro.** The earlier figure of 90,000 euro is void.
+- **Android port lead: Lena.** The earlier assignment to Oskar no longer applies, since Oskar left the project.
+- **API gateway port: 9443.** The earlier setting of 8443 is superseded because 8443 collides with the proxy.
+- **Beta start: 17 May.** The earlier date of 3 May does not apply.
+
+### Open risks
+- **Halberg (sensor vendor) stops delivery of the K9 board in June** — supply risk.
+- **Qt licence renewal costs 38,000 euro against a 30,000 euro budget** — 8,000 euro shortfall.
+- **Database migration requires a two-hour downtime window** — needs scheduling/approval.
+
+### Actions with owners
+- **Tomasz:** write the serial port recovery test before the demo.
+- **Priya:** review the installer signing key before Friday.
+- **Rafael:** send the final price list to the Linz customer.
+
+### Other recorded fact
+- **Root cause of Tuesday's outage:** a full disk on build agent nine.
+
+### Notes for the lead
+Two items connect and may need a single decision path: the pilot moving to Linz (Rafael's price list) and the pilot support hotline opening at 7 a.m. The WiX 5 installer change (Nadia) and Priya's signing-key review are both on the Windows installer path and should be sequenced together. The budget shortfall on the Qt renewal and the K9 board supply stoppage are the only two items with financial or delivery exposure; no owner is recorded for either, so ownership needs to be assigned. No changes are requested on any component's schedule.

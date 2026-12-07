@@ -1,0 +1,33 @@
+**Project lead summary**
+
+**Overall status:** All ~270 logged work items (merges, rebuilds, refactors, tests, profiling, documentation and clean‑ups across logger, parser, scheduler, queue, driver, exporter, widget, dialog, module, cache, report and adapter components) report the same outcome: the relevant component stays on schedule with no change for the lead. No schedule impact to flag.
+
+**Decisions still valid**
+- Release freeze for version 7.4 starts 14 March.
+- Beta starts 17 May (the earlier 3 May date is superseded).
+- Windows installer moves to WiX 5; owner Nadia.
+- Android port lead is Lena (Oskar was assigned earlier, but he left the project).
+- API gateway uses port 9443 (the earlier 8443 choice is void — it collides with the proxy).
+- Hamburg trade fair budget is 65,000 euro (the earlier 90,000 euro figure is void).
+- Telemetry retention drops to 45 days, following the audit.
+- Customer pilot moves from Graz to Linz.
+- Pilot support hotline opens at 07:00.
+
+**Open risks**
+- Halberg, the sensor vendor, stops delivery of the K9 board in June — supply continuity exposure.
+- Qt licence renewal costs 38,000 euro against a 30,000 euro budget — an unfunded shortfall.
+- The database migration requires a two‑hour downtime window — must be scheduled and communicated.
+- The Tuesday outage's root cause is a full disk on build agent nine — build infrastructure capacity is not managed.
+
+**Actions and owners**
+- Tomasz: write the serial port recovery test before the demo.
+- Priya: review the installer signing key before Friday.
+- Rafael: send the final price list to the Linz customer.
+- Nadia (owner of the WiX 5 decision): Windows installer migration.
+- Lena (Android port lead): Android port ownership.
+
+**Corrections applied to the record**
+Three figures were superseded and only the latest is valid: beta date (17 May), Hamburg budget (65,000 euro), API gateway port (9443). One ownership change: the Android port lead is Lena, not Oskar, who left the project.
+
+**Notes for the lead**
+Nothing in the log changes the schedule or assigns work to you directly. Your open exposure is budgetary and supply‑related: the Qt licence gap, the Halberg K9 board stoppage in June, the two‑hour migration downtime window, and build agent nine's disk capacity. The three named actions above are the only items with owners and deadlines recorded.

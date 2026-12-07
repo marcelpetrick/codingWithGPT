@@ -180,7 +180,7 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-07 11:50 | P3 | arm q4w1207 profile: tokrate Qwen4 77.1 / 74.5 / 63.2 tok/s, control 127.5 / 126.9 / 111.8 (same as 10:06 within 2%); needle PASS at 146968, 147480 and **306258 tokens (93%)** |
 | 12-07 11:52 | P4 | T5 x8: **Qwen4 6/8 (below 7/8: not ranked, rule)**, control 8/8, KAT 8/8. Both misses read: Qwen4 asks for the file content in text and makes no tool call (`end_turn`), the same as the 10:12 miss. Real, not the harness. Both arms: Qwen4 13/16 |
 | 12-07 12:00 | P4 | summary probe cold / repeat / extend: Qwen4 14 / 15 / 16 of 16 (cold wall 120 s), control 15 / 15 / 15 (108 s), KAT 16 / 15 / 16 (71 s) |
-| 12-07 12:04 | P4 | round 1, Qwen4 Python 18/18 in 248 s |
+| 12-07 12:20 | P4 | **round 1 done (q4w1207).** Python / Qt/C++ / GitLab: Qwen4 18/18 248 s, 14/14 459 s, 15/15 61 s; control 17/18 43 s, 7/14 95 s, 11/15 20 s; KAT 16/18 42 s, 10/14 74 s, 15/15 35 s |
 
 ## Open findings (12-04, checked 12-07)
 
