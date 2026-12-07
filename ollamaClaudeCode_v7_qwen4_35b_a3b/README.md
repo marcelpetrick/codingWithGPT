@@ -163,6 +163,7 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-07 10:12–10:20 | P4 | stage C summary probe, KAT at 151419 tokens: cold 14/16 (prefill 45.9 s, wall 74 s), repeat 16/16 (wall 19 s), extend 15/16 (wall 19 s). Stage D (sessions, 3 rounds, round-robin) started 10:20 |
 | 12-07 10:29 | P4 | round 1, Qwen4 Python (`hard`): **18/18 PASS**, 521 s wall (limit 600 s), 15 tool calls, 110381 thinking chars, longest gap 218 s. Thinking works in Claude Code sessions |
 | 12-07 10:35 | docs | web check of the published values (34 rows, sources); report: SI number prefixes, "no data yet" in empty chart groups, wrapped tables |
+| 12-07 10:40 | fix | needle sizing fixed (finding 6) and step 6b added; the chain file was replaced by rename, the running chain keeps its copy. Follow-up restart armed |
 
 ## Open findings (12-04, checked 12-07)
 
@@ -171,7 +172,7 @@ a session stops at 600 s and keeps the score of its final state.
 3. **VRAM is not short (closed 12-07).** The control (32.74 GB) and KAT (32.51 GB) load 100% GPU at 262144 today. So Ollama has at least 32.7 GB free, and the webcam job takes only 1.2 GB (owner). The spill at 360448 is Ollama's own estimate for `qwen4exp`: its total jumps from 25.2 GB to 38.9 GB. The cause is open; it does not change MAX.
 4. **Speed (partly closed).** The control runs at 128–134 tok/s today, so the box and the GPU share are not slow. Short replies give low tok/s (47 tok/s for the control on 64 tokens). The 12-04 Qwen4 smoke numbers (28 and 71 tok/s) are likely short-reply numbers too. Step 4 measures Qwen4 with `tokrate.sh`.
 5. **Thinking text short in the smoke (closed 12-07 10:29).** The smoke gave 0–28 chars. The first Claude Code session gave 110381 thinking chars. Thinking works; the smoke task is too simple to cause it.
-6. **The 90% needle was sized wrong (harness defect, 12-07).** The chain assumes 1.5 tokens per word (`W = MAX * 9 / 15`). Qwen4 uses ~1.84 tokens per word here, so 196614 words became ~361k tokens and got HTTP 400. `needle-v2.sh` exits 0 on that error, so the chain did not stop. Not a model result. The largest passing needle is 181080 tokens (55% of the window); the summary task needs ~150k. Next: after the benchmark, run one needle at ~160000 words (~295k tokens), and size the needle from a measured tokens-per-word value.
+6. **The 90% needle was sized wrong (harness defect, 12-07).** The chain assumes 1.5 tokens per word (`W = MAX * 9 / 15`). Qwen4 uses ~1.84 tokens per word here, so 196614 words became ~361k tokens and got HTTP 400. `needle-v2.sh` exits 0 on that error, so the chain did not stop. Not a model result. The largest passing needle is 181080 tokens (55% of the window); the summary task needs ~150k. **Fixed 12-07 10:40** (commit 337e12e): `v7lib.needle_words` sizes the needle at 1.84 tokens per word (160537 words for 327680). New chain step 6b runs it after the benchmark and stops without a PASS.
 
 ## Files
 
@@ -186,7 +187,8 @@ a session stops at 600 s and keeps the score of its final state.
 
 ## Resume here
 
-State (12-07 10:35): **the chain runs step 5** (s15 stage D, round 1 of 3: 3 models × 3 session tasks per round, ~10 min each). Step 4 (profile) is done. Then step 6 (control speed again) and the report. Steps 1–3 are done (markers `results/done-upgraded`, `done-pulled`, `done-ladder`; `max_ctx` = 327680). The benchmark tag is `qwen4:35b-a3b-q4km-ctx327k-agentic`.
+State (12-07 10:40): **the chain runs step 5** (s15 stage D, round 1 of 3: 3 models × 3 session tasks per round, ~10 min each).
+A detached follow-up (`results/followup-needle90.sh`, waits on the chain PID) restarts the chain once it ends with `V7-CHAIN-DONE`. The restart skips every finished step and runs only step 6b (needle at 90%) and the report. If the chain stops for another reason, the follow-up does nothing. Step 4 (profile) is done. Then step 6 (control speed again) and the report. Steps 1–3 are done (markers `results/done-upgraded`, `done-pulled`, `done-ladder`; `max_ctx` = 327680). The benchmark tag is `qwen4:35b-a3b-q4km-ctx327k-agentic`.
 
 If the chain stopped:
 1. Read the last lines of `results/v7.log`. Suspect the harness first.
