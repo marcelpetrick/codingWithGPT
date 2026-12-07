@@ -42,7 +42,12 @@ Use Python 3.14 for the verification and release pipeline.
 
 ## Resume here
 
-All requirements pass. Release `usb-traffic-light-v0.4.0` is on GitHub. Open item:
+All requirements pass. Release `usb-traffic-light-v0.4.0` is on GitHub.
+Monitor 0.3.1 runs locally since 2026-12-07. It fixes a false red from failed Codex sub-agents.
+The fix and the updated development tools are committed but not pushed or released.
+For the next release, use tag `usb-traffic-light-v0.4.1`.
+
+Open item:
 
 - The project workflow runs only in a standalone checkout. The monorepo has no root workflow for it.
 
