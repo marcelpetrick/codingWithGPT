@@ -53,3 +53,9 @@ ollama	model	prompt_words	prompt_tok	gen_tok	prefill_tps	gen_tps	load_s	total_s
 0.35.1	laguna-xs-2.1:q4km-ctx256k-agentic	0	55	123	706.9	147.96	0.0	0.9
 0.35.1	laguna-xs-2.1:q4km-ctx256k-agentic	2000	3120	114	3289.8	146.27	0.0	1.8
 0.35.1	laguna-xs-2.1:q4km-ctx256k-agentic	20000	34224	125	2974.8	109.28	0.0	13.0
+0.40.21	qwen4:35b-a3b-q4km-ctx327k-agentic	0	36	256	43.0	77.12	19.4	23.5
+0.40.21	qwen4:35b-a3b-q4km-ctx327k-agentic	2000	3191	161	2083.4	74.47	0.0	3.8
+0.40.21	qwen4:35b-a3b-q4km-ctx327k-agentic	20000	35113	167	2268.3	63.16	0.0	18.3
+0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	0	25	132	54.4	127.47	17.1	18.5
+0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	2000	3180	110	3686.7	126.88	0.0	1.8
+0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	20000	35102	91	5895.5	111.76	0.0	7.0

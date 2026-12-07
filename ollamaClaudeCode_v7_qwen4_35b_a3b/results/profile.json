@@ -17,12 +17,12 @@
   "args_ok": true,
   "content_chars": 0,
   "context_length": 327680,
-  "gen_tps": 77.54235751279136,
+  "gen_tps": 80.08121467186415,
   "ollama": "0.40.21",
   "residency": "resident",
   "size": 25199934174,
   "size_vram": 25199934174,
-  "thinking_chars": 0,
+  "thinking_chars": 12,
   "tools": [
    "write_file"
   ]
