@@ -1,0 +1,28 @@
+# RECONSTRUCTED 2026-12-07 from the live monitor events of arm q4w1204 (the original file and transcripts were deleted at 11:27:43). Not booked; a cross-check for arm q4w1207 only.
+date	ollama	model	fixture	thinking	run	verdict	hidden	wall_s	warm_s	calls	turns	in_tok	out_tok	think_chars	api_s	ttft_s	max_gap_s	tools	reloads	foreign	note
+2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-agentic	hard	on	1	PASS	18/18	521	21.1	15	19	15234	36206	110381	518.5	8.7	217.9	Bashx9,Readx5,Writex3	0	-	
+2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-agentic	qtcpp	on	1	PASS	14/14	477	1.5	18	27	19806	32270	91819	457.8	7.4	160.7	Bashx11,Readx8,Writex4,Editx3	0	-	
+2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-agentic	gitlab	on	1	PASS	15/15	80	2.2	6	13	18406	5124	13181	79.2	7.8	43.8	Bashx11,Readx1	0	-	
+2026-12-07	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	hard	on	1	PASS	18/18	49	17.7	14	19	21810	4546	2493	47.0	4.2	4.6	Editx7,Readx6,Bashx5	0	-	
+2026-12-07	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	qtcpp	on	1	PASS	9/14	77	2.0	16	25	25312	6385	6958	63.7	4.1	7.4	Readx9,Bashx8,Editx7	0	-	
+2026-12-07	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	gitlab	on	1	PASS	14/15	21	2.1	6	13	15010	1793	2448	19.6	3.8	3.7	Bashx11,Readx1	0	-	
+2026-12-07	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	hard	on	1	PASS	18/18	45	12.5	8	19	21128	3583	1426	40.2	4.4	8.0	Bashx9,Readx5,Editx4	0	-	
+2026-12-07	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	qtcpp	on	1	PASS	11/14	91	0.8	11	28	21169	6791	4647	73.8	4.6	8.0	Bashx12,Readx9,Editx6	0	-	
+2026-12-07	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	gitlab	on	1	PASS	13/15	31	1.4	7	15	15612	2663	4897	29.9	4.2	8.5	Bashx13,Readx1	0	-	
+2026-12-07	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	hard	on	2	PASS	17/18	46	18.9	14	19	21904	4046	2231	43.0	3.7	3.9	Readx7,Editx6,Bashx5	0	-	
+2026-12-07	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	qtcpp	on	2	PASS	11/14	93	2.3	20	29	20715	6259	6752	62.9	4.5	5.5	Bashx11,Readx9,Editx8	0	-	
+2026-12-07	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	gitlab	on	2	PASS	15/15	26	2.1	6	13	15021	2040	2750	23.9	3.7	3.6	Bashx11,Readx1	0	-	
+2026-12-07	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	hard	on	2	PASS	17/18	40	15.0	6	14	18500	3060	1800	34.4	4.5	7.0	Bashx5,Readx5,Editx3	0	-	
+2026-12-07	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	qtcpp	on	2	PASS	12/14	76	0.9	8	26	23013	5517	5085	59.6	4.1	6.1	Bashx9,Readx9,Editx7	0	-	
+2026-12-07	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	gitlab	on	2	PASS	14/15	25	1.8	5	21	14776	2147	2222	24.1	3.7	4.2	Bashx19,Readx1	0	-	
+2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-agentic	hard	on	2	PASS	18/18	141	21.2	10	15	15286	9655	20162	139.8	7.9	56.9	Readx6,Bashx5,Writex2,Editx1	0	-	
+2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-agentic	qtcpp	on	2	FAIL	2/14	500	1.4	4	13	15164	33468	129101	499.1	7.2	307.8	Readx9,Bashx2	0	-	tests still red (rc=0); finding 7
+2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-agentic	gitlab	on	2	PASS	15/15	98	1.2	11	12	17765	6383	18114	96.6	7.1	23.1	Bashx10,Readx1	0	-	
+2026-12-07	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	hard	on	3	PASS	17/18	39	13.9	6	19	19196	3434	1198	37.6	3.6	3.6	Bashx7,Readx7,Editx4	0	-	
+2026-12-07	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	qtcpp	on	3	PASS	6/14	145	1.8	18	50	32470	11876	14292	128.1	4.5	15.6	Bashx28,Readx12,Editx8,Writex1	0	-	
+2026-12-07	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	gitlab	on	3	PASS	13/15	28	1.2	6	14	15083	2386	3805	26.5	4.4	8.0	Bashx12,Readx1	0	-	
+2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-agentic	hard	on	3	PASS	18/18	164	21.9	16	21	15372	11190	24917	161.1	7.4	59.9	Bashx9,Readx6,Editx3,Writex2	0	-	
+2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-agentic	qtcpp	on	3	FAIL	14/14	602	1.2	24	-	-	-	116898	-	-	166.0	Bashx13,Readx9,Writex5,Editx2	0	-	timeout after 600s
+2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-agentic	gitlab	on	3	PASS	15/15	46	2.1	8	13	14392	2699	5378	44.0	7.2	12.3	Bashx11,Readx1	0	-	
+2026-12-07	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	hard	on	3	PASS	16/18	52	19.2	7	-	-	-	1459	-	-	4.4	Readx6,Bashx3,Editx2	0	-	VOID: no result event (disk full)
+2026-12-07	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	hard	on	3	PASS	16/18	49	2.3	0	-	-	-	0	-	-	-	-	0	-	VOID: retry, empty transcript (disk full)
