@@ -74,6 +74,8 @@ assert_state () {
   [ -n "$v" ] || stop "server unreachable" 3
   [ "$v" = "$V0" ] || stop "server moved $V0 -> $v" 4
   [ "$(client_version)" = "$C0" ] || stop "client version changed" 4
+  # 12-07: a full /home made Claude Code write empty transcripts. Stop before that, never book it.
+  [ "$(df --output=avail -B1G "$HERE/results" | tail -1)" -ge "${S15_MIN_FREE_GB:-5}" ] || stop "less than ${S15_MIN_FREE_GB:-5} GB free for results" 3
 }
 exists () { api 10 /api/show "{\"name\":\"$1\"}" | grep -q '"modelfile"'; }
 
