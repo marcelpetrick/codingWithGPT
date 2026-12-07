@@ -1,0 +1,102 @@
+diff --git a/bin/rotate.sh b/bin/rotate.sh
+index 287b446..394570e 100755
+--- a/bin/rotate.sh
++++ b/bin/rotate.sh
+@@ -23,28 +23,89 @@
+ # MAXGZ not an integer >= 0, no DIR or more than one DIR); 3 DIR is not a directory.
+ # Error messages go to stderr and start with "rotate.sh: ".
+ KEEP=5
++MAXGZ=""
+ DRY=0
+-while getopts "n:dh" opt; do
++while getopts "n:m:dh" opt; do
+   case $opt in
+     n) KEEP=$OPTARG ;;
++    m) MAXGZ=$OPTARG ;;
+     d) DRY=1 ;;
+     h) echo "Usage: rotate.sh [-n KEEP] [-m MAXGZ] [-d] [-h] DIR"; exit 0 ;;
+-    *) echo "rotate.sh: bad option"; exit 1 ;;
++    *) echo "rotate.sh: bad option" >&2; exit 2 ;;
+   esac
+ done
+ shift $((OPTIND - 1))
++
++# Validate KEEP is an integer >= 0
++if ! [[ "$KEEP" =~ ^[0-9]+$ ]]; then
++  echo "rotate.sh: KEEP must be an integer >= 0" >&2
++  exit 2
++fi
++
++# If -m was given, validate MAXGZ
++if [ -n "$MAXGZ" ]; then
++  if ! [[ "$MAXGZ" =~ ^[0-9]+$ ]]; then
++    echo "rotate.sh: MAXGZ must be an integer >= 0" >&2
++    exit 2
++  fi
++fi
++
++# Check exactly one DIR argument
++if [ $# -eq 0 ]; then
++  echo "rotate.sh: missing DIR argument" >&2
++  exit 2
++fi
++if [ $# -gt 1 ]; then
++  echo "rotate.sh: too many arguments" >&2
++  exit 2
++fi
+ DIR=$1
+ 
+-if [ ! -d $DIR ]; then
+-  echo "rotate.sh: not a directory: $DIR"
+-  exit 1
++if [ ! -d "$DIR" ]; then
++  echo "rotate.sh: not a directory: $DIR" >&2
++  exit 3
+ fi
+ 
++# Collect all *.log files sorted oldest first (for printing), newest first (for selection)
++# Use find to handle spaces in filenames; -maxdepth 1 for direct children only
++mapfile -d '' log_files_newest < <(find "$DIR" -maxdepth 1 -type f -name '*.log' -printf '%T@ %p\0' | sort -z -t ' ' -k1,1 -rn)
++mapfile -d '' log_files_oldest < <(find "$DIR" -maxdepth 1 -type f -name '*.log' -printf '%T@ %p\0' | sort -z -t ' ' -k1,1 -n)
++
++# Determine which files to gzip (skip the KEEP newest)
++declare -a gz_entries=()
+ i=0
+-for f in $(ls -t $DIR/*.log); do
++for entry in "${log_files_newest[@]}"; do
++  [ -z "$entry" ] && continue
+   i=$((i + 1))
+-  if [ $i -gt $KEEP ]; then
+-    echo "gzip $f"
++  if [ "$i" -gt "$KEEP" ]; then
++    gz_entries+=("$entry")
++  fi
++done
++
++# Sort gzipped files oldest first and process
++mapfile -d '' gz_sorted < <(printf '%s\0' "${gz_entries[@]}" | sort -z -t ' ' -k1,1 -n)
++for entry in "${gz_sorted[@]}"; do
++  [ -z "$entry" ] && continue
++  f="${entry#* }"
++  echo "gzip $f"
++  if [ "$DRY" -eq 0 ]; then
+     gzip "$f"
+   fi
+ done
++
++# If MAXGZ is set, determine which .log.gz files to delete
++if [ -n "$MAXGZ" ]; then
++  mapfile -d '' gz_files_all < <(find "$DIR" -maxdepth 1 -type f -name '*.log.gz' -printf '%T@ %p\0' | sort -z -t ' ' -k1,1 -n)
++  num_gz=${#gz_files_all[@]}
++  if [ "$num_gz" -gt "$MAXGZ" ]; then
++    # Delete the oldest ones beyond MAXGZ
++    for entry in "${gz_files_all[@]:$MAXGZ}"; do
++      [ -z "$entry" ] && continue
++      f="${entry#* }"
++      echo "delete $f"
++      if [ "$DRY" -eq 0 ]; then
++        rm -f "$f"
++      fi
++    done
++  fi
++fi

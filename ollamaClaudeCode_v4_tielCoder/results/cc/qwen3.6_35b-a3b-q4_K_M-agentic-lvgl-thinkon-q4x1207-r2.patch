@@ -1,0 +1,65 @@
+diff --git a/src/temp_format.c b/src/temp_format.c
+index 8cf25ba..79f1856 100644
+--- a/src/temp_format.c
++++ b/src/temp_format.c
+@@ -5,5 +5,7 @@
+ int temp_format(int c10, char *buf, size_t len)
+ {
+     if (buf == NULL) return -1;
++    if (c10 < 0)
++        return snprintf(buf, len, "-%d.%d \xC2\xB0" "C", -(c10 / 10), abs(c10 % 10));
+     return snprintf(buf, len, "%d.%d \xC2\xB0" "C", c10 / 10, abs(c10 % 10));
+ }
+diff --git a/src/thermostat.c b/src/thermostat.c
+index 0d4deb4..efafa06 100644
+--- a/src/thermostat.c
++++ b/src/thermostat.c
+@@ -11,6 +11,11 @@ struct thermostat {
+ static void refresh(thermostat_t *t)
+ {
+     char buf[32];
++    if (!t->on) {
++        lv_label_set_text(t->setpoint_label, "OFF");
++        lv_label_set_text(t->mode, "OFF");
++        return;
++    }
+     if (t->has_current) { temp_format(t->current, buf, sizeof buf); lv_label_set_text(t->current_label, buf); }
+     else lv_label_set_text(t->current_label, "--");
+     temp_format(t->setpoint, buf, sizeof buf);
+@@ -27,10 +32,20 @@ static void on_slider(lv_event_t *e)
+     refresh(t);
+ }
+ 
++static void on_power(lv_event_t *e)
++{
++    thermostat_t *t = lv_event_get_user_data(e);
++    t->on = lv_obj_has_state(t->power, LV_STATE_CHECKED);
++    if (t->on) lv_obj_remove_state(t->slider, LV_STATE_DISABLED);
++    else lv_obj_add_state(t->slider, LV_STATE_DISABLED);
++    refresh(t);
++}
++
+ static lv_obj_t *named(lv_obj_t *o, const char *name) { lv_obj_set_name(o, name); return o; }
+ 
+ thermostat_t *thermostat_create(lv_obj_t *parent, int min_c10, int max_c10)
+ {
++    if (min_c10 >= max_c10) return NULL;
+     thermostat_t *t = calloc(1, sizeof *t);
+     if (!t) return NULL;
+     t->min = min_c10; t->max = max_c10; t->on = true;
+@@ -44,12 +59,15 @@ thermostat_t *thermostat_create(lv_obj_t *parent, int min_c10, int max_c10)
+     lv_obj_add_state(t->power, LV_STATE_CHECKED);
+     t->mode = named(lv_label_create(parent), "mode");
+     lv_obj_add_event_cb(t->slider, on_slider, LV_EVENT_VALUE_CHANGED, t);
++    lv_obj_add_event_cb(t->power, on_power, LV_EVENT_VALUE_CHANGED, t);
+     refresh(t);
+     return t;
+ }
+ 
+ int thermostat_set_setpoint(thermostat_t *t, int v)
+ {
++    if (v < t->min) v = t->min;
++    if (v > t->max) v = t->max;
+     t->setpoint = v;
+     lv_slider_set_value(t->slider, t->setpoint, LV_ANIM_OFF);
+     refresh(t);

@@ -1,0 +1,104 @@
+diff --git a/qml/Cart/CartModel.qml b/qml/Cart/CartModel.qml
+index 287b4c8..6fd6fe6 100644
+--- a/qml/Cart/CartModel.qml
++++ b/qml/Cart/CartModel.qml
+@@ -35,15 +35,35 @@ QtObject {
+ 
+     function addItem(sku, name, priceCents, qty) {
+         if (qty === undefined) qty = 1
+-        items.append({ sku: sku, name: name, priceCents: priceCents, qty: qty })
+-        count += qty
+-        subtotalCents += priceCents * qty
++        if (qty !== Math.floor(qty) || qty < 1 || priceCents !== Math.floor(priceCents) || priceCents < 0)
++            return false
++        var i = _find(sku)
++        if (i >= 0) {
++            var old = items.get(i)
++            items.setProperty(i, "qty", old.qty + qty)
++            count += qty
++            subtotalCents += priceCents * qty
++        } else {
++            items.append({ sku: sku, name: name, priceCents: priceCents, qty: qty })
++            count += qty
++            subtotalCents += priceCents * qty
++        }
+         return true
+     }
+     function setQuantity(sku, qty) {
++        if (qty !== Math.floor(qty) || qty < 0) return false
+         var i = _find(sku)
+         if (i < 0) return false
+-        items.setProperty(i, "qty", qty)
++        var old = items.get(i)
++        count -= old.qty
++        subtotalCents -= old.priceCents * old.qty
++        if (qty === 0) {
++            items.remove(i)
++        } else {
++            items.setProperty(i, "qty", qty)
++            count += qty
++            subtotalCents += old.priceCents * qty
++        }
+         return true
+     }
+     function removeItem(sku) {
+@@ -56,13 +76,17 @@ QtObject {
+         return true
+     }
+     function applyCoupon(code) {
+-        if (code === "SAVE10") {
+-            coupon = code
++        var upper = code.toUpperCase()
++        if (upper === "SAVE10") {
++            coupon = upper
+             discountCents = Math.floor(subtotalCents / 10)
+             return true
+         }
+-        coupon = ""
+-        discountCents = 0
++        if (upper === "FLAT5") {
++            coupon = upper
++            discountCents = Math.min(500, subtotalCents)
++            return true
++        }
+         return false
+     }
+ }
+diff --git a/qml/Cart/CartView.qml b/qml/Cart/CartView.qml
+index 62ce810..81f9a4c 100644
+--- a/qml/Cart/CartView.qml
++++ b/qml/Cart/CartView.qml
+@@ -21,7 +21,7 @@ Column {
+     }
+     Text {
+         objectName: "countLabel"
+-        text: view.cart ? view.cart.count + " items" : ""
++        text: view.cart ? (view.cart.count === 1 ? "1 item" : view.cart.count + " items") : ""
+     }
+     Text {
+         objectName: "totalLabel"
+@@ -30,5 +30,6 @@ Column {
+     Button {
+         objectName: "checkout"
+         text: "Checkout"
++        enabled: view.cart ? view.cart.count > 0 : false
+     }
+ }
+diff --git a/qml/Cart/Money.js b/qml/Cart/Money.js
+index f51ac56..b1c4d73 100644
+--- a/qml/Cart/Money.js
++++ b/qml/Cart/Money.js
+@@ -4,7 +4,12 @@
+ //   123456 -> "1,234.56", 1234 -> "12.34", 5 -> "0.05", 0 -> "0.00", -5 -> "-0.05".
+ // Input that is not an integer is first rounded to the nearest cent (Math.round).
+ function formatCents(cents) {
++    cents = Math.round(cents);
++    var negative = cents < 0;
++    cents = Math.abs(cents);
+     var whole = Math.floor(cents / 100);
+     var frac = cents % 100;
+-    return whole + "." + frac;
++    var wholeStr = whole.toLocaleString("de-DE");
++    var fracStr = (frac < 10 ? "0" : "") + frac;
++    return (negative ? "-" : "") + wholeStr + "." + fracStr;
+ }
