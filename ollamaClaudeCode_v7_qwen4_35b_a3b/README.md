@@ -149,6 +149,7 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-07 10:12 | P4 | T5 x8: Qwen4 **7/8** (ranked, flaky), control 8/8, KAT 8/8. The Qwen4 miss (run 6) is real: it asked for the file content in text and made no tool call (`end_turn`). Not a harness defect |
 | 12-07 10:16 | P4 | summary probe, Qwen4 at 151432 tokens: cold 14/16 (prefill 82.5 s, wall 127 s), repeat 16/16 (prefill 0.1 s, wall 25 s), extend 16/16 (wall 23 s). The prompt cache works |
 | 12-07 10:22 | P4 | summary probe, control at 151419 tokens: cold 15/16 (prefill 42.2 s, wall 107 s), repeat 15/16 (wall 50 s), extend 15/16 (wall 42 s). Qwen4 prefills at half the control's speed but writes shorter summaries |
+| 12-07 10:20 | P4 | summary probe, KAT at 151419 tokens: cold 14/16 (prefill 45.9 s, wall 74 s), repeat 16/16 (wall 19 s), extend 15/16 (wall 19 s). Stage D (sessions, 3 rounds, round-robin) started 10:20 |
 
 ## Open findings (12-04, checked 12-07)
 
