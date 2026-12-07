@@ -1,0 +1,287 @@
+diff --git a/src/backlogsummary.cpp b/src/backlogsummary.cpp
+index 257e0df..6e985eb 100644
+--- a/src/backlogsummary.cpp
++++ b/src/backlogsummary.cpp
+@@ -1,8 +1,130 @@
+ #include "backlogsummary.h"
++#include "issuemodel.h"
++#include <QAbstractItemModel>
+ 
+-BacklogSummary::BacklogSummary(IssueModel *, QObject *parent) : QObject(parent) {}
++BacklogSummary::BacklogSummary(IssueModel *model, QObject *parent)
++    : QObject(parent)
++    , m_model(model)
++    , m_openMinutes(0)
++{
++    if (m_model) {
++        connect(m_model, &QAbstractItemModel::rowsInserted,
++                this, &BacklogSummary::onRowsInserted);
++        connect(m_model, &QAbstractItemModel::rowsRemoved,
++                this, &BacklogSummary::onRowsRemoved);
++        connect(m_model, &QAbstractItemModel::modelReset,
++                this, &BacklogSummary::onModelReset);
++        connect(m_model, &QAbstractItemModel::dataChanged,
++                this, &BacklogSummary::onDataChanged);
++        connect(m_model, &QObject::destroyed,
++                this, &BacklogSummary::onModelDestroyed);
++        m_openMinutes = compute();
++    }
++}
++
++BacklogSummary::~BacklogSummary()
++{
++}
+ 
+ int BacklogSummary::openMinutes() const
+ {
+-    return -1;
++    return m_openMinutes;
++}
++
++int BacklogSummary::compute()
++{
++    if (!m_model)
++        return 0;
++    int total = 0;
++    const int rows = m_model->rowCount();
++    for (int i = 0; i < rows; ++i) {
++        const QModelIndex idx = m_model->index(i, 0);
++        const bool closed = idx.data(IssueModel::ClosedRole).toBool();
++        const int estimate = idx.data(IssueModel::EstimateRole).toInt();
++        if (!closed)
++            total += estimate;
++    }
++    return total;
++}
++
++void BacklogSummary::onRowsInserted(const QModelIndex &parent, int first, int last)
++{
++    Q_UNUSED(parent)
++    int added = 0;
++    for (int i = first; i <= last; ++i) {
++        const QModelIndex idx = m_model->index(i, 0);
++        const bool closed = idx.data(IssueModel::ClosedRole).toBool();
++        const int estimate = idx.data(IssueModel::EstimateRole).toInt();
++        if (!closed)
++            added += estimate;
++    }
++    const int old = m_openMinutes;
++    m_openMinutes += added;
++    if (m_openMinutes != old)
++        emit totalChanged(m_openMinutes);
++}
++
++void BacklogSummary::onRowsRemoved(const QModelIndex &parent, int first, int last)
++{
++    Q_UNUSED(parent)
++    // Rows are removed from bottom to top to keep indices valid,
++    // but since we just need the sum, order doesn't matter for the total.
++    int removed = 0;
++    for (int i = first; i <= last; ++i) {
++        // After removal, indices shift; read from the current model state.
++        // Since we iterate in removal order, we need to be careful.
++        // Actually, rowsRemoved fires before removal, so indices are still valid.
++        const QModelIndex idx = m_model->index(i, 0);
++        const bool closed = idx.data(IssueModel::ClosedRole).toBool();
++        const int estimate = idx.data(IssueModel::EstimateRole).toInt();
++        if (!closed)
++            removed += estimate;
++    }
++    const int old = m_openMinutes;
++    m_openMinutes -= removed;
++    if (m_openMinutes != old)
++        emit totalChanged(m_openMinutes);
++}
++
++void BacklogSummary::onModelReset()
++{
++    const int old = m_openMinutes;
++    m_openMinutes = compute();
++    if (m_openMinutes != old)
++        emit totalChanged(m_openMinutes);
++}
++
++void BacklogSummary::onDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight,
++                                    const QVector<int> &roles)
++{
++    if (!m_model)
++        return;
++    int changed = 0;
++    bool estimateOrClosedChanged = false;
++    for (int row = topLeft.row(); row <= bottomRight.row(); ++row) {
++        for (int col = topLeft.column(); col <= bottomRight.column(); ++col) {
++            const QModelIndex idx = m_model->index(row, col);
++            if (roles.contains(IssueModel::EstimateRole) || roles.contains(IssueModel::ClosedRole)) {
++                const bool closed = idx.data(IssueModel::ClosedRole).toBool();
++                const int estimate = idx.data(IssueModel::EstimateRole).toInt();
++                if (!closed)
++                    changed += estimate;
++            }
++        }
++    }
++    // We need the before and after. Since dataChanged fires after the change,
++    // we compute the new total and compare.
++    const int old = m_openMinutes;
++    m_openMinutes = compute();
++    if (m_openMinutes != old)
++        emit totalChanged(m_openMinutes);
++}
++
++void BacklogSummary::onModelDestroyed()
++{
++    m_model = nullptr;
++    const int old = m_openMinutes;
++    m_openMinutes = 0;
++    if (m_openMinutes != old)
++        emit totalChanged(m_openMinutes);
+ }
+diff --git a/src/backlogsummary.h b/src/backlogsummary.h
+index d67a2f2..d21eb4f 100644
+--- a/src/backlogsummary.h
++++ b/src/backlogsummary.h
+@@ -13,11 +13,22 @@ class BacklogSummary : public QObject
+     Q_PROPERTY(int openMinutes READ openMinutes NOTIFY totalChanged)
+ public:
+     explicit BacklogSummary(IssueModel *model, QObject *parent = nullptr);
++    ~BacklogSummary();
+     int openMinutes() const;
+ 
+ signals:
+     void totalChanged(int minutes);
+ 
++private slots:
++    void onRowsInserted(const QModelIndex &parent, int first, int last);
++    void onRowsRemoved(const QModelIndex &parent, int first, int last);
++    void onModelReset();
++    void onDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight,
++                       const QVector<int> &roles);
++    void onModelDestroyed();
++
+ private:
+-    // Not implemented yet.
++    int compute();
++    IssueModel *m_model;
++    int m_openMinutes;
+ };
+diff --git a/src/estimate.cpp b/src/estimate.cpp
+index 6759172..0327068 100644
+--- a/src/estimate.cpp
++++ b/src/estimate.cpp
+@@ -3,27 +3,50 @@
+ 
+ int parseEstimate(const QString &text)
+ {
++    if (text.trimmed().isEmpty())
++        return -1;
+     int total = 0;
+-    const QStringList parts = text.split(' ');
++    const QStringList parts = text.split(' ', Qt::SkipEmptyParts);
+     for (const QString &part : parts) {
+-        const int value = part.left(part.size() - 1).toInt();
++        if (part.isEmpty())
++            return -1;
++        const QString numStr = part.left(part.size() - 1);
+         const QChar unit = part.back();
+-        if (unit == 'd')
+-            total += value * 24 * 60;
++        if (numStr.isEmpty() || !numStr.startsWith('-') && numStr.isEmpty())
++            return -1;
++        const int value = numStr.toInt();
++        if (value < 0)
++            return -1;
++        if (unit == 'w')
++            total += value * 5 * 8 * 60;
++        else if (unit == 'd')
++            total += value * 8 * 60;
+         else if (unit == 'h')
+             total += value * 60;
+         else if (unit == 'm')
+             total += value;
++        else
++            return -1;
+     }
+     return total;
+ }
+ 
+ QString formatEstimate(int minutes)
+ {
++    if (minutes < 0)
++        return QString();
+     QStringList out;
+-    const int hours = minutes / 60;
++    const int weeks = minutes / (5 * 8 * 60);
++    if (weeks)
++        out << QString::number(weeks) + "w";
++    const int days = (minutes % (5 * 8 * 60)) / (8 * 60);
++    if (days)
++        out << QString::number(days) + "d";
++    const int hours = (minutes % (8 * 60)) / 60;
+     if (hours)
+         out << QString::number(hours) + "h";
+-    out << QString::number(minutes % 60) + "m";
++    const int mins = minutes % 60;
++    if (mins || out.isEmpty())
++        out << QString::number(mins) + "m";
+     return out.join(' ');
+ }
+diff --git a/src/issuemodel.cpp b/src/issuemodel.cpp
+index 87b75a3..94bdc3f 100644
+--- a/src/issuemodel.cpp
++++ b/src/issuemodel.cpp
+@@ -22,14 +22,23 @@ bool IssueModel::setData(const QModelIndex &index, const QVariant &value, int ro
+     if (!index.isValid())
+         return false;
+     Issue &issue = m_issues[index.row()];
+-    if (role == EstimateRole)
+-        issue.estimateMinutes = value.toInt();
+-    else if (role == ClosedRole)
+-        issue.closed = value.toBool();
+-    else
+-        return false;
+-    emit dataChanged(index, index);
+-    return true;
++    if (role == EstimateRole) {
++        const int newVal = value.toInt();
++        if (newVal < 0 || issue.estimateMinutes == newVal)
++            return false;
++        issue.estimateMinutes = newVal;
++        emit dataChanged(index, index, {EstimateRole});
++        return true;
++    }
++    if (role == ClosedRole) {
++        const bool newVal = value.toBool();
++        if (issue.closed == newVal)
++            return false;
++        issue.closed = newVal;
++        emit dataChanged(index, index, {ClosedRole});
++        return true;
++    }
++    return false;
+ }
+ 
+ QHash<int, QByteArray> IssueModel::roleNames() const
+@@ -40,9 +49,13 @@ QHash<int, QByteArray> IssueModel::roleNames() const
+ 
+ bool IssueModel::addIssue(const Issue &issue)
+ {
+-    beginResetModel();
++    for (const Issue &existing : m_issues) {
++        if (existing.id == issue.id)
++            return false;
++    }
++    beginInsertRows(QModelIndex(), m_issues.size(), m_issues.size());
+     m_issues.append(issue);
+-    endResetModel();
++    endInsertRows();
+     return true;
+ }
+ 
+@@ -50,7 +63,7 @@ bool IssueModel::removeIssue(int id)
+ {
+     for (int row = 0; row < m_issues.size(); ++row) {
+         if (m_issues.at(row).id == id) {
+-            beginRemoveRows(QModelIndex(), row, row + 1);
++            beginRemoveRows(QModelIndex(), row, row);
+             m_issues.removeAt(row);
+             endRemoveRows();
+             return true;

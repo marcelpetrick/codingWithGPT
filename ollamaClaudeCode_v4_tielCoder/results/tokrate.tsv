@@ -59,3 +59,6 @@ ollama	model	prompt_words	prompt_tok	gen_tok	prefill_tps	gen_tps	load_s	total_s
 0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	0	25	132	54.4	127.47	17.1	18.5
 0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	2000	3180	110	3686.7	126.88	0.0	1.8
 0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	20000	35102	91	5895.5	111.76	0.0	7.0
+0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	0	25	132	63.1	126.95	11.4	12.8
+0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	2000	3180	110	3853.9	131.51	0.0	1.7
+0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	20000	35102	91	5827.2	111.96	0.0	7.0

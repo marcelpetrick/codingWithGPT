@@ -152,3 +152,19 @@ preflight: 192.168.100.67:11434 ollama 0.40.21
 === finished ===
 report.html: Not enough data for a verdict yet.
 [12-07 11:50:27] 5. s15 pass 1
+idle: nothing resident on 192.168.100.67
+preflight: 192.168.100.67:11434 ollama 0.40.21
+  model                                        words prompt_t    gen_t prefill_s   gen_tps   load_s  total_s
+  qwen3.6:35b-a3b-q4_K_M-agentic                   0       25      132      63.1    126.95     11.4     12.8
+  qwen3.6:35b-a3b-q4_K_M-agentic                2000     3180      110    3853.9    131.51      0.0      1.7
+  qwen3.6:35b-a3b-q4_K_M-agentic               20000    35102       91    5827.2    111.96      0.0      7.0
+
+appended to /home/mpetrick/repos/codingWithGPT/ollamaClaudeCode_v4_tielCoder/results/tokrate.tsv
+idle: nothing resident on 192.168.100.67
+preflight: 192.168.100.67:11434 ollama 0.40.21
+=== needle-v2 on 192.168.100.67: qwen4:35b-a3b-q4km-ctx327k-agentic (baked num_ctx=327680, num_predict=512) ===
+      160545 words, num_ctx 327680
+  321k   PASS      prompt_eval=306258  eval=13    done=stop     answer='CRIMSON-PANGOLIN-4471'
+=== finished ===
+report.html: Do not use Qwen4 here: it fails the tool-call gate (T5 6/8, needs 7/8).
+[12-07 13:07:29] V7-CHAIN-DONE

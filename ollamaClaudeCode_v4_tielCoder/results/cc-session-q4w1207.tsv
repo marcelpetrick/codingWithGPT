@@ -17,3 +17,12 @@ date	ollama	model	fixture	thinking	run	verdict	hidden	wall_s	warm_s	calls	turns	
 2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-agentic	hard	on	2	PASS	18/18	218	20.7	15	19	15985	14538	28285	209.6	8.3	52.2	Bashx9,Readx5,Writex3,Editx1	0	-	
 2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-agentic	qtcpp	on	2	PASS	14/14	410	1.5	16	27	23587	26873	75734	394.6	7.9	205.2	Bashx10,Readx9,Writex5,Editx2	0	-	
 2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-agentic	gitlab	on	2	PASS	15/15	43	1.5	10	13	14033	2583	4958	42.0	6.7	8.8	Bashx11,Readx1	0	-	
+2026-12-07	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	hard	on	3	PASS	17/18	35	13.4	7	17	19187	3016	1536	33.9	3.5	4.1	Bashx7,Readx5,Editx4	0	-	
+2026-12-07	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	qtcpp	on	3	PASS	11/14	78	2.1	7	23	19422	6536	6303	67.8	4.0	6.9	Readx9,Bashx8,Editx3,Writex2	0	-	
+2026-12-07	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	gitlab	on	3	PASS	14/15	28	0.8	6	14	15523	2503	3668	27.7	4.2	5.8	Bashx12,Readx1	0	-	
+2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-agentic	hard	on	3	PASS	18/18	302	21.3	16	21	15902	21715	50148	300.0	6.9	102.9	Bashx10,Readx5,Writex3,Editx2	0	-	
+2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-agentic	qtcpp	on	3	PASS	14/14	488	1.5	28	41	22002	32054	71432	463.4	7.5	112.0	Bashx18,Readx9,Editx8,Writex5	0	-	
+2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-agentic	gitlab	on	3	PASS	15/15	77	2.2	10	14	14354	5057	14763	75.7	7.7	29.1	Bashx12,Readx1	0	-	
+2026-12-07	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	hard	on	3	PASS	17/18	46	17.9	14	21	19748	4325	2668	44.2	3.7	4.3	Readx7,Editx7,Bashx6	0	-	
+2026-12-07	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	qtcpp	on	3	PASS	11/14	94	2.1	11	26	21931	8505	17184	79.5	3.1	27.7	Readx9,Editx9,Bashx7	0	-	
+2026-12-07	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	gitlab	on	3	PASS	13/15	20	2.1	5	11	14943	1656	1757	18.2	3.6	3.6	Bashx9,Readx1	0	-	

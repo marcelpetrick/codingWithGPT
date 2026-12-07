@@ -2,6 +2,4 @@ preflight: 192.168.100.67:11434 ollama 0.40.21
 === needle-v2 on 192.168.100.67: qwen4:35b-a3b-q4km-ctx327k-agentic (baked num_ctx=327680, num_predict=512) ===
       160545 words, num_ctx 327680
   321k   PASS      prompt_eval=306258  eval=13    done=stop     answer='CRIMSON-PANGOLIN-4471'
-tee: /home/mpetrick/repos/codingWithGPT/ollamaClaudeCode_v4_tielCoder/results/needle-v2.log: No space left on device
 === finished ===
-tee: /home/mpetrick/repos/codingWithGPT/ollamaClaudeCode_v4_tielCoder/results/needle-v2.log: No space left on device
