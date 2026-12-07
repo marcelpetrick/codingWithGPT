@@ -3,12 +3,12 @@ application-file-scanner==0.6.4
     # via pymarkdownlnt
 application-properties==0.9.3
     # via pymarkdownlnt
-black==26.10.1
+black==26.12.0
 click==8.5.1
     # via black
 columnar==1.4.1
     # via pymarkdownlnt
-coverage==7.17.5
+coverage==7.18.0
 mypy-extensions==1.2.0
     # via black
 packaging==26.4
@@ -17,7 +17,7 @@ pathspec==1.1.1
     # via
     #   black
     #   yamllint
-platformdirs==4.14.8
+platformdirs==4.14.9
     # via black
 py-walk==0.3.3
     # via
@@ -44,6 +44,6 @@ typing-extensions==4.16.0
     #   application-file-scanner
     #   application-properties
     #   pymarkdownlnt
-wcwidth==0.9.5
+wcwidth==0.9.6
     # via columnar
 yamllint==1.38.0
