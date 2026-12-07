@@ -118,8 +118,8 @@ def test_ladder_picks_largest_real_fit(tmp_path):
         ("1048576", "spilled"), ("786432", "capped"), ("524288", "resident"),      # the ladder
         ("655360", "spilled"), ("589824", "resident"), ("622592", "spilled")]      # the bisection
     assert (res / "max_ctx").read_text().strip() == "589824"
-    # 2 GB headroom: slope 20 GB / 524288 tokens -> 52428 tokens -> 524288 on the 32768 grid
-    assert (res / "bench_tag").read_text().strip() == "qwen4:35b-a3b-q4km-ctx524k-agentic"
+    # 12-07: no headroom (rule 5): the benchmark window is the largest fit
+    assert (res / "bench_tag").read_text().strip() == "qwen4:35b-a3b-q4km-ctx589k-agentic"
     assert fake.loaded == {}                                        # everything unloaded again
     assert ("/api/pull", {"name": SRC, "stream": False}) in fake.log
     for m in ("upgraded", "pulled", "ladder"):

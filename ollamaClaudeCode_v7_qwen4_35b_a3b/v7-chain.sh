@@ -95,12 +95,12 @@ if ! done_ ladder; then
   echo "$MAX" >"$RES/max_ctx"; mark ladder
 fi
 MAX="$(cat "$RES/max_ctx")"; MT="$(lib tag "$MAX")"
-# Another program shares the GPU (12-04). The benchmark keeps 2 GB of VRAM free below the largest fit,
-# so a later rise of that program does not spill Qwen4 mid-run.
+# Another program shares the GPU (12-04). Owner 12-07: it takes 1.2 GB and was present in the ladder,
+# so the benchmark runs at the largest fit (HEADROOM = 0 in v7lib.py).
 BCTX="$(lib bench-ctx "$MAX" <"$LAD")"; BT="$(lib tag "$BCTX")"
 exists "$BT" || api 600 /api/create "$(lib create-body "$BCTX")" | grep -qE '"status": ?"success"' || stop "bake failed: $BT"
 echo "$BT" >"$RES/bench_tag"
-say "3. largest window at 100% GPU: $MAX; benchmark window $BCTX (2 GB headroom), tag $BT"
+say "3. largest window at 100% GPU: $MAX; benchmark window $BCTX, tag $BT"
 [ "${V7_STOP_AFTER:-}" = ladder ] && { say "V7-TEST-STOP"; exit 0; }
 
 # 4. profile

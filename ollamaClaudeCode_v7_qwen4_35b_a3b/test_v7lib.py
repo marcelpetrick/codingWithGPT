@@ -134,14 +134,26 @@ def test_headroom():
     GB = 10**9
     lad = rows((1048576, 50 * GB), (524288, 30 * GB), (655360, 0))       # the absent rung has no size
     assert abs(v7lib.bytes_per_token(lad) - 20 * GB / 524288) < 1e-6
-    assert v7lib.bench_ctx(589824, lad) == 524288
-    assert v7lib.bench_ctx(1048576, rows((1048576, 30 * GB))) == 1048576 - 2 * v7lib.STEP   # no slope
-    assert v7lib.bytes_per_token(rows((1, 5), (2, 5))) is None                               # flat
-    assert v7lib.bench_ctx(140000, lad) == 131072                                            # floor
-    assert v7lib.bench_ctx(100000, lad) == 100000                                            # never above max
+    H = 2 * GB
+    assert v7lib.bench_ctx(589824, lad, H) == 524288
+    assert v7lib.bench_ctx(1048576, rows((1048576, 30 * GB)), H) == 1048576 - 2 * v7lib.STEP   # no slope
+    assert v7lib.bytes_per_token(rows((1, 5), (2, 5))) is None                                  # flat
+    assert v7lib.bench_ctx(140000, lad, H) == 131072                                            # floor
+    assert v7lib.bench_ctx(100000, lad, H) == 100000                                            # never above max
+    assert v7lib.bench_ctx(589824, lad) == 589824                                               # 12-07: no headroom
+
+
+def test_slope_resident_rows_only():
+    """The 12-04 ladder: spilled rows made the slope too flat. Only resident rows count."""
+    lad = [{"num_ctx": c, "size": sz, "state": st} for c, sz, st in (
+        ("1048576", "28138211896", "spilled"), ("393216", "38390275763", "spilled"),
+        ("262144", "24605706156", "resident"), ("327680", "25199934174", "resident"),
+        ("360448", "38896517770", "spilled"))]
+    assert abs(v7lib.bytes_per_token(lad) - (25199934174 - 24605706156) / 65536) < 1e-6
+    assert v7lib.bench_ctx(327680, lad) == 327680
 
 
 def test_cli_bench_ctx(capsys):
     tsv = "num_ctx\tsize\n1048576\t50000000000\n524288\t30000000000\n"
     assert v7lib.main(["x", "bench-ctx", "589824"], io.StringIO(tsv)) == 0
-    assert capsys.readouterr().out.strip() == "524288"
+    assert capsys.readouterr().out.strip() == "589824"

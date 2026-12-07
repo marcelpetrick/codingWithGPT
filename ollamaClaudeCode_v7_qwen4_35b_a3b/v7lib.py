@@ -24,7 +24,7 @@ SAMPLER = {"temperature": 1.0, "top_p": 0.95, "top_k": 20, "min_p": 0, "presence
 TIE_POINTS = 3.0
 T5_MIN = 7
 STEP = 32768                            # bisection resolution of the window search
-HEADROOM = 2 * 10**9                    # VRAM left free for the other GPU user on the box (webcam job, 12-04)
+HEADROOM = 0                            # VRAM kept free below MAX. 12-07: the webcam job (1.2 GB) was present in the ladder
 FASTER = 0.75                           # "faster" = median session <= 75% of the other, no range overlap
 
 
@@ -37,8 +37,11 @@ def probe(lo, hi, step=STEP):
 
 
 def bytes_per_token(rows):
-    """Slope of model size over num_ctx, from the loaded ladder rows (absent rows have no size)."""
-    pts = sorted({(int(r["num_ctx"]), int(r["size"])) for r in rows if r.get("size") and int(r["size"]) > 0})
+    """Slope of model size over num_ctx, from the resident ladder rows (absent rows have no size).
+
+    Spilled rows are left out: Ollama reports odd totals for them (12-04: 38.9 GB at 360448, 28 GB at 1M)."""
+    pts = sorted({(int(r["num_ctx"]), int(r["size"])) for r in rows
+                  if r.get("size") and int(r["size"]) > 0 and r.get("state", "resident") == "resident"})
     if len(pts) < 2:
         return None
     (c0, s0), (c1, s1) = pts[0], pts[-1]
@@ -50,6 +53,8 @@ def bench_ctx(max_ctx, rows, headroom=HEADROOM, step=STEP, floor=131072):
 
     Without a measurable slope (one loaded rung only), keep 2 steps of margin. Never below floor,
     and never above max_ctx."""
+    if headroom <= 0:
+        return max_ctx
     bpt = bytes_per_token(rows)
     cut = int(headroom / bpt) if bpt else 2 * step
     ctx = (max_ctx - cut) // step * step

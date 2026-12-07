@@ -165,7 +165,7 @@ curl --noproxy '*' -fsS http://192.168.100.67:11434/api/version   # must say 0.4
 curl --noproxy '*' -fsS http://192.168.100.67:11434/api/ps        # {"models":[]} when idle
 pgrep -af '^bash .*v7-chain\.sh'                                    # is the chain running?
 tail -5 results/v7.log
-python3 -m pytest -q                                               # 31 passed
+python3 -m pytest -q                                               # 33 passed
 ```
 
 Start (or restart: it skips every finished step; a marker `results/done-*` per step):
