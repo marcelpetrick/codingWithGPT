@@ -93,10 +93,13 @@ def main():
     ap.add_argument("--host", default="http://192.168.100.67:11434")
     ap.add_argument("--n", type=int, default=8)
     ap.add_argument("--gate", default="T5", choices=sorted(GATES))
+    ap.add_argument("--thinking", default="disabled", choices=("disabled", "adaptive"),
+                    help="adaptive = a labelled side run (v7b); it writes gate-rerun-thinkon.*, never the booked file")
     ap.add_argument("models", nargs="+")
     a = ap.parse_args()
     tools, prompt = GATES[a.gate]
-    body_base = {"max_tokens": 4000, "thinking": {"type": "disabled"}, "tools": tools,
+    sfx = "" if a.thinking == "disabled" else "-thinkon"
+    body_base = {"max_tokens": 4000 if a.thinking == "disabled" else 16000, "thinking": {"type": a.thinking}, "tools": tools,
                  "messages": [{"role": "user", "content": prompt}]}
     for model in a.models:
         results = []
@@ -114,7 +117,7 @@ def main():
             v, why = judge(a.gate, d)
             results.append(v)
             out = HERE / "results"; out.mkdir(exist_ok=True)
-            with (out / "gate-rerun.raw.jsonl").open("a") as f:
+            with (out / f"gate-rerun{sfx}.raw.jsonl").open("a") as f:
                 f.write(json.dumps({"model": model, "gate": a.gate, "run": i + 1,
                                     "verdict": v, "why": why, "response": d}) + "\n")
             print(f"  {model[:44]:44} {a.gate} run{i + 1}: {v:8} {why}")
@@ -125,7 +128,7 @@ def main():
         # disqualifying; a single failure in eight is sampling noise at the tag's
         # shipped temperature (v3 §19f) and must not be published as a defect.
         verdict = "clean" if n_pass == a.n else "systematic" if n_pass <= a.n // 2 else "flaky"
-        with (HERE / "results" / "gate-rerun.tsv").open("a") as f:
+        with (HERE / "results" / f"gate-rerun{sfx}.tsv").open("a") as f:
             f.write(f"{model}\t{a.gate}\t{n_pass}/{a.n}\t{verdict}\n")
         print(f"  {model[:44]:44} {a.gate}: {n_pass}/{a.n} PASS  -> {verdict}\n")
 
