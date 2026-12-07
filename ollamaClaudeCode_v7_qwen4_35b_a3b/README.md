@@ -5,7 +5,7 @@ This file is the living document of the task. It holds the verdict, the plan, th
 
 ## Verdict
 
-None yet. **Resumed on 12-07 09:55.** The open findings of 12-04 are checked (see below). The benchmark window is now 327680, the largest window at 100% GPU. The chain runs steps 4–6.
+**Preliminary (12-07 12:05): Qwen4 is not ranked.** T5 is 6/8 in arm q4w1207, below the 7/8 the rule needs (both misses read: real). So it cannot be an alias from this round. Correctness and speed against Qwen3.6 follow at n=3. **Resumed on 12-07 09:55.** The open findings of 12-04 are checked (see below). The benchmark window is now 327680, the largest window at 100% GPU. The chain runs steps 4–6.
 
 ## The task
 
@@ -177,6 +177,10 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-07 11:36 | **data loss** | at 11:27:43, outside this round, benchmark folders (v1, v3, v4, v5) were deleted and restored from git. All untracked arm-q4w1204 files (≈30 transcripts, the session and summary tables) and today's rows in tracked files (tokrate, overflow, T5) are gone. ext4, no snapshot, not in the Trash (finding 9) |
 | 12-07 11:39 | record | the 26 session rows rebuilt from the live monitor events, the 11:24 comparison and the 11:22 report kept in `results/lost-q4w1204/` (commit 916fe51). Not booked |
 | 12-07 11:40 | restart | new arm **q4w1207**: steps 4–6 again (profile, s15 with T5, summary probe and 3 rounds, control speed, needle at 90%, report). s15 now stops below 5 GB free; the chain stops if s15 leaves out any model. `results/backup-loop.sh` copies the result files to `~/bench-backup-v7-q4w1207/` every 60 s |
+| 12-07 11:50 | P3 | arm q4w1207 profile: tokrate Qwen4 77.1 / 74.5 / 63.2 tok/s, control 127.5 / 126.9 / 111.8 (same as 10:06 within 2%); needle PASS at 146968, 147480 and **306258 tokens (93%)** |
+| 12-07 11:52 | P4 | T5 x8: **Qwen4 6/8 (below 7/8: not ranked, rule)**, control 8/8, KAT 8/8. Both misses read: Qwen4 asks for the file content in text and makes no tool call (`end_turn`), the same as the 10:12 miss. Real, not the harness. Both arms: Qwen4 13/16 |
+| 12-07 12:00 | P4 | summary probe cold / repeat / extend: Qwen4 14 / 15 / 16 of 16 (cold wall 120 s), control 15 / 15 / 15 (108 s), KAT 16 / 15 / 16 (71 s) |
+| 12-07 12:04 | P4 | round 1, Qwen4 Python 18/18 in 248 s |
 
 ## Open findings (12-04, checked 12-07)
 
