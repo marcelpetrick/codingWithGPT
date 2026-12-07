@@ -1,0 +1,143 @@
+diff --git a/src/backlogsummary.cpp b/src/backlogsummary.cpp
+index 257e0df..3dd118e 100644
+--- a/src/backlogsummary.cpp
++++ b/src/backlogsummary.cpp
+@@ -1,8 +1,37 @@
+ #include "backlogsummary.h"
++#include "issuemodel.h"
++#include <QAbstractItemModel>
+ 
+-BacklogSummary::BacklogSummary(IssueModel *, QObject *parent) : QObject(parent) {}
++void BacklogSummary::compute()
++{
++    m_minutes = 0;
++    if (!m_model)
++        return;
++    for (int i = 0; i < m_model->rowCount(); ++i) {
++        auto idx = m_model->index(i, 0);
++        bool closed = idx.data(IssueModel::ClosedRole).toBool();
++        int est = idx.data(IssueModel::EstimateRole).toInt();
++        if (!closed)
++            m_minutes += est;
++    }
++}
++
++BacklogSummary::BacklogSummary(IssueModel *model, QObject *parent)
++    : QObject(parent), m_model(model)
++{
++    compute();
++    connect(model, &QAbstractItemModel::rowsInserted, this, [this]() { compute(); emit totalChanged(m_minutes); });
++    connect(model, &QAbstractItemModel::rowsRemoved, this, [this]() { compute(); emit totalChanged(m_minutes); });
++    connect(model, &QAbstractItemModel::modelReset, this, [this]() { compute(); emit totalChanged(m_minutes); });
++    connect(model, &QAbstractItemModel::dataChanged, this, [this](const QModelIndex &, const QModelIndex &, const QList<int> &) {
++        compute();
++        emit totalChanged(m_minutes);
++    });
++}
+ 
+ int BacklogSummary::openMinutes() const
+ {
+-    return -1;
++    if (!m_model)
++        return 0;
++    return m_minutes;
+ }
+diff --git a/src/backlogsummary.h b/src/backlogsummary.h
+index d67a2f2..7cbc4de 100644
+--- a/src/backlogsummary.h
++++ b/src/backlogsummary.h
+@@ -19,5 +19,7 @@ signals:
+     void totalChanged(int minutes);
+ 
+ private:
+-    // Not implemented yet.
++    IssueModel *m_model = nullptr;
++    int m_minutes = 0;
++    void compute();
+ };
+diff --git a/src/estimate.cpp b/src/estimate.cpp
+index 6759172..bd74061 100644
+--- a/src/estimate.cpp
++++ b/src/estimate.cpp
+@@ -3,27 +3,47 @@
+ 
+ int parseEstimate(const QString &text)
+ {
++    if (text.trimmed().isEmpty())
++        return -1;
++
+     int total = 0;
+-    const QStringList parts = text.split(' ');
++    const QStringList parts = text.split(' ', Qt::SkipEmptyParts);
+     for (const QString &part : parts) {
++        if (part.size() < 2)
++            return -1;
+         const int value = part.left(part.size() - 1).toInt();
++        if (value < 0)
++            return -1;
+         const QChar unit = part.back();
+-        if (unit == 'd')
+-            total += value * 24 * 60;
++        if (unit == 'w')
++            total += value * 5 * 8 * 60;
++        else if (unit == 'd')
++            total += value * 8 * 60;
+         else if (unit == 'h')
+             total += value * 60;
+         else if (unit == 'm')
+             total += value;
++        else
++            return -1;
+     }
+     return total;
+ }
+ 
+ QString formatEstimate(int minutes)
+ {
++    if (minutes < 0)
++        return {};
++
+     QStringList out;
+-    const int hours = minutes / 60;
++    const int days = minutes / (8 * 60);
++    if (days)
++        out << QString::number(days) + "d";
++    const int remainingAfterDays = minutes % (8 * 60);
++    const int hours = remainingAfterDays / 60;
+     if (hours)
+         out << QString::number(hours) + "h";
+-    out << QString::number(minutes % 60) + "m";
++    const int mins = minutes % 60;
++    if (mins || out.isEmpty())
++        out << QString::number(mins) + "m";
+     return out.join(' ');
+ }
+diff --git a/src/issuemodel.cpp b/src/issuemodel.cpp
+index 87b75a3..9fba26c 100644
+--- a/src/issuemodel.cpp
++++ b/src/issuemodel.cpp
+@@ -40,9 +40,13 @@ QHash<int, QByteArray> IssueModel::roleNames() const
+ 
+ bool IssueModel::addIssue(const Issue &issue)
+ {
+-    beginResetModel();
++    for (const Issue &existing : m_issues) {
++        if (existing.id == issue.id)
++            return false;
++    }
++    beginInsertRows(QModelIndex(), m_issues.size(), m_issues.size());
+     m_issues.append(issue);
+-    endResetModel();
++    endInsertRows();
+     return true;
+ }
+ 
+@@ -50,7 +54,7 @@ bool IssueModel::removeIssue(int id)
+ {
+     for (int row = 0; row < m_issues.size(); ++row) {
+         if (m_issues.at(row).id == id) {
+-            beginRemoveRows(QModelIndex(), row, row + 1);
++            beginRemoveRows(QModelIndex(), row, row);
+             m_issues.removeAt(row);
+             endRemoveRows();
+             return true;

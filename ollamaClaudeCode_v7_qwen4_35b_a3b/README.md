@@ -181,6 +181,7 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-07 11:52 | P4 | T5 x8: **Qwen4 6/8 (below 7/8: not ranked, rule)**, control 8/8, KAT 8/8. Both misses read: Qwen4 asks for the file content in text and makes no tool call (`end_turn`), the same as the 10:12 miss. Real, not the harness. Both arms: Qwen4 13/16 |
 | 12-07 12:00 | P4 | summary probe cold / repeat / extend: Qwen4 14 / 15 / 16 of 16 (cold wall 120 s), control 15 / 15 / 15 (108 s), KAT 16 / 15 / 16 (71 s) |
 | 12-07 12:20 | P4 | **round 1 done (q4w1207).** Python / Qt/C++ / GitLab: Qwen4 18/18 248 s, 14/14 459 s, 15/15 61 s; control 17/18 43 s, 7/14 95 s, 11/15 20 s; KAT 16/18 42 s, 10/14 74 s, 15/15 35 s |
+| 12-07 12:43 | P4 | **round 2 done.** Qwen4 18/18 218 s, 14/14 410 s, 15/15 43 s; control 17/18 53 s, 7/14 401 s (160k thinking chars), 14/15 20 s; KAT 17/18 37 s, 10/14 93 s, 14/15 31 s |
 
 ## Open findings (12-04, checked 12-07)
 
