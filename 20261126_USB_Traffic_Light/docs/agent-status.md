@@ -65,6 +65,23 @@ To run the monitor without a terminal, start it detached. Stop it with `pkill -f
 setsid nohup .venv/bin/python agent_status.py > monitor.log 2>&1 < /dev/null &
 ```
 
+To run a released version instead of the working copy, install its archive. Replace `X.Y.Z` with the version.
+
+```sh
+D=~/.local/opt/cleware-traffic-light
+mkdir -p "$D/downloads/vX.Y.Z" && cd "$D/downloads/vX.Y.Z"
+gh release download usb-traffic-light-vX.Y.Z -R marcelpetrick/codingWithGPT
+sha256sum --check SHA256SUMS
+tar -xzf cleware-traffic-light-vX.Y.Z-linux.tar.gz -C "$D"
+cd "$D/cleware-traffic-light-vX.Y.Z-linux"
+python3 -m venv .venv && .venv/bin/python -m pip install -r requirements-monitor.txt
+ln -sfn cleware-traffic-light-vX.Y.Z-linux "$D/current"
+pkill -f 'python agent_status.py'
+cd "$D/current" && setsid nohup .venv/bin/python agent_status.py > "$D/monitor.log" 2>&1 < /dev/null &
+```
+
+Run only one monitor. Two monitors write to the same light, and their blinks mix.
+
 The monitor waits five seconds between scans. Use `--once` to write one color and exit.
 The monitor switches the light off on Ctrl+C or SIGTERM. A one-shot command leaves its color on.
 Use `--usb-port` to select one light when several are connected.
