@@ -140,6 +140,12 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-07 09:55 | resume | box idle, Ollama 0.40.21, chain not running, 32 tests green |
 | 12-07 10:00 | check | control qwen3.6 loads 32.74 GB at 262144, KAT 32.51 GB at 262144: both 100% GPU. Control speed 128–134 tok/s (400 tokens, two runs), same as 12-04. A 64-token reply gave 47 tok/s: too short to measure |
 | 12-07 10:05 | rule 5 | owner: the webcam job uses 1.2 GB VRAM and ≤ 6% GPU. Headroom removed; benchmark window = MAX = 327680. Slope fixed to resident rows |
+| 12-07 10:03 | P3–P4 | chain restarted (client 2.1.337; 12-04 was 2.1.336, all three models use the same client). Steps 1–3 skipped |
+| 12-07 10:05 | P3 | smoke at 327680: tool call OK, 100% GPU (25.2 GB), 77.5 tok/s, 0 thinking chars |
+| 12-07 10:06 | P3 | `tokrate.sh` gen tok/s at 0 / 2k / 20k words: Qwen4 76.5 / 74.0 / 63.6, control 129.1 / 131.1 / 112.3. Prefill: Qwen4 2047 / 1487, control 3742 / 5881. Qwen4 is about half the control's speed |
+| 12-07 10:07 | P3 | overflow past 327680: HTTP 400 (`prompt is longer than the context length`). No silent cut |
+| 12-07 10:09 | P3 | needle: PASS at 146968 and 181080 tokens. The 90% needle sent ~361k tokens and got HTTP 400: **harness defect** (finding 6) |
+| 12-07 10:10 | P4 | s15 pass 1 started (Qwen4 at 327680, control, KAT; n=3) |
 
 ## Open findings (12-04, checked 12-07)
 
@@ -147,7 +153,8 @@ a session stops at 600 s and keeps the score of its final state.
 2. **"Resident" does not mean "all weights in VRAM" (explained, not a defect).** Ollama reports 24.6–25.2 GB at 100% GPU for 36.08 GB of weights. The ~11 GB difference fits the 20B n-gram embedding, a lookup table that llama.cpp keeps in host RAM. It is how the box runs the model. Rule 1 (`size_vram == size`) still holds for the part Ollama puts on the GPU.
 3. **VRAM is not short (closed 12-07).** The control (32.74 GB) and KAT (32.51 GB) load 100% GPU at 262144 today. So Ollama has at least 32.7 GB free, and the webcam job takes only 1.2 GB (owner). The spill at 360448 is Ollama's own estimate for `qwen4exp`: its total jumps from 25.2 GB to 38.9 GB. The cause is open; it does not change MAX.
 4. **Speed (partly closed).** The control runs at 128–134 tok/s today, so the box and the GPU share are not slow. Short replies give low tok/s (47 tok/s for the control on 64 tokens). The 12-04 Qwen4 smoke numbers (28 and 71 tok/s) are likely short-reply numbers too. Step 4 measures Qwen4 with `tokrate.sh`.
-5. **Thinking text short (open).** 0 and 28 chars with `think: true`. Step 4 records it again; the transcripts of step 5 (P5) show it per run.
+5. **Thinking text short (open).** 0 and 28 chars with `think: true` on 12-04, 0 chars on 12-07. The smoke asks for one simple tool call, so the model may not think at all. The s15 transcripts (P5) show it per run.
+6. **The 90% needle was sized wrong (harness defect, 12-07).** The chain assumes 1.5 tokens per word (`W = MAX * 9 / 15`). Qwen4 uses ~1.84 tokens per word here, so 196614 words became ~361k tokens and got HTTP 400. `needle-v2.sh` exits 0 on that error, so the chain did not stop. Not a model result. The largest passing needle is 181080 tokens (55% of the window); the summary task needs ~150k. Next: after the benchmark, run one needle at ~160000 words (~295k tokens), and size the needle from a measured tokens-per-word value.
 
 ## Resume here
 
