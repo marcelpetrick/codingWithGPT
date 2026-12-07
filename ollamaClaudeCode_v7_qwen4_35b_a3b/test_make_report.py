@@ -81,7 +81,7 @@ def test_tsv_and_profile(tmp_path):
     assert p["t5"] == [{"model": mr.Q4, "T5": "7/8", "label": "flaky"}] and len(p["probe"]) == 1 and len(p["needle"]) == 1
     h = mr.profile_html(p)
     assert "35.0 GB" in h and "write_file" in h and "ERROR_400" in h and "90.5" in h
-    assert "7/8" in h and "14/16" in h and "146968" in h
+    assert "7/8" in h and "14/16" in h and "147k" in h and "151k" in h
     empty = mr.profile_data(tmp_path / "x", tmp_path / "y")
     assert empty["ollama"] is None and "No data yet" in mr.profile_html(empty)
 
@@ -117,3 +117,16 @@ def test_gpu_shared():
     assert "GPU shared" in mr.profile_html(p)
     p["tokrate"] = t(130, 128)
     assert "speed numbers stand" in mr.profile_html(p)
+
+
+def test_si_prefix():
+    """Owner, 12-07: numbers in the report use SI prefixes."""
+    cases = {327680: "328k", 2046.6: "2.05k", 1048576: "1.05M", 999999: "1.00M", 999.6: "1.00k",
+             35113: "35.1k", 4e9: "4.00G", -2500: "-2.50k"}
+    for x, want in cases.items():
+        assert mr.si(x) == want, x
+    assert mr.si(999.4, 1) == "999.4" and mr.si(36, 0) == "36"
+    assert mr.si_cell("1048576") == "1.05M" and mr.si_cell("5881.2 tok/s") == "5.88k tok/s"
+    for keep in ("25.2 GB", "14/16", "0.40.21", "qwen4:35b-a3b", "82.5", "ERROR_400", ""):
+        assert mr.si_cell(keep) == keep
+    assert mr.fmt(None) == "-" and mr.fmt(151432) == "151k"

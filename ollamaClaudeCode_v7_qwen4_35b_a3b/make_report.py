@@ -12,6 +12,7 @@ import csv
 import html
 import importlib.util
 import json
+import re
 import statistics
 from datetime import datetime
 from pathlib import Path
@@ -137,8 +138,30 @@ def verdict(ms):
     return v, lines
 
 
+def si(x, d=0):
+    """A number with an SI prefix (owner, 12-07): 327680 -> 328k, 2046.6 -> 2.05k, 1048576 -> 1.05M.
+
+    Below 1000 the number keeps d decimals. From 1000 up it keeps three significant digits."""
+    for div, p in ((1e9, "G"), (1e6, "M"), (1e3, "k")):
+        if abs(x) >= div * 0.9995:   # 999999 rounds up to 1.00M, not to 1000k
+            v = x / div
+            return "%.*f%s" % (2 if abs(v) < 10 else 1 if abs(v) < 100 else 0, v, p)
+    return "%.*f" % (d, x)
+
+
+NUM_CELL = re.compile(r"^(-?\d+(?:\.\d+)?)((?: ?(?:GB|s|tok/s|%))?)$")
+
+
+def si_cell(v):
+    """A table cell that is only a number (with an optional unit) gets an SI prefix; other text stays."""
+    m = NUM_CELL.match(str(v).strip())
+    if not m or abs(float(m.group(1))) < 1000:
+        return str(v)
+    return si(float(m.group(1))) + m.group(2)
+
+
 def fmt(x, d=0):
-    return "-" if x is None else ("%.*f" % (d, x))
+    return "-" if x is None else si(x, d)
 
 
 def profile_data(res=HERE / "results", v4res=V4 / "results"):
@@ -189,7 +212,7 @@ def table_html(rows, cols):
         return "<p class=\"hint\">No data yet.</p>"
     h = "<table class=\"plain\"><thead><tr>" + "".join("<th>%s</th>" % html.escape(c) for c in cols) + "</tr></thead><tbody>"
     for r in rows:
-        h += "<tr>" + "".join("<td>%s</td>" % html.escape(str(r.get(c, ""))) for c in cols) + "</tr>"
+        h += "<tr>" + "".join("<td>%s</td>" % html.escape(si_cell(r.get(c, ""))) for c in cols) + "</tr>"
     return h + "</tbody></table>"
 
 
@@ -303,7 +326,7 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}
 <script>
 const D=__DATA__;const M=D.models;const T=D.tasks;const tip=document.getElementById("tip");
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const f=(x,d=0)=>x==null?"–":x.toFixed(d);
+const f=(x,d=0)=>{if(x==null)return"–";for(const[q,p]of[[1e9,"G"],[1e6,"M"],[1e3,"k"]]){if(Math.abs(x)>=q*0.9995){const v=x/q;return v.toFixed(Math.abs(v)<10?2:Math.abs(v)<100?1:0)+p}}return x.toFixed(d)};
 function showTip(e,h){tip.innerHTML=h;tip.style.display="block";const x=Math.min(e.clientX+14,innerWidth-300);tip.style.left=x+"px";tip.style.top=(e.clientY+14)+"px"}
 function hideTip(){tip.style.display="none"}
 function legend(id,ms){document.getElementById(id).innerHTML=ms.map(m=>`<span style="--c:var(${m.color})">${m.name} <span class="role">${m.role}</span></span>`).join("")}
@@ -315,6 +338,7 @@ function bars(id,ms,tasks,val,max,unit,tipf){
  let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
  for(let k=0;k<=4;k++){const v=max*k/4,y=TOP+(H-TOP-B)*(1-k/4);s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${css('--grid')}"/><text x="${L-6}" y="${y+4}" text-anchor="end">${Math.round(v)}${unit}</text>`}
  tasks.forEach((t,ti)=>{const x0=L+ti*gw+(gw-ms.length*(bw+2))/2;s+=`<text x="${L+ti*gw+gw/2}" y="${H-10}" text-anchor="middle">${t[1]}</text>`;
+  if(ms.every(m=>val(m,t[0])==null))s+=`<text x="${L+ti*gw+gw/2}" y="${TOP+(H-TOP-B)*0.375+5}" text-anchor="middle" style="font-size:13px;fill:var(--muted,#888)">no data yet</text>`;
   ms.forEach((m,mi)=>{const v=val(m,t[0]);if(v==null)return;const h=Math.max(2,(H-TOP-B)*Math.min(v,max)/max),x=x0+mi*(bw+2),y=H-B-h;
    s+=`<path d="M${x},${H-B} V${y+4} q0,-4 4,-4 h${bw-8} q4,0 4,4 V${H-B} Z" fill="var(${m.color})" data-m="${mi}" data-t="${ti}" class="bar"/>`;
    if(bw>=14)s+=`<text x="${x+bw/2}" y="${y-4}" text-anchor="middle" style="font-size:11px;fill:var(--ink)">${Math.round(v)}</text>`;
