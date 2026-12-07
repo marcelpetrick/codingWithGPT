@@ -1,0 +1,4 @@
+module Cart
+CartModel 1.0 CartModel.qml
+CartView 1.0 CartView.qml
+Money 1.0 Money.js
