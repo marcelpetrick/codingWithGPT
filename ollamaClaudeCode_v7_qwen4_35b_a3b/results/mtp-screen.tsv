@@ -1,0 +1,25 @@
+date	depth	model	rep	prompt	eval_tok	gen_tps
+12-07 13:25	0	qwen4:35b-a3b-q4km-ctx327k-mtp0	1	py	1500	100.3
+12-07 13:25	0	qwen4:35b-a3b-q4km-ctx327k-mtp0	1	cpp	1500	101.0
+12-07 13:25	0	qwen4:35b-a3b-q4km-ctx327k-mtp0	1	sh	1500	100.7
+12-07 13:26	2	qwen4:35b-a3b-q4km-ctx327k-mtp2	1	py	1500	88.3
+12-07 13:26	2	qwen4:35b-a3b-q4km-ctx327k-mtp2	1	cpp	1500	103.4
+12-07 13:27	2	qwen4:35b-a3b-q4km-ctx327k-mtp2	1	sh	1500	86.4
+12-07 13:27	4	qwen4:35b-a3b-q4km-ctx327k-agentic	1	py	1500	76.3
+12-07 13:28	4	qwen4:35b-a3b-q4km-ctx327k-agentic	1	cpp	1500	72.2
+12-07 13:28	4	qwen4:35b-a3b-q4km-ctx327k-agentic	1	sh	1500	64.1
+12-07 13:29	6	qwen4:35b-a3b-q4km-ctx327k-mtp6	1	py	1500	58.8
+12-07 13:29	6	qwen4:35b-a3b-q4km-ctx327k-mtp6	1	cpp	1500	56.4
+12-07 13:30	6	qwen4:35b-a3b-q4km-ctx327k-mtp6	1	sh	1500	55.4
+12-07 13:30	0	qwen4:35b-a3b-q4km-ctx327k-mtp0	2	py	1500	101.1
+12-07 13:30	0	qwen4:35b-a3b-q4km-ctx327k-mtp0	2	cpp	1500	100.2
+12-07 13:31	0	qwen4:35b-a3b-q4km-ctx327k-mtp0	2	sh	1500	99.9
+12-07 13:31	2	qwen4:35b-a3b-q4km-ctx327k-mtp2	2	py	1500	96.1
+12-07 13:32	2	qwen4:35b-a3b-q4km-ctx327k-mtp2	2	cpp	1500	86.8
+12-07 13:32	2	qwen4:35b-a3b-q4km-ctx327k-mtp2	2	sh	1500	87.5
+12-07 13:33	4	qwen4:35b-a3b-q4km-ctx327k-agentic	2	py	1500	75.3
+12-07 13:33	4	qwen4:35b-a3b-q4km-ctx327k-agentic	2	cpp	1500	87.8
+12-07 13:33	4	qwen4:35b-a3b-q4km-ctx327k-agentic	2	sh	1500	69.7
+12-07 13:34	6	qwen4:35b-a3b-q4km-ctx327k-mtp6	2	py	1500	60.1
+12-07 13:34	6	qwen4:35b-a3b-q4km-ctx327k-mtp6	2	cpp	1500	72.0
+12-07 13:35	6	qwen4:35b-a3b-q4km-ctx327k-mtp6	2	sh	1500	59.6
