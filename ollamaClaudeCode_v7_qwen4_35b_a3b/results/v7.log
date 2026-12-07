@@ -35,3 +35,36 @@ idle: nothing resident on 192.168.100.67
 idle: nothing resident on 192.168.100.67
 [12-04 15:35:04] chain stopped by hand in step 4: bench window 131072 came from a slope over spilled rows; Qwen4 at 28 tok/s and 23.5 GB resident for a 36 GB file; check the harness first
 {"tools": ["write_file"], "args_ok": true, "thinking_chars": 28, "content_chars": 0, "gen_tps": 71.18575872154504, "ollama": "0.40.21", "residency": "resident", "size": 25199934174, "size_vram": 25199934174, "context_length": 327680}
+[12-07 10:03:26] START 2.1.337 (Claude Code)
+[12-07 10:03:26] 1. Ollama 0.40.21
+[12-07 10:03:27] 3. largest window at 100% GPU: 327680; benchmark window 327680, tag qwen4:35b-a3b-q4km-ctx327k-agentic
+idle: nothing resident on 192.168.100.67
+{"tools": ["write_file"], "args_ok": true, "thinking_chars": 0, "content_chars": 0, "gen_tps": 77.54235751279136, "ollama": "0.40.21", "residency": "resident", "size": 25199934174, "size_vram": 25199934174, "context_length": 327680}
+idle: nothing resident on 192.168.100.67
+preflight: 192.168.100.67:11434 ollama 0.40.21
+  model                                        words prompt_t    gen_t prefill_s   gen_tps   load_s  total_s
+  qwen4:35b-a3b-q4km-ctx327k-agentic               0       36      256      43.8     76.50     19.5     23.6
+  qwen4:35b-a3b-q4km-ctx327k-agentic            2000     3191      161    2046.6     73.97      0.0      3.8
+  qwen4:35b-a3b-q4km-ctx327k-agentic           20000    35113      167    1486.5     63.56      0.0     26.4
+
+appended to /home/mpetrick/repos/codingWithGPT/ollamaClaudeCode_v4_tielCoder/results/tokrate.tsv
+idle: nothing resident on 192.168.100.67
+preflight: 192.168.100.67:11434 ollama 0.40.21
+  model                                        words prompt_t    gen_t prefill_s   gen_tps   load_s  total_s
+  qwen3.6:35b-a3b-q4_K_M-agentic                   0       25      132      62.5    129.09     15.3     16.8
+  qwen3.6:35b-a3b-q4_K_M-agentic                2000     3180      110    3742.2    131.14      0.0      1.7
+  qwen3.6:35b-a3b-q4_K_M-agentic               20000    35102       91    5881.2    112.33      0.0      7.0
+
+appended to /home/mpetrick/repos/codingWithGPT/ollamaClaudeCode_v4_tielCoder/results/tokrate.tsv
+  qwen4:35b-a3b-q4km-ctx327k-agentic           ctx= 327680 sent~ 344063 -> ERROR_400   {"error":"the prompt is longer than the context length currently available to th
+preflight: 192.168.100.67:11434 ollama 0.40.21
+=== needle-v2 on 192.168.100.67: qwen4:35b-a3b-q4km-ctx327k-agentic (baked num_ctx=327680, num_predict=512) ===
+      80003 words, num_ctx 200192
+  160k   PASS      prompt_eval=146968  eval=13    done=stop     answer='CRIMSON-PANGOLIN-4471'
+      98307 words, num_ctx 244121
+  197k   PASS      prompt_eval=181080  eval=13    done=stop     answer='CRIMSON-PANGOLIN-4471'
+      196614 words, num_ctx 327680
+  393k   ERROR the prompt is longer than the context length currently available to th
+=== finished ===
+report.html: Not enough data for a verdict yet.
+[12-07 10:09:56] 5. s15 pass 1
