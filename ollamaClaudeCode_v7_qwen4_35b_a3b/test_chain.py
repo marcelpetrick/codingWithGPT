@@ -165,13 +165,15 @@ S15_LINES = {
 }
 
 
+@pytest.mark.parametrize("t", ["qwen4:35b-a3b-q4km-ctx524k-agentic", "kat-coder-v2.5:q5km-ctx256k-agentic"])
 @pytest.mark.parametrize("line,hit", S15_LINES.items())
-def test_s15_left_out_guard_pattern(tmp_path, line, hit):
-    """The grep in step 5 must catch every way s15 leaves Qwen4 out, and nothing else."""
-    t = "qwen4:35b-a3b-q4km-ctx524k-agentic"
+def test_s15_left_out_guard_pattern(tmp_path, line, hit, t):
+    """The grep in step 5 must catch every way s15 leaves any of the three models out (12-07:
+    the control was left out and the chain went on), and nothing about another model."""
     src = (HERE / "v7-chain.sh").read_text()
+    assert 'for T in "$BT" "$CONTROL" "$KAT"; do' in src
     pat = src.split('grep -E "')[1].split('" "$SLOG"')[0]
     log = tmp_path / "s15.log"
     log.write_text(line.format(t=t) + "\n")
-    r = subprocess.run(["bash", "-c", 'BT="$1"; grep -E "%s" "$2" >/dev/null' % pat, "x", t, str(log)])
+    r = subprocess.run(["bash", "-c", 'T="$1"; grep -E "%s" "$2" >/dev/null' % pat, "x", t, str(log)])
     assert (r.returncode == 0) is hit

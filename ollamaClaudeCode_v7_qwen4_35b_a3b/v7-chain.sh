@@ -6,7 +6,7 @@
 # 3. window ladder: bake each rung (1M down to 131072), load it, read /api/ps, then bisect in
 #    32768 steps; the largest window at 100% GPU is MAX, and the benchmark uses MAX
 # 4. profile: smoke (tool call, thinking, speed), tokrate, overflow, needle at MAX
-# 5. s15 harness, arm q4w1204, n=3: Qwen4, qwen3.6 control, KAT champion
+# 5. s15 harness, arm q4w1207 (q4w1204 was deleted on 12-07), n=3: Qwen4, qwen3.6 control, KAT champion
 # 6. make_report.py -> report.html, desktop note
 #
 # Idempotent: every step leaves a marker in results/ and a re-run skips it. Deletes nothing.
@@ -14,7 +14,7 @@
 # Usage: setsid nohup systemd-inhibit --what=sleep:idle ./v7-chain.sh >/dev/null 2>&1 & disown
 set -uo pipefail
 HERE="$(dirname "$(readlink -f "$0")")"; V4="$HERE/../ollamaClaudeCode_v4_tielCoder"
-HOST="${V7_HOST:-192.168.100.67}"; PORT="${V7_PORT:-11434}"; BASE="http://$HOST:$PORT"; ARM=q4w1204
+HOST="${V7_HOST:-192.168.100.67}"; PORT="${V7_PORT:-11434}"; BASE="http://$HOST:$PORT"; ARM=q4w1207
 RES="${V7_RES:-$HERE/results}"; LOG="$RES/v7.log"; mkdir -p "$RES"   # V7_* only for test_chain.py
 CONTROL=qwen3.6:35b-a3b-q4_K_M-agentic; KAT=kat-coder-v2.5:q5km-ctx256k-agentic
 export NO_PROXY="$HOST,${NO_PROXY:-}" no_proxy="$HOST,${no_proxy:-}" DISABLE_AUTOUPDATER=1
@@ -136,8 +136,11 @@ if ! done_ bench; then
     case "$last" in
       *S15-REFRESH-DONE*)
         # s15 leaves a spilled or failed model out and still reports DONE: that must not pass as a result
-        grep -E "  $BT (spilled|did not load|is left out)|void twice: $BT " "$SLOG" >/dev/null \
-          && stop "s15 left $BT out (spill? another GPU user?); see $SLOG"
+        # 12-07: the control was left out (disk full) and the chain went on. Any of the three stops it now.
+        for T in "$BT" "$CONTROL" "$KAT"; do
+          grep -E "  $T (spilled|did not load|is left out)|void twice: $T " "$SLOG" >/dev/null \
+            && stop "s15 left $T out (spill? disk? another GPU user?); see $SLOG"
+        done
         mark bench; break ;;
       *"STOPPED: time budget"*) continue ;;
       *) stop "s15 exit $rc: $last" ;;

@@ -101,7 +101,7 @@ def test_render_and_main(monkeypatch, tmp_path):
     for marker in ("__DATA__", "__VERDICT__", "__PROFILE__", "__PUBLISHED__", "__OLLAMA__", "__STAMP__", "pi1118"):
         assert marker not in page
     data = json.loads(page.split("const D=")[1].split(";const M=")[0])
-    assert data["arm"] == "q4w1204" and set(data["colInfo"]) >= {"correct", "T5", "session"}
+    assert data["arm"] == mr.ARM == "q4w1207" and set(data["colInfo"]) >= {"correct", "T5", "session"}
     for tag, _, _, _, info in mr.MODELS:      # the (i) text: at most five sentences
         assert info.count(". ") + 1 <= 5, tag
     assert mr.fmt(None) == "-" and mr.fmt(1.26, 1) == "1.3"

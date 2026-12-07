@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """p5_leakscan.py -- P5 check (finding 7): count thinking blocks that hold raw tool-call markup.
 
-Usage: python3 p5_leakscan.py ../ollamaClaudeCode_v4_tielCoder/results/cc/*-q4w1204-r*.jsonl
+Usage: python3 p5_leakscan.py ../ollamaClaudeCode_v4_tielCoder/results/cc/*-q4w1207-r*.jsonl
 """
 import json,sys,re
 pat=re.compile(r"<tool_call>|<function=|</function>")

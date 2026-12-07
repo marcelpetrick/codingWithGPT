@@ -3,7 +3,7 @@
 
 Never edit the HTML. It reuses refresh-compare.py (round 11-02) for validity and scoring, so the
 report and the rule cannot disagree. The verdict comes from v7lib.verdict (the rule in README.md).
-Inputs: ../ollamaClaudeCode_v4_tielCoder/results (arm q4w1204, tokrate.tsv, overflow.tsv),
+Inputs: ../ollamaClaudeCode_v4_tielCoder/results (arm ARM, tokrate.tsv, overflow.tsv),
 results/ladder.tsv, results/profile.json, results/bench_tag, published.json.
 
 Usage: python3 make_report.py            -> report.html
@@ -21,7 +21,7 @@ import v7lib
 
 HERE = Path(__file__).resolve().parent
 V4 = HERE.parent / "ollamaClaudeCode_v4_tielCoder"
-ARM = "q4w1204"
+ARM = "q4w1207"   # 12-07: arm q4w1204 was deleted at 11:27 (results/lost-q4w1204); measured again
 spec = importlib.util.spec_from_file_location("rc", V4 / "refresh-compare.py")
 rc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rc)
@@ -262,7 +262,7 @@ def render(ms, prof, published, stamp):
     data = json.dumps({"models": ms, "tasks": TASKS, "colInfo": COL_INFO, "arm": ARM})
     return TEMPLATE.replace("__DATA__", data).replace("__VERDICT__", html.escape(v)) \
         .replace("__LINES__", "".join("<li>%s</li>" % html.escape(x) for x in lines)) \
-        .replace("__STAMP__", stamp).replace("__OLLAMA__", html.escape(prof["ollama"] or "?")) \
+        .replace("__STAMP__", stamp).replace("__ARM__", ARM).replace("__OLLAMA__", html.escape(prof["ollama"] or "?")) \
         .replace("__PROFILE__", profile_html(prof)).replace("__PUBLISHED__", published), v
 
 
@@ -311,7 +311,7 @@ table.plain td{white-space:normal;overflow-wrap:anywhere}table.plain th::after{c
 footer{color:var(--muted);font-size:12px;margin-top:24px}
 </style></head><body><main>
 <h1>Qwen4-35B-A3B on the Ollama box</h1>
-<p class="sub">Round v7 · arm q4w1204 · Ollama __OLLAMA__ · generated __STAMP__ from the result files by <code>make_report.py</code></p>
+<p class="sub">Round v7 · arm __ARM__ · Ollama __OLLAMA__ · generated __STAMP__ from the result files by <code>make_report.py</code></p>
 <section class="card verdict"><p>__VERDICT__</p><ul>__LINES__</ul></section>
 <section class="tiles" id="tiles"></section>
 <section class="card"><h2>Correctness per task</h2><p class="hint">Median share of checks passed. Hover a bar for every run.</p>
