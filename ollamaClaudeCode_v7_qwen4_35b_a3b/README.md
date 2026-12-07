@@ -158,6 +158,17 @@ a session stops at 600 s and keeps the score of its final state.
 5. **Thinking text short (open).** 0 and 28 chars with `think: true` on 12-04, 0 chars on 12-07. The smoke asks for one simple tool call, so the model may not think at all. The s15 transcripts (P5) show it per run.
 6. **The 90% needle was sized wrong (harness defect, 12-07).** The chain assumes 1.5 tokens per word (`W = MAX * 9 / 15`). Qwen4 uses ~1.84 tokens per word here, so 196614 words became ~361k tokens and got HTTP 400. `needle-v2.sh` exits 0 on that error, so the chain did not stop. Not a model result. The largest passing needle is 181080 tokens (55% of the window); the summary task needs ~150k. Next: after the benchmark, run one needle at ~160000 words (~295k tokens), and size the needle from a measured tokens-per-word value.
 
+## Files
+
+| file | what |
+|---|---|
+| `v7-chain.sh` | the whole round as one idempotent chain: wait for the upgrade, pull, ladder, profile, s15, report |
+| `v7lib.py` | the pure logic: version check, tags, residency, smoke assessment, the verdict rule |
+| `v7profile.py` | one smoke profile of a loaded tag (tool call, thinking, speed, residency) |
+| `make_report.py` | `report.html` from the result files (also T5, summary probe, needle); never edit the HTML |
+| `published.json` | the published benchmark values (claims) for the report |
+| `test_*.py` | 33 tests; `test_chain.py` runs the chain steps 1–3 against a fake Ollama server |
+
 ## Resume here
 
 State (12-07 10:20): **the chain runs step 5** (s15 benchmark at 327680, stage C). Step 4 (profile) is done. Then step 6 (control speed again) and the report. Steps 1–3 are done (markers `results/done-upgraded`, `done-pulled`, `done-ladder`; `max_ctx` = 327680). The benchmark tag is `qwen4:35b-a3b-q4km-ctx327k-agentic`.
