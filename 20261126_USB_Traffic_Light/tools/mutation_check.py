@@ -45,6 +45,16 @@ MONITOR_MUTATIONS = (
     ),
     ("ignore reset time", "and resets_at > now", "and resets_at >= now"),
     (
+        "block on a failed sub-agent",
+        'if kind == "systemError" and subagent:',
+        "if False:",
+    ),
+    (
+        "treat every thread as a sub-agent",
+        'thread.get("threadSource") == "subagent"',
+        "True",
+    ),
+    (
         "inflate repeated color counts",
         "if shown is not None and shown != last_shown:",
         "if shown is not None:",
