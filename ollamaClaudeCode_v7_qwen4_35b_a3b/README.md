@@ -164,6 +164,7 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-07 10:29 | P4 | round 1, Qwen4 Python (`hard`): **18/18 PASS**, 521 s wall (limit 600 s), 15 tool calls, 110381 thinking chars, longest gap 218 s. Thinking works in Claude Code sessions |
 | 12-07 10:35 | docs | web check of the published values (34 rows, sources); report: SI number prefixes, "no data yet" in empty chart groups, wrapped tables |
 | 12-07 10:40 | fix | needle sizing fixed (finding 6) and step 6b added; the chain file was replaced by rename, the running chain keeps its copy. Follow-up restart armed |
+| 12-07 10:45 | P4 | **round 1 done.** Python / Qt/C++ / GitLab, score and wall time: Qwen4 18/18 521 s, 14/14 477 s, 15/15 80 s; control 18/18 49 s, 9/14 77 s, 14/15 21 s; KAT 18/18 45 s, 11/14 91 s, 13/15 31 s. Qwen4 has full marks but ~8× the session time (110k / 92k thinking chars on Python / Qt/C++). n=1: not a result yet |
 
 ## Open findings (12-04, checked 12-07)
 
@@ -187,7 +188,7 @@ a session stops at 600 s and keeps the score of its final state.
 
 ## Resume here
 
-State (12-07 10:40): **the chain runs step 5** (s15 stage D, round 1 of 3: 3 models × 3 session tasks per round, ~10 min each).
+State (12-07 10:45): **the chain runs step 5** (s15 stage D, round 2 of 3: 3 models × 3 session tasks per round, ~10 min each).
 A detached follow-up (`results/followup-needle90.sh`, waits on the chain PID) restarts the chain once it ends with `V7-CHAIN-DONE`. The restart skips every finished step and runs only step 6b (needle at 90%) and the report. If the chain stops for another reason, the follow-up does nothing. Step 4 (profile) is done. Then step 6 (control speed again) and the report. Steps 1–3 are done (markers `results/done-upgraded`, `done-pulled`, `done-ladder`; `max_ctx` = 327680). The benchmark tag is `qwen4:35b-a3b-q4km-ctx327k-agentic`.
 
 If the chain stopped:
