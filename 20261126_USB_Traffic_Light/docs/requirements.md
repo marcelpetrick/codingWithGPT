@@ -42,9 +42,9 @@ Use Python 3.14 for the verification and release pipeline.
 
 ## Resume here
 
-All requirements pass. Release `usb-traffic-light-v0.4.0` is on GitHub.
-Monitor 0.3.1 runs locally since 2026-12-07. It fixes a false red from failed Codex sub-agents.
-For the next release, use tag `usb-traffic-light-v0.4.1`. See [review 2026-12-07](review_20261207.md).
+All requirements pass. Release `usb-traffic-light-v0.4.1` is on GitHub. It contains monitor 0.3.1.
+Monitor 0.3.1 fixes a false red from failed Codex sub-agents. See [review 2026-12-07](review_20261207.md).
+The local monitor runs from the released archive in `~/.local/opt/cleware-traffic-light`.
 
 No open items. The root workflow `.github/workflows/usb-traffic-light.yml` checks every push and pull request for this directory.
 
