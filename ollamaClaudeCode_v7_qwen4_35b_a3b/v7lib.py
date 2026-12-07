@@ -9,6 +9,7 @@ Shell use (each prints one line, exit 0 = yes):
                                       exit 0 only for resident, 3 on a bad read
   v7lib.py ladder                     the window ladder, largest first
   v7lib.py probe LO HI                the next window to try between a fit LO and a failure HI; exit 1 if done
+  v7lib.py needle-words MAX            filler words for a needle at 90% of the window
   v7lib.py bench-ctx MAX < ladder.tsv the benchmark window: MAX minus the VRAM headroom, on the step grid
 """
 import json
@@ -59,6 +60,15 @@ def bench_ctx(max_ctx, rows, headroom=HEADROOM, step=STEP, floor=131072):
     cut = int(headroom / bpt) if bpt else 2 * step
     ctx = (max_ctx - cut) // step * step
     return max(min(ctx, max_ctx), min(floor, max_ctx))
+
+
+TPW = 146968 / 80003   # Qwen4 tokens per needle word, measured 12-07 (needle-v2 at 80003 words); 12-04 assumed 1.5
+
+
+def needle_words(max_ctx, frac=0.9, tpw=TPW):
+    """Filler words for a needle at `frac` of the window. The 12-07 chain used max_ctx * 9 / 15 words,
+    which is ~361k tokens at 1.84 tokens per word: past the window, HTTP 400 (finding 6)."""
+    return int(max_ctx * frac / tpw)
 
 
 def parse_version(v):
@@ -175,6 +185,9 @@ def main(argv, stdin=sys.stdin):
     if cmd == "bench-ctx":
         import csv
         print(bench_ctx(int(args[0]), list(csv.DictReader(stdin, delimiter="\t"))))
+        return 0
+    if cmd == "needle-words":
+        print(needle_words(int(args[0])))
         return 0
     if cmd == "probe":
         p = probe(int(args[0]), int(args[1]))

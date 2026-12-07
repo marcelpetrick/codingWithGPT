@@ -157,3 +157,12 @@ def test_cli_bench_ctx(capsys):
     tsv = "num_ctx\tsize\n1048576\t50000000000\n524288\t30000000000\n"
     assert v7lib.main(["x", "bench-ctx", "589824"], io.StringIO(tsv)) == 0
     assert capsys.readouterr().out.strip() == "589824"
+
+
+def test_needle_words(capsys):
+    """Finding 6: the 90% needle must stay inside the window at Qwen4's 1.84 tokens per word."""
+    w = v7lib.needle_words(327680)
+    assert w * v7lib.TPW <= 0.9 * 327680 < (w + 1) * v7lib.TPW
+    assert 327680 * 9 // 15 * v7lib.TPW > 327680        # the old formula overflowed the window
+    assert v7lib.main(["x", "needle-words", "327680"]) == 0
+    assert capsys.readouterr().out.strip() == str(w)

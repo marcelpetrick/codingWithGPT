@@ -118,7 +118,7 @@ if ! done_ profile; then
   assert_v
   python3 "$V4/overflow-probe.py" --host "$BASE" "$MT" >>"$LOG" 2>&1 || stop "overflow probe failed"
   unload "$MT"; assert_v
-  W=$(( MAX * 9 / 15 ))   # ~1.5 tokens per filler word -> about 90% of the window
+  W="$(lib needle-words "$MAX")"   # ~90% of the window at Qwen4's measured 1.84 tokens per word (finding 6)
   "$V4/needle-v2.sh" --host "$HOST" --model "$MT" --depths "80000 $(( W / 2 )) $W" >>"$LOG" 2>&1 || stop "needle failed"
   unload "$MT"
   mark profile
@@ -151,6 +151,17 @@ if ! done_ after; then
   assert_v; idle --mine "$CONTROL"
   "$V4/tokrate.sh" --host "$HOST" "$CONTROL" >>"$LOG" 2>&1 || say "tokrate after the benchmark failed (not fatal)"
   unload "$CONTROL"; mark after
+fi
+
+# 6b. the needle at ~90% of the window (finding 6: the step-4 needle was sized past the window).
+# needle-v2.sh exits 0 on an HTTP error, so its output is checked here.
+if ! done_ needle90; then
+  assert_v; idle --mine "$MT"
+  NW="$(lib needle-words "$MAX")"; NLOG="$RES/needle90.log"
+  "$V4/needle-v2.sh" --host "$HOST" --model "$MT" --depths "$NW" >"$NLOG" 2>&1 || stop "needle90 failed"
+  cat "$NLOG" >>"$LOG"; unload "$MT"
+  grep -qE ' PASS ' "$NLOG" || stop "needle90: no PASS at $NW words (see $NLOG); read it before believing it"
+  mark needle90
 fi
 
 # 7. report
