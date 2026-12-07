@@ -190,7 +190,7 @@ def profile_html(p):
         "<p class=\"hint\">Control speed before / after the benchmark: not both measured yet.</p>")
     return (
         shared +
-        "<h3>Window ladder (largest first; the first 100%% GPU rung wins)</h3>" +
+        "<h3>Window ladder (in test order; the largest window at 100% GPU is MAX)</h3>" +
         table_html(ladder, ["num_ctx", "state", "size", "size_vram", "context_length"]) +
         "<h3>Smoke: one tool call with thinking on</h3>" +
         table_html(smoke, ["tag", "residency", "size", "size_vram", "context_length", "tools", "args_ok", "thinking_chars", "gen_tps"]) +
