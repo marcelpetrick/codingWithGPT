@@ -173,6 +173,10 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-07 11:28 | P3 | step 6b needle at 160545 words: **PASS at 306258 tokens (93% of the window)**. The step stopped only because `tee` could not write its log (disk full) |
 | 12-07 11:30 | fix | owner: `cargo clean` in another project freed 22 GB; /home 40 GB free |
 | 12-07 11:31 | P4 | `results/rerun-control-r3.sh`: s15 for the control only (skips valid runs), then the chain (needle again, report) |
+| 12-07 11:35 | stop | the rerun s15 started round 1 again: `cc-session-q4w1204.tsv` held only its header. Stopped by hand at 11:35 (it had overwritten the control's round 1 Python transcript) |
+| 12-07 11:36 | **data loss** | at 11:27:43, outside this round, benchmark folders (v1, v3, v4, v5) were deleted and restored from git. All untracked arm-q4w1204 files (≈30 transcripts, the session and summary tables) and today's rows in tracked files (tokrate, overflow, T5) are gone. ext4, no snapshot, not in the Trash (finding 9) |
+| 12-07 11:39 | record | the 26 session rows rebuilt from the live monitor events, the 11:24 comparison and the 11:22 report kept in `results/lost-q4w1204/` (commit 916fe51). Not booked |
+| 12-07 11:40 | restart | new arm **q4w1207**: steps 4–6 again (profile, s15 with T5, summary probe and 3 rounds, control speed, needle at 90%, report). s15 now stops below 5 GB free; the chain stops if s15 leaves out any model. `results/backup-loop.sh` copies the result files to `~/bench-backup-v7-q4w1207/` every 60 s |
 
 ## Open findings (12-04, checked 12-07)
 
@@ -184,6 +188,7 @@ a session stops at 600 s and keeps the score of its final state.
 6. **The 90% needle was sized wrong (harness defect, 12-07).** The chain assumes 1.5 tokens per word (`W = MAX * 9 / 15`). Qwen4 uses ~1.84 tokens per word here, so 196614 words became ~361k tokens and got HTTP 400. `needle-v2.sh` exits 0 on that error, so the chain did not stop. Not a model result. The largest passing needle is 181080 tokens (55% of the window); the summary task needs ~150k. **Fixed 12-07 10:40** (commit 337e12e): `v7lib.needle_words` sizes the needle at 1.84 tokens per word (160537 words for 327680). New chain step 6b runs it after the benchmark and stops without a PASS.
 7. **Tool call inside the thinking block (model + Ollama parser, 12-07 11:02; counts as a result).** Qwen4 round 2 Qt/C++: it read all files, then thought 129k chars. It wrote its edit tool call as raw tool-call markup at the end of a 46k-char thinking block. The `qwen4exp` parser of Ollama 0.40.21 left it in the thinking. Claude Code got no tool call and an empty answer; the session ended at 500 s, empty patch, 2/14. The harness worked, and the model stayed 100% on the GPU. It is how the box runs Qwen4 today, so the run counts. P5 checks every Qwen4 transcript for the same pattern. Report it upstream after the round.
 8. **/home was full (client side, 12-07 11:23–11:30).** Another project's coverage build (22 GB) and a 9.9 GB database filled /home to 0 bytes free. Claude Code could not write its transcript, so the control's round 3 Python run was void twice, and s15 left the control out. The harness booked it as void, not as a score: correct. Fixed by `cargo clean` (owner's choice). The control's round 3 runs again at 11:31, not interleaved with the others; the box state and the client are the same. Next round: check free space before each session.
+9. **Result files deleted outside this round (12-07 11:27:43).** Benchmark folders were deleted and restored from git; the timing (during the disk-full question) suggests a clean-up to free space. Untracked results do not survive that. The lost arm is kept as a record (`results/lost-q4w1204/`), and the new arm q4w1207 measures again. Its files are copied outside the repo every 60 s. After the round: commit the result files after each stage.
 
 ## Files
 
@@ -198,8 +203,8 @@ a session stops at 600 s and keeps the score of its final state.
 
 ## Resume here
 
-State (12-07 11:31): **`results/rerun-control-r3.sh` runs**: s15 for the control's round 3 (finding 8), then the chain (needle at 90%, report). Before: (s15 stage D, round 3 of 3, control last: 3 models × 3 session tasks per round, ~10 min each).
-A detached follow-up (`results/followup-needle90.sh`, waits on the chain PID) restarts the chain once it ends with `V7-CHAIN-DONE`. The restart skips every finished step and runs only step 6b (needle at 90%) and the report. If the chain stops for another reason, the follow-up does nothing. Step 4 (profile) is done. Then step 6 (control speed again) and the report. Steps 1–3 are done (markers `results/done-upgraded`, `done-pulled`, `done-ladder`; `max_ctx` = 327680). The benchmark tag is `qwen4:35b-a3b-q4km-ctx327k-agentic`.
+State (12-07 11:42): **the chain runs arm q4w1207 from step 4** (profile, then s15: T5, summary probe, 3 rounds; then the control speed, the needle at 90%, the report). Expected end ~13:45. The backup loop runs (`pgrep -af backup-loop`). Arm q4w1204 is lost (finding 9); its record is in `results/lost-q4w1204/`.
+Old notes: A detached follow-up (`results/followup-needle90.sh`, waits on the chain PID) restarts the chain once it ends with `V7-CHAIN-DONE`. The restart skips every finished step and runs only step 6b (needle at 90%) and the report. If the chain stops for another reason, the follow-up does nothing. Step 4 (profile) is done. Then step 6 (control speed again) and the report. Steps 1–3 are done (markers `results/done-upgraded`, `done-pulled`, `done-ladder`; `max_ctx` = 327680). The benchmark tag is `qwen4:35b-a3b-q4km-ctx327k-agentic`.
 
 If the chain stopped:
 1. Read the last lines of `results/v7.log`. Suspect the harness first.
