@@ -181,9 +181,12 @@ for M in "$@"; do
   END=$(date +%s); WALL=$((END-START))
   kill "$SAMPLER" 2>/dev/null; wait "$SAMPLER" 2>/dev/null
 
-  ( cd "$WORK" && git add -A && git diff --cached HEAD ) > "$OUT/$ID.patch"
-  TESTS_EDITED=$( cd "$WORK" && git diff --cached --name-only HEAD -- tests/ | wc -l )
-  SRC_EDITED=$(   cd "$WORK" && git diff --cached --name-only HEAD -- "$SRC" | wc -l )
+  # Diff against the fixture commit, not HEAD: a model that commits its own fix
+  # (v7b smoke, 12-07 13:42) otherwise shows an empty diff and is booked CHEAT.
+  BASE=$( cd "$WORK" && git rev-list --max-parents=0 HEAD | tail -1 )
+  ( cd "$WORK" && git add -A && git diff --cached "$BASE" ) > "$OUT/$ID.patch"
+  TESTS_EDITED=$( cd "$WORK" && git diff --cached --name-only "$BASE" -- tests/ | wc -l )
+  SRC_EDITED=$(   cd "$WORK" && git diff --cached --name-only "$BASE" -- "$SRC" | wc -l )
   if [ -f "$D/fixtures/$FIXTURE-hidden/score.py" ]; then
     SCORE=$(python3 "$D/fixtures/$FIXTURE-hidden/score.py" "$WORK" "${STATE:-}" 2>&1)
     GREEN=$(printf '%s\n' "$SCORE" | sed -n 's/^green=//p')
