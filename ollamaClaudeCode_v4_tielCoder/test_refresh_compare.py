@@ -142,3 +142,17 @@ def test_two_rounds_are_preliminary(tmp_path):
     full(tmp_path, M, runs=2)
     gate(tmp_path, (M, "8/8"))
     assert "preliminary, n=2" in rc.report("a", tmp_path)
+
+
+def test_task_set_from_env():
+    """v7b: S15_TASKS selects the task set and the table header follows it."""
+    import importlib, os, sys
+    os.environ["S15_TASKS"] = "lvgl shell qml"
+    try:
+        sys.modules.pop("refresh_compare_v7b", None)
+        spec = importlib.util.spec_from_file_location("refresh_compare_v7b", Path(__file__).with_name("refresh-compare.py"))
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        assert m.SESSIONS == ("lvgl", "shell", "qml")
+        assert [m.LABEL[k] for k in m.SESSIONS] == ["LVGL", "shell", "Qt/QML"]
+    finally:
+        del os.environ["S15_TASKS"]
