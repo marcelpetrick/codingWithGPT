@@ -146,6 +146,8 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-07 10:07 | P3 | overflow past 327680: HTTP 400 (`prompt is longer than the context length`). No silent cut |
 | 12-07 10:09 | P3 | needle: PASS at 146968 and 181080 tokens. The 90% needle sent ~361k tokens and got HTTP 400: **harness defect** (finding 6) |
 | 12-07 10:10 | P4 | s15 pass 1 started (Qwen4 at 327680, control, KAT; n=3) |
+| 12-07 10:12 | P4 | T5 x8: Qwen4 **7/8** (ranked, flaky), control 8/8, KAT 8/8. The Qwen4 miss (run 6) is real: it asked for the file content in text and made no tool call (`end_turn`). Not a harness defect |
+| 12-07 10:16 | P4 | summary probe, Qwen4 at 151432 tokens: cold 14/16 (prefill 82.5 s, wall 127 s), repeat 16/16 (prefill 0.1 s, wall 25 s), extend 16/16 (wall 23 s). The prompt cache works |
 
 ## Open findings (12-04, checked 12-07)
 
@@ -158,7 +160,7 @@ a session stops at 600 s and keeps the score of its final state.
 
 ## Resume here
 
-State (12-07 10:10): **the chain runs steps 4–6** (profile, s15 benchmark at 327680, report). Steps 1–3 are done (markers `results/done-upgraded`, `done-pulled`, `done-ladder`; `max_ctx` = 327680). The benchmark tag is `qwen4:35b-a3b-q4km-ctx327k-agentic`.
+State (12-07 10:20): **the chain runs step 5** (s15 benchmark at 327680, stage C). Step 4 (profile) is done. Then step 6 (control speed again) and the report. Steps 1–3 are done (markers `results/done-upgraded`, `done-pulled`, `done-ladder`; `max_ctx` = 327680). The benchmark tag is `qwen4:35b-a3b-q4km-ctx327k-agentic`.
 
 If the chain stopped:
 1. Read the last lines of `results/v7.log`. Suspect the harness first.
