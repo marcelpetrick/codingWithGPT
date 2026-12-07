@@ -257,13 +257,72 @@ def published_html(path=HERE / "published.json"):
             table_html(rows, ["benchmark", "Qwen4-35B-A3B", "Qwen3.6-35B-A3B", "source"]))
 
 
+SHORT = {"qwen4": "Qwen4", "qwen3.6": "Qwen3.6 (control)", "kat-coder": "KAT"}
+
+
+def short(tag):
+    base = next((v for k, v in SHORT.items() if tag.startswith(k)), tag)
+    for suffix, label in (("-mtp0", ", MTP off"), ("-nothink", ", thinking off"), ("-agentic", "")):
+        if tag.endswith(suffix) and tag.startswith("qwen4"):
+            return base + label
+    return base
+
+
+def followup_data(res=HERE / "results", v4res=V4 / "results"):
+    """Round v7b (ROUND_2026-12-07b.md): MTP screen, T5 with thinking on, new tasks, thinking off."""
+    out = {"mtp": [], "t5": [], "arms": {}}
+    by = {}
+    for r in read_tsv(res / "mtp-screen.tsv"):
+        by.setdefault(int(r["depth"]), []).append(float(r["gen_tps"]))
+    for d in sorted(by):
+        v = by[d]
+        out["mtp"].append({"MTP depth": "%d%s" % (d, " (shipped)" if d == 4 else " (off)" if d == 0 else ""),
+                           "runs": len(v), "median tok/s": "%.1f" % statistics.median(v),
+                           "range tok/s": "%.1f–%.1f" % (min(v), max(v))})
+    def last(path):
+        d = {}
+        if path.exists():
+            for line in path.read_text().splitlines():
+                f = line.split("\t")
+                if len(f) >= 3 and f[1] == "T5":
+                    d[f[0]] = f[2]
+        return d
+    off, on = last(v4res / "gate-rerun.tsv"), last(v4res / "gate-rerun-thinkon.tsv")
+    for t in on:
+        out["t5"].append({"model": short(t), "T5 thinking off (booked gate)": off.get(t, "-"), "T5 thinking on (side run)": on[t]})
+    for arm in ("q4x1207", "q4n1207"):
+        rows = [r for r in read_tsv(v4res / ("cc-session-%s.tsv" % arm)) if r.get("thinking") == "on"]
+        cells = {}
+        for r in rows:
+            cells.setdefault((r["model"], r["fixture"]), []).append(r)
+        table = []
+        for (m, fx), rs in sorted(cells.items()):
+            score = [int(x["hidden"].split("/")[0]) / int(x["hidden"].split("/")[1]) for x in rs if "/" in x.get("hidden", "")]
+            table.append({"model": short(m), "task": fx, "runs": len(rs),
+                          "hidden checks (median)": "%.0f%%" % (100 * statistics.median(score)) if score else "-",
+                          "verdicts": " ".join(x["verdict"] for x in rs),
+                          "session s (median)": "%.0f" % statistics.median(float(x["wall_s"]) for x in rs)})
+        out["arms"][arm] = table
+    return out
+
+
+def followup_html(f):
+    h = "<p class=\"hint\">Living document: <code>ROUND_2026-12-07b.md</code>. Tables fill in as the chain runs.</p>"
+    h += "<h3>MTP draft depth (speculative decoding), Qwen4 generation speed</h3>" + table_html(f["mtp"], ["MTP depth", "runs", "median tok/s", "range tok/s"])
+    h += "<h3>T5 tool-call gate, thinking off vs on (8 runs each)</h3>" + table_html(f["t5"], ["model", "T5 thinking off (booked gate)", "T5 thinking on (side run)"])
+    cols = ["model", "task", "runs", "hidden checks (median)", "verdicts", "session s (median)"]
+    h += "<h3>New tasks: LVGL, shell, Qt/QML (arm q4x1207; Qwen4 with MTP off)</h3>" + table_html(f["arms"]["q4x1207"], cols)
+    h += "<h3>Qwen4 thinking off, all six tasks (arm q4n1207)</h3>" + table_html(f["arms"]["q4n1207"], cols)
+    return h
+
+
 def render(ms, prof, published, stamp):
     v, lines = verdict(ms)
     data = json.dumps({"models": ms, "tasks": TASKS, "colInfo": COL_INFO, "arm": ARM})
     return TEMPLATE.replace("__DATA__", data).replace("__VERDICT__", html.escape(v)) \
         .replace("__LINES__", "".join("<li>%s</li>" % html.escape(x) for x in lines)) \
         .replace("__STAMP__", stamp).replace("__ARM__", ARM).replace("__OLLAMA__", html.escape(prof["ollama"] or "?")) \
-        .replace("__PROFILE__", profile_html(prof)).replace("__PUBLISHED__", published), v
+        .replace("__PROFILE__", profile_html(prof)).replace("__FOLLOWUP__", followup_html(followup_data())).replace("__PUBLISHED__", published), v
 
 
 def main(out=HERE / "report.html"):
@@ -319,6 +378,7 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}
 <section class="card"><h2>Median session time per task</h2><p class="hint">Seconds of wall time with Claude Code; a session stops at 600 s. Shorter is better.</p>
 <div class="legend" id="lg2"></div><div id="c2"></div></section>
 <section class="card"><h2>Tool calls per session</h2><p class="hint">Median over all valid sessions.</p><div id="c3"></div></section>
+<section class="card"><h2>Follow-up v7b: new tasks and better parameters (running)</h2>__FOLLOWUP__</section>
 <section class="card"><h2>Profile</h2>__PROFILE__</section>
 <section class="card"><h2>Published benchmark values (claims, not measured here)</h2>__PUBLISHED__</section>
 <section class="card"><h2>All numbers</h2><p class="hint">Click a column to sort. Hover (i) for what a column or a model means.</p>
