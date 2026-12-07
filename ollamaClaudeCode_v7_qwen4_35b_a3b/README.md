@@ -161,6 +161,8 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-07 10:12–10:20 | P4 | stage C summary probe, Qwen4 at 151432 tokens: cold 14/16 (prefill 82.5 s, wall 127 s), repeat 16/16 (prefill 0.1 s, wall 25 s), extend 16/16 (wall 23 s). The prompt cache works |
 | 12-07 10:12–10:20 | P4 | stage C summary probe, control at 151419 tokens: cold 15/16 (prefill 42.2 s, wall 107 s), repeat 15/16 (wall 50 s), extend 15/16 (wall 42 s). Qwen4 prefills at half the control's speed but writes shorter summaries |
 | 12-07 10:12–10:20 | P4 | stage C summary probe, KAT at 151419 tokens: cold 14/16 (prefill 45.9 s, wall 74 s), repeat 16/16 (wall 19 s), extend 15/16 (wall 19 s). Stage D (sessions, 3 rounds, round-robin) started 10:20 |
+| 12-07 10:29 | P4 | round 1, Qwen4 Python (`hard`): **18/18 PASS**, 521 s wall (limit 600 s), 15 tool calls, 110381 thinking chars, longest gap 218 s. Thinking works in Claude Code sessions |
+| 12-07 10:35 | docs | web check of the published values (34 rows, sources); report: SI number prefixes, "no data yet" in empty chart groups, wrapped tables |
 
 ## Open findings (12-04, checked 12-07)
 
@@ -168,7 +170,7 @@ a session stops at 600 s and keeps the score of its final state.
 2. **"Resident" does not mean "all weights in VRAM" (explained, not a defect).** Ollama reports 24.6–25.2 GB at 100% GPU for 36.08 GB of weights. The ~11 GB difference fits the 20B n-gram embedding, a lookup table that llama.cpp keeps in host RAM. It is how the box runs the model. Rule 1 (`size_vram == size`) still holds for the part Ollama puts on the GPU.
 3. **VRAM is not short (closed 12-07).** The control (32.74 GB) and KAT (32.51 GB) load 100% GPU at 262144 today. So Ollama has at least 32.7 GB free, and the webcam job takes only 1.2 GB (owner). The spill at 360448 is Ollama's own estimate for `qwen4exp`: its total jumps from 25.2 GB to 38.9 GB. The cause is open; it does not change MAX.
 4. **Speed (partly closed).** The control runs at 128–134 tok/s today, so the box and the GPU share are not slow. Short replies give low tok/s (47 tok/s for the control on 64 tokens). The 12-04 Qwen4 smoke numbers (28 and 71 tok/s) are likely short-reply numbers too. Step 4 measures Qwen4 with `tokrate.sh`.
-5. **Thinking text short (open).** 0 and 28 chars with `think: true` on 12-04, 0 chars on 12-07. The smoke asks for one simple tool call, so the model may not think at all. The s15 transcripts (P5) show it per run.
+5. **Thinking text short in the smoke (closed 12-07 10:29).** The smoke gave 0–28 chars. The first Claude Code session gave 110381 thinking chars. Thinking works; the smoke task is too simple to cause it.
 6. **The 90% needle was sized wrong (harness defect, 12-07).** The chain assumes 1.5 tokens per word (`W = MAX * 9 / 15`). Qwen4 uses ~1.84 tokens per word here, so 196614 words became ~361k tokens and got HTTP 400. `needle-v2.sh` exits 0 on that error, so the chain did not stop. Not a model result. The largest passing needle is 181080 tokens (55% of the window); the summary task needs ~150k. Next: after the benchmark, run one needle at ~160000 words (~295k tokens), and size the needle from a measured tokens-per-word value.
 
 ## Files
@@ -184,7 +186,7 @@ a session stops at 600 s and keeps the score of its final state.
 
 ## Resume here
 
-State (12-07 10:20): **the chain runs step 5** (s15 benchmark at 327680, stage C). Step 4 (profile) is done. Then step 6 (control speed again) and the report. Steps 1–3 are done (markers `results/done-upgraded`, `done-pulled`, `done-ladder`; `max_ctx` = 327680). The benchmark tag is `qwen4:35b-a3b-q4km-ctx327k-agentic`.
+State (12-07 10:35): **the chain runs step 5** (s15 stage D, round 1 of 3: 3 models × 3 session tasks per round, ~10 min each). Step 4 (profile) is done. Then step 6 (control speed again) and the report. Steps 1–3 are done (markers `results/done-upgraded`, `done-pulled`, `done-ladder`; `max_ctx` = 327680). The benchmark tag is `qwen4:35b-a3b-q4km-ctx327k-agentic`.
 
 If the chain stopped:
 1. Read the last lines of `results/v7.log`. Suspect the harness first.
