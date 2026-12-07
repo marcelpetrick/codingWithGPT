@@ -305,7 +305,9 @@ th{color:var(--ink2);font-weight:600;cursor:pointer;user-select:none}th[aria-sor
 .i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--accent-soft);color:var(--ink);
 font-size:11px;font-weight:700;margin-left:4px;cursor:help;font-style:normal}
 .dot{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px}
-.role{font-size:11px;color:var(--muted);margin-left:4px}h3{font-size:14px;margin:14px 0 4px;color:var(--ink2)}table.plain th{cursor:default}table.plain th::after{content:none}
+.role{font-size:11px;color:var(--muted);margin-left:4px}h3{font-size:14px;margin:14px 0 4px;color:var(--ink2)}table.plain th{cursor:default}
+table.plain{width:100%;table-layout:auto}
+table.plain td{white-space:normal;overflow-wrap:anywhere}table.plain th::after{content:none}
 footer{color:var(--muted);font-size:12px;margin-top:24px}
 </style></head><body><main>
 <h1>Qwen4-35B-A3B on the Ollama box</h1>
