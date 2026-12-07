@@ -19,7 +19,7 @@ The attached light reports the requested steady channel states after the user gr
 | USB-02 | Change the light from Python. | Use the Python standard library and Linux hidraw to avoid a third-party runtime dependency. Implement steady colors, a color cycle, all off, and a software blink at 0.5, 1 and 2 seconds. | Check the reports for each operation with a fixture. Confirm changes with the attached light when the account can open its control port. |
 | USB-05 | Show the state of local agents. | Use the profile status interfaces and color priority in the [monitor work record](agent-status.md). | Verify mixed states and read back live USB output. |
 | USB-04 | Keep access after reboot and replug. | Install a udev rule for the USB-Ampel hidraw interface. Let systemd grant access to the active local login. | Verify the rule and simulate events for the light and an unrelated device. Replug after installation and check the account ACL. |
-| USB-03 | Keep tests, documentation and release checks in this directory. | Use Python unittest, Ruff, Black, coverage.py and pinned check tools. Use GitHub Actions for a standalone checkout of this directory. | Run the checks from a clean clone. Check the release archive, checksum, SBOM and changelog. Record the hosted workflow status. |
+| USB-03 | Keep tests, documentation and release checks in this directory. | Use Python unittest, Ruff, Black, coverage.py and pinned check tools. Use the GitHub Actions workflow `usb-traffic-light.yml` at the repository root. | Run the checks from a clean clone. Check the release archive, checksum, SBOM and changelog. Record the hosted workflow status. |
 
 Choose one Linux source distribution for all supported CPU architectures.
 The Python application uses only the standard library.
@@ -44,12 +44,9 @@ Use Python 3.14 for the verification and release pipeline.
 
 All requirements pass. Release `usb-traffic-light-v0.4.0` is on GitHub.
 Monitor 0.3.1 runs locally since 2026-12-07. It fixes a false red from failed Codex sub-agents.
-The fix and the updated development tools are committed but not pushed or released.
 For the next release, use tag `usb-traffic-light-v0.4.1`. See [review 2026-12-07](review_20261207.md).
 
-Open item:
-
-- The project workflow runs only in a standalone checkout. The monorepo has no root workflow for it.
+No open items. The root workflow `.github/workflows/usb-traffic-light.yml` checks every push and pull request for this directory.
 
 To check the light again:
 
@@ -75,13 +72,17 @@ The dependency lock contains the development and lint tools. The release does no
 The coverage gate counts all executable lines in `traffic_light.py` and `agent_status.py`.
 Build scripts, checks and fixtures are development tools outside the released application.
 
-The workflow checks pull requests and pushes when this directory is a repository root.
-The project boundary keeps the parent repository workflows outside this change.
+The root workflow checks pushes to `master` and pull requests that change this directory.
 The release job uses GitHub's `GH_TOKEN` from the workflow context. No project secrets are required.
-It accepts tags such as `v1.2.3`. Use the major, minor and patch rules in Semantic Versioning.
+It starts on tags such as `usb-traffic-light-v1.2.3`. Use the major, minor and patch rules in Semantic Versioning.
 The changelog selects Conventional Commit subjects since the highest reachable previous release tag.
-The monorepo cannot run that job, so releases use a prefixed tag such as `usb-traffic-light-v0.2.4`.
-Build the archive with `tools/build_release.py`, then attach it to a GitHub release with `gh release create`.
+The prefix keeps the project tags apart from other projects in the monorepo. The job removes it before the build.
+
+To release:
+
+1. Update the release badge in `README.md` and commit.
+2. Run `git tag usb-traffic-light-vX.Y.Z` and push the tag.
+3. Wait for the release job. It builds the archive, checks it and creates the GitHub release.
 
 Both Mermaid views rendered with Mermaid CLI 12.2.0 and Chromium.
 They describe the Python process and the Linux HID driver observed on the host.

@@ -1,8 +1,19 @@
 ---
-name: Check and release
+# CI and release for 20261126_USB_Traffic_Light/.
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: usb-traffic-light
 on:
   push:
+    branches: [master]
+    tags: ['usb-traffic-light-v*']
+    paths:
+      - '20261126_USB_Traffic_Light/**'
+      - '.github/workflows/usb-traffic-light.yml'
   pull_request:
+    paths:
+      - '20261126_USB_Traffic_Light/**'
+      - '.github/workflows/usb-traffic-light.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -10,6 +21,9 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: 20261126_USB_Traffic_Light
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
@@ -23,7 +37,7 @@ jobs:
           ruff check traffic_light.py agent_status.py tests tools
           black --check traffic_light.py agent_status.py tests tools
           pymarkdown --config .pymarkdown.json scan README.md docs
-          yamllint --strict .github/workflows
+          yamllint --strict ../.github/workflows/usb-traffic-light.yml
           udevadm verify udev/70-cleware-ampel.rules
       - name: Check workflow syntax
         run: |
@@ -33,7 +47,7 @@ jobs:
           printf '%s  %s\n' 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 \
             "$RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
-          "$RUNNER_TEMP/actionlint" .github/workflows/check.yml
+          "$RUNNER_TEMP/actionlint" ../.github/workflows/usb-traffic-light.yml
       - name: Test the controller
         run: |
           coverage erase
@@ -49,11 +63,14 @@ jobs:
           (cd dist && sha256sum --check SHA256SUMS)
 
   release:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/usb-traffic-light-v')
     needs: check
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+    defaults:
+      run:
+        working-directory: 20261126_USB_Traffic_Light
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -66,9 +83,12 @@ jobs:
           python -m pip install --only-binary=:all: -r requirements-monitor.txt
       - name: Build and check release files
         run: |
-          python tools/build_release.py "$GITHUB_REF_NAME"
+          python tools/build_release.py "${GITHUB_REF_NAME#usb-traffic-light-}"
           (cd dist && sha256sum --check SHA256SUMS)
       - name: Attach files to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --notes-file dist/CHANGELOG.md
+        run: >-
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag
+          --title "USB traffic light ${GITHUB_REF_NAME#usb-traffic-light-}"
+          --notes-file dist/CHANGELOG.md

@@ -30,7 +30,7 @@ Inspect the reviewed changes with `git diff b9ddb0e...HEAD -- .`.
 | 2 | MEDIUM | Code | `traffic_light.py:17` | Two units with one descriptor marker can share a by-ID symlink. The controller could select the wrong unit. | Fixed in `86383e6`. The fixture checks both ambiguity and explicit USB port selection. |
 | 3 | MEDIUM | Code | `agent_status.py:256` | A stopped monitor left an old green or red signal on the light. | Fixed in `dcb7901`. The tests cover an interrupt, termination signal, dry run and absent device. |
 | 4 | MEDIUM | Architecture | `tools/build_release.py:42` | A release build could include untracked notes or rules from the checkout. | Fixed in `2b3fba9`. The archive fixture confirms that both untracked files stay out. |
-| 5 | MEDIUM | Architecture | `.github/workflows/check.yml` | GitHub discovers workflows at the repository root. The current project-local workflow only runs in a standalone repository. | Open. Moving it requires a change outside the project directory. |
+| 5 | MEDIUM | Architecture | `.github/workflows/check.yml` | GitHub discovers workflows at the repository root. The current project-local workflow only runs in a standalone repository. | Fixed on 2026-12-07. The workflow is now `.github/workflows/usb-traffic-light.yml` at the repository root. |
 
 [GitHub workflow discovery](https://docs.github.com/en/actions/concepts/workflows-and-actions/workflows)
 

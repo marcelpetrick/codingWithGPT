@@ -1,6 +1,6 @@
 # Cleware USB traffic light
 
-[![Pipeline status: local checks](https://img.shields.io/badge/pipeline-local%20checks-blue)](docs/requirements.md)
+[![Pipeline status](https://github.com/marcelpetrick/codingWithGPT/actions/workflows/usb-traffic-light.yml/badge.svg?branch=master)](https://github.com/marcelpetrick/codingWithGPT/actions/workflows/usb-traffic-light.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 [![Latest release: v0.4.0](https://img.shields.io/badge/latest%20release-v0.4.0-blue)](https://github.com/marcelpetrick/codingWithGPT/releases/tag/usb-traffic-light-v0.4.0)
 
@@ -166,7 +166,7 @@ python -m pip install --only-binary=:all: -r requirements-dev.txt
 ruff check traffic_light.py agent_status.py tests tools
 black --check traffic_light.py agent_status.py tests tools
 pymarkdown --config .pymarkdown.json scan README.md docs
-yamllint --strict .github/workflows
+yamllint --strict ../.github/workflows/usb-traffic-light.yml
 udevadm verify udev/70-cleware-ampel.rules
 coverage erase
 coverage run --append -m unittest discover -s tests
@@ -181,8 +181,8 @@ python tools/build_release.py v0.0.0
 The tests check reports without a USB device. The release build runs the packaged command and checks the missing-device error.
 The build writes a Linux source archive, SHA-256 checksums, an SPDX SBOM and a changelog in `dist/`.
 The local build uses `v0.0.0` as a test version. For a release, use the version and the steps in the [work record](docs/requirements.md#ci-and-release-decisions).
-The project workflow also runs actionlint on its YAML and embedded shell commands.
-GitHub runs it when this directory is a repository root. The parent repository does not discover a workflow below its root.
+The workflow `.github/workflows/usb-traffic-light.yml` at the repository root runs these checks on GitHub.
+It also runs actionlint on its YAML and embedded shell commands.
 See the [architecture](docs/architecture.md) and [work record](docs/requirements.md).
 
 ## License
