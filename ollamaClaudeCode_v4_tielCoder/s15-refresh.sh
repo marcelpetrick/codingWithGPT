@@ -14,7 +14,8 @@
 #        ARM=smoke MODELS_OVERRIDE="tag" RUNS=1 ./s15-refresh.sh    one small pass
 set -uo pipefail
 HERE="$(dirname "$(readlink -f "$0")")"; cd "$HERE"
-HOST="192.168.100.67"; BASE="http://$HOST:11434"; ARM="${ARM:-rb1102}"
+HOST="${S15_HOST:-192.168.100.67}"; PORT="${S15_PORT:-11434}"; BASE="http://$HOST:$PORT";   # v7b: a local shim can sit in front
+ ARM="${ARM:-rb1102}"
 LOG="$HERE/results/s15-$ARM.log"; T5DONE="$HERE/results/refresh-$ARM.t5done"
 # tag|source|extra parameters (the vendor sampler)
 NEW=(
@@ -66,7 +67,7 @@ say "START arm $ARM, Ollama $V0, $C0, laptop load: $(cut -d' ' -f1-3 /proc/loada
 PREV=""   # the one tag this job loaded; only that tag counts as ours under --mine
 go_idle () {
   local a=(); [ -n "$PREV" ] && a=(--mine "$PREV")
-  ./idle.sh --host "$HOST" "${a[@]}" >>"$LOG" 2>&1 || stop "box is busy with a foreign model" 2
+  ./idle.sh --host "$HOST" --port "$PORT" "${a[@]}" >>"$LOG" 2>&1 || stop "box is busy with a foreign model" 2
   PREV=""
 }
 assert_state () {
@@ -149,7 +150,7 @@ done
 say "D. sessions, $RUNS rounds, round-robin"
 LAST_ROUND=0; DROPPED=" "
 one_session () {  # <tag> <task> <run>; returns 0 if the run is valid
-  CC_ARM=$ARM ./cc-session.sh --host "$HOST" --fixture "$2" --runs 1 --first-run "$3" \
+  CC_ARM=$ARM ./cc-session.sh --host "$HOST" --port "$PORT" --fixture "$2" --runs 1 --first-run "$3" \
     --timeout "$SESSION_TIMEOUT" --thinking on "$1" 2>&1 | grep -E '^ +(PASS|FAIL|CHEAT)' | tee -a "$LOG"
   PREV="$1"
   valid "$1" "$2" "$3" >>"$LOG" 2>&1

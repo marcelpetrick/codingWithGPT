@@ -5,7 +5,8 @@ Why: Claude Code 2.1.337 never sends `thinking: {type: disabled}`. MAX_THINKING_
 CLAUDE_CODE_DISABLE_THINKING=1 only drop the field, and Ollama 0.40.21 then thinks at "high".
 A Modelfile `PARAMETER think false` is dropped by Ollama (probes of 12-07 14:00).
 
-What it changes: only the body of POST /v1/messages, where it sets thinking to disabled.
+What it changes: the body of POST /v1/messages (thinking: disabled) and of POST /api/chat and
+/api/generate (think: false, for the summary probe and warm-ups).
 Everything else (paths, headers, other bodies, the streamed answer) passes through unchanged.
 Every changed request is counted in the log, so an arm can prove the shim was in the path.
 
@@ -22,11 +23,15 @@ HOP = {"host", "content-length", "connection", "transfer-encoding", "accept-enco
 
 
 def rewrite(path, method, body):
-    """Returns (new_body, changed). Only POST /v1/messages bodies change."""
-    if method != "POST" or not path.split("?", 1)[0].endswith("/v1/messages") or not body:
+    """Returns (new_body, changed). Only POST bodies of the three generation endpoints change."""
+    p = path.split("?", 1)[0]
+    if method != "POST" or not body or p not in ("/v1/messages", "/api/chat", "/api/generate"):
         return body, False
     d = json.loads(body)
-    d["thinking"] = {"type": "disabled"}
+    if p == "/v1/messages":
+        d["thinking"] = {"type": "disabled"}
+    else:
+        d["think"] = False
     return json.dumps(d).encode(), True
 
 

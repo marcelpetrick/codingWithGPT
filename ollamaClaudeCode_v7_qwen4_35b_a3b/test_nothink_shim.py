@@ -12,7 +12,10 @@ def test_rewrite_messages_only():
     assert ch and json.loads(b) == {"thinking": {"type": "disabled"}, "x": 1}
     b2, ch2 = ns.rewrite("/v1/messages", "POST", b'{"model": "m"}')
     assert ch2 and json.loads(b2)["thinking"] == {"type": "disabled"}
-    for path, method in (("/api/chat", "POST"), ("/api/ps", "GET"), ("/v1/messages/count_tokens", "POST")):
+    b3, ch3 = ns.rewrite("/api/chat", "POST", b'{"model": "m", "think": true}')
+    assert ch3 and json.loads(b3) == {"model": "m", "think": False}
+    assert json.loads(ns.rewrite("/api/generate", "POST", b'{"prompt": "hi"}')[0]) == {"prompt": "hi", "think": False}
+    for path, method in (("/api/ps", "GET"), ("/api/show", "POST"), ("/v1/messages/count_tokens", "POST")):
         body = b'{"thinking": {"type": "adaptive"}}'
         assert ns.rewrite(path, method, body) == (body, False)
     assert ns.rewrite("/v1/messages", "POST", None) == (None, False)
