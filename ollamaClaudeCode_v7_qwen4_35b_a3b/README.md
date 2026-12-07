@@ -64,10 +64,10 @@ may be only ~23 GB. Nobody has published this for Ollama. P3 measures it with `/
 | step | what | est. | status |
 |---|---|---|---|
 | P0 | pre-evaluate, write the plan, red team, fix the rule | 30 min | done 12:55 |
-| P1 | **owner:** upgrade `.67` from 0.40.11 to 0.40.21 (the only version that loads `qwen4exp`) | 10 min | **waiting: the colleague who runs `.67` does the upgrade** |
-| P2 | pull `qwen4:35b-a3b-q4_K_M` (37 GB) | 20 min | open |
-| P3 | window ladder: bake and load 1048576, 786432, 524288, 393216, 262144, 200000, 160000, 131072; the first at 100% GPU with the full `context_length`, then bisection toward the failing rung above in 32768-token steps, gives MAX. Then profile: smoke (tool call, thinking chars, gen tok/s), `tokrate.sh` (Qwen4 and qwen3.6 on the new version), overflow past MAX, needle at ~90% of MAX | 40 min | open |
-| P4 | measure: s15 harness, arm `q4w1204`, n=3, tag at MAX: Qwen4, qwen3.6 control, KAT champion. Same client, same server state | ~2 h, detached | open |
+| P1 | **owner:** upgrade `.67` from 0.40.11 to 0.40.21 (the only version that loads `qwen4exp`) | 10 min | done 12-04 13:06 (colleague) |
+| P2 | pull `qwen4:35b-a3b-q4_K_M` (37 GB) | 20 min | done 12-04 15:31 |
+| P3 | window ladder: bake and load 1048576, 786432, 524288, 393216, 262144, 200000, 160000, 131072; the first at 100% GPU with the full `context_length`, then bisection toward the failing rung above in 32768-token steps, gives MAX. Then profile: smoke (tool call, thinking chars, gen tok/s), `tokrate.sh` (Qwen4 and qwen3.6 on the new version), overflow past MAX, needle at ~90% of MAX | 40 min | done 12-07 10:10 (MAX 327680); the 90% needle is to repeat (finding 6) |
+| P4 | measure: s15 harness, arm `q4w1204`, n=3, tag at MAX: Qwen4, qwen3.6 control, KAT champion. Same client, same server state | ~2 h, detached | running since 12-07 10:10 |
 | — | P2–P4 and the report run as one chain: `v7-chain.sh`. It waits for the upgrade by itself | — | ready, tested |
 | P5 | read every failure and void run in the transcripts; then believe the score | 30 min | open |
 | P6 | `make_report.py` → `report.html` (sortable, (i) per column and per model, published values section); verdict; review file; commit | 45 min | open |
@@ -147,6 +147,7 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-07 10:09 | P3 | needle: PASS at 146968 and 181080 tokens. The 90% needle sent ~361k tokens and got HTTP 400: **harness defect** (finding 6) |
 | 12-07 10:10 | P4 | s15 pass 1 started (Qwen4 at 327680, control, KAT; n=3) |
 | 12-07 10:12 | P4 | T5 x8: Qwen4 **7/8** (ranked, flaky), control 8/8, KAT 8/8. The Qwen4 miss (run 6) is real: it asked for the file content in text and made no tool call (`end_turn`). Not a harness defect |
+| 12-07 10:22 | P4 | summary probe, control at 151419 tokens: cold 15/16 (prefill 42.2 s, wall 107 s), repeat 15/16 (wall 50 s), extend 15/16 (wall 42 s). Qwen4 prefills at half the control's speed but writes shorter summaries |
 | 12-07 10:16 | P4 | summary probe, Qwen4 at 151432 tokens: cold 14/16 (prefill 82.5 s, wall 127 s), repeat 16/16 (prefill 0.1 s, wall 25 s), extend 16/16 (wall 23 s). The prompt cache works |
 
 ## Open findings (12-04, checked 12-07)
