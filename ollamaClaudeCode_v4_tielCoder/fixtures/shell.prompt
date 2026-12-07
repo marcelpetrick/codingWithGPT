@@ -1,0 +1,1 @@
+The bash script in this repository has failing tests. Run them with bash tests/run.sh, find the causes, and fix bin/rotate.sh so that it does what the comment block at its top specifies. The tests check only part of that specification. Some functionality may be missing entirely. Run the tests again to confirm they pass. Do not change any file under tests/.
