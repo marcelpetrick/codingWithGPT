@@ -28,22 +28,33 @@ compare it with Qwen3.6-35B-A3B and with the published benchmark values. Output:
 | other GGUF | unsloth UD-Q4_K_M 35.2 GB; bartowski Q4_K_M 37.3 GB, Q4_K_S 35.8 GB | HF |
 | community | 53 threads; mixed-language output in Japanese/Chinese (#45), `trust_remote_code` (#50). No llama.cpp or Ollama bug thread. Reddit RSS answered HTTP 429 | HF discussions |
 
-### Published benchmark values (claims, not our measurements)
+### Published benchmark values (claims, not our measurements; web check 2026-12-07)
+
+**Verdict of the web check:** Qwen4 and Qwen3.6 share few vendor numbers, because the Qwen4 card compares Qwen4 with Qwen3.8 models and Inkling2 Mini, not with Qwen3.6. Artificial Analysis (AA) measured both models with one method, so those rows compare directly. On them Qwen4 is ahead on every shared benchmark. The full table (34 rows, with sources) is in `published.json` and in the report.
 
 | benchmark | Qwen4-35B-A3B | Qwen3.6-35B-A3B | source |
 |---|---|---|---|
-| SWE-bench Verified | not published | 73.4 | vendor card (3.6) |
-| SWE-bench Pro | not published | 49.5 | vendor card (3.6) |
-| Terminal-Bench 4.1 | 21.2 | not comparable (TB 2.0: 51.5) | AA (4), vendor (3.6) |
-| Deep SWE | 61.8 (community entry) | not published | HF eval results |
-| LiveCodeBench v6 | not published | 80.4 | vendor card (3.6) |
-| GPQA Diamond | 86.9 (community entry) | 86.0 vendor, 84.1 AA | HF, AA |
-| AA HLE-Diamond | 11.1% | 6.9% | Artificial Analysis |
-| AA MMMU-Pro | 76% | 75% | Artificial Analysis |
-| AA output speed (Alibaba API) | 218 tok/s | 95 tok/s | Artificial Analysis |
+| AA HLE-Diamond | 11.1% | 6.9% | AA, both |
+| AA MMMU-Pro | 76% | 75% | AA, both |
+| AA AutomationBench-AA | 57.9% | 5.2% | AA, both |
+| AA-Briefcase v1.1 (Elo) | 1485 | 717 | AA, both |
+| AA GDP.pdf | 15.6% | 6.6% | AA, both |
+| AA Terminal-Bench 4.1 | 21.2% | 0.0% | AA, both; the 0.0% looks like a failed run |
+| AA Intelligence Index v5.0.2 | 25 | no score | AA |
+| NL2Repo | 51.7 | 29.4 | both vendor cards |
+| GPQA (Diamond) | 86.9 | 86.0 | both vendor cards (AA: 84.1 for Qwen3.6) |
+| DeepSWE v1.1 | 61.8 | not published | Qwen4 card |
+| SWE-bench Verified / Pro | not published | 73.4 / 49.5 | Qwen3.6 card |
+| LiveCodeBench v6 | not published | 80.4 | Qwen3.6 card |
+| AA output speed | 231 tok/s (Alibaba API) | 104 tok/s | AA; providers may differ |
 
-The Qwen4 benchmark table on the card is an image, and the blog did not load. There is no
-like-for-like coding number yet. That is the reason to measure here.
+There is still no like-for-like SWE-bench or LiveCodeBench number for Qwen4. That is the reason to measure here.
+The Qwen4 card table is the image `score.png` (12 charts). It was read by hand on 12-07.
+
+Sources: [Qwen4 card](https://huggingface.co/Qwen/Qwen4-35B-A3B), [Qwen3.6 card](https://huggingface.co/Qwen/Qwen3.6-35B-A3B),
+[AA Qwen4](https://artificialanalysis.ai/models/qwen4-35b-a3b), [AA Qwen3.6](https://artificialanalysis.ai/models/qwen3-6-35b-a3b),
+[Kingy, Qwen4 vs Qwen3.6](https://kingy.ai/blog/qwen4-35b-a3b-vs-qwen3-6-35b-a3b/), [Flavio Copes](https://flaviocopes.com/qwen4-35b-a3b/),
+[OpenRouter compare](https://openrouter.ai/compare/qwen/qwen3.6-35b-a3b/qwen/qwen4-35b-a3b).
 
 ## The VRAM and window question (fixed before the data)
 
