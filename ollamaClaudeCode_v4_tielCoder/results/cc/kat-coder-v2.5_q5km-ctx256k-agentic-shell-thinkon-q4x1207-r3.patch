@@ -1,0 +1,128 @@
+diff --git a/bin/rotate.sh b/bin/rotate.sh
+index 287b446..4cff58f 100755
+--- a/bin/rotate.sh
++++ b/bin/rotate.sh
+@@ -23,28 +23,114 @@
+ # MAXGZ not an integer >= 0, no DIR or more than one DIR); 3 DIR is not a directory.
+ # Error messages go to stderr and start with "rotate.sh: ".
+ KEEP=5
++MAXGZ=""
+ DRY=0
+-while getopts "n:dh" opt; do
++while getopts "n:m:dh" opt; do
+   case $opt in
+     n) KEEP=$OPTARG ;;
++    m) MAXGZ=$OPTARG ;;
+     d) DRY=1 ;;
+     h) echo "Usage: rotate.sh [-n KEEP] [-m MAXGZ] [-d] [-h] DIR"; exit 0 ;;
+-    *) echo "rotate.sh: bad option"; exit 1 ;;
++    *) echo "rotate.sh: bad option" >&2; exit 2 ;;
+   esac
+ done
+ shift $((OPTIND - 1))
++
++if [ $# -lt 1 ] || [ $# -gt 1 ]; then
++  echo "rotate.sh: expected one DIR, got $#" >&2
++  exit 2
++fi
+ DIR=$1
+ 
+-if [ ! -d $DIR ]; then
+-  echo "rotate.sh: not a directory: $DIR"
+-  exit 1
++if ! [[ "$KEEP" =~ ^[0-9]+$ ]]; then
++  echo "rotate.sh: KEEP is not an integer: $KEEP" >&2
++  exit 2
++fi
++if [ -n "$MAXGZ" ] && ! [[ "$MAXGZ" =~ ^[0-9]+$ ]]; then
++  echo "rotate.sh: MAXGZ is not an integer: $MAXGZ" >&2
++  exit 2
++fi
++
++if [ ! -d "$DIR" ]; then
++  echo "rotate.sh: not a directory: $DIR" >&2
++  exit 3
+ fi
+ 
++# Collect all regular *.log files sorted newest first, handling spaces in names.
++# Use stat to get modification timestamps, sort numerically, then strip the timestamp.
++files=()
++while IFS= read -r -d '' line; do
++  # line is "timestamp\x00path\x00"
++  f="${line#*$'\x00'}"
++  files+=("$f")
++done < <({
++  for f in "$DIR"/*.log; do
++    [ -f "$f" ] || continue
++    stat -c '%Y %n' -- "$f"
++  done
++} | sort -t ' ' -k1,1 -n -r | while IFS= read -r line; do
++  # filename may contain spaces, so strip only the leading timestamp+space
++  printf '%s\0' "${line#* }"
++done)
++
++# Reverse to get oldest first for printing, but we need newest first for logic.
++# Actually let's keep newest first and then reverse the gzip list for output.
++# files[0] = newest, files[-1] = oldest
++
++gzip_lines=()
++delete_lines=()
++
+ i=0
+-for f in $(ls -t $DIR/*.log); do
++for f in "${files[@]}"; do
+   i=$((i + 1))
+-  if [ $i -gt $KEEP ]; then
+-    echo "gzip $f"
+-    gzip "$f"
++  if [ "$i" -gt "$KEEP" ]; then
++    gzip_lines+=("gzip $f")
++    if [ "$DRY" -eq 0 ]; then
++      gzip "$f"
++    fi
+   fi
+ done
++
++# Now handle MAXGZ: count existing .gz files (including newly created ones)
++# and delete oldest ones beyond MAXGZ.
++if [ -n "$MAXGZ" ]; then
++  gz_count=0
++  gz_files=()
++  for f in "$DIR"/*.log.gz; do
++    [ -f "$f" ] || continue
++    gz_count=$((gz_count + 1))
++    gz_files+=("$f")
++  done
++
++  # Sort gz files oldest first by modification time
++  sorted_gz=()
++  while IFS= read -r -d '' f; do
++    sorted_gz+=("$f")
++  done < <({
++    for f in "$DIR"/*.log.gz; do
++      [ -f "$f" ] || continue
++      stat -c '%Y %n' -- "$f"
++    done
++  } | sort -t ' ' -k1,1 -n | while IFS= read -r line; do
++    printf '%s\0' "${line#* }"
++  done)
++
++  while [ "$gz_count" -gt "$MAXGZ" ]; do
++    oldest="${sorted_gz[0]}"
++    delete_lines+=("delete $oldest")
++    if [ "$DRY" -eq 0 ]; then
++      rm -- "$oldest"
++    fi
++    sorted_gz=("${sorted_gz[@]:1}")
++    gz_count=$((gz_count - 1))
++  done
++fi
++
++# Print all gzip lines first (oldest first), then delete lines (oldest first).
++# gzip_lines was built newest first, so reverse it.
++for (( idx=${#gzip_lines[@]}-1; idx>=0; idx-- )); do
++  echo "${gzip_lines[$idx]}"
++done
++for line in "${delete_lines[@]}"; do
++  echo "$line"
++done

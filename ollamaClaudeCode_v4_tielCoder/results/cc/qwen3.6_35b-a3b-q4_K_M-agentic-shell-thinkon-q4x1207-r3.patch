@@ -1,0 +1,94 @@
+diff --git a/bin/rotate.sh b/bin/rotate.sh
+index 287b446..93df44e 100755
+--- a/bin/rotate.sh
++++ b/bin/rotate.sh
+@@ -23,28 +23,81 @@
+ # MAXGZ not an integer >= 0, no DIR or more than one DIR); 3 DIR is not a directory.
+ # Error messages go to stderr and start with "rotate.sh: ".
+ KEEP=5
++MAXGZ=""
+ DRY=0
+-while getopts "n:dh" opt; do
++while getopts "n:m:dh" opt; do
+   case $opt in
+     n) KEEP=$OPTARG ;;
++    m) MAXGZ=$OPTARG ;;
+     d) DRY=1 ;;
+     h) echo "Usage: rotate.sh [-n KEEP] [-m MAXGZ] [-d] [-h] DIR"; exit 0 ;;
+-    *) echo "rotate.sh: bad option"; exit 1 ;;
++    *) echo "rotate.sh: bad option" >&2; exit 2 ;;
+   esac
+ done
+ shift $((OPTIND - 1))
++
++# Validate: exactly one DIR argument
++if [ $# -lt 1 ] || [ $# -gt 1 ]; then
++  echo "rotate.sh: usage error: need exactly one DIR" >&2
++  exit 2
++fi
+ DIR=$1
+ 
+-if [ ! -d $DIR ]; then
+-  echo "rotate.sh: not a directory: $DIR"
+-  exit 1
++# Validate KEEP is an integer >= 0
++case "$KEEP" in
++  ''|*[!0-9]*) echo "rotate.sh: KEEP must be an integer >= 0" >&2; exit 2 ;;
++esac
++
++# Validate MAXGZ if provided
++if [ -n "$MAXGZ" ]; then
++  case "$MAXGZ" in
++    ''|*[!0-9]*) echo "rotate.sh: MAXGZ must be an integer >= 0" >&2; exit 2 ;;
++  esac
++fi
++
++if [ ! -d "$DIR" ]; then
++  echo "rotate.sh: not a directory: $DIR" >&2
++  exit 3
+ fi
+ 
++# Collect *.log files sorted newest first (handles spaces in names)
++mapfile -t newest_first < <(find "$DIR" -maxdepth 1 -type f -name '*.log' -printf '%T@ %p\n' | sort -rn | sed 's/^[^ ]* //')
++
++# Phase 1: determine which files to gzip (those beyond KEEP newest)
++gzip_lines=()
+ i=0
+-for f in $(ls -t $DIR/*.log); do
++for f in "${newest_first[@]}"; do
+   i=$((i + 1))
+-  if [ $i -gt $KEEP ]; then
+-    echo "gzip $f"
++  if [ "$i" -gt "$KEEP" ]; then
++    gzip_lines+=("$f")
++  fi
++done
++
++# Phase 2: print all gzip lines (oldest first)
++# gzip_lines are in newest-first order; reverse to oldest-first
++for ((k = ${#gzip_lines[@]} - 1; k >= 0; k--)); do
++  echo "gzip ${gzip_lines[$k]}"
++done
++
++# Phase 3: actually compress (unless dry run) — oldest first
++for ((k = ${#gzip_lines[@]} - 1; k >= 0; k--)); do
++  f="${gzip_lines[$k]}"
++  if [ "$DRY" -eq 0 ]; then
+     gzip "$f"
+   fi
+ done
++
++# Phase 4: handle MAXGZ - delete oldest .log.gz files if too many
++if [ -n "$MAXGZ" ]; then
++  mapfile -t gz_oldest_first < <(find "$DIR" -maxdepth 1 -type f -name '*.log.gz' -printf '%T@ %p\n' | sort -n | sed 's/^[^ ]* //')
++  gz_count=${#gz_oldest_first[@]}
++  if [ "$gz_count" -gt "$MAXGZ" ]; then
++    to_delete=$((gz_count - MAXGZ))
++    for ((j = 0; j < to_delete; j++)); do
++      echo "delete ${gz_oldest_first[$j]}"
++      if [ "$DRY" -eq 0 ]; then
++        rm "${gz_oldest_first[$j]}"
++      fi
++    done
++  fi
++fi

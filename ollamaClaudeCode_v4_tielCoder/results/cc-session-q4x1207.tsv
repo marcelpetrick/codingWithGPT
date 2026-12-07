@@ -17,3 +17,12 @@ date	ollama	model	fixture	thinking	run	verdict	hidden	wall_s	warm_s	calls	turns	
 2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-mtp0	lvgl	on	2	PASS	14/14	563	13.8	32	41	21690	35483	85411	412.3	5.8	59.4	Bashx30,Readx8,Writex2	0	-	
 2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-mtp0	shell	on	2	PASS	14/14	186	1.6	10	11	14707	16020	40671	185.1	5.0	105.8	Bashx6,Readx2,Writex1,Editx1	0	-	
 2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-mtp0	qml	on	2	PASS	14/14	213	1.3	10	18	16187	18284	43741	212.0	6.1	133.4	Bashx6,Readx5,Writex3,Editx3	0	-	
+2026-12-07	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	lvgl	on	3	PASS	9/14	46	12.7	7	23	18129	4309	5423	45.7	3.6	10.1	Bashx10,Readx8,Editx4	0	-	
+2026-12-07	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	shell	on	3	PASS	12/14	49	0.7	7	15	17942	4604	5619	48.5	4.2	17.1	Bashx8,Readx4,Writex1,Editx1	0	-	
+2026-12-07	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	qml	on	3	PASS	8/14	51	1.9	8	18	17463	4821	6046	50.7	3.6	9.8	Bashx6,Editx6,Readx5	0	-	
+2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-mtp0	lvgl	on	3	PASS	14/14	295	12.6	22	33	24164	24910	60275	293.0	5.6	73.7	Bashx18,Readx8,Writex3,Editx3	0	-	
+2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-mtp0	shell	on	3	FAIL	14/14	601	1.5	21	-	-	-	143572	-	-	175.5	Editx12,Bashx10,Readx2,Writex2	0	-	timeout after 600s
+2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-mtp0	qml	on	3	PASS	13/14	175	2.1	12	20	18823	14690	31856	173.6	5.7	73.1	Bashx8,Editx6,Readx5	0	-	
+2026-12-07	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	lvgl	on	3	PASS	11/14	332	12.9	12	24	28295	35970	118630	329.5	3.1	246.7	Bashx8,Readx8,Editx6	0	-	
+2026-12-07	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	shell	on	3	PASS	12/14	44	2.0	8	10	14348	4576	5169	43.2	3.8	5.0	Bashx5,Readx2,Editx2	0	-	
+2026-12-07	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	qml	on	3	PASS	10/14	53	1.9	7	17	16008	5673	10421	52.6	3.6	22.3	Editx7,Readx5,Bashx4	0	-	

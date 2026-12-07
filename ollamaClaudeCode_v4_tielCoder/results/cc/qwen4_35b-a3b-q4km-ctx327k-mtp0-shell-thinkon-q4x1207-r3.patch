@@ -1,0 +1,124 @@
+diff --git a/bin/rotate.sh b/bin/rotate.sh
+index 287b446..40f9174 100755
+--- a/bin/rotate.sh
++++ b/bin/rotate.sh
+@@ -23,28 +23,107 @@
+ # MAXGZ not an integer >= 0, no DIR or more than one DIR); 3 DIR is not a directory.
+ # Error messages go to stderr and start with "rotate.sh: ".
+ KEEP=5
++MAXGZ=
++MAXGZ_SET=0
+ DRY=0
+-while getopts "n:dh" opt; do
++
++OPTERR=0
++while getopts "n:m:dh" opt; do
+   case $opt in
+     n) KEEP=$OPTARG ;;
++    m) MAXGZ=$OPTARG; MAXGZ_SET=1 ;;
+     d) DRY=1 ;;
+     h) echo "Usage: rotate.sh [-n KEEP] [-m MAXGZ] [-d] [-h] DIR"; exit 0 ;;
+-    *) echo "rotate.sh: bad option"; exit 1 ;;
++    *) echo "rotate.sh: bad option" >&2; exit 2 ;;
+   esac
+ done
+ shift $((OPTIND - 1))
++
++if [ $# -ne 1 ]; then
++  echo "rotate.sh: expected exactly one DIR argument" >&2
++  exit 2
++fi
+ DIR=$1
+ 
+-if [ ! -d $DIR ]; then
+-  echo "rotate.sh: not a directory: $DIR"
+-  exit 1
++case $KEEP in
++  '' | *[!0-9]*)
++    echo "rotate.sh: -n requires an integer >= 0" >&2
++    exit 2
++    ;;
++esac
++if [ "$MAXGZ_SET" -eq 1 ]; then
++  case $MAXGZ in
++    '' | *[!0-9]*)
++      echo "rotate.sh: -m requires an integer >= 0" >&2
++      exit 2
++      ;;
++  esac
++fi
++
++if [ ! -d "$DIR" ]; then
++  echo "rotate.sh: not a directory: $DIR" >&2
++  exit 3
+ fi
+ 
+-i=0
+-for f in $(ls -t $DIR/*.log); do
+-  i=$((i + 1))
+-  if [ $i -gt $KEEP ]; then
+-    echo "gzip $f"
+-    gzip "$f"
++shopt -s nullglob
++
++# Collect the *.log files directly in DIR, sorted by mtime ascending (oldest first).
++logs=()
++for f in "$DIR"/*.log; do
++  [ -f "$f" ] && logs+=("$f")
++done
++sorted=()
++while IFS= read -r line; do
++  sorted+=("$line")
++done < <(
++  for f in "${logs[@]}"; do
++    printf '%s %s\n' "$(stat -c %Y -- "$f")" "$f"
++  done | sort -n
++)
++
++# Compress every *.log file that is not among the KEEP newest, oldest first.
++total=${#sorted[@]}
++n_gzip=0
++[ "$total" -gt "$KEEP" ] && n_gzip=$((total - KEEP))
++for ((idx = 0; idx < n_gzip; idx++)); do
++  f=${sorted[$idx]#* }
++  echo "gzip $f"
++  if [ "$DRY" -eq 0 ]; then
++    gzip -f -- "$f" || { echo "rotate.sh: cannot compress: $f" >&2; exit 1; }
+   fi
+ done
++
++# Enforce the MAXGZ limit on the *.log.gz files, deleting the oldest ones.
++# In a real run the freshly compressed files are on disk by now; in a dry run
++# they are not, so account for them virtually to print the same actions.
++if [ "$MAXGZ_SET" -eq 1 ]; then
++  cands=()
++  for f in "$DIR"/*.log.gz; do
++    [ -f "$f" ] && cands+=("$(stat -c %Y -- "$f") $f")
++  done
++  if [ "$DRY" -eq 1 ]; then
++    for ((idx = 0; idx < n_gzip; idx++)); do
++      entry=${sorted[$idx]}
++      cands+=("${entry%% *} ${entry#* }.gz")
++    done
++  fi
++  cs=()
++  if [ "${#cands[@]}" -gt 0 ]; then
++    while IFS= read -r line; do
++      [ -n "$line" ] && cs+=("$line")
++    done < <(printf '%s\n' "${cands[@]}" | sort -n)
++  fi
++  n_del=${#cs[@]}
++  n_del=$((n_del - MAXGZ))
++  if [ "$n_del" -gt 0 ]; then
++    for ((idx = 0; idx < n_del; idx++)); do
++      f=${cs[$idx]#* }
++      echo "delete $f"
++      if [ "$DRY" -eq 0 ]; then
++        rm -f -- "$f" || { echo "rotate.sh: cannot delete: $f" >&2; exit 1; }
++      fi
++    done
++  fi
++fi
++
++exit 0
+\ No newline at end of file
