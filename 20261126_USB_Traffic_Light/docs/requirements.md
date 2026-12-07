@@ -45,7 +45,7 @@ Use Python 3.14 for the verification and release pipeline.
 All requirements pass. Release `usb-traffic-light-v0.4.0` is on GitHub.
 Monitor 0.3.1 runs locally since 2026-12-07. It fixes a false red from failed Codex sub-agents.
 The fix and the updated development tools are committed but not pushed or released.
-For the next release, use tag `usb-traffic-light-v0.4.1`.
+For the next release, use tag `usb-traffic-light-v0.4.1`. See [review 2026-12-07](review_20261207.md).
 
 Open item:
 
