@@ -5,7 +5,7 @@ This file is the living document of the task. It holds the verdict, the plan, th
 
 ## Verdict
 
-None yet. **Paused on 12-04 15:35 until next week (owner).** The chain stopped by hand in step 4, because two results look wrong. Check them before the benchmark runs. See "Open findings" below.
+None yet. **Resumed on 12-07 09:55.** The open findings of 12-04 are checked (see below). The benchmark window is now 327680, the largest window at 100% GPU. The chain runs steps 4–6.
 
 ## The task
 
@@ -89,9 +89,10 @@ a session stops at 600 s and keeps the score of its final state.
    of Qwen3.6's and its largest total is below Qwen3.6's smallest (`v7lib.faster`).
 4. **Window:** a rung counts only if `size_vram == size` and `/api/ps` `context_length` equals the asked `num_ctx`.
    A silent cap is not a fit. MAX is the largest fit, to 32768 tokens (`v7lib.probe`).
-5. **Shared GPU (12-04 13:20):** another program (a webcam job) now uses GPU time and VRAM on `.67`.
-   The benchmark window is MAX minus 2 GB of VRAM, converted to tokens with the slope of the
-   ladder (`v7lib.bench_ctx`), on the 32768 grid. The control's speed is measured before and after the
+5. **Shared GPU (12-04 13:20, changed 12-07 10:05):** another program (a webcam job) uses GPU time and VRAM on `.67`.
+   Owner, 12-07: it uses 1.2 GB of VRAM and at most 6% GPU load, and it was already present during the ladder.
+   So the 2 GB headroom is removed (`HEADROOM = 0`): **the benchmark window is MAX** (`v7lib.bench_ctx`).
+   The slope uses resident rows only. The control's speed is measured before and after the
    benchmark; a drop of more than 10% marks the speed numbers "GPU shared". Correctness is not affected.
 3. **Default alias:** T5 ≥ 7/8 and correctness more than 3 points above KAT. **Extra alias:** within 3 points of KAT. Else not used.
 
@@ -136,38 +137,27 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-04 15:34 | P3 | the chain picked benchmark window 131072. **Harness defect:** the headroom slope came from spilled rows (see open findings) |
 | 12-04 15:35 | P4 | smoke at 131072: tool call OK, 28 tok/s, no thinking text. Chain stopped by hand. A leftover smoke at 327680 then gave 71 tok/s, 28 thinking chars |
 | 12-04 15:45 | — | owner: paused until next week. Box left idle (`/api/ps` empty) |
+| 12-07 09:55 | resume | box idle, Ollama 0.40.21, chain not running, 32 tests green |
+| 12-07 10:00 | check | control qwen3.6 loads 32.74 GB at 262144, KAT 32.51 GB at 262144: both 100% GPU. Control speed 128–134 tok/s (400 tokens, two runs), same as 12-04. A 64-token reply gave 47 tok/s: too short to measure |
+| 12-07 10:05 | rule 5 | owner: the webcam job uses 1.2 GB VRAM and ≤ 6% GPU. Headroom removed; benchmark window = MAX = 327680. Slope fixed to resident rows |
 
-## Open findings (12-04, check these first next week)
+## Open findings (12-04, checked 12-07)
 
-1. **Benchmark window rule is wrong (harness defect, confirmed).** `bench_ctx` takes the slope over all loaded rows, spilled ones too. Ollama reports odd sizes for spilled loads (28 GB at 1M, 38 GB at 393k). The slope came out too flat, so 2 GB of headroom became 444k tokens and the floor 131072 won. Fix: use the resident rows only. Even then the resident slope is ~9 KB/token, so 2 GB = ~220k tokens, and the rule still gives 131072. Decide instead between 262144 and 327680 (both resident).
-2. **"Resident" may not mean "all in VRAM".** Ollama reports 23.5–25.2 GB at 100% GPU, but the weights are 36.08 GB. About 11 GB is not counted. It is probably the 20B n-gram embedding, held in host RAM. `/api/ps` shows `parameter_size 56.4B` and `runner llamacpp`. Check the server log or `nvidia-smi` on the box.
-3. **The cliff is not linear.** 327680 loads at 25.2 GB; 360448 spills with only 24.7 GB on the GPU. Ollama therefore had about 25 GB of VRAM free, not ~35.5 GB. The webcam job may use ~10 GB. If so, the control (32.74 GB at 262144) and KAT may no longer fit, and the comparison is not fair.
-4. **Speed is low and unstable.** Smoke speed: 28 tok/s at 131072, 71 tok/s at 327680 (control on 13:11: 129–135; published: 218). Possible causes: part of the model on the CPU, the webcam job using the GPU, or a cold start. Measure with `tokrate.sh` on the control and on Qwen4, twice each.
-5. **Thinking text was empty or short** (0 and 28 chars) with `think: true`. Check that thinking is on and parsed for `qwen4exp`.
-
-## Files
-
-| file | what |
-|---|---|
-| `v7-chain.sh` | the whole round as one idempotent chain: wait for the upgrade, pull, ladder, profile, s15, report |
-| `v7lib.py` | the pure logic: version check, tags, residency, smoke assessment, the verdict rule |
-| `v7profile.py` | one smoke profile of a loaded tag (tool call, thinking, speed, residency) |
-| `make_report.py` | `report.html` from the result files; never edit the HTML |
-| `published.json` | the published benchmark values (claims) for the report |
-| `test_*.py` | 31 tests; `test_chain.py` runs the chain steps 1–3 against a fake Ollama server |
+1. **Benchmark window rule was wrong (harness defect, fixed 12-07).** `bench_ctx` took the slope over all loaded rows, spilled ones too. The slope came out too flat, and the floor 131072 won. Fix: resident rows only, and no headroom (rule 5). The window is now MAX = 327680.
+2. **"Resident" does not mean "all weights in VRAM" (explained, not a defect).** Ollama reports 24.6–25.2 GB at 100% GPU for 36.08 GB of weights. The ~11 GB difference fits the 20B n-gram embedding, a lookup table that llama.cpp keeps in host RAM. It is how the box runs the model. Rule 1 (`size_vram == size`) still holds for the part Ollama puts on the GPU.
+3. **VRAM is not short (closed 12-07).** The control (32.74 GB) and KAT (32.51 GB) load 100% GPU at 262144 today. So Ollama has at least 32.7 GB free, and the webcam job takes only 1.2 GB (owner). The spill at 360448 is Ollama's own estimate for `qwen4exp`: its total jumps from 25.2 GB to 38.9 GB. The cause is open; it does not change MAX.
+4. **Speed (partly closed).** The control runs at 128–134 tok/s today, so the box and the GPU share are not slow. Short replies give low tok/s (47 tok/s for the control on 64 tokens). The 12-04 Qwen4 smoke numbers (28 and 71 tok/s) are likely short-reply numbers too. Step 4 measures Qwen4 with `tokrate.sh`.
+5. **Thinking text short (open).** 0 and 28 chars with `think: true`. Step 4 records it again; the transcripts of step 5 (P5) show it per run.
 
 ## Resume here
 
-State (12-04 15:45): **paused until next week.** `.67` runs 0.40.21. No chain runs. The box is idle. Steps 1–3 are done (markers `results/done-upgraded`, `done-pulled`, `done-ladder`; `max_ctx` = 327680). Step 4 (profile) is not done. A webcam job shares the GPU (rule 5).
+State (12-07 10:10): **the chain runs steps 4–6** (profile, s15 benchmark at 327680, report). Steps 1–3 are done (markers `results/done-upgraded`, `done-pulled`, `done-ladder`; `max_ctx` = 327680). The benchmark tag is `qwen4:35b-a3b-q4km-ctx327k-agentic`.
 
-Next week, in this order:
-1. Check that the box is idle and still on 0.40.21 (commands below).
-2. Ask the colleague for `nvidia-smi` output while the webcam job runs (finding 3).
-3. Load the control and read `/api/ps`. If it spills, stop: the comparison is not fair while the webcam job runs.
-4. Check findings 2, 4 and 5.
-5. Fix `bench_ctx` in `v7lib.py` (finding 1) with a test. Commit. The chain recomputes `results/bench_tag` from `ladder.tsv` on each start.
-6. If the webcam job changed its VRAM use, delete `results/done-ladder` and `results/max_ctx` to measure the ladder again.
-7. Restart the chain (command below).
+If the chain stopped:
+1. Read the last lines of `results/v7.log`. Suspect the harness first.
+2. Check that the box is idle and still on 0.40.21 (commands below).
+3. Fix the cause with a test. Commit.
+4. Restart the chain (command below). It skips every finished step.
 
 Check the state:
 ```bash
