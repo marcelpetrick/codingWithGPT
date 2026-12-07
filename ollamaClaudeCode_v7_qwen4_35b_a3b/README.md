@@ -168,6 +168,11 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-07 11:02 | P4 | **round 2 done:** control 17/18 46 s, 11/14 93 s, 15/15 26 s; KAT 17/18 40 s, 12/14 76 s, 14/15 25 s; Qwen4 Python 18/18 141 s, **Qt/C++ FAIL 2/14 at 500 s** (finding 7), GitLab 15/15 98 s |
 | 12-07 11:22 | P4 | round 3: KAT 17/18 39 s, 6/14 145 s, 13/15 28 s; Qwen4 18/18 164 s, **Qt/C++ 14/14 at the 600 s limit** (timeout; the rule keeps the final-state score, `refresh-compare.py` checked), 15/15 46 s. Control round 3 runs |
 | 12-07 11:15 | P5 | `p5_leakscan.py` over rounds 1–2: 1 of 19 transcripts has a tool call inside the thinking (the Qwen4 Qt/C++ 2/14 run). Control and KAT: none |
+| 12-07 11:24 | P4 | control round 3 Python: void twice (no result event; the retry wrote an empty transcript and an empty `/api/ps` log). s15 left the control out and ended DONE with the control at n=2. **Cause: /home full** (finding 8), not the model |
+| 12-07 11:24 | P3 | control speed after the benchmark: 127.5 / 128.4 tok/s (before 129.1 / 131.1). No drop: the speed numbers stand (rule 5) |
+| 12-07 11:28 | P3 | step 6b needle at 160545 words: **PASS at 306258 tokens (93% of the window)**. The step stopped only because `tee` could not write its log (disk full) |
+| 12-07 11:30 | fix | owner: `cargo clean` in another project freed 22 GB; /home 40 GB free |
+| 12-07 11:31 | P4 | `results/rerun-control-r3.sh`: s15 for the control only (skips valid runs), then the chain (needle again, report) |
 
 ## Open findings (12-04, checked 12-07)
 
@@ -178,6 +183,7 @@ a session stops at 600 s and keeps the score of its final state.
 5. **Thinking text short in the smoke (closed 12-07 10:29).** The smoke gave 0–28 chars. The first Claude Code session gave 110381 thinking chars. Thinking works; the smoke task is too simple to cause it.
 6. **The 90% needle was sized wrong (harness defect, 12-07).** The chain assumes 1.5 tokens per word (`W = MAX * 9 / 15`). Qwen4 uses ~1.84 tokens per word here, so 196614 words became ~361k tokens and got HTTP 400. `needle-v2.sh` exits 0 on that error, so the chain did not stop. Not a model result. The largest passing needle is 181080 tokens (55% of the window); the summary task needs ~150k. **Fixed 12-07 10:40** (commit 337e12e): `v7lib.needle_words` sizes the needle at 1.84 tokens per word (160537 words for 327680). New chain step 6b runs it after the benchmark and stops without a PASS.
 7. **Tool call inside the thinking block (model + Ollama parser, 12-07 11:02; counts as a result).** Qwen4 round 2 Qt/C++: it read all files, then thought 129k chars. It wrote its edit tool call as raw tool-call markup at the end of a 46k-char thinking block. The `qwen4exp` parser of Ollama 0.40.21 left it in the thinking. Claude Code got no tool call and an empty answer; the session ended at 500 s, empty patch, 2/14. The harness worked, and the model stayed 100% on the GPU. It is how the box runs Qwen4 today, so the run counts. P5 checks every Qwen4 transcript for the same pattern. Report it upstream after the round.
+8. **/home was full (client side, 12-07 11:23–11:30).** Another project's coverage build (22 GB) and a 9.9 GB database filled /home to 0 bytes free. Claude Code could not write its transcript, so the control's round 3 Python run was void twice, and s15 left the control out. The harness booked it as void, not as a score: correct. Fixed by `cargo clean` (owner's choice). The control's round 3 runs again at 11:31, not interleaved with the others; the box state and the client are the same. Next round: check free space before each session.
 
 ## Files
 
@@ -192,7 +198,7 @@ a session stops at 600 s and keeps the score of its final state.
 
 ## Resume here
 
-State (12-07 11:22): **the chain runs step 5** (s15 stage D, round 3 of 3, control last: 3 models × 3 session tasks per round, ~10 min each).
+State (12-07 11:31): **`results/rerun-control-r3.sh` runs**: s15 for the control's round 3 (finding 8), then the chain (needle at 90%, report). Before: (s15 stage D, round 3 of 3, control last: 3 models × 3 session tasks per round, ~10 min each).
 A detached follow-up (`results/followup-needle90.sh`, waits on the chain PID) restarts the chain once it ends with `V7-CHAIN-DONE`. The restart skips every finished step and runs only step 6b (needle at 90%) and the report. If the chain stops for another reason, the follow-up does nothing. Step 4 (profile) is done. Then step 6 (control speed again) and the report. Steps 1–3 are done (markers `results/done-upgraded`, `done-pulled`, `done-ladder`; `max_ctx` = 327680). The benchmark tag is `qwen4:35b-a3b-q4km-ctx327k-agentic`.
 
 If the chain stopped:
