@@ -1,0 +1,33 @@
+**Summary for the project lead**
+
+Overall status: every routine log entry reports the affected component "stays on schedule with no change for the lead," so no schedule slippage or lead action arises from the volume of merged, rebuilt, refactored, cleaned, documented, profiled, tested and reviewed work across modules (adapter, cache, dialog, driver, exporter, logger, module, parser, queue, report, scheduler, widget). Only the items below need your attention.
+
+**Decisions still valid**
+- Release freeze for version 7.4 starts on 14 March.
+- Beta starts on 17 May (the earlier 3 May date is superseded).
+- Windows installer moves to WiX 5; owner: Nadia.
+- Android port is led by Lena (Oskar led it earlier but has left the project).
+- API gateway uses port 9443 (8443 is superseded: it collides with the proxy).
+- Hamburg trade fair budget is 65,000 euro (the 90,000 euro figure is void).
+- Telemetry retention drops to 45 days, because of the audit.
+- Customer pilot moves from Graz to Linz.
+- Support hotline for the pilot opens at 7 in the morning.
+
+**Open risks**
+- Sensor vendor Halberg stops delivery of the K9 board in June — supply exposure for anything depending on that board.
+- Qt licence renewal costs 38,000 euro while the budget holds 30,000 euro — an unfunded shortfall of 8,000 euro.
+- The database migration needs a two-hour downtime window — needs scheduling and stakeholder notice.
+- Tuesday's outage was caused by a full disk on build agent nine — build infrastructure capacity/monitoring is the exposure to close.
+
+**Actions and owners**
+- Tomasz: write the serial port recovery test before the demo.
+- Priya: review the installer signing key before Friday.
+- Rafael: send the final price list to the Linz customer.
+- Nadia: owner of the Windows installer move to WiX 5 (from the decision record above).
+- Lena: leads the Android port (owner by virtue of the corrected decision above).
+
+**Notes on corrections applied**
+Three figures were superseded and only the current state is listed above: Hamburg trade fair budget (65,000, not 90,000 euro), API gateway port (9443, not 8443), beta start (17 May, not 3 May). One ownership change: the Android port lead is Lena, not Oskar.
+
+**Suggested lead focus**
+The Qt licence funding gap, the K9 board supply cut-off, and the build agent disk failure are the three items with financial, sourcing and reliability impact respectively; the two dated commitments (14 March freeze, 17 May beta) plus the Linz pilot logistics drive the near-term calendar.

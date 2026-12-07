@@ -1,0 +1,6 @@
+date	ollama	model	fixture	thinking	run	verdict	hidden	wall_s	warm_s	calls	turns	in_tok	out_tok	think_chars	api_s	ttft_s	max_gap_s	tools	reloads	foreign	note
+2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-mtp0	lvgl	on	1	PASS	14/14	182	13.6	10	16	25491	14426	38072	174.4	7.1	88.0	Readx7,Bashx6,Writex2	0	-	
+2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-mtp0	shell	on	1	PASS	14/14	347	1.2	12	14	14926	30101	81039	345.9	5.6	136.3	Bashx6,Editx3,Readx2,Writex2	0	-	
+2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-mtp0	qml	on	1	PASS	14/14	152	2.0	10	15	15590	12758	32378	150.3	6.3	83.3	Bashx5,Readx5,Writex2,Editx2	0	-	
+2026-12-07	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	lvgl	on	1	PASS	8/14	218	13.3	11	19	18232	23859	97182	213.9	4.4	177.4	Readx8,Bashx6,Editx4	0	-	
+2026-12-07	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	shell	on	1	PASS	12/14	48	2.4	12	15	16565	4713	6097	45.8	3.4	10.3	Bashx8,Readx4,Editx2	0	-	

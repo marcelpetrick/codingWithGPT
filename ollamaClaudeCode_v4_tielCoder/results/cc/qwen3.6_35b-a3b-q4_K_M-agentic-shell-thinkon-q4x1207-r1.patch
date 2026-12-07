@@ -1,0 +1,100 @@
+diff --git a/bin/rotate.sh b/bin/rotate.sh
+index 287b446..149d8a4 100755
+--- a/bin/rotate.sh
++++ b/bin/rotate.sh
+@@ -23,28 +23,84 @@
+ # MAXGZ not an integer >= 0, no DIR or more than one DIR); 3 DIR is not a directory.
+ # Error messages go to stderr and start with "rotate.sh: ".
+ KEEP=5
++MAXGZ=
+ DRY=0
+-while getopts "n:dh" opt; do
++while getopts "n:m:dh" opt; do
+   case $opt in
+     n) KEEP=$OPTARG ;;
++    m) MAXGZ=$OPTARG ;;
+     d) DRY=1 ;;
+     h) echo "Usage: rotate.sh [-n KEEP] [-m MAXGZ] [-d] [-h] DIR"; exit 0 ;;
+-    *) echo "rotate.sh: bad option"; exit 1 ;;
++    *) echo "rotate.sh: bad option"; exit 2 ;;
+   esac
+ done
+ shift $((OPTIND - 1))
++
++# Validate arguments
++if [ $# -lt 1 ]; then
++  echo "rotate.sh: no directory specified" >&2
++  exit 2
++fi
++if [ $# -gt 1 ]; then
++  echo "rotate.sh: too many arguments" >&2
++  exit 2
++fi
+ DIR=$1
+ 
+-if [ ! -d $DIR ]; then
+-  echo "rotate.sh: not a directory: $DIR"
+-  exit 1
++# Validate KEEP is an integer >= 0
++case "$KEEP" in
++  ''|*[!0-9]*) echo "rotate.sh: KEEP must be an integer >= 0" >&2; exit 2 ;;
++esac
++
++# Validate MAXGZ if set
++if [ -n "$MAXGZ" ]; then
++  case "$MAXGZ" in
++    ''|*[!0-9]*) echo "rotate.sh: MAXGZ must be an integer >= 0" >&2; exit 2 ;;
++  esac
++fi
++
++if [ ! -d "$DIR" ]; then
++  echo "rotate.sh: not a directory: $DIR" >&2
++  exit 3
+ fi
+ 
+-i=0
+-for f in $(ls -t $DIR/*.log); do
+-  i=$((i + 1))
+-  if [ $i -gt $KEEP ]; then
+-    echo "gzip $f"
+-    gzip "$f"
++# Collect *.log files with their modification times, sorted oldest-first
++# We use an array to handle filenames with spaces
++files=()
++while IFS= read -r -d '' f; do
++  files+=("$f")
++done < <(find "$DIR" -maxdepth 1 -name '*.log' -type f -printf '%T@\t%p\0' | sort -z -n | cut -z -f2-)
++
++# Determine which files to compress (the oldest ones, keeping the KEEP newest)
++total=${#files[@]}
++compress_end=$((total - KEEP))
++if [ "$compress_end" -lt 0 ]; then
++  compress_end=0
++fi
++
++# Phase 1: gzip lines (oldest first)
++for (( i = 0; i < compress_end; i++ )); do
++  echo "gzip ${files[$i]}"
++  if [ "$DRY" -eq 0 ]; then
++    gzip "${files[$i]}"
+   fi
+ done
++
++# Phase 2: collect .log.gz files sorted oldest-first, enforce MAXGZ
++if [ -n "$MAXGZ" ]; then
++  gz_files=()
++  while IFS= read -r -d '' f; do
++    gz_files+=("$f")
++  done < <(find "$DIR" -maxdepth 1 -name '*.log.gz' -type f -printf '%T@\t%p\0' | sort -z -n | cut -z -f2-)
++
++  gz_total=${#gz_files[@]}
++  if [ "$gz_total" -gt "$MAXGZ" ]; then
++    delete_start=$((gz_total - MAXGZ))
++    for (( i = 0; i < delete_start; i++ )); do
++      echo "delete ${gz_files[$i]}"
++      if [ "$DRY" -eq 0 ]; then
++        rm -f "${gz_files[$i]}"
++      fi
++    done
++  fi
++fi

@@ -1,0 +1,10 @@
+model	run	phase	ollama	score	words	prompt_tok	prefill_s	prefill_tps	gen_tok	gen_tps	wall_s	void	missed
+qwen4:35b-a3b-q4km-ctx327k-mtp0	1	cold	0.40.21	16/16	398	151432	54.7	2767	1870	77.2	92.1		
+qwen4:35b-a3b-q4km-ctx327k-mtp0	2	repeat	0.40.21	16/16	418	151432	0.1	1288038	1612	77.9	21.2		
+qwen4:35b-a3b-q4km-ctx327k-mtp0	3	extend	0.40.21	15/16	365	151458	0.5	300493	1016	77.1	14.0		Root cause of the outage on Tuesday: a f
+qwen3.6:35b-a3b-q4_K_M-agentic	1	cold	0.40.21	15/16	200	151419	42.3	3583	3598	73.5	103.1		Risk: the sensor vendor Halberg stops de
+qwen3.6:35b-a3b-q4_K_M-agentic	2	repeat	0.40.21	15/16	200	151419	0.1	1332984	3598	73.6	49.7		Risk: the sensor vendor Halberg stops de
+qwen3.6:35b-a3b-q4_K_M-agentic	3	extend	0.40.21	15/16	196	151445	1.0	147043	2991	73.8	42.2		Decision: the telemetry retention drops 
+kat-coder-v2.5:q5km-ctx256k-agentic	1	cold	0.40.21	16/16	227	151419	46.0	3291	548	67.4	67.9		
+kat-coder-v2.5:q5km-ctx256k-agentic	2	repeat	0.40.21	16/16	263	151419	0.1	1361988	1082	68.1	16.6		
+kat-coder-v2.5:q5km-ctx256k-agentic	3	extend	0.40.21	14/16	219	151445	0.6	235495	1034	68.4	16.4		Risk: the sensor vendor Halberg stops de; Action: Rafael sends the final price lis

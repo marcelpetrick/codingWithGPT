@@ -1,0 +1,35 @@
+# Project Status Summary
+
+All components remain on schedule with no changes required from the lead.
+
+## Valid Decisions
+
+- Release freeze for version 7.4 starts on 14 March.
+- The Windows installer moves to WiX 5 (owner: Nadia).
+- The Hamburg trade fair budget is 65,000 euro (corrected from 90,000; old figure void).
+- Lena leads the Android port (Oskar left the project).
+- The API gateway uses port 9443 (corrected from 8443; 8443 collides with the proxy).
+- Telemetry retention drops to 45 days because of the audit.
+- The beta starts on 17 May.
+- The customer pilot moves from Graz to Linz.
+- The support hotline for the pilot opens at 7 in the morning.
+- The team drops the nightly Solaris build.
+
+## Open Risks
+
+- The Qt license renewal costs 38,000 euro, but the budget has only 30,000 euro.
+- The database migration needs a two-hour downtime window.
+
+## Open Actions
+
+- Tomasz: write the serial port recovery test before the demo.
+- Priya: review the installer signing key before Friday.
+- Mirela: update the CI matrix.
+
+## Notable Incident
+
+- Root cause of the Tuesday outage: a full disk on build agent nine.
+
+## Schedule
+
+Every module and subsystem reported remains on schedule with no change for the lead across all entries.

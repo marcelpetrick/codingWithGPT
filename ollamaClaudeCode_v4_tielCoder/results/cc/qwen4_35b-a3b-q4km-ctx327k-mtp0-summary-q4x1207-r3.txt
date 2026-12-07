@@ -1,0 +1,38 @@
+**Summary for the project lead**
+
+Overall status: every ticket in the log reports its component "stays on schedule with no change for the lead." No schedule impact, escalations or blockers require the lead's action.
+
+**Decisions still valid**
+
+- Release freeze for version 7.4 starts on 14 March.
+- The Windows installer moves to WiX 5 — owner: Nadia.
+- Telemetry retention drops to 45 days, due to the audit.
+- The customer pilot moves from Graz to Linz.
+- The support hotline for the pilot opens at 7 a.m.
+- Hamburg trade fair budget is 65,000 euro (the earlier figure of 90,000 euro is void).
+- The API gateway uses port 9443, because 8443 collides with the proxy (the 8443 decision is superseded).
+- The beta starts on 17 May (the earlier date of 3 May is superseded).
+- Lena leads the Android port (Oskar has left the project; the earlier assignment to Oskar is superseded).
+- The nightly Solaris build is dropped.
+
+**Open risks**
+
+- The sensor vendor Halberg stops delivery of the K9 board in June.
+- The Qt licence renewal costs 38,000 euro, while the budget holds 30,000 euro — a shortfall of 8,000 euro.
+- The database migration requires a two-hour downtime window.
+
+**Actions and owners**
+
+- Tomasz: write the serial port recovery test before the demo.
+- Priya: review the installer signing key before Friday.
+- Rafael: send the final price list to the Linz customer.
+- Mirela: update the CI matrix (following the decision to drop the nightly Solaris build).
+- Nadia: own the move of the Windows installer to WiX 5 (per decision).
+
+**Notes on corrections**
+
+Four statements in the log were later corrected and only the final state is listed above: the Hamburg trade fair budget (90,000 → 65,000 euro), the API gateway port (8443 → 9443), the beta start date (3 May → 17 May), and Android port leadership (Oskar → Lena, because Oskar left the project).
+
+**Items not requiring lead attention**
+
+The hundreds of routine entries cover merges, rebuilds, refactors, profiling, testing, documentation and cleanup across the parser, logger, driver, scheduler, queue, cache, widget, module, dialog, exporter, adapter and report components; all remain on schedule.

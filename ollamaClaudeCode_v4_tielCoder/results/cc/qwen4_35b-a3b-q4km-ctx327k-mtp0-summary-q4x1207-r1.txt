@@ -1,0 +1,30 @@
+**Project summary for the lead**
+
+**Overall status.** All ticket activity in the log (merges, profiles, refactors, tests, documentation across adapter, cache, dialog, driver, exporter, logger, module, parser, queue, report, scheduler and widget areas) reports that the affected component "stays on schedule with no change for the lead." No ticket records a slip, escalation or request for a lead decision.
+
+**Decisions still valid**
+1. Release freeze for version 7.4 starts 14 March.
+2. The Windows installer moves to WiX 5; owner Nadia.
+3. The Hamburg trade fair budget is 65,000 euro (the earlier figure is void).
+4. Lena leads the Android port (Oskar left the project).
+5. The API gateway uses port 9443 (8443 collides with the proxy).
+6. The beta starts 17 May.
+7. Telemetry retention drops to 45 days, following the audit.
+8. The customer pilot moves from Graz to Linz.
+9. The support hotline for the pilot opens at 07:00.
+
+**Open risks**
+1. Sensor vendor Halberg stops delivery of the K9 board in June.
+2. Qt license renewal costs 38,000 euro while the budget has 30,000 — a shortfall of 8,000 euro against the logged cost and budget.
+3. The database migration needs a two-hour downtime window (window not yet scheduled in the log).
+4. Unplanned outage on Tuesday; root cause recorded as a full disk on build agent nine (no follow-up action logged).
+
+**Actions with owners**
+1. Tomasz — write the serial port recovery test before the demo.
+2. Priya — review the installer signing key before Friday.
+3. Rafael — send the final price list to the Linz customer.
+4. Nadia — owner of the move of the Windows installer to WiX 5 (from the decision above).
+
+**Notes on corrections.** Three items were corrected in the log; only the current state is listed above: the Hamburg trade fair budget, the Android port lead, and the API gateway port. The beta start date was also corrected to 17 May. All earlier values for these four items are void.
+
+**What needs your attention.** Nothing in the log asks the lead for a decision. The items above are decisions taken and still in force, three risks without an owner or mitigation recorded, and four owned actions. The Qt licence shortfall and the K9 board discontinuation are the two risks with commercial exposure; neither has a named owner in the log, and you may want to assign one.
