@@ -3,9 +3,26 @@
 This file is the living document of the task. It holds the verdict, the plan, the status and the
 "Resume here" section. The report (`report.html`) is generated from the result files.
 
-## Verdict
+## Verdict (2026-12-07 13:10, arm q4w1207, n=3, Ollama 0.40.21, Claude Code 2.1.337)
 
-**Preliminary (12-07 12:05): Qwen4 is not ranked.** T5 is 6/8 in arm q4w1207, below the 7/8 the rule needs (both misses read: real). So it cannot be an alias from this round. Correctness and speed against Qwen3.6 follow at n=3. **Resumed on 12-07 09:55.** The open findings of 12-04 are checked (see below). The benchmark window is now 327680, the largest window at 100% GPU. The chain runs steps 4–6.
+**Do not use Qwen4-35B-A3B as an alias now. Keep KAT as the default.** Qwen4 fails the tool-call gate: T5 is 6/8, and the rule needs 7/8. Both misses were read: it asks for the file content in text instead of calling the tool. In the lost arm it was 7/8, so it is 13/16 over both arms; the control and KAT are 16/16.
+
+**Owner's question, Qwen4 vs Qwen3.6:**
+- **Better: yes.** Correctness 98.4 against 81.2 (+17.2 points; "better" needs more than 3). Qwen4 had full marks in all 9 sessions. The biggest gain is Qt/C++: 100% against 50%.
+- **Faster: no, the control is faster.** Session totals per run: Qwen4 671–867 s, control 158–474 s. Generation speed: Qwen4 63–77 tok/s, control 112–131 tok/s. Qwen4 thinks much longer (20k–110k thinking chars per session).
+- KAT (default alias) scores 89.8 at 141–161 s per run. Qwen4 is 8.6 points above KAT, but 5× slower and not ranked.
+
+| model | correctness | Python | Qt/C++ | GitLab | summary | T5 | session totals per run |
+|---|---|---|---|---|---|---|---|
+| Qwen4-35B-A3B @327680 | **98.4** | 100% | 100% | 100% | 94% | **6/8** | 671–867 s |
+| KAT-Coder-V2.5 (default) | 89.8 | 94% | 71% | 93% | 100% | 8/8 | 141–161 s |
+| Qwen3.6-35B-A3B (control) | 81.2 | 94% | 50% | 87% | 94% | 8/8 | 158–474 s |
+
+**Profile:** the largest window at 100% GPU is 327680 (25.2 GB on the GPU; the ~11 GB n-gram table stays in host RAM). A needle at 306258 tokens (93%) passes. Past the window, Ollama answers HTTP 400; it does not cut silently. The control's speed did not drop during the benchmark (rule 5).
+
+**Cross-check:** the lost arm q4w1204 (`results/lost-q4w1204/`, not booked) gave the same order: Qwen4 100.0, control 89.8 (n=2), KAT 88.4, Qwen4 ~5× slower.
+
+**What would change the verdict:** a Qwen4 that calls the tool at T5 ≥ 7/8 (a newer Ollama parser or chat template, or a thinking-off arm), checked in a new arm. See "After the round".
 
 ## The task
 
@@ -78,10 +95,10 @@ may be only ~23 GB. Nobody has published this for Ollama. P3 measures it with `/
 | P1 | **owner:** upgrade `.67` from 0.40.11 to 0.40.21 (the only version that loads `qwen4exp`) | 10 min | done 12-04 13:06 (colleague) |
 | P2 | pull `qwen4:35b-a3b-q4_K_M` (37 GB) | 20 min | done 12-04 15:31 |
 | P3 | window ladder: bake and load 1048576, 786432, 524288, 393216, 262144, 200000, 160000, 131072; the first at 100% GPU with the full `context_length`, then bisection toward the failing rung above in 32768-token steps, gives MAX. Then profile: smoke (tool call, thinking chars, gen tok/s), `tokrate.sh` (Qwen4 and qwen3.6 on the new version), overflow past MAX, needle at ~90% of MAX | 40 min | done 12-07 10:10 (MAX 327680); the 90% needle is to repeat (finding 6) |
-| P4 | measure: s15 harness, arm `q4w1204`, n=3, tag at MAX: Qwen4, qwen3.6 control, KAT champion. Same client, same server state | ~2 h, detached | running since 12-07 10:10 |
+| P4 | measure: s15 harness, arm `q4w1207` (q4w1204 lost), n=3, tag at MAX: Qwen4, qwen3.6 control, KAT champion. Same client, same server state | ~2 h, detached | done 12-07 13:03 (arm q4w1207) |
 | — | P2–P4 and the report run as one chain: `v7-chain.sh`. It waits for the upgrade by itself | — | ready, tested |
-| P5 | read every failure and void run in the transcripts; then believe the score | 30 min | open |
-| P6 | `make_report.py` → `report.html` (sortable, (i) per column and per model, published values section); verdict; review file; commit | 45 min | open |
+| P5 | read every failure and void run in the transcripts; then believe the score | 30 min | done 12-07 13:05: leak scan 0/27, all failures read |
+| P6 | `make_report.py` → `report.html` (sortable, (i) per column and per model, published values section); verdict; review file; commit | 45 min | done 12-07 13:15 |
 
 Thinking stays as shipped (Claude Code sends effort `high`; all three models get it). Thinking
 characters are recorded per run. A thinking-off arm is a later item, only if P4 shows long sessions.
@@ -182,6 +199,8 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-07 12:00 | P4 | summary probe cold / repeat / extend: Qwen4 14 / 15 / 16 of 16 (cold wall 120 s), control 15 / 15 / 15 (108 s), KAT 16 / 15 / 16 (71 s) |
 | 12-07 12:20 | P4 | **round 1 done (q4w1207).** Python / Qt/C++ / GitLab: Qwen4 18/18 248 s, 14/14 459 s, 15/15 61 s; control 17/18 43 s, 7/14 95 s, 11/15 20 s; KAT 16/18 42 s, 10/14 74 s, 15/15 35 s |
 | 12-07 12:43 | P4 | **round 2 done.** Qwen4 18/18 218 s, 14/14 410 s, 15/15 43 s; control 17/18 53 s, 7/14 401 s (160k thinking chars), 14/15 20 s; KAT 17/18 37 s, 10/14 93 s, 14/15 31 s |
+| 12-07 13:03 | P4 | **round 3 done, no void run.** Qwen4 18/18 302 s, 14/14 488 s, 15/15 77 s; KAT 17/18 35 s, 11/14 78 s, 14/15 28 s; control 17/18 46 s, 11/14 94 s, 13/15 20 s |
+| 12-07 13:07 | P3–P6 | control speed after: 127.0 / 131.5 / 112.0 tok/s (no drop); needle at 306258 tokens PASS again; P5 leak scan 0 of 27; report: "Do not use Qwen4 here: it fails the tool-call gate". Chain DONE |
 
 ## Open findings (12-04, checked 12-07)
 
@@ -195,6 +214,13 @@ a session stops at 600 s and keeps the score of its final state.
 8. **/home was full (client side, 12-07 11:23–11:30).** Another project's coverage build (22 GB) and a 9.9 GB database filled /home to 0 bytes free. Claude Code could not write its transcript, so the control's round 3 Python run was void twice, and s15 left the control out. The harness booked it as void, not as a score: correct. Fixed by `cargo clean` (owner's choice). The control's round 3 runs again at 11:31, not interleaved with the others; the box state and the client are the same. Next round: check free space before each session.
 9. **Result files deleted outside this round (12-07 11:27:43).** Benchmark folders were deleted and restored from git; the timing (during the disk-full question) suggests a clean-up to free space. Untracked results do not survive that. The lost arm is kept as a record (`results/lost-q4w1204/`), and the new arm q4w1207 measures again. Its files are copied outside the repo every 60 s. After the round: commit the result files after each stage.
 
+## After the round (not done here)
+
+1. Report finding 7 upstream (Ollama `qwen4exp` parser: tool call left inside the thinking block). Evidence: the q4w1204 Qt/C++ r2 transcript is lost; the reconstructed row and this README are the record.
+2. Re-test T5 for Qwen4 after the next Ollama release or with a thinking-off arm, as a new arm.
+3. Make s15 commit its result files after each stage, and give `gate-rerun.tsv` an arm column (review R9, R10).
+4. Leftover untracked q4w1204 files from the stopped rerun are still in `ollamaClaudeCode_v4_tielCoder/results/`. Owner decides; nothing was deleted.
+
 ## Files
 
 | file | what |
@@ -204,11 +230,15 @@ a session stops at 600 s and keeps the score of its final state.
 | `v7profile.py` | one smoke profile of a loaded tag (tool call, thinking, speed, residency) |
 | `make_report.py` | `report.html` from the result files (also T5, summary probe, needle); never edit the HTML |
 | `published.json` | the published benchmark values (claims) for the report |
-| `test_*.py` | 33 tests; `test_chain.py` runs the chain steps 1–3 against a fake Ollama server |
+| `p5_leakscan.py` | P5 check: thinking blocks that hold raw tool-call markup (finding 7) |
+| `results/lost-q4w1204/` | the record of the lost arm (reconstructed rows, 11:24 comparison, 11:22 report); not booked |
+| `results/*.sh` | the one-off helpers of 12-07 (follow-up, control rerun, backup loop) |
+| `test_*.py` | 42 tests; `test_chain.py` runs the chain steps 1–3 against a fake Ollama server |
 
 ## Resume here
 
-State (12-07 11:42): **the chain runs arm q4w1207 from step 4** (profile, then s15: T5, summary probe, 3 rounds; then the control speed, the needle at 90%, the report). Expected end ~13:45. The backup loop runs (`pgrep -af backup-loop`). Arm q4w1204 is lost (finding 9); its record is in `results/lost-q4w1204/`.
+State (12-07 13:10): **round v7 is done.** Arm q4w1207 is complete (markers `results/done-*`, all steps). The box is idle. The backup loop is stopped. The review is `review_20261207.md`.
+
 Old notes: A detached follow-up (`results/followup-needle90.sh`, waits on the chain PID) restarts the chain once it ends with `V7-CHAIN-DONE`. The restart skips every finished step and runs only step 6b (needle at 90%) and the report. If the chain stops for another reason, the follow-up does nothing. Step 4 (profile) is done. Then step 6 (control speed again) and the report. Steps 1–3 are done (markers `results/done-upgraded`, `done-pulled`, `done-ladder`; `max_ctx` = 327680). The benchmark tag is `qwen4:35b-a3b-q4km-ctx327k-agentic`.
 
 If the chain stopped:
@@ -223,7 +253,7 @@ curl --noproxy '*' -fsS http://192.168.100.67:11434/api/version   # must say 0.4
 curl --noproxy '*' -fsS http://192.168.100.67:11434/api/ps        # {"models":[]} when idle
 pgrep -af '^bash .*v7-chain\.sh'                                    # is the chain running?
 tail -5 results/v7.log
-python3 -m pytest -q                                               # 33 passed
+python3 -m pytest -q                                               # 42 passed
 ```
 
 Start (or restart: it skips every finished step; a marker `results/done-*` per step):
