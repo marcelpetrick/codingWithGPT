@@ -165,6 +165,7 @@ a session stops at 600 s and keeps the score of its final state.
 | 12-07 10:35 | docs | web check of the published values (34 rows, sources); report: SI number prefixes, "no data yet" in empty chart groups, wrapped tables |
 | 12-07 10:40 | fix | needle sizing fixed (finding 6) and step 6b added; the chain file was replaced by rename, the running chain keeps its copy. Follow-up restart armed |
 | 12-07 10:45 | P4 | **round 1 done.** Python / Qt/C++ / GitLab, score and wall time: Qwen4 18/18 521 s, 14/14 477 s, 15/15 80 s; control 18/18 49 s, 9/14 77 s, 14/15 21 s; KAT 18/18 45 s, 11/14 91 s, 13/15 31 s. Qwen4 has full marks but ~8× the session time (110k / 92k thinking chars on Python / Qt/C++). n=1: not a result yet |
+| 12-07 11:02 | P4 | round 2 so far: control 17/18 46 s, 11/14 93 s, 15/15 26 s; KAT 17/18 40 s, 12/14 76 s, 14/15 25 s; Qwen4 Python 18/18 141 s, **Qt/C++ FAIL 2/14 at 500 s** (finding 7) |
 
 ## Open findings (12-04, checked 12-07)
 
@@ -174,6 +175,7 @@ a session stops at 600 s and keeps the score of its final state.
 4. **Speed (partly closed).** The control runs at 128–134 tok/s today, so the box and the GPU share are not slow. Short replies give low tok/s (47 tok/s for the control on 64 tokens). The 12-04 Qwen4 smoke numbers (28 and 71 tok/s) are likely short-reply numbers too. Step 4 measures Qwen4 with `tokrate.sh`.
 5. **Thinking text short in the smoke (closed 12-07 10:29).** The smoke gave 0–28 chars. The first Claude Code session gave 110381 thinking chars. Thinking works; the smoke task is too simple to cause it.
 6. **The 90% needle was sized wrong (harness defect, 12-07).** The chain assumes 1.5 tokens per word (`W = MAX * 9 / 15`). Qwen4 uses ~1.84 tokens per word here, so 196614 words became ~361k tokens and got HTTP 400. `needle-v2.sh` exits 0 on that error, so the chain did not stop. Not a model result. The largest passing needle is 181080 tokens (55% of the window); the summary task needs ~150k. **Fixed 12-07 10:40** (commit 337e12e): `v7lib.needle_words` sizes the needle at 1.84 tokens per word (160537 words for 327680). New chain step 6b runs it after the benchmark and stops without a PASS.
+7. **Tool call inside the thinking block (model + Ollama parser, 12-07 11:02; counts as a result).** Qwen4 round 2 Qt/C++: it read all files, then thought 129k chars. It wrote its edit tool call as raw tool-call markup at the end of a 46k-char thinking block. The `qwen4exp` parser of Ollama 0.40.21 left it in the thinking. Claude Code got no tool call and an empty answer; the session ended at 500 s, empty patch, 2/14. The harness worked, and the model stayed 100% on the GPU. It is how the box runs Qwen4 today, so the run counts. P5 checks every Qwen4 transcript for the same pattern. Report it upstream after the round.
 
 ## Files
 
