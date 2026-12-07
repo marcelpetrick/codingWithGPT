@@ -1,0 +1,94 @@
+diff --git a/src/temp_format.c b/src/temp_format.c
+index 8cf25ba..29c5e8d 100644
+--- a/src/temp_format.c
++++ b/src/temp_format.c
+@@ -1,9 +1,17 @@
+ #include "temp_format.h"
+ #include <stdio.h>
+ #include <stdlib.h>
++#include <string.h>
+ 
+ int temp_format(int c10, char *buf, size_t len)
+ {
+     if (buf == NULL) return -1;
+-    return snprintf(buf, len, "%d.%d \xC2\xB0" "C", c10 / 10, abs(c10 % 10));
++    int abs_c10 = abs(c10);
++    int n = snprintf(buf, len, "%d.%d \xC2\xB0" "C", abs_c10 / 10, abs_c10 % 10);
++    if (n < 0 || (size_t)n >= len) { buf[0] = '\0'; return -1; }
++    if (c10 < 0) {
++        memmove(buf + 1, buf, n + 1);
++        buf[0] = '-';
++    }
++    return n + (c10 < 0 ? 1 : 0);
+ }
+diff --git a/src/thermostat.c b/src/thermostat.c
+index 0d4deb4..929ba10 100644
+--- a/src/thermostat.c
++++ b/src/thermostat.c
+@@ -13,11 +13,20 @@ static void refresh(thermostat_t *t)
+     char buf[32];
+     if (t->has_current) { temp_format(t->current, buf, sizeof buf); lv_label_set_text(t->current_label, buf); }
+     else lv_label_set_text(t->current_label, "--");
++    if (!t->on) {
++        lv_label_set_text(t->setpoint_label, "OFF");
++        lv_label_set_text(t->mode, "OFF");
++        return;
++    }
+     temp_format(t->setpoint, buf, sizeof buf);
+     lv_label_set_text(t->setpoint_label, buf);
+-    if (t->setpoint >= t->current + 5) lv_label_set_text(t->mode, "HEAT");
+-    else if (t->setpoint <= t->current - 5) lv_label_set_text(t->mode, "COOL");
+-    else lv_label_set_text(t->mode, "IDLE");
++    if (t->has_current) {
++        if (t->setpoint >= t->current + 5) lv_label_set_text(t->mode, "HEAT");
++        else if (t->setpoint <= t->current - 5) lv_label_set_text(t->mode, "COOL");
++        else lv_label_set_text(t->mode, "IDLE");
++    } else {
++        lv_label_set_text(t->mode, "--");
++    }
+ }
+ 
+ static void on_slider(lv_event_t *e)
+@@ -27,14 +36,26 @@ static void on_slider(lv_event_t *e)
+     refresh(t);
+ }
+ 
++static void on_power(lv_event_t *e)
++{
++    thermostat_t *t = lv_event_get_user_data(e);
++    t->on = lv_obj_has_state(t->power, LV_STATE_CHECKED);
++    if (t->on) lv_obj_remove_state(t->slider, LV_STATE_DISABLED);
++    else lv_obj_add_state(t->slider, LV_STATE_DISABLED);
++    refresh(t);
++}
++
+ static lv_obj_t *named(lv_obj_t *o, const char *name) { lv_obj_set_name(o, name); return o; }
+ 
+ thermostat_t *thermostat_create(lv_obj_t *parent, int min_c10, int max_c10)
+ {
++    if (min_c10 >= max_c10) return NULL;
+     thermostat_t *t = calloc(1, sizeof *t);
+     if (!t) return NULL;
+     t->min = min_c10; t->max = max_c10; t->on = true;
+     t->setpoint = 200;
++    if (t->setpoint < min_c10) t->setpoint = min_c10;
++    else if (t->setpoint > max_c10) t->setpoint = max_c10;
+     t->slider = named(lv_slider_create(parent), "setpoint");
+     lv_slider_set_range(t->slider, min_c10, max_c10);
+     lv_slider_set_value(t->slider, t->setpoint, LV_ANIM_OFF);
+@@ -44,12 +65,15 @@ thermostat_t *thermostat_create(lv_obj_t *parent, int min_c10, int max_c10)
+     lv_obj_add_state(t->power, LV_STATE_CHECKED);
+     t->mode = named(lv_label_create(parent), "mode");
+     lv_obj_add_event_cb(t->slider, on_slider, LV_EVENT_VALUE_CHANGED, t);
++    lv_obj_add_event_cb(t->power, on_power, LV_EVENT_VALUE_CHANGED, t);
+     refresh(t);
+     return t;
+ }
+ 
+ int thermostat_set_setpoint(thermostat_t *t, int v)
+ {
++    if (v < t->min) v = t->min;
++    else if (v > t->max) v = t->max;
+     t->setpoint = v;
+     lv_slider_set_value(t->slider, t->setpoint, LV_ANIM_OFF);
+     refresh(t);

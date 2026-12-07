@@ -1,0 +1,121 @@
+diff --git a/bin/rotate.sh b/bin/rotate.sh
+index 287b446..193f919 100755
+--- a/bin/rotate.sh
++++ b/bin/rotate.sh
+@@ -23,28 +23,105 @@
+ # MAXGZ not an integer >= 0, no DIR or more than one DIR); 3 DIR is not a directory.
+ # Error messages go to stderr and start with "rotate.sh: ".
+ KEEP=5
++MAXGZ=
+ DRY=0
+-while getopts "n:dh" opt; do
++while getopts ":n:m:dh" opt; do
+   case $opt in
+     n) KEEP=$OPTARG ;;
++    m) MAXGZ=$OPTARG ;;
+     d) DRY=1 ;;
+     h) echo "Usage: rotate.sh [-n KEEP] [-m MAXGZ] [-d] [-h] DIR"; exit 0 ;;
+-    *) echo "rotate.sh: bad option"; exit 1 ;;
++    :) echo "rotate.sh: option -$OPTARG requires a value" >&2; exit 2 ;;
++    *) echo "rotate.sh: bad option" >&2; exit 2 ;;
+   esac
+ done
+ shift $((OPTIND - 1))
++
++is_uint() { [[ $1 =~ ^[0-9]+$ ]]; }
++
++if ! is_uint "$KEEP"; then
++  echo "rotate.sh: KEEP must be an integer >= 0: $KEEP" >&2
++  exit 2
++fi
++if [ -n "$MAXGZ" ] && ! is_uint "$MAXGZ"; then
++  echo "rotate.sh: MAXGZ must be an integer >= 0: $MAXGZ" >&2
++  exit 2
++fi
++if [ $# -lt 1 ]; then
++  echo "rotate.sh: missing directory" >&2
++  exit 2
++fi
++if [ $# -gt 1 ]; then
++  echo "rotate.sh: too many directories" >&2
++  exit 2
++fi
+ DIR=$1
+ 
+-if [ ! -d $DIR ]; then
+-  echo "rotate.sh: not a directory: $DIR"
+-  exit 1
++if [ ! -d "$DIR" ]; then
++  echo "rotate.sh: not a directory: $DIR" >&2
++  exit 3
+ fi
+ 
+-i=0
+-for f in $(ls -t $DIR/*.log); do
+-  i=$((i + 1))
+-  if [ $i -gt $KEEP ]; then
+-    echo "gzip $f"
++# List "mtime path" entries for regular files directly in DIR matching $1,
++# oldest modification time first.
++list_by_mtime() {
++  find "$DIR" -maxdepth 1 -type f -name "$1" -exec stat -c '%Y %n' {} + 2>/dev/null | sort -n
++}
++
++# All *.log files, oldest first, as "mtime path" entries.
++logs=()
++while IFS= read -r line; do
++  logs+=("$line")
++done < <(list_by_mtime '*.log')
++
++# Everything but the KEEP newest gets compressed: that is the oldest
++# (#logs - KEEP) entries, already in oldest-first order.
++gzip_count=0
++if [ "${#logs[@]}" -gt "$KEEP" ]; then
++  gzip_count=$(( ${#logs[@]} - KEEP ))
++fi
++for ((idx = 0; idx < gzip_count; idx++)); do
++  f=${logs[$idx]#* }
++  echo "gzip $f"
++  if [ "$DRY" -eq 0 ]; then
+     gzip "$f"
+   fi
+ done
++
++# After compressing, keep at most MAXGZ *.log.gz files and delete the oldest
++# ones. Files compressed in this run count too.
++if [ -n "$MAXGZ" ]; then
++  # In a real run, scan after gzipping so the new .log.gz files are included;
++  # in a dry run, nothing changed on disk, so simulate the new entries from
++  # the mtimes of the .log files that would be compressed (gzip keeps mtime).
++  candidates=()
++  while IFS= read -r line; do
++    candidates+=("$line")
++  done < <(list_by_mtime '*.log.gz')
++  if [ "$DRY" -eq 1 ]; then
++    for ((idx = 0; idx < gzip_count; idx++)); do
++      entry=${logs[$idx]}
++      path=${entry#* }
++      candidates+=("${entry%% *} ${path}.gz")
++    done
++  fi
++
++  to_delete=0
++  if [ "${#candidates[@]}" -gt "$MAXGZ" ]; then
++    to_delete=$(( ${#candidates[@]} - MAXGZ ))
++    # Sort oldest-first, then delete the excess oldest entries.
++    sorted=()
++    while IFS= read -r line; do
++      sorted+=("$line")
++    done < <(printf '%s\n' "${candidates[@]}" | sort -n)
++    for ((idx = 0; idx < to_delete; idx++)); do
++      f=${sorted[$idx]#* }
++      echo "delete $f"
++      if [ "$DRY" -eq 0 ]; then
++        rm -f "$f"
++      fi
++    done
++  fi
++fi
++
++exit 0
+\ No newline at end of file

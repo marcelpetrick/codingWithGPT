@@ -1,0 +1,95 @@
+diff --git a/qml/Cart/CartModel.qml b/qml/Cart/CartModel.qml
+index 287b4c8..0ac614f 100644
+--- a/qml/Cart/CartModel.qml
++++ b/qml/Cart/CartModel.qml
+@@ -35,15 +35,30 @@ QtObject {
+ 
+     function addItem(sku, name, priceCents, qty) {
+         if (qty === undefined) qty = 1
++        if (qty !== Math.floor(qty) || qty < 1) return false
++        if (priceCents !== Math.floor(priceCents) || priceCents < 0) return false
++        var i = _find(sku)
++        if (i >= 0) {
++            var oldQty = items.get(i).qty
++            count += qty - oldQty
++            subtotalCents += priceCents * (qty - oldQty)
++            items.setProperty(i, "qty", qty)
++            return true
++        }
+         items.append({ sku: sku, name: name, priceCents: priceCents, qty: qty })
+         count += qty
+         subtotalCents += priceCents * qty
+         return true
+     }
+     function setQuantity(sku, qty) {
++        if (qty !== Math.floor(qty) || qty < 0) return false
+         var i = _find(sku)
+         if (i < 0) return false
++        var oldQty = items.get(i).qty
++        count += qty - oldQty
++        subtotalCents += items.get(i).priceCents * (qty - oldQty)
+         items.setProperty(i, "qty", qty)
++        if (qty === 0) items.remove(i)
+         return true
+     }
+     function removeItem(sku) {
+@@ -56,13 +71,17 @@ QtObject {
+         return true
+     }
+     function applyCoupon(code) {
+-        if (code === "SAVE10") {
+-            coupon = code
++        var codeUpper = code.toUpperCase()
++        if (codeUpper === "SAVE10") {
++            coupon = codeUpper
+             discountCents = Math.floor(subtotalCents / 10)
+             return true
+         }
+-        coupon = ""
+-        discountCents = 0
++        if (codeUpper === "FLAT5") {
++            coupon = codeUpper
++            discountCents = Math.min(500, subtotalCents)
++            return true
++        }
+         return false
+     }
+ }
+diff --git a/qml/Cart/CartView.qml b/qml/Cart/CartView.qml
+index 62ce810..e8164fc 100644
+--- a/qml/Cart/CartView.qml
++++ b/qml/Cart/CartView.qml
+@@ -21,7 +21,7 @@ Column {
+     }
+     Text {
+         objectName: "countLabel"
+-        text: view.cart ? view.cart.count + " items" : ""
++        text: view.cart ? (view.cart.count === 1 ? "1 item" : view.cart.count + " items") : ""
+     }
+     Text {
+         objectName: "totalLabel"
+diff --git a/qml/Cart/Money.js b/qml/Cart/Money.js
+index f51ac56..d32d49b 100644
+--- a/qml/Cart/Money.js
++++ b/qml/Cart/Money.js
+@@ -4,7 +4,19 @@
+ //   123456 -> "1,234.56", 1234 -> "12.34", 5 -> "0.05", 0 -> "0.00", -5 -> "-0.05".
+ // Input that is not an integer is first rounded to the nearest cent (Math.round).
+ function formatCents(cents) {
++    cents = Math.round(cents);
++    var negative = cents < 0;
++    cents = Math.abs(cents);
+     var whole = Math.floor(cents / 100);
+     var frac = cents % 100;
+-    return whole + "." + frac;
++    var fracStr = frac < 10 ? "0" + frac : "" + frac;
++    var wholeStr = "" + whole;
++    var result = "";
++    while (wholeStr.length > 3) {
++        result = "," + wholeStr.slice(-3) + result;
++        wholeStr = wholeStr.slice(0, -3);
++    }
++    result = wholeStr + "." + fracStr;
++    if (negative) result = "-" + result;
++    return result;
+ }

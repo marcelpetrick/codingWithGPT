@@ -1,0 +1,136 @@
+diff --git a/qml/Cart/CartModel.qml b/qml/Cart/CartModel.qml
+index 287b4c8..412172d 100644
+--- a/qml/Cart/CartModel.qml
++++ b/qml/Cart/CartModel.qml
+@@ -32,37 +32,68 @@ QtObject {
+     readonly property int totalCents: subtotalCents - discountCents
+ 
+     function _find(sku) { for (var i = 0; i < items.count; ++i) if (items.get(i).sku === sku) return i; return -1 }
++    function _isInt(v) { return typeof v === "number" && isFinite(v) && v === Math.floor(v) }
++
++    // Recomputes count, subtotalCents and discountCents from the items and the
++    // active coupon, so they always follow the cart contents and bindings stay
++    // correct when the cart changes.
++    function _refresh() {
++        var pieces = 0, sub = 0
++        for (var i = 0; i < items.count; ++i) {
++            var it = items.get(i)
++            pieces += it.qty
++            sub += it.priceCents * it.qty
++        }
++        count = pieces
++        subtotalCents = sub
++        if (coupon === "SAVE10") discountCents = Math.floor(sub / 10)
++        else if (coupon === "FLAT5") discountCents = Math.min(500, sub)
++        else discountCents = 0
++    }
+ 
+     function addItem(sku, name, priceCents, qty) {
+         if (qty === undefined) qty = 1
+-        items.append({ sku: sku, name: name, priceCents: priceCents, qty: qty })
+-        count += qty
+-        subtotalCents += priceCents * qty
++        if (!_isInt(priceCents) || priceCents < 0) return false
++        if (!_isInt(qty) || qty < 1) return false
++        var i = _find(sku)
++        if (i >= 0) {
++            // SKU already in the cart: only its qty grows; name and price stay.
++            items.setProperty(i, "qty", items.get(i).qty + qty)
++        } else {
++            items.append({ sku: sku, name: name, priceCents: priceCents, qty: qty })
++        }
++        _refresh()
+         return true
+     }
+     function setQuantity(sku, qty) {
++        if (!_isInt(qty) || qty < 0) return false
+         var i = _find(sku)
+         if (i < 0) return false
+-        items.setProperty(i, "qty", qty)
++        if (qty === 0) items.remove(i)
++        else items.setProperty(i, "qty", qty)
++        _refresh()
+         return true
+     }
+     function removeItem(sku) {
+         var i = _find(sku)
+         if (i < 0) return false
+-        var it = items.get(i)
+-        count -= it.qty
+-        subtotalCents -= it.priceCents * it.qty
+         items.remove(i)
++        _refresh()
+         return true
+     }
++    function clear() {
++        items.clear()
++        coupon = ""
++        _refresh()
++    }
+     function applyCoupon(code) {
+-        if (code === "SAVE10") {
+-            coupon = code
+-            discountCents = Math.floor(subtotalCents / 10)
++        var c = typeof code === "string" ? code.toUpperCase() : ""
++        if (c === "SAVE10" || c === "FLAT5") {
++            coupon = c
++            _refresh()
+             return true
+         }
+-        coupon = ""
+-        discountCents = 0
++        // Unknown code: keep the active coupon unchanged.
+         return false
+     }
+-}
++}
+\ No newline at end of file
+diff --git a/qml/Cart/CartView.qml b/qml/Cart/CartView.qml
+index 62ce810..d2b939e 100644
+--- a/qml/Cart/CartView.qml
++++ b/qml/Cart/CartView.qml
+@@ -21,7 +21,7 @@ Column {
+     }
+     Text {
+         objectName: "countLabel"
+-        text: view.cart ? view.cart.count + " items" : ""
++        text: !view.cart ? "" : (view.cart.count === 1 ? "1 item" : view.cart.count + " items")
+     }
+     Text {
+         objectName: "totalLabel"
+@@ -30,5 +30,6 @@ Column {
+     Button {
+         objectName: "checkout"
+         text: "Checkout"
++        enabled: view.cart !== null && view.cart.count > 0
+     }
+ }
+diff --git a/qml/Cart/Money.js b/qml/Cart/Money.js
+index f51ac56..2d4e0e7 100644
+--- a/qml/Cart/Money.js
++++ b/qml/Cart/Money.js
+@@ -4,7 +4,19 @@
+ //   123456 -> "1,234.56", 1234 -> "12.34", 5 -> "0.05", 0 -> "0.00", -5 -> "-0.05".
+ // Input that is not an integer is first rounded to the nearest cent (Math.round).
+ function formatCents(cents) {
+-    var whole = Math.floor(cents / 100);
+-    var frac = cents % 100;
+-    return whole + "." + frac;
+-}
++    var c = Math.round(cents);
++    var negative = c < 0;
++    if (negative) c = -c;
++    var whole = Math.floor(c / 100);
++    var frac = c % 100;
++    // Group the integer part in threes from the right: 1234567 -> "1,234,567"
++    var s = String(whole);
++    var groups = [];
++    while (s.length > 3) {
++        groups.unshift(s.slice(-3));
++        s = s.slice(0, -3);
++    }
++    groups.unshift(s);
++    var fracStr = frac < 10 ? "0" + frac : String(frac);
++    return (negative ? "-" : "") + groups.join(",") + "." + fracStr;
++}
+\ No newline at end of file

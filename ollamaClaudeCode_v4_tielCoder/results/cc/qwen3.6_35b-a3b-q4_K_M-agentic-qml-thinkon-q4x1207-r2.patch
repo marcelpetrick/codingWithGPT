@@ -1,0 +1,60 @@
+diff --git a/qml/Cart/CartModel.qml b/qml/Cart/CartModel.qml
+index 287b4c8..7812d66 100644
+--- a/qml/Cart/CartModel.qml
++++ b/qml/Cart/CartModel.qml
+@@ -43,7 +43,11 @@ QtObject {
+     function setQuantity(sku, qty) {
+         var i = _find(sku)
+         if (i < 0) return false
++        if (qty !== Math.floor(qty) || qty < 0) return false
++        var oldQty = items.get(i).qty
+         items.setProperty(i, "qty", qty)
++        count += qty - oldQty
++        subtotalCents += (qty - oldQty) * items.get(i).priceCents
+         return true
+     }
+     function removeItem(sku) {
+diff --git a/qml/Cart/CartView.qml b/qml/Cart/CartView.qml
+index 62ce810..7ceda22 100644
+--- a/qml/Cart/CartView.qml
++++ b/qml/Cart/CartView.qml
+@@ -21,7 +21,7 @@ Column {
+     }
+     Text {
+         objectName: "countLabel"
+-        text: view.cart ? view.cart.count + " items" : ""
++        text: view.cart ? view.cart.count + (view.cart.count === 1 ? " item" : " items") : ""
+     }
+     Text {
+         objectName: "totalLabel"
+@@ -30,5 +30,6 @@ Column {
+     Button {
+         objectName: "checkout"
+         text: "Checkout"
++        enabled: view.cart ? view.cart.count > 0 : false
+     }
+ }
+diff --git a/qml/Cart/Money.js b/qml/Cart/Money.js
+index f51ac56..a328577 100644
+--- a/qml/Cart/Money.js
++++ b/qml/Cart/Money.js
+@@ -4,7 +4,18 @@
+ //   123456 -> "1,234.56", 1234 -> "12.34", 5 -> "0.05", 0 -> "0.00", -5 -> "-0.05".
+ // Input that is not an integer is first rounded to the nearest cent (Math.round).
+ function formatCents(cents) {
++    cents = Math.round(cents);
++    var negative = cents < 0;
++    if (negative) cents = -cents;
+     var whole = Math.floor(cents / 100);
+     var frac = cents % 100;
+-    return whole + "." + frac;
++    var fracStr = frac < 10 ? "0" + frac : "" + frac;
++    var wholeStr = "" + whole;
++    var result = "";
++    for (var i = 0; i < wholeStr.length; i++) {
++        if (i > 0 && (wholeStr.length - i) % 3 === 0) result += ",";
++        result += wholeStr[i];
++    }
++    if (result === "") result = "0";
++    return (negative ? "-" : "") + result + "." + fracStr;
+ }
