@@ -61,6 +61,43 @@ class StatusTest(unittest.TestCase):
         ):
             self.assertEqual(monitor.codex_state(status, goal), expected)
 
+    def test_failed_subagent_does_not_block(self):
+        self.assertEqual(
+            monitor.codex_state({"type": "systemError"}, {}, True), State.IDLE
+        )
+        self.assertEqual(
+            monitor.codex_state({"type": "systemError"}, {"status": "blocked"}, True),
+            State.BLOCKED,
+        )
+
+    def test_detects_subagent_threads(self):
+        for thread, expected in (
+            ({"threadSource": "subagent"}, True),
+            ({"parentThreadId": "parent"}, True),
+            ({"threadSource": "user", "parentThreadId": None}, False),
+            ({}, False),
+        ):
+            self.assertEqual(monitor.is_subagent(thread), expected)
+
+    def test_failed_subagent_beside_active_parent_shows_green(self):
+        connection = Mock()
+        connection.recv.side_effect = [
+            '{"id":1,"result":{}}',
+            '{"id":2,"result":{"data":["parent","child"]}}',
+            '{"id":3,"result":{"thread":{"threadSource":"user",'
+            '"status":{"type":"active","activeFlags":[]}}}}',
+            '{"id":4,"result":{"goal":null}}',
+            '{"id":5,"result":{"thread":{"threadSource":"subagent",'
+            '"parentThreadId":"parent","status":{"type":"systemError"}}}}',
+            '{"id":6,"result":{"goal":null}}',
+            '{"id":7,"result":{"ordinaryUsageAllowed":true,"rateLimits":{}}}',
+        ]
+        with patch.object(monitor, "unix_connect") as connect:
+            connect.return_value.__enter__.return_value = connection
+            states = monitor.CodexSource(Path("socket")).status(10)
+        self.assertEqual(states, [State.RUNNING, State.IDLE])
+        self.assertEqual(monitor.color_for(states), "green")
+
     def test_quota_only_blocks_exhaustion_before_reset(self):
         for value, reset, expected in (
             (100, 20, True),

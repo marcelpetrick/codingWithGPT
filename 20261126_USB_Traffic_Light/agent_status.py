@@ -17,7 +17,7 @@ from websockets.sync.client import unix_connect
 
 from traffic_light import find_device, set_lights
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 POLL_SECONDS = 5
 # Yellow blinks at 1 Hz between scans, so a question stays visible.
 BLINK_SECONDS = 0.5
@@ -73,10 +73,17 @@ def claude_state(row):
     return State.UNKNOWN
 
 
-def codex_state(status, goal):
+def codex_state(status, goal, subagent=False):
+    """Map one Codex thread to a state.
+
+    A failed sub-agent stays loaded in systemError. Its parent thread handles
+    the failure, so the sub-agent counts as idle and does not block.
+    """
     if not isinstance(status, dict):
         raise ValueError("Invalid Codex thread status")
     kind = status.get("type")
+    if kind == "systemError" and subagent:
+        kind = "idle"
     if kind == "systemError" or goal.get("status") in {
         "blocked",
         "budgetLimited",
@@ -91,6 +98,13 @@ def codex_state(status, goal):
             return State.WAITING
         return State.RUNNING
     return State.IDLE if kind in {"idle", "notLoaded"} else State.UNKNOWN
+
+
+def is_subagent(thread):
+    return (
+        thread.get("threadSource") == "subagent"
+        or thread.get("parentThreadId") is not None
+    )
 
 
 def exhausted(used, resets_at, now):
@@ -206,7 +220,9 @@ class CodexSource:
                             goal = None
                         states.append(
                             codex_state(
-                                thread["status"], goal if isinstance(goal, dict) else {}
+                                thread["status"],
+                                goal if isinstance(goal, dict) else {},
+                                is_subagent(thread),
                             )
                         )
                     except READ_ERRORS:

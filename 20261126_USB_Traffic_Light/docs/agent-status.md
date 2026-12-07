@@ -14,6 +14,8 @@
 
 Use existing Codex App Server sockets and Claude's agent list command.
 Keep each profile separate. Ignore idle sessions that have finished their turn.
+A failed Codex sub-agent stays loaded in `systemError`. Count it as idle, because its parent thread handles the failure.
+A `systemError` on a user thread stays red.
 Use the Python `websockets` library for the Codex Unix socket protocol.
 Version 17.4 supports Python 3.14 and uses the BSD-3-Clause license.
 The monitor reads status. It sends output only to the USB light.
@@ -25,6 +27,7 @@ The monitor reads status. It sends output only to the USB light.
 | 16:57 | Confirmed the four local profile directories and two Codex control sockets. |
 | 17:00 | Selected source data and color priority. |
 | 17:04 | Confirmed live green and read back red, yellow and green with fixture data. |
+| 2026-12-07 10:05 | Fixed a false red in monitor 0.3.1. Three failed sub-agents, about 10 hours old, kept `systemError` beside active parents. Both Codex accounts had quota. |
 
 ## Resume here
 
@@ -70,7 +73,7 @@ The monitor prints its Semantic Version at startup and with `--version`.
 It adds the color counts at the end of each status line.
 
 ```text
-Cleware agent monitor 0.3.0
+Cleware agent monitor 0.3.1
 red+yellow claude=blocked claude-dmo=waiting codex=running codex-dmo=idle shown=red:1,red+yellow:1,yellow:0,green:2,off:0
 ```
 
