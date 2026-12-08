@@ -36,7 +36,8 @@ Root cause: `eslint@10.14.0` pulls `cross-spawn@7.0.6`. The `overrides` entry pi
 | 20:50 | 2–3. ESLint 10.16.0, drop override | `minimatch` 11.0.12; `cross-spawn` still 7.0.6 |
 | 20:51 | 4. `npm audit fix` | `cross-spawn` 7.1.2; `npm audit`: 0 vulnerabilities |
 | 20:51 | 5. `npm run ci` | lint, type-check, 9 tests, build: all pass |
-| 20:52 | 6. Commit and push | see git log; alerts close when GitHub rescans |
+| 20:52 | 6. Commit and push | `342fb7c` (fix), `2dfe639` (plan); pushed to `master` |
+| 21:02 | Check | 0 open alerts; Pages build on `2dfe639`: success |
 
 ## Resume here
 
