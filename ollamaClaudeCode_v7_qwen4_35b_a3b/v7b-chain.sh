@@ -6,6 +6,7 @@
 # 2. T5 x8 with thinking on: Qwen4 (chosen tag), control, KAT; a labelled side run, books nothing
 # 3. smoke: the control, one session per new task (arm smoke7b): each must get a k/14 score
 # 4. B3: s15 arm q4x1207, tasks lvgl shell qml, Qwen4 (chosen tag), control, KAT, n=3
+# 4b. T5 x16 for depth 4 and the chosen tag (review V6); a drop below depth 4 stops before B4
 # 5. B4: s15 arm q4n1207 through nothink_shim.py, Qwen4 thinking off, all six tasks, n=3
 # After each step the result files are copied to ~/bench-backup-v7b/ (an arm was lost on 12-07).
 #
@@ -16,6 +17,7 @@ HOST="${V7_HOST:-192.168.100.67}"; PORT="${V7_PORT:-11434}"; BASE="http://$HOST:
 RES="${V7_RES:-$HERE/results}"; LOG="$RES/v7b.log"; mkdir -p "$RES"
 BEST="${V7B_BEST:?set V7B_BEST to the tag chosen by rule 2}"
 NOTHINK="${BEST%-*}-nothink"          # ...-mtp0 -> ...-nothink (same weights, window, MTP depth)
+DEPTH4=qwen4:35b-a3b-q4km-ctx327k-agentic   # the v7 tag, MTP depth 4
 CONTROL=qwen3.6:35b-a3b-q4_K_M-agentic; KAT=kat-coder-v2.5:q5km-ctx256k-agentic
 SHIM_PORT=18081; BACKUP="$HOME/bench-backup-v7b"
 export NO_PROXY="$HOST,127.0.0.1,${NO_PROXY:-}" no_proxy="$HOST,127.0.0.1,${no_proxy:-}" DISABLE_AUTOUPDATER=1
@@ -103,6 +105,21 @@ if ! done_ b3; then
   say "4. B3 arm q4x1207"
   s15_arm q4x1207 "lvgl shell qml" "$BEST $CONTROL $KAT"
   say "4. B3 done"; mark b3
+fi
+
+# 4b. review V6: rule 2's T5 condition rested on one x8 run (6/8, then 4/8 in-arm). T5 x16 for both tags,
+# same rule: MTP off stays if it is >= 14/16 or not below depth 4. Else stop before B4 (its tag comes from BEST).
+if ! done_ t5x16; then
+  for M in "$DEPTH4" "$BEST"; do
+    assert_v; idle
+    (cd "$V4" && python3 ./gate-rerun.py --host "$BASE" --n 16 --gate T5 "$M") >>"$LOG" 2>&1 || stop "T5 x16 transport error on $M"
+  done
+  d4="$(grep -P "^\Q$DEPTH4\E\tT5\t" "$V4/results/gate-rerun.tsv" | tail -1 | cut -f3)"
+  b="$(grep -P "^\Q$BEST\E\tT5\t" "$V4/results/gate-rerun.tsv" | tail -1 | cut -f3)"
+  say "4b. T5 x16: depth 4 $d4, $BEST $b"
+  [ "${b%%/*}" -ge 14 ] || [ "${b%%/*}" -ge "${d4%%/*}" ] \
+    || stop "T5 x16: $BEST $b is below depth 4 $d4; rule 2 keeps depth 4; owner decides before B4"
+  mark t5x16
 fi
 
 # 5. B4: Qwen4 thinking off through the shim, all six tasks
