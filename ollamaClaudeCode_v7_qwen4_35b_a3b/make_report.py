@@ -307,7 +307,7 @@ def followup_data(res=HERE / "results", v4res=V4 / "results"):
 
 
 def followup_html(f):
-    h = "<p class=\"hint\">Living document: <code>ROUND_2026-12-07b.md</code>. Tables fill in as the chain runs.</p>"
+    h = "<p class=\"hint\">Living document: <code>ROUND_2026-12-07b.md</code>. The thinking-off arm stopped in round 1: its rows are n=1, not a result.</p>"
     h += "<h3>MTP draft depth (speculative decoding), Qwen4 generation speed</h3>" + table_html(f["mtp"], ["MTP depth", "runs", "median tok/s", "range tok/s"])
     h += "<h3>T5 tool-call gate, thinking off vs on (8 runs each)</h3>" + table_html(f["t5"], ["model", "T5 thinking off (booked gate)", "T5 thinking on (side run)"])
     cols = ["model", "task", "runs", "hidden checks (median)", "verdicts", "session s (median)"]
@@ -378,7 +378,7 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}
 <section class="card"><h2>Median session time per task</h2><p class="hint">Seconds of wall time with Claude Code; a session stops at 600 s. Shorter is better.</p>
 <div class="legend" id="lg2"></div><div id="c2"></div></section>
 <section class="card"><h2>Tool calls per session</h2><p class="hint">Median over all valid sessions.</p><div id="c3"></div></section>
-<section class="card"><h2>Follow-up v7b: new tasks and better parameters (running)</h2>__FOLLOWUP__</section>
+<section class="card"><h2>Follow-up v7b: new tasks and better parameters (stopped 12-07 15:15; thinking-off arm incomplete, n=1)</h2>__FOLLOWUP__</section>
 <section class="card"><h2>Profile</h2>__PROFILE__</section>
 <section class="card"><h2>Published benchmark values (claims, not measured here)</h2>__PUBLISHED__</section>
 <section class="card"><h2>All numbers</h2><p class="hint">Click a column to sort. Hover (i) for what a column or a model means.</p>
