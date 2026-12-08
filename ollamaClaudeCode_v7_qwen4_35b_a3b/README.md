@@ -237,7 +237,7 @@ a session stops at 600 s and keeps the score of its final state.
 
 ## Resume here
 
-State (12-07 13:08): **round v7 is done.** Follow-up round: `ROUND_2026-12-07b.md`. Arm q4w1207 is complete (markers `results/done-*`, all steps). The box is idle. The backup loop is stopped. The review is `review_20261207.md`.
+State (12-07 13:08): **round v7 is done.** Follow-up round: `ROUND_2026-12-07b.md` (new tasks LVGL/shell/Qt/QML: Qwen4 100% on all three; MTP off +36% speed; T5 8/8 with thinking on), interim review `review_20261208.md`. Arm q4w1207 is complete (markers `results/done-*`, all steps). The box is idle. The backup loop is stopped. The review is `review_20261207.md`.
 
 Old notes: A detached follow-up (`results/followup-needle90.sh`, waits on the chain PID) restarts the chain once it ends with `V7-CHAIN-DONE`. The restart skips every finished step and runs only step 6b (needle at 90%) and the report. If the chain stops for another reason, the follow-up does nothing. Step 4 (profile) is done. Then step 6 (control speed again) and the report. Steps 1–3 are done (markers `results/done-upgraded`, `done-pulled`, `done-ladder`; `max_ctx` = 327680). The benchmark tag is `qwen4:35b-a3b-q4km-ctx327k-agentic`.
 
