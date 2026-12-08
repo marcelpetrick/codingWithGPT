@@ -1,5 +1,0 @@
-.coverage
-.venv/
-__pycache__/
-dist/
-monitor.log
