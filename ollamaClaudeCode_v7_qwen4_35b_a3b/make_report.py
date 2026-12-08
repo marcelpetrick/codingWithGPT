@@ -262,7 +262,7 @@ SHORT = {"qwen4": "Qwen4", "qwen3.6": "Qwen3.6 (control)", "kat-coder": "KAT"}
 
 def short(tag):
     base = next((v for k, v in SHORT.items() if tag.startswith(k)), tag)
-    for suffix, label in (("-mtp0", ", MTP off"), ("-nothink", ", thinking off"), ("-agentic", "")):
+    for suffix, label in (("-mtp0", ", MTP off"), ("-nothink", ", thinking off"), ("-agentic", ", MTP depth 4 (shipped)")):
         if tag.endswith(suffix) and tag.startswith("qwen4"):
             return base + label
     return base
@@ -280,16 +280,18 @@ def followup_data(res=HERE / "results", v4res=V4 / "results"):
                            "runs": len(v), "median tok/s": "%.1f" % statistics.median(v),
                            "range tok/s": "%.1f–%.1f" % (min(v), max(v))})
     def last(path):
+        """All T5 runs per tag, oldest first: gate-rerun.tsv has no arm column, so a "last row" hides runs."""
         d = {}
         if path.exists():
             for line in path.read_text().splitlines():
                 f = line.split("\t")
                 if len(f) >= 3 and f[1] == "T5":
-                    d[f[0]] = f[2]
-        return d
+                    d.setdefault(f[0], []).append(f[2])
+        return {t: ", ".join(v) for t, v in d.items()}
     off, on = last(v4res / "gate-rerun.tsv"), last(v4res / "gate-rerun-thinkon.tsv")
-    for t in on:
-        out["t5"].append({"model": short(t), "T5 thinking off (booked gate)": off.get(t, "-"), "T5 thinking on (side run)": on[t]})
+    tags = list(on) + [t for t in off if t.startswith("qwen4") and t not in on]
+    for t in tags:
+        out["t5"].append({"model": short(t), "T5 thinking off (booked gate; all runs)": off.get(t, "-"), "T5 thinking on (side run)": on.get(t, "-")})
     for arm in ("q4x1207", "q4n1207"):
         rows = [r for r in read_tsv(v4res / ("cc-session-%s.tsv" % arm)) if r.get("thinking") == "on"]
         cells = {}
@@ -309,7 +311,7 @@ def followup_data(res=HERE / "results", v4res=V4 / "results"):
 def followup_html(f):
     h = "<p class=\"hint\">Living document: <code>ROUND_2026-12-07b.md</code>. The thinking-off arm stopped in round 1: its rows are n=1, not a result.</p>"
     h += "<h3>MTP draft depth (speculative decoding), Qwen4 generation speed</h3>" + table_html(f["mtp"], ["MTP depth", "runs", "median tok/s", "range tok/s"])
-    h += "<h3>T5 tool-call gate, thinking off vs on (8 runs each)</h3>" + table_html(f["t5"], ["model", "T5 thinking off (booked gate)", "T5 thinking on (side run)"])
+    h += "<h3>T5 tool-call gate, thinking off vs on (8 runs each)</h3>" + table_html(f["t5"], ["model", "T5 thinking off (booked gate; all runs)", "T5 thinking on (side run)"])
     cols = ["model", "task", "runs", "hidden checks (median)", "verdicts", "session s (median)"]
     h += "<h3>New tasks: LVGL, shell, Qt/QML (arm q4x1207; Qwen4 with MTP off)</h3>" + table_html(f["arms"]["q4x1207"], cols)
     h += "<h3>Qwen4 thinking off, all six tasks (arm q4n1207)</h3>" + table_html(f["arms"]["q4n1207"], cols)
