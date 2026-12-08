@@ -87,3 +87,7 @@ For the `ollamaClaudeCode_v*` projects, `ollamaClaudeCode_v4_tielCoder/BENCHMARK
 rules, `CANDIDATE_REGISTER.md` every model decided, and `README.md` the current verdict. The box
 (`192.168.100.67`, Ollama 0.33.3, ~35.5 GB usable VRAM) runs one model at a time, and the model must
 be 100% GPU-resident.
+
+**Never remove `ornith:35b-ctx256k-agentic` or its base `ornith:35b` from the box.** A colleague's workflow
+tool uses it (Ollama node). It was deleted in a disk cleanup on 2026-11-18 and restored on 2026-12-08
+(`ollama_ornith_restore.md`). Every disk cleanup must skip both tags.
