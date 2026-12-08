@@ -1,0 +1,4 @@
+model	run	phase	ollama	score	words	prompt_tok	prefill_s	prefill_tps	gen_tok	gen_tps	wall_s	void	missed
+qwen4:35b-a3b-q4km-ctx327k-nothink	1	cold	0.40.21	15/16	289	151433	54.3	2787	467	59.8	62.6		Root cause of the outage on Tuesday: a f
+qwen4:35b-a3b-q4km-ctx327k-nothink	2	repeat	0.40.21	15/16	298	151433	0.2	972838	499	59.3	8.9		Root cause of the outage on Tuesday: a f
+qwen4:35b-a3b-q4km-ctx327k-nothink	3	extend	0.40.21	15/16	250	151459	0.5	301286	381	59.3	7.3		Root cause of the outage on Tuesday: a f

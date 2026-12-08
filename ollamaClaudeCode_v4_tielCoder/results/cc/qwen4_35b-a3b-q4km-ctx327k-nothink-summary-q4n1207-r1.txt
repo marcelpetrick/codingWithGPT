@@ -1,0 +1,37 @@
+**Project Summary for the Lead**
+
+All components remain on schedule throughout the logging period; no component has slipped.
+
+---
+
+**Decisions still valid**
+
+1. Release freeze for version 7.4 starts on 14 March.
+2. Windows installer moves to WiX 5 (owner: Nadia).
+3. Telemetry retention drops to 45 days due to the audit.
+4. Customer pilot moves from Graz to Linz.
+5. Support hotline for the pilot opens at 07:00.
+6. API gateway uses port 9443 (port 8443 collides with the proxy).
+7. Hamburg trade fair budget is 65,000 euro (the earlier figure of 90,000 euro is void).
+8. Beta starts on 17 May (the earlier date is superseded).
+
+**Open risks**
+
+1. Sensor vendor Halberg stops delivery of the K9 board in June.
+2. Qt license renewal costs 38,000 euro against a budget of only 30,000 euro — an 8,000 euro shortfall.
+3. Database migration requires a two-hour downtime window.
+
+**Actions and owners**
+
+1. Tomasz — writes the serial port recovery test before the demo.
+2. Priya — reviews the installer signing key before Friday.
+3. Rafael — sends the final price list to the Linz customer.
+
+---
+
+**Corrections applied above**
+
+- The Hamburg trade fair budget was initially set at 90,000 euro; it is now 65,000 euro. Only the corrected figure is listed.
+- Oskar was originally assigned to lead the Android port but left the project; Lena leads it instead. This is reflected in the personnel change, not as a separate decision line.
+- The API gateway port was initially set to 8443; it is now 9443 because 8443 collides with the proxy. Only the corrected port is listed.
+- The beta date was initially stated but has been superseded by 17 May. Only the valid date appears.
