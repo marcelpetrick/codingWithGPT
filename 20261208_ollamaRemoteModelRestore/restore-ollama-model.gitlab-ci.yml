@@ -1,0 +1,142 @@
+# restore-ollama-model.gitlab-ci.yml
+#
+# Two GitLab CI jobs that restore one Ollama model on a server that only the CI runner can reach,
+# and then prove that the model is usable. Put them in a draft "test only" merge request; never merge it.
+#
+# - restore-ollama-model: pull the base model, bake the deployable tag, show it. Idempotent: it skips
+#   what exists, and it never deletes a model. An unreachable server or an empty reply fails the job.
+# - check-ollama-model: tool call, tool-result round trip, reasoning, code, a long-context needle and
+#   the GPU fit. It does not evict a model that someone else has loaded; it fails instead.
+#
+# Set the variables below. The jobs need curl, jq and awk in the job image.
+
+variables:
+  OLLAMA_HOST: "http://ollama.example.internal:11434"   # the server, as the runner sees it
+  MODEL_BASE: "ornith:35b"                              # the library model to pull
+  MODEL_TAG: "ornith:35b-ctx256k-agentic"               # the tag the consumer selects
+  MODEL_PARAMS: '{"num_ctx":262144,"presence_penalty":0}'  # baked on top of the base
+  RESTORE_BRANCH: "restore-ollama-model"                # the jobs run only in MRs from this branch
+
+.restore-rules: &restore-rules
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == $RESTORE_BRANCH'
+
+restore-ollama-model:
+  stage: test
+  needs: []
+  timeout: 90m
+  <<: *restore-rules
+  script:
+    - |
+      set -eu
+      read_tags() {
+        curl -fsS --max-time 30 "$OLLAMA_HOST/api/tags" > tags.json
+        count="$(jq '.models | length' tags.json)"
+        [ "$count" -ge 1 ] || { echo "error: empty /api/tags reply" >&2; exit 1; }
+        echo "/api/tags: $count models"
+      }
+      has_tag() { jq -e --arg m "$1" '.models[] | select(.name == $m)' tags.json > /dev/null; }
+
+      echo "===== BEFORE ====="
+      read_tags
+      if has_tag "$MODEL_TAG"; then
+        echo "present already: $MODEL_TAG (nothing to do)"
+      else
+        if ! has_tag "$MODEL_BASE"; then
+          echo "===== PULL $MODEL_BASE ====="
+          curl -fsS --max-time 4800 "$OLLAMA_HOST/api/pull" \
+            -d "$(jq -n --arg m "$MODEL_BASE" '{model:$m, stream:true}')" > pull.log
+          jq -r '.status // ("ERROR: " + .error)' pull.log | uniq
+          if grep -q '"error"' pull.log || [ "$(tail -n 1 pull.log | jq -r '.status // empty')" != "success" ]; then
+            echo "error: pull of $MODEL_BASE did not end with success" >&2; exit 1
+          fi
+        fi
+        echo "===== CREATE $MODEL_TAG ====="
+        curl -fsS --max-time 600 "$OLLAMA_HOST/api/create" \
+          -d "$(jq -n --arg m "$MODEL_TAG" --arg f "$MODEL_BASE" --argjson p "$MODEL_PARAMS" \
+                '{model:$m, from:$f, parameters:$p, stream:false}')" | tee create.json
+        echo
+        jq -e '.status == "success"' create.json > /dev/null
+      fi
+
+      echo "===== AFTER ====="
+      read_tags
+      has_tag "$MODEL_TAG" || { echo "error: $MODEL_TAG is not in /api/tags" >&2; exit 1; }
+      jq -c --arg m "$MODEL_TAG" '.models[] | select(.name == $m) | {name, size, digest, modified_at}' tags.json
+      curl -fsS --max-time 60 "$OLLAMA_HOST/api/show" -d "$(jq -n --arg m "$MODEL_TAG" '{model:$m}')" \
+        | jq -c '{details, capabilities, parameters}'
+  artifacts:
+    when: always
+    paths: ["*.json", "pull.log"]
+    expire_in: 1 week
+
+check-ollama-model:
+  stage: test
+  needs: ["restore-ollama-model"]
+  timeout: 30m
+  <<: *restore-rules
+  script:
+    - |
+      set -eu
+      fails=0
+      ok()  { echo "PASS  $1"; }
+      bad() { echo "FAIL  $1"; fails=$((fails + 1)); }
+      # chat NAME BODY: the body goes through a file, because a large prompt is above the argument limit
+      chat() {
+        printf '%s' "$2" > "$1.req"
+        curl -fsS --max-time 900 "$OLLAMA_HOST/api/chat" --data-binary "@$1.req" > "$1.json" \
+          || { echo "error: /api/chat failed for $1" >&2; exit 1; }
+        jq -r --arg n "$1" '"INFO  \($n): prompt_tokens=\(.prompt_eval_count) out_tokens=\(.eval_count) gen_tok_s=\((.eval_count / (.eval_duration / 1e9)) | floor) total_s=\((.total_duration / 1e9) | floor)"' "$1.json"
+      }
+      TOOLS='[{"type":"function","function":{"name":"get_weather","description":"Get the current weather for a city","parameters":{"type":"object","properties":{"city":{"type":"string"}},"required":["city"]}}}]'
+      ASK='What is the weather in Berlin right now? Use the tool.'
+
+      curl -fsS --max-time 30 "$OLLAMA_HOST/api/ps" > ps.json
+      if jq -e --arg m "$MODEL_TAG" '[.models[] | select(.name != $m)] | length > 0' ps.json > /dev/null; then
+        echo "error: another model is loaded; this job does not evict it. Re-run later." >&2; exit 1
+      fi
+
+      echo "===== 1. TOOL CALL (thinking on, as an agent sends it) ====="
+      chat tool "$(jq -n --arg m "$MODEL_TAG" --arg q "$ASK" --argjson t "$TOOLS" \
+        '{model:$m, stream:false, tools:$t, messages:[{role:"user", content:$q}]}')"
+      if jq -e '.message.tool_calls[0].function | .name == "get_weather" and (.arguments.city | test("berlin"; "i"))' tool.json > /dev/null; then
+        ok "tool call"; else bad "no correct tool call"; fi
+
+      echo "===== 2. TOOL RESULT ROUND TRIP ====="
+      chat tool2 "$(jq -n --arg m "$MODEL_TAG" --arg q "$ASK" --argjson t "$TOOLS" --slurpfile r tool.json \
+        '{model:$m, stream:false, tools:$t, messages:[{role:"user", content:$q}, $r[0].message,
+          {role:"tool", content:"{\"city\":\"Berlin\",\"temp_c\":4,\"sky\":\"light rain\"}"}]}')"
+      if jq -e '.message.content | test("4") and test("rain"; "i")' tool2.json > /dev/null; then
+        ok "answer uses the tool result"; else bad "answer ignores the tool result"; fi
+
+      echo "===== 3. REASONING ====="
+      chat reason "$(jq -n --arg m "$MODEL_TAG" '{model:$m, stream:false, messages:[{role:"user",
+        content:"A box holds 17 rows of 23 bottles. 46 bottles break. How many are left? Answer with the number only at the end."}]}')"
+      if jq -e '.message.content | test("345")' reason.json > /dev/null; then ok "345"; else bad "wrong arithmetic"; fi
+
+      echo "===== 4. CODE ====="
+      chat code "$(jq -n --arg m "$MODEL_TAG" '{model:$m, stream:false, messages:[{role:"user",
+        content:"Write a C function int clamp(int v, int lo, int hi). Only the code."}]}')"
+      if jq -e '.message.content | test("int\\s+clamp\\s*\\(") and test("return")' code.json > /dev/null; then
+        ok "C function"; else bad "no C function"; fi
+
+      echo "===== 5. LONG-CONTEXT NEEDLE (~75k tokens) ====="
+      awk 'BEGIN { for (i = 0; i < 2500; i++) printf "The quick brown fox jumps over the lazy dog near the quiet river bank. " }' > filler.txt
+      jq -n --arg m "$MODEL_TAG" --rawfile a filler.txt '{model:$m, stream:false, think:false, messages:[{role:"user",
+        content:($a + " The secret code is PELICAN-7342. " + $a + "\n\nWhat is the secret code? Reply with the code only.")}]}' > needle_req.json
+      chat needle "$(cat needle_req.json)"
+      if jq -e '(.prompt_eval_count > 40000) and (.message.content | test("PELICAN-7342"))' needle.json > /dev/null; then
+        ok "needle at $(jq .prompt_eval_count needle.json) tokens"; else bad "needle missed or prompt cut"; fi
+
+      echo "===== 6. GPU ====="
+      curl -fsS --max-time 30 "$OLLAMA_HOST/api/ps" > ps_after.json
+      jq -c '[.models[] | {name, size, size_vram, context_length}]' ps_after.json
+      if jq -e --arg m "$MODEL_TAG" '.models[] | select(.name == $m) | .size == .size_vram' ps_after.json > /dev/null; then
+        ok "100% on the GPU"; else bad "spill to the CPU"; fi
+
+      echo "===== RESULT: $fails failed ====="
+      [ "$fails" -eq 0 ]
+  artifacts:
+    when: always
+    paths: ["*.json"]
+    expire_in: 1 week
