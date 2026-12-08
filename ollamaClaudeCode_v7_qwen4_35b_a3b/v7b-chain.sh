@@ -93,6 +93,8 @@ if ! done_ smoke; then
     say "3. smoke $F: $(printf '%s' "$row" | cut -f7,8,9)"
     printf '%s' "$row" | cut -f8 | grep -qE '^[0-9]+/14$' || stop "smoke $F: no k/14 score; read the transcript"
   done
+  # cc-session keeps the model 30 min; s15's idle check then waits for "someone else's model" (12-07 13:44)
+  api 60 /api/generate "{\"model\":\"$CONTROL\",\"keep_alive\":0}" >/dev/null
   mark smoke
 fi
 
