@@ -10,7 +10,7 @@ import speed_screen as s
 
 BASE = s.BASE_TAG
 VARIANTS = {"split-327k": (BASE, None, 327680)}
-for ctx in (327680, 131072, 65536):
+for ctx in (327680,):   # owner 12-09: window at least 300k, so no smaller windows
     for gpu in (0, 1):
         k = f"gpu{gpu}-{ctx // 1024}k"
         VARIANTS[k] = (f"{BASE}-g{gpu}-c{ctx // 1024}k", {"main_gpu": gpu, "num_ctx": ctx}, ctx)
