@@ -63,18 +63,23 @@ does not stop the scorer. A crate that does not compile scores 0.
 | 12-09 16:37 | C4 | **deviation, before any arm data:** Qwen4 runs as `-mtp0` (fits; B7 quality ≥ `-best`; only prefill −13%). **The `claude-ol-qwen4` alias (`-best`) spills now too: owner to decide** |
 | 12-09 16:37 | C4 | **stopped: the box's Ollama is broken.** Every load fails: `llama-server binary not found` (/usr/local/lib/ollama/...). `/api/version` still says 0.40.21 and 45 tags are listed, so the files under the running server changed: someone works on the box (an install or upgrade). No session ran; nothing is booked. Files moved to `results/v7c-aborted-1633/`. This may also explain the VRAM drop and the slow box at 14:29. Waiting for the owner |
 | 12-09 16:45 | C4 | box works again (owner: "retry now"): Ollama 0.40.21, `-mtp0` 100% GPU (25.3/25.3 GB); `-best` still spills (25.8/40.1 GB). Arm restarted 16:46 with `-mtp0` |
+| 12-09 16:49 | C4 | **stopped by the owner** (box needed for coding). Done before the stop: residency (all three 100% GPU), T5 x8 in-arm: Qwen4 `-mtp0` 5/8, control 8/8; KAT T5 killed mid-run. No session ran. s15 keeps the valid T5 rows on resume |
 
 ## Resume here
 
-State (12-09 16:46): C4 runs (arm rs1209, Qwen4 `-mtp0`, control, KAT). Check: `tail results/v7c.log`, `tail ../ollamaClaudeCode_v4_tielCoder/results/s15-rs1209.log`.
+State (12-09 16:49): **paused by the owner.** The box is empty and free for coding. C0–C3 done; C4 (arm rs1209) stopped after the residency and T5 steps, before any session.
 
-Before a restart:
-1. Ask who works on .67 and wait until Ollama loads models again.
-2. Check: `curl --noproxy '*' -fsS http://192.168.100.67:11434/api/version` (must be 0.40.21; a new version is a new round, rule 5).
-3. Check a load: `-mtp0` must be 100% GPU (`/api/ps`: size == size_vram).
-4. Restart (the smoke marker is set; s15 starts fresh):
+What is left, in order:
+1. **C4:** arm rs1209 = Qwen4 `-mtp0`, control, KAT × `rsexpr rspool rsini` × n=3, thinking on (~1.5 h box time). s15 resumes and skips the valid rows.
+2. **C5:** read every FAIL and low score (harness first); add a Rust section to `report.html` (generated from `cc-session-rs1209.tsv`); write the verdict per rule 3/4 here; independent review → `review_YYYYMMDD.md`; fix findings; commit; push when asked.
+3. **Open for the owner:** the `-best` tag spills since ~16:33 (25.8/40.1 GB in VRAM) while `-mtp0` fits. `claude-ol-qwen4` uses `-best` and so runs partly on the CPU now. Recheck `-best` after the box work is done, or move the alias to `-mtp0`.
+
+Before the restart:
+1. Ask the owner that the box is free.
+2. `curl --noproxy '*' -fsS http://192.168.100.67:11434/api/version` (must be 0.40.21) and `/api/ps` empty.
+3. Start (smoke marker is set; s15 resumes):
 ```
 cd ollamaClaudeCode_v7_qwen4_35b_a3b
 PATH=$HOME/bench-pin-claude-2.1.337:$PATH setsid nohup systemd-inhibit --what=sleep:idle --why=v7c ./c7-chain.sh >/dev/null 2>&1 &
 ```
-To stop: kill `c7-chain.sh`, `s15-refresh.sh`, `cc-session.sh`, `gate-rerun.py`, `summary-probe.py` and any `claude -p` child.
+To stop: kill `c7-chain.sh`, `s15-refresh.sh`, `cc-session.sh`, `gate-rerun.py`, `summary-probe.py` and any `claude -p` child; then unload the box.

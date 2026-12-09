@@ -68,3 +68,16 @@ Control drift against rb1019: not available.
 [16:37:30] dashboard failed
 [16:37:30] S15-REFRESH-END exit 3
 [12-09 16:37:30] C7 STOPPED: s15 rs1209: [16:37:30] STOPPED: no model is usable
+idle: nothing resident on 192.168.100.67
+[12-09 16:46:02] C4. s15 rs1209 pass 1
+[16:46:02] START arm rs1209, Ollama 0.40.21, 2.1.337 (Claude Code), laptop load: 16.52 14.55 12.67
+[16:46:02] A. new models and residency check
+[16:46:15]   qwen4:35b-a3b-q4km-ctx327k-mtp0 resident: 25 GB, 100% GPU
+[16:46:27]   qwen3.6:35b-a3b-q4_K_M-agentic resident: 32 GB, 100% GPU
+[16:46:40]   kat-coder-v2.5:q5km-ctx256k-agentic resident: 32 GB, 100% GPU
+[16:46:40] B. T5 x8
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5: 5/8 PASS  -> flaky
+
+  qwen3.6:35b-a3b-q4_K_M-agentic               T5: 8/8 PASS  -> clean
+
+[12-09 16:49:08] C7 STOPPED: by the owner (box needed for coding); resume later
