@@ -22,7 +22,7 @@ jobs:
   local-pipeline:
     name: Local pipeline replica
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: 20261209_Rust_Qwen4_test
@@ -31,8 +31,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy, llvm-tools-preview
-      - name: Install cargo-audit
-        run: cargo install cargo-audit --locked
+      - name: Install pipeline tools
+        run: |
+          cargo install cargo-audit --locked
+          cargo install cargo-llvm-cov --locked
       - name: Run local pipeline
         run: ./localPipeline.sh
       - name: Upload coverage report
