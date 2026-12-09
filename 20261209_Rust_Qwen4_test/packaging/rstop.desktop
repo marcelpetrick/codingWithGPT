@@ -1,0 +1,13 @@
+# KDE desktop entry for rstop, a btop-like system monitor.
+# Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Rstop
+GenericName=System Monitor
+Comment=CPU, memory, network, disk, GPU and processes in one box
+Exec=rstop
+Terminal=true
+Categories=System;Monitor;
+Keywords=top;btop;monitor;system;

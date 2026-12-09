@@ -1,0 +1,13 @@
+#compdef rstop
+# zsh completion for rstop, a btop-like system monitor.
+# Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Install: copy to a directory in fpath, or source from .zshrc:
+#   fpath+=("$HOME/.local/share/zsh/site-functions")
+arguments
+  '--selftest[print one system sample and exit; no terminal needed]'
+  '--config+[path to the config file]:config file:_files'
+  '--version[print the version and exit]'
+  '--help[print the help and exit]'
+  '*: :->args'
