@@ -12,7 +12,7 @@ export NO_PROXY="$HOST,127.0.0.1" no_proxy="$HOST,127.0.0.1" DISABLE_AUTOUPDATER
 say () { printf '[%s] %s\n' "$(date '+%m-%d %H:%M:%S')" "$*" | tee -a "$LOG"; }
 stop () { say "B7 STOPPED: $1"; timeout 5 notify-send "v7b B7" "stopped: $1" 2>/dev/null; exit 3; }
 WAIT="${1:-}"; [ -n "$WAIT" ] && while kill -0 "$WAIT" 2>/dev/null; do sleep 30; done
-grep -q B6b-DONE "$LOG" || stop "B6b did not end with B6b-DONE"
+grep -qE '^\[[0-9 :-]+\] B6b-DONE$' "$LOG" || stop "B6b did not end with B6b-DONE"
 [ "$(claude --version | cut -d' ' -f1)" = 2.1.337 ] || stop "client is not 2.1.337 (rule 5)"
 "$V4/idle.sh" --host $HOST >>"$LOG" 2>&1 || stop "box busy"
 
