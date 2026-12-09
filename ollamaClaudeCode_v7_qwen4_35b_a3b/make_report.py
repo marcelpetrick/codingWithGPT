@@ -262,7 +262,7 @@ SHORT = {"qwen4": "Qwen4", "qwen3.6": "Qwen3.6 (control)", "kat-coder": "KAT"}
 
 def short(tag):
     base = next((v for k, v in SHORT.items() if tag.startswith(k)), tag)
-    for suffix, label in (("-mtp0", ", MTP off"), ("-nothink", ", thinking off"), ("-agentic", ", MTP depth 4 (shipped)")):
+    for suffix, label in (("-mtp0", ", MTP off"), ("-nothink", ", thinking off"), ("-agentic", ", MTP depth 4 (shipped)"), ("-best", ", MTP off + num_batch 1024 (B7)")):
         if tag.endswith(suffix) and tag.startswith("qwen4"):
             return base + label
     return base
@@ -292,7 +292,7 @@ def followup_data(res=HERE / "results", v4res=V4 / "results"):
     tags = list(on) + [t for t in off if t.startswith("qwen4") and t not in on]
     for t in tags:
         out["t5"].append({"model": short(t), "T5 thinking off (booked gate; all runs)": off.get(t, "-"), "T5 thinking on (side run)": on.get(t, "-")})
-    for arm in ("q4x1207", "q4n1207"):
+    for arm in ("q4x1207", "q4n1207", "q4b1209"):
         rows = [r for r in read_tsv(v4res / ("cc-session-%s.tsv" % arm)) if r.get("thinking") == "on"]
         cells = {}
         for r in rows:
@@ -305,16 +305,40 @@ def followup_data(res=HERE / "results", v4res=V4 / "results"):
                           "verdicts": " ".join(x["verdict"] for x in rs),
                           "session s (median)": "%.0f" % statistics.median(float(x["wall_s"]) for x in rs)})
         out["arms"][arm] = table
+    out["speed"] = speed_table(res / "speed-screen.tsv", "knob")
+    out["best"] = speed_table(res / "best-screen.tsv", "knob")
+    out["gpu"] = speed_table(res / "gpu-screen.tsv", "variant")
+    return out
+
+
+def speed_table(path, key):
+    """Median prefill (long prompts) and generation tok/s per knob; a knob that did not load is "does not fit"."""
+    rows, out = read_tsv(path), []
+    for k in dict.fromkeys(r[key] for r in rows):
+        rs = [r for r in rows if r[key] == k]
+        ok = [r for r in rs if r.get("prompt", "-") not in ("-", "nofit") and r.get("status", "ok") == "ok"]
+        pre = [float(r["prefill_tps"]) for r in ok if r["prompt"].startswith("pre")]
+        gen = [float(r["gen_tps"]) for r in ok if not r["prompt"].startswith("pre")]
+        out.append({"setting": k, "tag": short(rs[0]["model"]),
+                    "fits at 327680": "yes" if ok else "no (does not fit)",
+                    "prefill tok/s (median)": "%.0f" % statistics.median(pre) if pre else "-",
+                    "gen tok/s (median)": "%.1f" % statistics.median(gen) if gen else "-",
+                    "rows": len(ok)})
     return out
 
 
 def followup_html(f):
-    h = "<p class=\"hint\">Living document: <code>ROUND_2026-12-07b.md</code>. The thinking-off arm stopped in round 1: its rows are n=1, not a result.</p>"
+    h = "<p class=\"hint\">Living document: <code>ROUND_2026-12-07b.md</code>. Rows from a slow box (12-09 14:29–14:34) are kept aside in <code>*.slow-*.tsv</code> and not shown.</p>"
     h += "<h3>MTP draft depth (speculative decoding), Qwen4 generation speed</h3>" + table_html(f["mtp"], ["MTP depth", "runs", "median tok/s", "range tok/s"])
     h += "<h3>T5 tool-call gate, thinking off vs on (8 runs each)</h3>" + table_html(f["t5"], ["model", "T5 thinking off (booked gate; all runs)", "T5 thinking on (side run)"])
     cols = ["model", "task", "runs", "hidden checks (median)", "verdicts", "session s (median)"]
     h += "<h3>New tasks: LVGL, shell, Qt/QML (arm q4x1207; Qwen4 with MTP off)</h3>" + table_html(f["arms"]["q4x1207"], cols)
     h += "<h3>Qwen4 thinking off, all six tasks (arm q4n1207)</h3>" + table_html(f["arms"]["q4n1207"], cols)
+    sc = ["setting", "tag", "fits at 327680", "prefill tok/s (median)", "gen tok/s (median)", "rows"]
+    h += "<h3>B6 speed screen: per-tag knobs (2 reps)</h3>" + table_html(f["speed"], sc)
+    h += "<h3>B6b: one GPU card or both</h3>" + table_html(f["gpu"], sc)
+    h += "<h3>B7: the best tag vs the MTP-off tag</h3>" + table_html(f["best"], sc)
+    h += "<h3>B7 quality: the best tag, thinking on (arm q4b1209)</h3>" + table_html(f["arms"]["q4b1209"], cols)
     return h
 
 
