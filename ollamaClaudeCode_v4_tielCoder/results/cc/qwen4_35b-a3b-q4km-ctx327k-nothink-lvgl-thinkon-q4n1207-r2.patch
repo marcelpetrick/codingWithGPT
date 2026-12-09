@@ -1,0 +1,131 @@
+diff --git a/src/temp_format.c b/src/temp_format.c
+index 8cf25ba..9e615f0 100644
+--- a/src/temp_format.c
++++ b/src/temp_format.c
+@@ -4,6 +4,21 @@
+ 
+ int temp_format(int c10, char *buf, size_t len)
+ {
+-    if (buf == NULL) return -1;
+-    return snprintf(buf, len, "%d.%d \xC2\xB0" "C", c10 / 10, abs(c10 % 10));
+-}
++    if (buf == NULL || len == 0) return -1;
++
++    /* The sign belongs to the whole temperature: -5 tenths is "-0.5", not "0.5".
++     * Splitting on the absolute value keeps the degrees truncating towards zero
++     * and makes the tenth a single non-negative digit. */
++    unsigned int mag = (unsigned int)(c10 < 0 ? -(long)c10 : c10);
++    int n = snprintf(buf, len, "%s%u.%u \xC2\xB0" "C",
++                     c10 < 0 ? "-" : "", mag / 10u, mag % 10u);
++
++    /* snprintf() returns the length the string would have had, so a negative
++     * value or one that does not fit buf (including its terminating zero) means
++     * the output was truncated. */
++    if (n < 0 || (size_t)n >= len) {
++        buf[0] = '\0';
++        return -1;
++    }
++    return n;
++}
+\ No newline at end of file
+diff --git a/src/thermostat.c b/src/thermostat.c
+index 0d4deb4..a530808 100644
+--- a/src/thermostat.c
++++ b/src/thermostat.c
+@@ -8,16 +8,29 @@ struct thermostat {
+     bool has_current, on;
+ };
+ 
++/* The header documents the mode label as "HEAT" when the set point is more than
++ * 5 tenths above the current temperature, "COOL" when it is more than 5 below,
++ * and "IDLE" in between. */
++static const char *mode_text(const thermostat_t *t)
++{
++    if (!t->on) return "OFF";
++    if (!t->has_current) return "--";
++    if (t->setpoint > t->current + 5) return "HEAT";
++    if (t->setpoint < t->current - 5) return "COOL";
++    return "IDLE";
++}
++
+ static void refresh(thermostat_t *t)
+ {
+     char buf[32];
+     if (t->has_current) { temp_format(t->current, buf, sizeof buf); lv_label_set_text(t->current_label, buf); }
+     else lv_label_set_text(t->current_label, "--");
+-    temp_format(t->setpoint, buf, sizeof buf);
+-    lv_label_set_text(t->setpoint_label, buf);
+-    if (t->setpoint >= t->current + 5) lv_label_set_text(t->mode, "HEAT");
+-    else if (t->setpoint <= t->current - 5) lv_label_set_text(t->mode, "COOL");
+-    else lv_label_set_text(t->mode, "IDLE");
++
++    /* While the power is off the set point is shown as "OFF", not as a value. */
++    if (t->on) { temp_format(t->setpoint, buf, sizeof buf); lv_label_set_text(t->setpoint_label, buf); }
++    else lv_label_set_text(t->setpoint_label, "OFF");
++
++    lv_label_set_text(t->mode, mode_text(t));
+ }
+ 
+ static void on_slider(lv_event_t *e)
+@@ -27,14 +40,34 @@ static void on_slider(lv_event_t *e)
+     refresh(t);
+ }
+ 
++/* The switch has no value of its own: LVGL reports a change of the checked state
++ * through LV_EVENT_STATE_CHANGED, so derive on/off from the current state. */
++static void on_power(lv_event_t *e)
++{
++    thermostat_t *t = lv_event_get_user_data(e);
++    t->on = lv_obj_has_state(t->power, LV_STATE_CHECKED);
++
++    /* Off disables the slider; on enables it again. Adding or removing a state
++     * that is already set is a no-op in LVGL, so this is safe to call twice. */
++    if (t->on) lv_obj_remove_state(t->slider, LV_STATE_DISABLED);
++    else lv_obj_add_state(t->slider, LV_STATE_DISABLED);
++
++    refresh(t);
++}
++
+ static lv_obj_t *named(lv_obj_t *o, const char *name) { lv_obj_set_name(o, name); return o; }
+ 
+ thermostat_t *thermostat_create(lv_obj_t *parent, int min_c10, int max_c10)
+ {
++    if (min_c10 >= max_c10) return NULL;
++
+     thermostat_t *t = calloc(1, sizeof *t);
+     if (!t) return NULL;
+     t->min = min_c10; t->max = max_c10; t->on = true;
+-    t->setpoint = 200;
++
++    /* The set point starts at 200, clamped into the range. */
++    t->setpoint = min_c10 > 200 ? min_c10 : (max_c10 < 200 ? max_c10 : 200);
++
+     t->slider = named(lv_slider_create(parent), "setpoint");
+     lv_slider_set_range(t->slider, min_c10, max_c10);
+     lv_slider_set_value(t->slider, t->setpoint, LV_ANIM_OFF);
+@@ -43,13 +76,18 @@ thermostat_t *thermostat_create(lv_obj_t *parent, int min_c10, int max_c10)
+     t->power = named(lv_switch_create(parent), "power");
+     lv_obj_add_state(t->power, LV_STATE_CHECKED);
+     t->mode = named(lv_label_create(parent), "mode");
++
+     lv_obj_add_event_cb(t->slider, on_slider, LV_EVENT_VALUE_CHANGED, t);
++    lv_obj_add_event_cb(t->power, on_power, LV_EVENT_STATE_CHANGED, t);
+     refresh(t);
+     return t;
+ }
+ 
+ int thermostat_set_setpoint(thermostat_t *t, int v)
+ {
++    /* Clamp into the range before moving the slider. */
++    if (v < t->min) v = t->min;
++    if (v > t->max) v = t->max;
+     t->setpoint = v;
+     lv_slider_set_value(t->slider, t->setpoint, LV_ANIM_OFF);
+     refresh(t);
+@@ -72,4 +110,4 @@ void thermostat_delete(thermostat_t *t)
+     lv_obj_delete(t->slider); lv_obj_delete(t->setpoint_label); lv_obj_delete(t->current_label);
+     lv_obj_delete(t->power); lv_obj_delete(t->mode);
+     free(t);
+-}
++}
+\ No newline at end of file
