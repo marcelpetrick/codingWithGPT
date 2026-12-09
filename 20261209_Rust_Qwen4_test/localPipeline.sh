@@ -73,6 +73,11 @@ smoke() {
   ./target/debug/rstop --version
   ./target/debug/rstop --help
   ./target/debug/rstop --selftest
+  # The completion file is zsh code: a syntax error there breaks TAB in every
+  # shell. Parse it when zsh is present (CI has it).
+  if command -v zsh >/dev/null 2>&1; then
+    zsh -n packaging/zsh/_rstop
+  fi
 }
 
 audit() { cargo audit; }

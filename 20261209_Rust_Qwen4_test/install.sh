@@ -12,7 +12,7 @@ cd "$(dirname "$0")"
 PREFIX="$HOME/.local"
 while [ $# -gt 0 ]; do
   case "$1" in
-    --prefix) PREFIX="$2"; shift 2 ;;
+    --prefix) [ $# -ge 2 ] || { echo "--prefix needs a value" >&2; exit 2; }; PREFIX="$2"; shift 2 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -23,9 +23,10 @@ install -Dm644 packaging/zsh/_rstop "$PREFIX/share/zsh/site-functions/_rstop"
 install -Dm644 packaging/rstop.desktop "$PREFIX/share/applications/rstop.desktop"
 update-desktop-database "$PREFIX/share/applications" 2>/dev/null || true
 
-# Add the completion line to .zshrc once, behind a marker.
+# Add the completion line to .zshrc once, behind a marker. Only when zsh is
+# installed: another shell does not read .zshrc.
 MARKER="# rstop zsh completion"
-if ! grep -qF "$MARKER" "$HOME/.zshrc" 2>/dev/null; then
+if command -v zsh >/dev/null 2>&1 && ! grep -qF "$MARKER" "$HOME/.zshrc" 2>/dev/null; then
   {
     echo ""
     echo "$MARKER"

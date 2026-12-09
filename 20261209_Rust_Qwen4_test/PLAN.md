@@ -104,4 +104,4 @@ Restart:
    (C) feat packaging: README.md, packaging/, install.sh. Semver per commit.
 2. Push origin master (owner asked for the GitHub README URL).
 3. P9: independent review subagent, verify findings, write review_20261209.md.
-4. P10: live check on the box: TUI in Konsole, zsh completion, desktop entry.
+4. P10: live check on the box: TUI in Konsole, zsh completion, desktop entry.| 18:3x | Packaging fixes: completion body is valid zsh; install.sh guards --prefix and appends to .zshrc only when zsh exists; pipeline parses the completion file. |
