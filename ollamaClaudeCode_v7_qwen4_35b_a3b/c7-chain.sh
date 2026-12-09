@@ -6,7 +6,8 @@ set -uo pipefail
 HERE="$(dirname "$(readlink -f "$0")")"; V4="$HERE/../ollamaClaudeCode_v4_tielCoder"; cd "$HERE"
 RES="$HERE/results"; LOG="$RES/v7c.log"; HOST=192.168.100.67; BASE=http://$HOST:11434
 CONTROL=qwen3.6:35b-a3b-q4_K_M-agentic
-MODELS="qwen4:35b-a3b-q4km-ctx327k-best $CONTROL kat-coder-v2.5:q5km-ctx256k-agentic"
+# 16:37 deviation (plan.md): -best spills since ~16:33 (40.1 GB, 25.8 GB VRAM); -mtp0 fits (25.3 GB)
+MODELS="qwen4:35b-a3b-q4km-ctx327k-mtp0 $CONTROL kat-coder-v2.5:q5km-ctx256k-agentic"
 TASKS="rsexpr rspool rsini"
 export NO_PROXY="$HOST,127.0.0.1" no_proxy="$HOST,127.0.0.1" DISABLE_AUTOUPDATER=1
 say () { printf '[%s] %s\n' "$(date '+%m-%d %H:%M:%S')" "$*" | tee -a "$LOG"; }
@@ -25,6 +26,8 @@ if [ ! -f "$RES/done-v7c-smoke" ]; then
   row="$(tail -1 "$V4/results/cc-session-smoke7c.tsv")"
   printf '%s\n' "$row" | cut -f3,4,7,8,9 | tee -a "$LOG"
   printf '%s\n' "$row" | cut -f8 | grep -qE '^[0-9]+/14$' || stop "smoke: no hidden score; read $LOG"
+  curl -s -m 30 $BASE/api/generate -d "{\"model\":\"$CONTROL\",\"keep_alive\":0}" >/dev/null   # our own model; idle.sh would wait 30 min
+  sleep 10
   "$V4/idle.sh" --host $HOST >>"$LOG" 2>&1 || stop "control did not unload after the smoke"
   date -Is >"$RES/done-v7c-smoke"
 fi

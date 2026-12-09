@@ -37,7 +37,7 @@ does not stop the scorer. A crate that does not compile scores 0.
 | C1 | write the three tasks (crate, visible tests, hidden checks, reference solution, prompt) | 1.5 h (laptop) | done 16:23 (67cbdcc, a4671df, e04c338) |
 | C2 | calibration test (`test_fixtures_v7c.py`): reference green and 14/14; untouched red and ≤ 40% | 15 min | done 16:23 (5c715e1) |
 | C3 | smoke: one session of the control on one task, to prove the harness path (not booked) | 10 min (box) | open |
-| C4 | arm **rs1209**: Qwen4 `-best`, control, KAT; three tasks; n=3; thinking on; s15 round-robin | ~1.5 h (box) | open |
+| C4 | arm **rs1209**: Qwen4 `-mtp0` (deviation 16:37, see status), control, KAT; three tasks; n=3; thinking on; s15 round-robin | ~1.5 h (box) | open |
 | C5 | read every FAIL and every low score (suspect the harness first); report section; verdict; review | 45 min | open |
 
 ## The rule (fixed before the data, 12-09)
@@ -58,13 +58,22 @@ does not stop the scorer. A crate that does not compile scores 0.
 | 12-09 16:21 | C2 | rspool reference: 6 of 6 parallel runs 14/14 (no flaky concurrency check). Builds take ~0.2 s (checked: no shared target dir) |
 | 12-09 16:23 | C2 | calibration test `test_fixtures_v7c.py` 6/6 green (5c715e1) |
 | 12-09 16:25 | C3/C4 | `c7-chain.sh` started: smoke (control, rsini), then arm rs1209 |
+| 12-09 16:33 | C3 | **smoke done:** control on rsini PASS (visible green), hidden **5/14**, 495 s. Harness path works. `idle.sh` then waited for the smoke's control (keep-alive), as in v7b 13:44; unloaded by hand. Chain fix: unload the control explicitly after the smoke |
+| 12-09 16:33 | C4 | **stopped before any session:** s15 found `-best` spilled (size 40.1 GB, VRAM 25.8 GB) and left Qwen4 out. Read: on an empty box `-best` spills on 3 of 3 loads (16:35–16:37); `-mtp0` fits (25.3/25.3 GB). At 14:36 `-best` fitted (27.2 GB). Free VRAM on the box has dropped since then (cause unknown, no SSH; fits the slow box at 14:29). s15 files moved to `results/v7c-aborted-1633/` |
+| 12-09 16:37 | C4 | **deviation, before any arm data:** Qwen4 runs as `-mtp0` (fits; B7 quality ≥ `-best`; only prefill −13%). **The `claude-ol-qwen4` alias (`-best`) spills now too: owner to decide** |
+| 12-09 16:37 | C4 | **stopped: the box's Ollama is broken.** Every load fails: `llama-server binary not found` (/usr/local/lib/ollama/...). `/api/version` still says 0.40.21 and 45 tags are listed, so the files under the running server changed: someone works on the box (an install or upgrade). No session ran; nothing is booked. Files moved to `results/v7c-aborted-1633/`. This may also explain the VRAM drop and the slow box at 14:29. Waiting for the owner |
 
 ## Resume here
 
-State (12-09 16:25): C3/C4 run in `c7-chain.sh`. Check: `tail results/v7c.log`, `tail ../ollamaClaudeCode_v4_tielCoder/results/s15-rs1209.log`.
-Restart if stopped (markers `results/done-v7c-*` make it resume; s15 keeps valid runs):
+State (12-09 16:40): **blocked by the box.** C0–C3 done (tasks calibrated, smoke proves the harness: control rsini 5/14). C4 did not start: Ollama on .67 cannot start `llama-server` (binary missing), and the `-best` tag spills since ~16:33.
+
+Before a restart:
+1. Ask who works on .67 and wait until Ollama loads models again.
+2. Check: `curl --noproxy '*' -fsS http://192.168.100.67:11434/api/version` (must be 0.40.21; a new version is a new round, rule 5).
+3. Check a load: `-mtp0` must be 100% GPU (`/api/ps`: size == size_vram).
+4. Restart (the smoke marker is set; s15 starts fresh):
 ```
 cd ollamaClaudeCode_v7_qwen4_35b_a3b
 PATH=$HOME/bench-pin-claude-2.1.337:$PATH setsid nohup systemd-inhibit --what=sleep:idle --why=v7c ./c7-chain.sh >/dev/null 2>&1 &
 ```
-To stop: kill `c7-chain.sh`, `s15-refresh.sh`, `cc-session.sh` and any `claude -p` child.
+To stop: kill `c7-chain.sh`, `s15-refresh.sh`, `cc-session.sh`, `gate-rerun.py`, `summary-probe.py` and any `claude -p` child.
