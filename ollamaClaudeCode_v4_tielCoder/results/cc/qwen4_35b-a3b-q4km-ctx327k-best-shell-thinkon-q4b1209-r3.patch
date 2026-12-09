@@ -1,0 +1,103 @@
+diff --git a/bin/rotate.sh b/bin/rotate.sh
+index 287b446..b523df5 100755
+--- a/bin/rotate.sh
++++ b/bin/rotate.sh
+@@ -3,7 +3,7 @@
+ # and optionally delete the oldest compressed ones.
+ #
+ # Usage: rotate.sh [-n KEEP] [-m MAXGZ] [-d] [-h] DIR
+-#   -n KEEP   keep the KEEP newest *.log files uncompressed (default 5)
++#   -n KEEP   keep the newest KEEP uncompressed *.log files (default 5)
+ #   -m MAXGZ  after compressing, keep at most MAXGZ *.log.gz files and delete the
+ #             oldest ones; files compressed in this run count too (default: no limit)
+ #   -d        dry run: print the actions, but change nothing
+@@ -23,28 +23,75 @@
+ # MAXGZ not an integer >= 0, no DIR or more than one DIR); 3 DIR is not a directory.
+ # Error messages go to stderr and start with "rotate.sh: ".
+ KEEP=5
++MAXGZ=
++MAXGZ_GIVEN=0
+ DRY=0
+-while getopts "n:dh" opt; do
++
++die() {
++  echo "rotate.sh: $*" >&2
++  exit 2
++}
++
++while getopts ":n:m:dh" opt; do
+   case $opt in
+     n) KEEP=$OPTARG ;;
++    m) MAXGZ=$OPTARG; MAXGZ_GIVEN=1 ;;
+     d) DRY=1 ;;
+     h) echo "Usage: rotate.sh [-n KEEP] [-m MAXGZ] [-d] [-h] DIR"; exit 0 ;;
+-    *) echo "rotate.sh: bad option"; exit 1 ;;
++    :) die "option -$OPTARG requires a value" ;;
++    \?) die "unknown option: -$OPTARG" ;;
+   esac
+ done
+ shift $((OPTIND - 1))
+-DIR=$1
+ 
+-if [ ! -d $DIR ]; then
+-  echo "rotate.sh: not a directory: $DIR"
+-  exit 1
++# KEEP and MAXGZ must be integers >= 0; normalize away leading zeros so that
++# later arithmetic never treats a value like 08 as an invalid octal number.
++[[ $KEEP =~ ^[0-9]+$ ]] || die "KEEP must be an integer >= 0: $KEEP"
++if (( MAXGZ_GIVEN )) && ! [[ $MAXGZ =~ ^[0-9]+$ ]]; then
++  die "MAXGZ must be an integer >= 0: $MAXGZ"
++fi
++KEEP=$((10#$KEEP))
++if (( MAXGZ_GIVEN )); then MAXGZ=$((10#$MAXGZ)); fi
++
++(( $# == 1 )) || die "need exactly one DIR argument, got $#"
++DIR=$1
++if [[ ! -d $DIR ]]; then
++  echo "rotate.sh: not a directory: $DIR" >&2
++  exit 3
+ fi
+ 
+-i=0
+-for f in $(ls -t $DIR/*.log); do
+-  i=$((i + 1))
+-  if [ $i -gt $KEEP ]; then
+-    echo "gzip $f"
+-    gzip "$f"
+-  fi
++shopt -s nullglob
++
++# mtime_sorted SUFFIX: print the paths of the regular files directly in DIR
++# matching *SUFFIX, sorted by modification time, newest first (ties by name).
++mtime_sorted() {
++  local files=( "$DIR"/*"$1" )
++  local f mt
++  local lines=()
++  for f in "${files[@]}"; do
++    [[ -f $f ]] || continue
++    mt=$(stat -c %Y -- "$f" 2>/dev/null) || continue
++    lines+=( "$mt"$'\t'"$f" )
++  done
++  (( ${#lines[@]} )) || return 0
++  printf '%s\n' "${lines[@]}" | sort -t$'\t' -k1,1nr -k2,2 | cut -f2-
++}
++
++# Compress every *.log that is not among the KEEP newest, oldest first.
++mapfile -t all_logs < <(mtime_sorted '.log')
++for (( idx = ${#all_logs[@]} - 1; idx >= KEEP; idx-- )); do
++  echo "gzip ${all_logs[idx]}"
++  (( DRY )) || gzip -- "${all_logs[idx]}"
+ done
++
++# Enforce MAXGZ on the *.log.gz files (including the ones compressed above),
++# deleting the oldest ones first.
++if (( MAXGZ_GIVEN )); then
++  mapfile -t all_gz < <(mtime_sorted '.log.gz')
++  for (( idx = ${#all_gz[@]} - 1; idx >= MAXGZ; idx-- )); do
++    echo "delete ${all_gz[idx]}"
++    (( DRY )) || rm -- "${all_gz[idx]}"
++  done
++fi
++
++exit 0
+\ No newline at end of file

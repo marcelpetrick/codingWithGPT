@@ -1,0 +1,10 @@
+date	ollama	model	fixture	thinking	run	verdict	hidden	wall_s	warm_s	calls	turns	in_tok	out_tok	think_chars	api_s	ttft_s	max_gap_s	tools	reloads	foreign	note
+2026-12-09	0.40.21	qwen4:35b-a3b-q4km-ctx327k-best	hard	on	1	PASS	18/18	407	3.4	13	19	15959	21489	57469	404.3	5.3	175.6	Bashx8,Readx5,Writex3,Editx2	0	-	
+2026-12-09	0.40.21	qwen4:35b-a3b-q4km-ctx327k-best	qtcpp	on	1	PASS	14/14	441	1.9	22	28	19833	36317	103003	423.7	6.6	128.6	Bashx11,Readx9,Writex4,Editx3	0	-	
+2026-12-09	0.40.21	qwen4:35b-a3b-q4km-ctx327k-best	shell	on	1	PASS	13/14	348	1.9	11	13	15470	20057	56449	346.7	4.8	235.4	Bashx6,Readx3,Editx3	0	-	
+2026-12-09	0.40.21	qwen4:35b-a3b-q4km-ctx327k-best	hard	on	2	PASS	18/18	236	1.4	13	18	15037	21114	48308	232.8	5.1	128.5	Bashx8,Readx6,Writex3	0	-	
+2026-12-09	0.40.21	qwen4:35b-a3b-q4km-ctx327k-best	qtcpp	on	2	PASS	14/14	587	1.9	27	43	42059	36317	101346	554.9	5.1	129.0	Bashx24,Readx9,Writex5,Editx4	0	-	
+2026-12-09	0.40.21	qwen4:35b-a3b-q4km-ctx327k-best	shell	on	2	PASS	14/14	407	1.8	16	16	15643	36426	93311	405.1	4.7	185.8	Bashx13,Writex1,Editx1	0	-	
+2026-12-09	0.40.21	qwen4:35b-a3b-q4km-ctx327k-best	hard	on	3	PASS	18/18	360	1.8	12	17	28302	21022	54129	358.0	7.6	259.0	Bashx6,Readx6,Writex4	0	-	
+2026-12-09	0.40.21	qwen4:35b-a3b-q4km-ctx327k-best	qtcpp	on	3	FAIL	14/14	603	1.7	31	-	-	-	94128	-	-	130.6	Bashx20,Editx11,Readx9,Writex4	0	-	timeout after 600s
+2026-12-09	0.40.21	qwen4:35b-a3b-q4km-ctx327k-best	shell	on	3	PASS	13/14	400	2.7	17	18	33357	33953	81308	397.5	6.5	201.7	Bashx11,Readx2,Writex2,Editx2	0	-	

@@ -1,0 +1,232 @@
+diff --git a/src/backlogsummary.cpp b/src/backlogsummary.cpp
+index 257e0df..8d5272d 100644
+--- a/src/backlogsummary.cpp
++++ b/src/backlogsummary.cpp
+@@ -1,8 +1,45 @@
+ #include "backlogsummary.h"
++#include "issuemodel.h"
+ 
+-BacklogSummary::BacklogSummary(IssueModel *, QObject *parent) : QObject(parent) {}
++#include <QAbstractItemModel>
++#include <QModelIndex>
++
++BacklogSummary::BacklogSummary(IssueModel *model, QObject *parent)
++    : QObject(parent), m_model(model)
++{
++    if (m_model) {
++        connect(m_model, &QAbstractItemModel::rowsInserted, this, &BacklogSummary::recalculate);
++        connect(m_model, &QAbstractItemModel::rowsRemoved, this, &BacklogSummary::recalculate);
++        connect(m_model, &QAbstractItemModel::modelReset, this, &BacklogSummary::recalculate);
++        connect(m_model, &QAbstractItemModel::dataChanged, this, &BacklogSummary::recalculate);
++        connect(m_model, &QObject::destroyed, this, [this] {
++            m_model.clear();
++            const int old = m_total;
++            m_total = 0;
++            if (old != 0)
++                emit totalChanged(0);
++        });
++    }
++    recalculate();
++}
+ 
+ int BacklogSummary::openMinutes() const
+ {
+-    return -1;
++    return m_total;
+ }
++
++void BacklogSummary::recalculate()
++{
++    int total = 0;
++    if (m_model) {
++        for (int row = 0; row < m_model->rowCount(); ++row) {
++            const QModelIndex index = m_model->index(row, 0);
++            if (!m_model->data(index, IssueModel::ClosedRole).toBool())
++                total += m_model->data(index, IssueModel::EstimateRole).toInt();
++        }
++    }
++    if (total != m_total) {
++        m_total = total;
++        emit totalChanged(total);
++    }
++}
+\ No newline at end of file
+diff --git a/src/backlogsummary.h b/src/backlogsummary.h
+index d67a2f2..85f9b15 100644
+--- a/src/backlogsummary.h
++++ b/src/backlogsummary.h
+@@ -1,5 +1,6 @@
+ #pragma once
+ #include <QObject>
++#include <QPointer>
+ 
+ class IssueModel;
+ 
+@@ -19,5 +20,8 @@ signals:
+     void totalChanged(int minutes);
+ 
+ private:
+-    // Not implemented yet.
+-};
++    void recalculate();
++
++    QPointer<IssueModel> m_model;
++    int m_total = 0;
++};
+\ No newline at end of file
+diff --git a/src/estimate.cpp b/src/estimate.cpp
+index 6759172..21f55c5 100644
+--- a/src/estimate.cpp
++++ b/src/estimate.cpp
+@@ -3,27 +3,46 @@
+ 
+ int parseEstimate(const QString &text)
+ {
++    const QStringList parts = text.trimmed().split(' ', Qt::SkipEmptyParts);
++    if (parts.isEmpty())
++        return -1;
+     int total = 0;
+-    const QStringList parts = text.split(' ');
+     for (const QString &part : parts) {
+-        const int value = part.left(part.size() - 1).toInt();
+         const QChar unit = part.back();
+-        if (unit == 'd')
+-            total += value * 24 * 60;
+-        else if (unit == 'h')
+-            total += value * 60;
+-        else if (unit == 'm')
+-            total += value;
++        bool ok = false;
++        const int value = part.chopped(1).toInt(&ok);
++        if (!ok || value < 0)
++            return -1;
++        switch (unit.unicode()) {
++        case 'w': total += value * 5 * 8 * 60; break;
++        case 'd': total += value * 8 * 60; break;
++        case 'h': total += value * 60; break;
++        case 'm': total += value; break;
++        default: return -1;
++        }
+     }
+     return total;
+ }
+ 
+ QString formatEstimate(int minutes)
+ {
++    if (minutes < 0)
++        return QString();
++    static const struct {
++        int minutesPerUnit;
++        const char *suffix;
++    } units[] = {
++        {5 * 8 * 60, "w"}, {8 * 60, "d"}, {60, "h"}, {1, "m"}
++    };
+     QStringList out;
+-    const int hours = minutes / 60;
+-    if (hours)
+-        out << QString::number(hours) + "h";
+-    out << QString::number(minutes % 60) + "m";
++    int remaining = minutes;
++    for (const auto &unit : units) {
++        const int count = remaining / unit.minutesPerUnit;
++        remaining %= unit.minutesPerUnit;
++        if (count)
++            out << QString::number(count) + unit.suffix;
++    }
++    if (out.isEmpty())
++        out << QString::number(remaining) + "m";
+     return out.join(' ');
+-}
++}
+\ No newline at end of file
+diff --git a/src/issuemodel.cpp b/src/issuemodel.cpp
+index 87b75a3..2fb527a 100644
+--- a/src/issuemodel.cpp
++++ b/src/issuemodel.cpp
+@@ -1,34 +1,46 @@
+ #include "issuemodel.h"
+ 
+-int IssueModel::rowCount(const QModelIndex &) const
++int IssueModel::rowCount(const QModelIndex &parent) const
+ {
++    if (parent.isValid())
++        return 0;
+     return m_issues.size();
+ }
+ 
+ QVariant IssueModel::data(const QModelIndex &index, int role) const
+ {
++    if (!index.isValid() || index.row() < 0 || index.row() >= m_issues.size())
++        return {};
+     const Issue &issue = m_issues.at(index.row());
+     switch (role) {
+     case Qt::DisplayRole: return issue.title;
+     case IdRole: return issue.id;
+     case EstimateRole: return issue.estimateMinutes;
+     case ClosedRole: return issue.closed;
++    default: break;
+     }
+     return {};
+ }
+ 
+ bool IssueModel::setData(const QModelIndex &index, const QVariant &value, int role)
+ {
+-    if (!index.isValid())
++    if (!index.isValid() || index.row() < 0 || index.row() >= m_issues.size())
+         return false;
+     Issue &issue = m_issues[index.row()];
+-    if (role == EstimateRole)
+-        issue.estimateMinutes = value.toInt();
+-    else if (role == ClosedRole)
+-        issue.closed = value.toBool();
+-    else
++    if (role == EstimateRole) {
++        const int estimate = value.toInt();
++        if (estimate < 0 || estimate == issue.estimateMinutes)
++            return false;
++        issue.estimateMinutes = estimate;
++    } else if (role == ClosedRole) {
++        const bool closed = value.toBool();
++        if (closed == issue.closed)
++            return false;
++        issue.closed = closed;
++    } else {
+         return false;
+-    emit dataChanged(index, index);
++    }
++    emit dataChanged(index, index, QVector<int>{role});
+     return true;
+ }
+ 
+@@ -40,9 +52,14 @@ QHash<int, QByteArray> IssueModel::roleNames() const
+ 
+ bool IssueModel::addIssue(const Issue &issue)
+ {
+-    beginResetModel();
++    for (const Issue &existing : m_issues) {
++        if (existing.id == issue.id)
++            return false;
++    }
++    const int row = m_issues.size();
++    beginInsertRows(QModelIndex(), row, row);
+     m_issues.append(issue);
+-    endResetModel();
++    endInsertRows();
+     return true;
+ }
+ 
+@@ -50,11 +67,11 @@ bool IssueModel::removeIssue(int id)
+ {
+     for (int row = 0; row < m_issues.size(); ++row) {
+         if (m_issues.at(row).id == id) {
+-            beginRemoveRows(QModelIndex(), row, row + 1);
++            beginRemoveRows(QModelIndex(), row, row);
+             m_issues.removeAt(row);
+             endRemoveRows();
+             return true;
+         }
+     }
+     return false;
+-}
++}
+\ No newline at end of file

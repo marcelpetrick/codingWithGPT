@@ -284,3 +284,4 @@ idle: nothing resident on 192.168.100.67
 12-09 14:37 best qwen4:35b-a3b-q4km-ctx327k-best 1 sh 57 473.0 1500 104.8 27.24
 [12-09 14:39:38] 7. qwen4:35b-a3b-q4km-ctx327k-best: 100% GPU at 327680, needle PASS at 160537 words
 [12-09 14:39:38]   s15 q4b1209 pass 1
+[12-09 15:45:53] B7-DONE best=qwen4:35b-a3b-q4km-ctx327k-best

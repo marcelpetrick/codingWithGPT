@@ -1,0 +1,4 @@
+model	run	phase	ollama	score	words	prompt_tok	prefill_s	prefill_tps	gen_tok	gen_tps	wall_s	void	missed
+qwen4:35b-a3b-q4km-ctx327k-best	1	cold	0.40.21	16/16	330	151432	43.4	3489	1913	80.6	67.5		
+qwen4:35b-a3b-q4km-ctx327k-best	2	repeat	0.40.21	16/16	280	151432	0.1	1198284	1837	71.5	26.2		
+qwen4:35b-a3b-q4km-ctx327k-best	3	extend	0.40.21	16/16	402	151458	0.7	219557	2003	80.3	26.0		

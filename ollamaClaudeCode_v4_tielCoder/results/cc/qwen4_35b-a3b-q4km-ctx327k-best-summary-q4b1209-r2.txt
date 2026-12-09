@@ -1,0 +1,29 @@
+**Project lead summary**
+
+**Overall status:** Every ticket entry in the log reports its component "stays on schedule with no change for the lead." No slippage or escalation is recorded.
+
+**Decisions still valid**
+- Release freeze for version 7.4 starts 14 March.
+- Beta starts 17 May.
+- API gateway uses port 9443 (8443 collides with the proxy).
+- Hamburg trade fair budget is 65,000 euro; the earlier figure is void.
+- Lena leads the Android port (Oskar left the project).
+- Windows installer moves to WiX 5; owner Nadia.
+- Telemetry retention drops to 45 days, because of the audit.
+- Customer pilot moves from Graz to Linz.
+- Support hotline for the pilot opens at 7 in the morning.
+
+**Open risks** (no owner recorded for any of them)
+- Sensor vendor Halberg stops delivery of the K9 board in June.
+- Qt licence renewal costs 38,000 euro while the budget has 30,000.
+- The database migration needs a two-hour downtime window.
+
+**Actions with owners**
+- Tomasz: write the serial port recovery test before the demo.
+- Priya: review the installer signing key before Friday.
+- Rafael: send the final price list to the Linz customer.
+
+**Other note from the log**
+- The root cause of Tuesday's outage was a full disk on build agent nine. This is recorded as a root cause, not as a risk or an action, and no follow-up owner is named.
+
+**Lead items requiring attention:** the three risks above have no assigned owner, and the Qt licence shortfall is unresolved. Two dated commitments now sit close together (release freeze 14 March, beta 17 May), and the pilot/hotline/price-list actions are tied to the Linz customer move.

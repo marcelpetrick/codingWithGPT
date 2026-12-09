@@ -1,0 +1,137 @@
+diff --git a/bin/rotate.sh b/bin/rotate.sh
+index 287b446..1c3dfc6 100755
+--- a/bin/rotate.sh
++++ b/bin/rotate.sh
+@@ -22,29 +22,117 @@
+ # Exit codes: 0 success; 2 usage error (unknown option, missing value, KEEP or
+ # MAXGZ not an integer >= 0, no DIR or more than one DIR); 3 DIR is not a directory.
+ # Error messages go to stderr and start with "rotate.sh: ".
++
++usage() {
++  echo "Usage: rotate.sh [-n KEEP] [-m MAXGZ] [-d] [-h] DIR"
++}
++
++# Usage error: message to stderr (prefixed), exit 2.
++die() {
++  echo "rotate.sh: $*" >&2
++  exit 2
++}
++
++is_nonneg_int() {
++  [[ $1 =~ ^[0-9]+$ ]]
++}
++
+ KEEP=5
++MAXGZ=          # empty = no limit
+ DRY=0
+-while getopts "n:dh" opt; do
++while getopts ":n:m:dh" opt; do
+   case $opt in
+-    n) KEEP=$OPTARG ;;
++    n) is_nonneg_int "$OPTARG" || die "-n: not an integer >= 0: $OPTARG"
++       KEEP=$((10#$OPTARG)) ;;
++    m) is_nonneg_int "$OPTARG" || die "-m: not an integer >= 0: $OPTARG"
++       MAXGZ=$((10#$OPTARG)) ;;
+     d) DRY=1 ;;
+-    h) echo "Usage: rotate.sh [-n KEEP] [-m MAXGZ] [-d] [-h] DIR"; exit 0 ;;
+-    *) echo "rotate.sh: bad option"; exit 1 ;;
++    h) usage; exit 0 ;;
++    '?') die "unknown option: -$OPTARG" ;;
++    :)  die "option -$OPTARG requires a value" ;;
+   esac
+ done
+ shift $((OPTIND - 1))
+-DIR=$1
+ 
+-if [ ! -d $DIR ]; then
+-  echo "rotate.sh: not a directory: $DIR"
+-  exit 1
++if [ $# -eq 0 ]; then
++  die "no directory given"
+ fi
++if [ $# -gt 1 ]; then
++  die "more than one directory given"
++fi
++DIR=$1
++if [ ! -d "$DIR" ]; then
++  echo "rotate.sh: not a directory: $DIR" >&2
++  exit 3
++fi
++
++shopt -s nullglob
++logs=( "$DIR"/*.log )
++gzfiles=( "$DIR"/*.log.gz )
++
++# Print "mtime<TAB>path" for each regular file among the arguments,
++# sorted by mtime, oldest first (stable: glob order breaks ties).
++list_by_mtime() {
++  local f
++  for f in "$@"; do
++    [ -f "$f" ] || continue
++    printf '%s\t%s\n' "$(stat -c %Y -- "$f")" "$f"
++  done | sort -t$'\t' -k1,1n -s
++}
+ 
+-i=0
+-for f in $(ls -t $DIR/*.log); do
+-  i=$((i + 1))
+-  if [ $i -gt $KEEP ]; then
+-    echo "gzip $f"
+-    gzip "$f"
++# The *.log files oldest-first; everything after the first "cut" of them
++# (all but the KEEP newest) gets compressed.
++log_list=()
++mapfile -t log_list < <(list_by_mtime "${logs[@]}")
++cut=$(( ${#log_list[@]} - KEEP ))
++[ "$cut" -lt 0 ] && cut=0
++
++# Every *.log file that is not among the KEEP newest is compressed with gzip.
++# All gzip lines come first, oldest file first.
++for ((i = 0; i < cut; i++)); do
++  name=${log_list[i]#*$'\t'}
++  echo "gzip $name"
++  if [ "$DRY" -eq 0 ]; then
++    gzip -- "$name"
+   fi
+ done
++
++# Candidates for the -m limit: the existing *.log.gz files plus the ones this
++# run creates (their mtime equals the mtime of the *.log they came from, since
++# gzip keeps it). Deduplicated by path, then sorted oldest first.
++cand=()
++declare -A planned
++for ((i = 0; i < cut; i++)); do
++  m=${log_list[i]%%$'\t'*}
++  name=${log_list[i]#*$'\t'}
++  planned["$name.gz"]=1
++  cand+=( "$m"$'\t'"$name.gz" )
++done
++while IFS= read -r line; do
++  [ -n "$line" ] || continue
++  path=${line#*$'\t'}
++  if [ -z "${planned["$path"]+x}" ]; then
++    cand+=( "$line" )
++  fi
++done < <(list_by_mtime "${gzfiles[@]}")
++
++sorted_cand=()
++if [ ${#cand[@]} -gt 0 ]; then
++  mapfile -t sorted_cand < <(printf '%s\n' "${cand[@]}" | sort -t$'\t' -k1,1n -s)
++fi
++
++# With -m MAXGZ, delete the oldest *.log.gz files until at most MAXGZ remain;
++# files compressed in this run count too. Delete lines come after all gzip
++# lines, oldest first.
++if [ -n "$MAXGZ" ] && [ ${#sorted_cand[@]} -gt "$MAXGZ" ]; then
++  extra=$(( ${#sorted_cand[@]} - MAXGZ ))
++  for ((i = 0; i < extra; i++)); do
++    name=${sorted_cand[i]#*$'\t'}
++    echo "delete $name"
++    if [ "$DRY" -eq 0 ]; then
++      rm -- "$name"
++    fi
++  done
++fi
++
++exit 0
+\ No newline at end of file

@@ -1,0 +1,29 @@
+## Summary for the Project Lead
+
+**Overall status.** The log is dominated by routine ticket entries (profile, refactor, clean, test, document, rebuild, review, merge) across the parser, logger, scheduler, driver, queue, cache, widget, exporter, dialog, module, adapter and report components. Every such entry states that the component "stays on schedule with no change for the lead." No schedule slip, blockage or escalation is recorded anywhere in the log; the only substantive content is the decisions, risks and actions listed below.
+
+**Decisions still valid**
+1. Release freeze for version 7.4 begins **14 March**.
+2. Beta starts **17 May** (an earlier date was corrected).
+3. Windows installer moves to **WiX 5**; owner **Nadia**.
+4. API gateway uses **port 9443** (8443 collides with the proxy, so the earlier port choice is void).
+5. Hamburg trade fair budget is **65,000 euro** (the 90,000 euro figure is void).
+6. **Lena leads the Android port** — Oskar, originally named, left the project.
+7. Telemetry retention drops to **45 days**, because of the audit.
+8. The customer pilot moves from **Graz to Linz**.
+9. The pilot support hotline opens at **7 a.m.**
+10. The **nightly Solaris build is dropped** (late addition).
+
+**Open risks (no owner recorded for any of these)**
+- Sensor vendor **Halberg stops delivery of the K9 board in June** — supply risk.
+- **Qt licence renewal costs 38,000 euro while the budget holds only 30,000** — an 8,000 euro shortfall.
+- The **database migration needs a two-hour downtime window** — needs scheduling and customer communication.
+- The **outage on Tuesday was caused by a full disk on build agent nine**; root cause is identified, but no remediation owner or preventive action is recorded in the log.
+
+**Actions and owners**
+- **Tomasz** — write the serial port recovery test before the demo.
+- **Priya** — review the installer signing key before Friday.
+- **Rafael** — send the final price list to the Linz customer.
+- **Mirela** — update the CI matrix (follow-through on dropping the nightly Solaris build).
+
+**Pointers for the lead.** Two budget-sensitive items sit outside day-to-day engineering: the Qt licence shortfall and the Hamburg fair budget (now 65,000 euro). Three risks — the K9 board discontinuation, the migration downtime window, and build-agent disk capacity — are logged without owners; assigning them would close the main gap in the record. No ticket in the log is reported as late, and the lead's workload is unchanged throughout.

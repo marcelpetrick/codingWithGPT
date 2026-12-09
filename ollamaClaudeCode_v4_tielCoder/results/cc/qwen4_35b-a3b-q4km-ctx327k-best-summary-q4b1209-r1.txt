@@ -1,0 +1,27 @@
+**Summary for the project lead**
+
+**Schedule:** All routine entries (logger, parser, driver, scheduler, cache, queue, exporter, adapter, widget, dialog, module, report) report "on schedule, no change for the lead". No schedule deviation is recorded anywhere in the log.
+
+**Decisions still valid**
+- Release freeze for version 7.4 starts 14 March.
+- Beta starts 17 May (supersedes the earlier 3 May date, which is void).
+- Windows installer moves to WiX 5 — owner Nadia.
+- API gateway uses port 9443 (8443 was rejected because it collides with the proxy; 8443 is void).
+- Telemetry retention drops to 45 days, because of the audit.
+- Hamburg trade fair budget is 65,000 euro (the earlier 90,000 euro figure is void).
+- Android port lead: Lena (Oskar left the project, so his earlier ownership is superseded).
+- Customer pilot moves from Graz to Linz.
+- Pilot support hotline opens at 07:00.
+
+**Open risks**
+- Sensor vendor Halberg stops delivery of the K9 board in June.
+- Qt license renewal costs 38,000 euro while the budget holds 30,000 euro (gap of 8,000 euro).
+- Database migration requires a two-hour downtime window.
+- Related recorded fact (not filed as a risk): root cause of Tuesday's outage was a full disk on build agent nine.
+
+**Actions (with owner)**
+- Tomasz — write the serial port recovery test before the demo.
+- Priya — review the installer signing key before Friday.
+- Rafael — send the final price list to the Linz customer.
+
+**Notes on corrections:** four earlier statements were overwritten and are reported above only in their valid form: the trade fair budget (65,000 rather than 90,000 euro), the beta date (17 May rather than 3 May), Android port ownership (Lena rather than Oskar), and the gateway port (9443 rather than 8443). No owner is named for the freeze, beta date, telemetry retention, pilot relocation or hotline decisions; the only owners explicitly assigned are those listed under Actions, plus Nadia for the WiX 5 installer move.
