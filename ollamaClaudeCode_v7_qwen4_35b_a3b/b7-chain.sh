@@ -56,6 +56,10 @@ tag = sys.argv[1]
 s.TAGS = {"base": (s.BASE_TAG, None), "best": (tag, None)}
 s.OUT = "results/best-screen.tsv"
 s.main(1)
+import csv
+rows = [r for r in csv.DictReader(open(s.OUT), delimiter="\t") if r["model"] == tag]
+if not rows or any(r["prompt"] == "nofit" for r in rows):
+    sys.exit("best tag %s is not 100%% GPU at 327680 (review_20261209 F2)" % tag)
 PY
   NW="$(python3 -c 'import v7lib; print(v7lib.needle_words(327680))')"; NLOG="$RES/needle-best.log"
   "$V4/needle-v2.sh" --host $HOST --model "$BEST" --depths "$NW" >"$NLOG" 2>&1 || stop "needle failed"

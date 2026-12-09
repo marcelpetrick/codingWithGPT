@@ -9,7 +9,7 @@ export NO_PROXY="192.168.100.67,127.0.0.1" no_proxy="192.168.100.67,127.0.0.1"
 say () { printf '[%s] %s\n' "$(date '+%m-%d %H:%M:%S')" "$*" | tee -a "$LOG"; }
 stop () { say "B6 STOPPED: $1"; timeout 5 notify-send "v7b B6" "stopped: $1" 2>/dev/null; exit 3; }
 WAIT="${1:-}"; [ -n "$WAIT" ] && while kill -0 "$WAIT" 2>/dev/null; do sleep 30; done
-grep -q V7B-CHAIN-DONE "$LOG" || stop "v7b chain did not end with V7B-CHAIN-DONE"
+grep -qE '^\[[0-9 :-]+\] V7B-CHAIN-DONE$' "$LOG" || stop "v7b chain did not end with V7B-CHAIN-DONE"
 [ "$(curl -s -m 10 $BASE/api/version | grep -o '0\.40\.21')" = 0.40.21 ] || stop "server unreachable or moved"
 "$V4/idle.sh" --host 192.168.100.67 >>"$LOG" 2>&1 || stop "box busy"
 if [ ! -f "$RES/done-v7b-b6-screen" ]; then
