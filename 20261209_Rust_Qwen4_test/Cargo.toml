@@ -1,0 +1,27 @@
+# rstop: a btop-like system monitor in Rust.
+# Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
+# SPDX-License-Identifier: GPL-3.0-or-later
+[package]
+name = "rstop"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "GPL-3.0-or-later"
+description = "btop-like system monitor in Rust: CPU, memory, network, disk, GPU, processes."
+authors = ["Marcel Petrick <mail@marcelpetrick.it>"]
+repository = "https://github.com/marcelpetrick/codingWithGPT"
+readme = "README.md"
+keywords = ["tui", "monitor", "top", "btop"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4.6", features = ["derive"] }
+crossterm = "0.29"
+ratatui = "0.30"
+serde = { version = "1", features = ["derive"] }
+sysinfo = "0.40"
+toml = "1"
+
+[dev-dependencies]
+tempfile = "3"

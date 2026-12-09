@@ -1,0 +1,102 @@
+# PLAN: rstop — a btop-like system monitor in Rust
+
+Date: 2026-12-09. Time budget: 390 min. Living document: update after every step.
+State: P1–P8 done (code complete, tests green, pipeline green). P9 review and P10
+live check remain.
+
+## Mission (owner's task, 2026-12-09)
+
+Build a tool similar to btop, in Rust, for zsh on KDE. Requirements from the owner:
+a plan, self-review, the most recent technology, all done with no flaws, a
+localPipeline.sh script for tooling, atomic commits, conventional commit messages.
+
+Deliverables: the `rstop` binary, local pipeline, CI mirror, zsh completion,
+desktop entry, installer, README.
+
+## Decision rule (fixed before any data)
+
+Done means all of these are true:
+
+1. `./localPipeline.sh` exits 0. Stages: fmt, clippy (deny warnings), coverage
+   (lines and functions >= 95 %; branch coverage reported, not gated — see the
+   decision below), license headers, CLI smoke, cargo audit.
+2. Zero clippy warnings.
+3. An independent review ran. Every finding has a status in
+   `review_20261209.md` (fixed with commit / scheduled / open).
+4. Live check on the box: the TUI shows CPU, memory, network, disk, GPU and
+   processes in Konsole; zsh completion works; the desktop entry launches it.
+
+## Decisions already made
+
+- Name: package and binary `rstop`. Project dir: `20261209_Rust_Qwen4_test/`
+  (the dir was empty; the crate lives at its root).
+- Toolchain: rustc/cargo 1.100.1, edition 2024, pinned in rust-toolchain.toml
+  with components rustfmt, clippy, llvm-tools-preview.
+- Crates (latest, checked 2026-12-09 with cargo info): ratatui 0.30.2,
+  crossterm 0.29.0, sysinfo 0.40.5, clap 4.6.10 (derive), serde 1 + toml 1
+  (config), anyhow 1 (errors). Dev: tempfile. Coverage: cargo-llvm-cov (installed).
+- License: GPL-3.0-or-later, SPDX header in every .rs and .sh file (the pipeline
+  checks it). Version: semver per commit (0.1.0 start; patch bump per code commit,
+  minor per feature).
+- Architecture: data behind a `Source` trait (real backend uses sysinfo + /proc +
+  /sys; fake backend for tests). Pure logic in app.rs and ui modules so tests can
+  drive it without a TTY (ratatui TestBackend). main.rs stays thin.
+- Layout (btop-like): CPU (graph + per-core bars + freq/temp/load), MEMORY
+  (RAM/swap bars), NETWORK (up/down sparklines + rates), DISK (per-mount bars),
+  GPU (nvidia-smi or amdgpu sysfs, hidden when absent), process table (sort by
+  CPU/MEM/PID/NAME, search, kill, tree view), help bar.
+- Keys: q/Esc quit, j/k or arrows navigate, m cycle sort, t tree, / search,
+  d kill (confirm), +/- interval, ?/h help, c cycle theme.
+- zsh: completion file + snippet; KDE: .desktop entry (Terminal=true,
+  Categories=System;Monitor); install.sh copies binary to ~/.local/bin, is
+  idempotent.
+- CI mirror: .github/workflows/rstop.yml runs exactly ./localPipeline.sh, mirroring
+  the magnitude-versus-ollama.yml pattern. Repo: github.com/marcelpetrick/codingWithGPT, branch master.
+- Writing: Simplified Technical English ~80 % (AGENTS.md). No Liquid sequences
+  (double opening braces, percent-brace tags) in any .md; the Pages build breaks
+  on them.
+- Coverage gate: lines >= 95 % and functions >= 95 % are gated. Branch coverage is
+  reported but not gated, because uncovered branch directions depend on hardware
+  (GPU source order sysinfo, nvidia-smi, amdgpu; the tty guard). Both sides of
+  those branches cannot run in one CI run. Current: lines 95.99, functions 95.34,
+  branches 84.04; 62 tests pass.
+
+## Plan
+
+| # | Step | Status | Time |
+|---|------|--------|------|
+| P1 | Skeleton: Cargo.toml, rust-toolchain.toml, localPipeline.sh, CI workflow | done | 16:5x–17:1x |
+| P2 | Data layer: Source trait, sysinfo backend, /proc and /sys readers, fake backend, tests | done | 17:1x–17:3x |
+| P3 | Config (TOML, XDG paths) and themes | done | 17:2x |
+| P4 | App state machine: sort, select, search, kill, tree, interval | done | 17:3x |
+| P5 | UI: layout, gauges, bars, sparklines, process table, help overlay | done | 17:3x–17:4x |
+| P6 | main.rs: CLI (clap), terminal guard, event loop, --selftest | done | 17:4x |
+| P7 | Packaging: zsh completion, desktop entry, install.sh, README with badges | done | 17:4x–17:5x |
+| P8 | Quality pass: coverage gate, clippy, fmt, audit; per-commit semver | done | 17:5x |
+| P9 | Independent review (pedantic subagent), verify findings, review_20261209.md | left | |
+| P10 | Live check on the box (TUI in Konsole, completion, desktop entry) | left | |
+
+## Status log
+
+| Time | Event |
+|------|-------|
+| 17:0x | P1 started: PLAN.md and .gitignore written. Owner paused the work. |
+| 17:1x | Resumed: P1–P6 built (crate, data layer, config, app, UI, CLI). 62 tests pass. |
+| 17:4x | P7: README, zsh completion, desktop entry, install.sh written. |
+| 17:5x | P8: pipeline green end to end. Two harness bugs fixed: clippy items-after-test-module (ui/mod.rs test module moved to the file end); coverage stage gated on a stale coverage.json (cargo-llvm-cov rejects --json with --html; now JSON for the gate, `report` for the HTML). Fresh coverage: lines 96.17, functions 95.36, branches 85.11. |
+
+## Resume here
+
+State: code complete, pipeline green, nothing committed yet. The v7c/v4 result
+files in the parent repo are modified by earlier benchmark jobs; leave them alone.
+
+Check: `git status --short` in 20261209_Rust_Qwen4_test.
+
+Restart:
+1. Atomic conventional commits: (A) chore skeleton: PLAN.md, .gitignore,
+   rust-toolchain.toml, Cargo.toml, Cargo.lock, localPipeline.sh,
+   ../.github/workflows/rstop.yml. (B) feat core: src/**, tests/cli.rs.
+   (C) feat packaging: README.md, packaging/, install.sh. Semver per commit.
+2. Push origin master (owner asked for the GitHub README URL).
+3. P9: independent review subagent, verify findings, write review_20261209.md.
+4. P10: live check on the box: TUI in Konsole, zsh completion, desktop entry.
