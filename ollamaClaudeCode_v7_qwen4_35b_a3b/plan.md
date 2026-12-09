@@ -62,10 +62,11 @@ does not stop the scorer. A crate that does not compile scores 0.
 | 12-09 16:33 | C4 | **stopped before any session:** s15 found `-best` spilled (size 40.1 GB, VRAM 25.8 GB) and left Qwen4 out. Read: on an empty box `-best` spills on 3 of 3 loads (16:35–16:37); `-mtp0` fits (25.3/25.3 GB). At 14:36 `-best` fitted (27.2 GB). Free VRAM on the box has dropped since then (cause unknown, no SSH; fits the slow box at 14:29). s15 files moved to `results/v7c-aborted-1633/` |
 | 12-09 16:37 | C4 | **deviation, before any arm data:** Qwen4 runs as `-mtp0` (fits; B7 quality ≥ `-best`; only prefill −13%). **The `claude-ol-qwen4` alias (`-best`) spills now too: owner to decide** |
 | 12-09 16:37 | C4 | **stopped: the box's Ollama is broken.** Every load fails: `llama-server binary not found` (/usr/local/lib/ollama/...). `/api/version` still says 0.40.21 and 45 tags are listed, so the files under the running server changed: someone works on the box (an install or upgrade). No session ran; nothing is booked. Files moved to `results/v7c-aborted-1633/`. This may also explain the VRAM drop and the slow box at 14:29. Waiting for the owner |
+| 12-09 16:45 | C4 | box works again (owner: "retry now"): Ollama 0.40.21, `-mtp0` 100% GPU (25.3/25.3 GB); `-best` still spills (25.8/40.1 GB). Arm restarted 16:46 with `-mtp0` |
 
 ## Resume here
 
-State (12-09 16:40): **blocked by the box.** C0–C3 done (tasks calibrated, smoke proves the harness: control rsini 5/14). C4 did not start: Ollama on .67 cannot start `llama-server` (binary missing), and the `-best` tag spills since ~16:33.
+State (12-09 16:46): C4 runs (arm rs1209, Qwen4 `-mtp0`, control, KAT). Check: `tail results/v7c.log`, `tail ../ollamaClaudeCode_v4_tielCoder/results/s15-rs1209.log`.
 
 Before a restart:
 1. Ask who works on .67 and wait until Ollama loads models again.
