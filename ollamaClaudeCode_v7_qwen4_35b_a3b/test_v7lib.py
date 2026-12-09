@@ -166,3 +166,9 @@ def test_needle_words(capsys):
     assert 327680 * 9 // 15 * v7lib.TPW > 327680        # the old formula overflowed the window
     assert v7lib.main(["x", "needle-words", "327680"]) == 0
     assert capsys.readouterr().out.strip() == str(w)
+
+
+def test_t5_ok_uses_the_rate_not_the_count():
+    assert v7lib.t5_ok("7/8") and v7lib.t5_ok("14/16") and v7lib.t5_ok("8/8")
+    assert not v7lib.t5_ok("6/8") and not v7lib.t5_ok("9/16") and not v7lib.t5_ok("11/16")
+    assert not v7lib.t5_ok("-") and not v7lib.t5_ok("3/0") and not v7lib.t5_ok(None)

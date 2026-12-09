@@ -135,8 +135,11 @@ def faster(a, b):
 
 
 def t5_ok(t5):
-    d = str(t5).split("/")[0]
-    return d.isdigit() and int(d) >= T5_MIN
+    """T5 passes at a rate of at least T5_MIN/8. Compare the rate, not the count: 9/16 is a fail."""
+    p = str(t5).split("/")
+    if len(p) != 2 or not (p[0].isdigit() and p[1].isdigit()) or int(p[1]) == 0:
+        return False
+    return int(p[0]) * 8 >= T5_MIN * int(p[1])
 
 
 def verdict(q4, q36, kat):
