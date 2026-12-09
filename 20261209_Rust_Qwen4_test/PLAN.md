@@ -106,3 +106,4 @@ Restart:
 3. P9: independent review subagent, verify findings, write review_20261209.md.
 4. P10: live check on the box: TUI in Konsole, zsh completion, desktop entry.| 18:3x | Packaging fixes: completion body is valid zsh; install.sh guards --prefix and appends to .zshrc only when zsh exists; pipeline parses the completion file. |
 | 18:4x | Coverage tests added (theme names, key modes, kill guard, command runner, missing dirs, scroll clamp): lines 98.43. Remaining uncovered lines are terminal/IO error paths; documented as exclusions in review_20261209.md. |
+| 18:5x | Docs: README rewritten (badges, themes, keys, search semantics), review_20261209.md records all 21 review findings with status, docs/architecture.md adds C4 context and container views in Mermaid. |
