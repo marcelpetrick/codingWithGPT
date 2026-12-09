@@ -6,7 +6,7 @@ Ollama: 0.40.21. Valid runs only.
 
 | model | correct | Python | Qt/C++ | GitLab | LVGL | shell | Qt/QML | summary | T5 | n | session s |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| qwen4:35b-a3b-q4km-ctx327k-nothink | 93.2 | 100% | 86% | 93% | - | - | - | 94% | 3/8 | 0 | 683 |
+| qwen4:35b-a3b-q4km-ctx327k-nothink | - | 100% | 100% | 100% | 100% | 14% | 71% | 94% | 3/8 | 3 | - |
 
 ## Speed, cache and context (summary probe)
 

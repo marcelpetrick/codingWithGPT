@@ -1,0 +1,143 @@
+diff --git a/ledger/money.py b/ledger/money.py
+index 64dc61c..dcb2598 100644
+--- a/ledger/money.py
++++ b/ledger/money.py
+@@ -1,5 +1,8 @@
+ """Money parsing."""
+-from decimal import Decimal
++import re
++from decimal import Decimal, InvalidOperation
++
++_AMOUNT_RE = re.compile(r"\A[+-]?[0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]*)?\Z")
+ 
+ 
+ def parse_amount(text):
+@@ -14,4 +17,27 @@ def parse_amount(text):
+     The result always carries exactly two decimal places, so "7" parses to
+     Decimal("7.00"). Anything else raises ValueError.
+     """
+-    return Decimal(text)
++    if not isinstance(text, str):
++        raise ValueError(f"invalid amount: {text!r}")
++
++    body = text.strip()
++    parenthesised = False
++
++    # Accounting negatives in parentheses: "(12.50)" means -12.50
++    if body.startswith("(") and body.endswith(")"):
++        body = body[1:-1].strip()
++        parenthesised = True
++
++    if not _AMOUNT_RE.match(body):
++        raise ValueError(f"invalid amount: {text!r}")
++
++    try:
++        value = Decimal(body.replace(",", ""))
++    except InvalidOperation:
++        raise ValueError(f"invalid amount: {text!r}") from None
++
++    # A sign written in the text always wins; parentheses only ever negate.
++    if parenthesised and not body.startswith(("+", "-")):
++        value = -value
++
++    return value.quantize(Decimal("0.01"))
+diff --git a/ledger/parser.py b/ledger/parser.py
+index 52dd009..5361111 100644
+--- a/ledger/parser.py
++++ b/ledger/parser.py
+@@ -26,8 +26,27 @@ def parse_line(line):
+     Blank lines, and lines whose first non-space character is '#', return None.
+     Anything malformed raises ValueError.
+     """
+-    day, category, amount, currency = line.split(";")
+-    return Entry(date.fromisoformat(day), category, parse_amount(amount), currency)
++    if line is None:
++        raise ValueError("line is required")
++
++    stripped = line.strip()
++    if not stripped or stripped.startswith("#"):
++        return None
++
++    fields = [field.strip() for field in stripped.split(";")]
++    if len(fields) != 4:
++        raise ValueError(f"expected 4 fields, got {len(fields)}: {line!r}")
++
++    day_text, category, amount_text, currency = fields
++    try:
++        day = date.fromisoformat(day_text)
++    except ValueError:
++        raise ValueError(f"invalid date {day_text!r} in line: {line!r}") from None
++
++    if not currency.isascii() or not currency.isalpha() or len(currency) != 3:
++        raise ValueError(f"invalid currency {currency!r} in line: {line!r}")
++
++    return Entry(day, category.lower(), parse_amount(amount_text), currency.upper())
+ 
+ 
+ def parse_ledger(text):
+diff --git a/ledger/report.py b/ledger/report.py
+index acc137e..e173e10 100644
+--- a/ledger/report.py
++++ b/ledger/report.py
+@@ -1,4 +1,18 @@
+ """Reports over parsed entries."""
++from decimal import Decimal
++
++
++def _check_single_currency(entries):
++    """Return the one currency shared by every entry, or None if there are none.
++
++    Raises ValueError when more than one currency appears.
++    """
++    currencies = {entry.currency for entry in entries}
++    if len(currencies) > 1:
++        raise ValueError(
++            "entries span multiple currencies: " + ", ".join(sorted(currencies))
++        )
++    return currencies.pop() if currencies else None
+ 
+ 
+ def monthly_totals(entries):
+@@ -8,11 +22,15 @@ def monthly_totals(entries):
+     chronological order. All entries must share one currency, otherwise
+     ValueError is raised. An empty input returns an empty dict.
+     """
++    _check_single_currency(entries)
++
+     totals = {}
+     for entry in entries:
+-        key = f"{entry.day.year}-{entry.day.month}"
+-        totals[key] = totals.get(key, 0) + entry.amount
+-    return totals
++        key = f"{entry.day.year:04d}-{entry.day.month:02d}"
++        totals[key] = totals.get(key, Decimal("0.00")) + entry.amount
++
++    # Insertion order follows the input; sort chronologically as documented.
++    return {key: totals[key] for key in sorted(totals)}
+ 
+ 
+ def category_breakdown(entries, month):
+@@ -23,4 +41,22 @@ def category_breakdown(entries, month):
+     Categories whose total is exactly zero are left out. Entries from other
+     months are ignored. Same single-currency rule as monthly_totals.
+     """
+-    raise NotImplementedError
++    _check_single_currency(entries)
++
++    year_text, _, month_text = month.partition("-")
++    if len(year_text) != 4 or not year_text.isdigit() or len(month_text) != 2:
++        raise ValueError(f"invalid month {month!r}")
++    wanted_month = f"{int(year_text):04d}-{int(month_text):02d}"
++
++    totals = {}
++    for entry in entries:
++        key = f"{entry.day.year:04d}-{entry.day.month:02d}"
++        if key == wanted_month:
++            totals[entry.category] = totals.get(entry.category, Decimal("0.00")) + entry.amount
++
++    rows = [
++        (category, total) for category, total in totals.items() if total != 0
++    ]
++    # Largest expense first: ascending by total, ties broken by category name.
++    rows.sort(key=lambda row: (row[1], row[0]))
++    return rows

@@ -1,0 +1,103 @@
+diff --git a/src/temp_format.c b/src/temp_format.c
+index 8cf25ba..2468350 100644
+--- a/src/temp_format.c
++++ b/src/temp_format.c
+@@ -4,6 +4,17 @@
+ 
+ int temp_format(int c10, char *buf, size_t len)
+ {
+-    if (buf == NULL) return -1;
+-    return snprintf(buf, len, "%d.%d \xC2\xB0" "C", c10 / 10, abs(c10 % 10));
+-}
++    if (buf == NULL || len == 0) return -1;
++
++    /* Split into the whole degrees and the tenth. A negative temperature keeps
++     * its sign on the degrees: -5 is "-0.5", not "0.5". Integer division
++     * truncates toward zero, so c10 / 10 is 0 for -5 and loses that sign;
++     * carry it separately instead of relying on the quotient. */
++    int negative = c10 < 0;
++    int degrees = abs(c10) / 10;
++    int tenth = abs(c10) % 10;
++
++    int n = snprintf(buf, len, "%s%d.%d \xC2\xB0" "C", negative ? "-" : "", degrees, tenth);
++    if (n < 0 || (size_t)n >= len) { buf[0] = '\0'; return -1; }
++    return n;
++}
+\ No newline at end of file
+diff --git a/src/thermostat.c b/src/thermostat.c
+index 0d4deb4..48f2e99 100644
+--- a/src/thermostat.c
++++ b/src/thermostat.c
+@@ -11,11 +11,15 @@ struct thermostat {
+ static void refresh(thermostat_t *t)
+ {
+     char buf[32];
++
+     if (t->has_current) { temp_format(t->current, buf, sizeof buf); lv_label_set_text(t->current_label, buf); }
+     else lv_label_set_text(t->current_label, "--");
+-    temp_format(t->setpoint, buf, sizeof buf);
+-    lv_label_set_text(t->setpoint_label, buf);
+-    if (t->setpoint >= t->current + 5) lv_label_set_text(t->mode, "HEAT");
++
++    if (!t->on) lv_label_set_text(t->setpoint_label, "OFF");
++    else { temp_format(t->setpoint, buf, sizeof buf); lv_label_set_text(t->setpoint_label, buf); }
++
++    if (!t->on || !t->has_current) lv_label_set_text(t->mode, "OFF");
++    else if (t->setpoint >= t->current + 5) lv_label_set_text(t->mode, "HEAT");
+     else if (t->setpoint <= t->current - 5) lv_label_set_text(t->mode, "COOL");
+     else lv_label_set_text(t->mode, "IDLE");
+ }
+@@ -27,14 +31,28 @@ static void on_slider(lv_event_t *e)
+     refresh(t);
+ }
+ 
++static void on_power(lv_event_t *e)
++{
++    thermostat_t *t = lv_event_get_user_data(e);
++    t->on = lv_obj_has_state(t->power, LV_STATE_CHECKED);
++    if (t->on) lv_obj_remove_state(t->slider, LV_STATE_DISABLED);
++    else lv_obj_add_state(t->slider, LV_STATE_DISABLED);
++    refresh(t);
++}
++
+ static lv_obj_t *named(lv_obj_t *o, const char *name) { lv_obj_set_name(o, name); return o; }
+ 
+ thermostat_t *thermostat_create(lv_obj_t *parent, int min_c10, int max_c10)
+ {
++    if (min_c10 >= max_c10) return NULL;
++
+     thermostat_t *t = calloc(1, sizeof *t);
+     if (!t) return NULL;
+     t->min = min_c10; t->max = max_c10; t->on = true;
+     t->setpoint = 200;
++    if (t->setpoint < min_c10) t->setpoint = min_c10;
++    else if (t->setpoint > max_c10) t->setpoint = max_c10;
++
+     t->slider = named(lv_slider_create(parent), "setpoint");
+     lv_slider_set_range(t->slider, min_c10, max_c10);
+     lv_slider_set_value(t->slider, t->setpoint, LV_ANIM_OFF);
+@@ -43,13 +61,17 @@ thermostat_t *thermostat_create(lv_obj_t *parent, int min_c10, int max_c10)
+     t->power = named(lv_switch_create(parent), "power");
+     lv_obj_add_state(t->power, LV_STATE_CHECKED);
+     t->mode = named(lv_label_create(parent), "mode");
++
+     lv_obj_add_event_cb(t->slider, on_slider, LV_EVENT_VALUE_CHANGED, t);
++    lv_obj_add_event_cb(t->power, on_power, LV_EVENT_VALUE_CHANGED, t);
+     refresh(t);
+     return t;
+ }
+ 
+ int thermostat_set_setpoint(thermostat_t *t, int v)
+ {
++    if (v < t->min) v = t->min;
++    else if (v > t->max) v = t->max;
+     t->setpoint = v;
+     lv_slider_set_value(t->slider, t->setpoint, LV_ANIM_OFF);
+     refresh(t);
+@@ -72,4 +94,4 @@ void thermostat_delete(thermostat_t *t)
+     lv_obj_delete(t->slider); lv_obj_delete(t->setpoint_label); lv_obj_delete(t->current_label);
+     lv_obj_delete(t->power); lv_obj_delete(t->mode);
+     free(t);
+-}
++}
+\ No newline at end of file
