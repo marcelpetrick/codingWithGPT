@@ -65,12 +65,15 @@ does not stop the scorer. A crate that does not compile scores 0.
 | 12-09 16:45 | C4 | box works again (owner: "retry now"): Ollama 0.40.21, `-mtp0` 100% GPU (25.3/25.3 GB); `-best` still spills (25.8/40.1 GB). Arm restarted 16:46 with `-mtp0` |
 | 12-09 16:49 | C4 | **stopped by the owner** (box needed for coding). Done before the stop: residency (all three 100% GPU), T5 x8 in-arm: Qwen4 `-mtp0` 5/8, control 8/8; KAT T5 killed mid-run. No session ran. s15 keeps the valid T5 rows on resume |
 | 12-09 16:56 | — | **the `-best` "spill" is not a slowdown (own misreading, corrected):** quick bench, 1 rep each, empty box: `-mtp0` (25.3/25.3 GB) prefill 3031 tok/s, gen 101.9; `-best` (25.8/40.1 GB) prefill 3474 (+15%), gen 102.3. The 14.3 GB outside VRAM is Qwen4's n-gram table in host RAM (v7: no speed cost). Since the box reinstall (~16:37) Ollama counts it in `size`; at 14:36 it did not (27.2 GB). The s15 residency check (size == size_vram) and ollamaFarm's "SPLIT→CPU 5.3x" flag both misread it. The alias stays on `-best`. The arm keeps `-mtp0` so that s15 accepts Qwen4 (quality the same; prefill −13–15%) |
+| 12-09 17:05 | — | Ollama on .67 checked: still 0.40.21 (latest stable; 0.40.22 is rc1 only). .37 runs 0.40.14. The 16:37 failure was a reinstall or repair of the same version |
+| 12-09 17:07 | — | repeat speed runs (3 per tag) stopped before the first result: the owner uses the box with `claude-ol-qwen4` (`-best`). Speed stays n=1: `-best` prefill +15%, gen equal |
 
 ## Resume here
 
-State (12-09 16:49): **paused by the owner.** The box is empty and free for coding. C0–C3 done; C4 (arm rs1209) stopped after the residency and T5 steps, before any session.
+State (12-09 17:10): **paused until 12-10.** The owner uses the box for coding with `claude-ol-qwen4` (`-best`, confirmed as the alias). No job of ours runs. C0–C3 done; C4 stopped after residency and T5, before any session.
 
-What is left, in order:
+What is left, in order (12-10):
+0. **Speed repeat:** `-mtp0` vs `-best`, 3 alternating runs each, empty box (~10 min). Rule: `-best` stays the alias if its median prefill is ≥ 10% higher and generation is not more than 5% lower (B6 rule 3).
 1. **C4:** arm rs1209 = Qwen4 `-mtp0`, control, KAT × `rsexpr rspool rsini` × n=3, thinking on (~1.5 h box time). s15 resumes and skips the valid rows.
 2. **C5:** read every FAIL and low score (harness first); add a Rust section to `report.html` (generated from `cc-session-rs1209.tsv`); write the verdict per rule 3/4 here; independent review → `review_YYYYMMDD.md`; fix findings; commit; push when asked.
 3. **Later (harness):** the s15 residency check and ollamaFarm count Qwen4's n-gram table in host RAM as a spill. Fix: accept `size_vram` ≥ the tag's GPU part, or compare speed instead of sizes.
