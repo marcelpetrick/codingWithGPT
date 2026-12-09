@@ -14,14 +14,16 @@ readme = "README.md"
 keywords = ["tui", "monitor", "top", "btop"]
 categories = ["command-line-utilities"]
 
+# Exact pins: the project template requires exact resolved versions in the
+# manifest. Update deliberately, one registry check at a time.
 [dependencies]
-anyhow = "1"
-clap = { version = "4.6", features = ["derive"] }
-crossterm = "0.29"
-ratatui = "0.30"
-serde = { version = "1", features = ["derive"] }
-sysinfo = "0.40"
-toml = "1"
+anyhow = "=1.0.105"
+clap = { version = "=4.6.10", features = ["derive"] }
+crossterm = "=0.29.0"
+ratatui = "=0.30.2"
+serde = { version = "=1.0.230", features = ["derive"] }
+sysinfo = "=0.40.5"
+toml = "=1.2.3"
 
 [dev-dependencies]
-tempfile = "3"
+tempfile = "=3.27.0"
