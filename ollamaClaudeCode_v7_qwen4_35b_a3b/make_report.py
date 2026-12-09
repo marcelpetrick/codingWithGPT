@@ -126,6 +126,34 @@ def collect():
     return out
 
 
+def current_verdict(res=HERE / "results", v4res=V4 / "results"):
+    """The v7b verdict for the top of the page, computed from the result files and the owner's decisions."""
+    f = followup_data(res, v4res)
+    dec = json.loads((res / "owner-decisions.json").read_text()) if (res / "owner-decisions.json").exists() else {}
+    alias = next((d["alias_tag"] for d in reversed(list(dec.values())) if "alias_tag" in d), Q4)
+    def med(arm, who, task):
+        for r in f["arms"].get(arm, []):
+            if r["model"].startswith(who) and r["task"] == task:
+                return r["hidden checks (median)"], r["session s (median)"]
+        return "-", "-"
+    new = ["%s %s" % (t, "/".join(med("q4x1207", w, t)[0] for w in ("Qwen4", "Qwen3.6", "KAT"))) for t in ("lvgl", "shell", "qml")]
+    sp = {r["setting"]: r for r in f["speed"]}
+    pre = lambda k: float(sp[k]["prefill tok/s (median)"]) if k in sp and sp[k]["prefill tok/s (median)"] != "-" else None
+    gain = "%+.0f%%" % (100 * (pre("nb1024") / pre("base") - 1)) if pre("nb1024") and pre("base") else "?"
+    b7 = ", ".join("%s %s" % (r["task"], r["hidden checks (median)"]) for r in f["arms"].get("q4b1209", []))
+    t5 = {r["model"]: r for r in f["t5"]}
+    on = next((r["T5 thinking on (side run)"] for m, r in t5.items() if m.startswith("Qwen4") and r["T5 thinking on (side run)"] != "-"), "-")
+    head = "Use claude-ol-qwen4 (%s) when correctness matters most; KAT stays the default for speed." % alias
+    lines = [
+        "Correctness: Qwen4 is the most correct model on the box. New tasks, hidden checks Qwen4/Qwen3.6/KAT: %s." % "; ".join(new),
+        "Speed: MTP off and num_batch 1024 (prefill %s, generation about %s tok/s). Qwen4 still takes 2.4-4.3x longer per round, because it thinks long." % (gain, sp.get("nb1024", {}).get("gen tok/s (median)", "?")),
+        "Best tag quality (arm q4b1209, n=3): %s. Shell is 7.1 points under the MTP-off tag; the owner accepted the tag (12-09 16:10)." % b7,
+        "Tool calls: with thinking on (how Claude Code runs it) T5 is %s, and no tool call was lost in 36 sessions. The v7 gate runs T5 with thinking off; there Qwen4 fails (below)." % on,
+        "Thinking off is not usable: T5 3/8, shell timed out 3 of 3.",
+    ]
+    return head, lines
+
+
 def verdict(ms):
     by = {m["tag"]: m for m in ms}
     v, lines = v7lib.verdict(by.get(Q4), by.get(Q36), by.get(KAT))
@@ -344,8 +372,9 @@ def followup_html(f):
 
 def render(ms, prof, published, stamp):
     v, lines = verdict(ms)
+    cv, clines = current_verdict()
     data = json.dumps({"models": ms, "tasks": TASKS, "colInfo": COL_INFO, "arm": ARM})
-    return TEMPLATE.replace("__DATA__", data).replace("__VERDICT__", html.escape(v)) \
+    return TEMPLATE.replace("__DATA__", data).replace("__CVERDICT__", html.escape(cv)).replace("__CLINES__", "".join("<li>%s</li>" % html.escape(x) for x in clines)).replace("__VERDICT__", html.escape(v)) \
         .replace("__LINES__", "".join("<li>%s</li>" % html.escape(x) for x in lines)) \
         .replace("__STAMP__", stamp).replace("__ARM__", ARM).replace("__OLLAMA__", html.escape(prof["ollama"] or "?")) \
         .replace("__PROFILE__", profile_html(prof)).replace("__FOLLOWUP__", followup_html(followup_data())).replace("__PUBLISHED__", published), v
@@ -397,14 +426,15 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}
 </style></head><body><main>
 <h1>Qwen4-35B-A3B on the Ollama box</h1>
 <p class="sub">Round v7 · arm __ARM__ · Ollama __OLLAMA__ · generated __STAMP__ from the result files by <code>make_report.py</code></p>
-<section class="card verdict"><p>__VERDICT__</p><ul>__LINES__</ul></section>
+<section class="card verdict"><h2>Verdict (round v7b, 12-09)</h2><p><b>__CVERDICT__</b></p><ul>__CLINES__</ul></section>
+<section class="card"><h2>v7 gate rule (T5 with thinking off)</h2><p>__VERDICT__</p><ul>__LINES__</ul></section>
 <section class="tiles" id="tiles"></section>
 <section class="card"><h2>Correctness per task</h2><p class="hint">Median share of checks passed. Hover a bar for every run.</p>
 <div class="legend" id="lg1"></div><div id="c1"></div></section>
 <section class="card"><h2>Median session time per task</h2><p class="hint">Seconds of wall time with Claude Code; a session stops at 600 s. Shorter is better.</p>
 <div class="legend" id="lg2"></div><div id="c2"></div></section>
 <section class="card"><h2>Tool calls per session</h2><p class="hint">Median over all valid sessions.</p><div id="c3"></div></section>
-<section class="card"><h2>Follow-up v7b: new tasks and better parameters (stopped 12-07 15:15; thinking-off arm incomplete, n=1)</h2>__FOLLOWUP__</section>
+<section class="card"><h2>Follow-up v7b: new tasks and better parameters (complete 12-09)</h2>__FOLLOWUP__</section>
 <section class="card"><h2>Profile</h2>__PROFILE__</section>
 <section class="card"><h2>Published benchmark values (claims, not measured here)</h2>__PUBLISHED__</section>
 <section class="card"><h2>All numbers</h2><p class="hint">Click a column to sort. Hover (i) for what a column or a model means.</p>

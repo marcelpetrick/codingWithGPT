@@ -1,0 +1,7 @@
+{
+  "2026-12-09 16:10": {
+    "decision": "accept the -best tag despite the B7 shell rule (-7.1 points, n=3)",
+    "alias_tag": "qwen4:35b-a3b-q4km-ctx327k-best",
+    "by": "owner"
+  }
+}

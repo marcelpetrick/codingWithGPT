@@ -147,3 +147,10 @@ def test_speed_table_medians_and_nofit(tmp_path):
     assert t["base"]["rows"] == 4
     assert t["nb2048"]["fits at 327680"].startswith("no")
     assert mr.speed_table(tmp_path / "missing.tsv", "knob") == []
+
+
+def test_current_verdict_uses_the_owner_alias(tmp_path):
+    (tmp_path / "owner-decisions.json").write_text('{"t": {"alias_tag": "qwen4:x-best"}}')
+    head, lines = mr.current_verdict(tmp_path, tmp_path)
+    assert "qwen4:x-best" in head and "KAT stays the default" in head
+    assert len(lines) == 5
