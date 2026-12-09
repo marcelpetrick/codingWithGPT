@@ -33,9 +33,9 @@ does not stop the scorer. A crate that does not compile scores 0.
 
 | step | what | est. | status |
 |---|---|---|---|
-| C0 | plan and rule (this file), committed before any task exists | 15 min | open |
-| C1 | write the three tasks (crate, visible tests, hidden checks, reference solution, prompt) | 1.5 h (laptop) | open |
-| C2 | calibration test (`test_fixtures_v7c.py`): reference green and 14/14; untouched red and ≤ 40% | 15 min | open |
+| C0 | plan and rule (this file), committed before any task exists | 15 min | done 16:13 (128010e) |
+| C1 | write the three tasks (crate, visible tests, hidden checks, reference solution, prompt) | 1.5 h (laptop) | done 16:23 (67cbdcc, a4671df, e04c338) |
+| C2 | calibration test (`test_fixtures_v7c.py`): reference green and 14/14; untouched red and ≤ 40% | 15 min | done 16:23 (5c715e1) |
 | C3 | smoke: one session of the control on one task, to prove the harness path (not booked) | 10 min (box) | open |
 | C4 | arm **rs1209**: Qwen4 `-best`, control, KAT; three tasks; n=3; thinking on; s15 round-robin | ~1.5 h (box) | open |
 | C5 | read every FAIL and every low score (suspect the harness first); report section; verdict; review | 45 min | open |
@@ -53,7 +53,18 @@ does not stop the scorer. A crate that does not compile scores 0.
 | time | step | result |
 |---|---|---|
 | 12-09 16:12 | C0 | owner asked for Rust tasks, a run of the three models, and a review |
+| 12-09 16:13 | C0 | plan and rule committed (128010e), before any task or data |
+| 12-09 16:15–16:21 | C1 | three tasks written. Calibration: rsexpr ref 14/14, untouched 3/14 (21%); rspool 14/14, 4/14 (29%); rsini 14/14, 0/14. All three untouched crates are red |
+| 12-09 16:21 | C2 | rspool reference: 6 of 6 parallel runs 14/14 (no flaky concurrency check). Builds take ~0.2 s (checked: no shared target dir) |
+| 12-09 16:23 | C2 | calibration test `test_fixtures_v7c.py` 6/6 green (5c715e1) |
+| 12-09 16:25 | C3/C4 | `c7-chain.sh` started: smoke (control, rsini), then arm rs1209 |
 
 ## Resume here
 
-State: C0. Nothing runs.
+State (12-09 16:25): C3/C4 run in `c7-chain.sh`. Check: `tail results/v7c.log`, `tail ../ollamaClaudeCode_v4_tielCoder/results/s15-rs1209.log`.
+Restart if stopped (markers `results/done-v7c-*` make it resume; s15 keeps valid runs):
+```
+cd ollamaClaudeCode_v7_qwen4_35b_a3b
+PATH=$HOME/bench-pin-claude-2.1.337:$PATH setsid nohup systemd-inhibit --what=sleep:idle --why=v7c ./c7-chain.sh >/dev/null 2>&1 &
+```
+To stop: kill `c7-chain.sh`, `s15-refresh.sh`, `cc-session.sh` and any `claude -p` child.
