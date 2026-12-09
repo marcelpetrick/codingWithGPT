@@ -5,7 +5,15 @@
 use ratatui::style::Color;
 
 /// Names of the built-in themes, in cycle order.
-pub const BUILTIN: [&str; 3] = ["default", "mono", "ocean"];
+pub const BUILTIN: [&str; 7] = [
+    "default",
+    "btop",
+    "dracula",
+    "tokyo-night",
+    "nord",
+    "ocean",
+    "mono",
+];
 
 /// A palette: semantic names used by every widget.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -50,6 +58,50 @@ impl Theme {
                 text: rgb(200, 220, 240),
                 selected: rgb(20, 60, 100),
                 border: rgb(50, 80, 120),
+            },
+            // The four palettes below copy the colors of the btop theme files
+            // installed on this system (/usr/share/btop/themes), mapped to our
+            // semantic slots: text = main_fg, accent = cpu_start, warn = cpu_mid,
+            // crit = cpu_end, selected = selected_bg, border = the box color.
+            "btop" => Theme {
+                name: "btop".into(),
+                accent: rgb(80, 250, 123),
+                accent_dim: rgb(98, 114, 164),
+                warn: rgb(241, 250, 140),
+                crit: rgb(255, 85, 85),
+                text: rgb(248, 248, 242),
+                selected: rgb(68, 71, 90),
+                border: rgb(98, 114, 164),
+            },
+            "dracula" => Theme {
+                name: "dracula".into(),
+                accent: rgb(189, 147, 249),
+                accent_dim: rgb(98, 114, 164),
+                warn: rgb(139, 233, 253),
+                crit: rgb(255, 85, 85),
+                text: rgb(248, 248, 242),
+                selected: rgb(68, 71, 90),
+                border: rgb(98, 114, 164),
+            },
+            "tokyo-night" => Theme {
+                name: "tokyo-night".into(),
+                accent: rgb(158, 206, 106),
+                accent_dim: rgb(86, 95, 137),
+                warn: rgb(224, 175, 104),
+                crit: rgb(247, 118, 142),
+                text: rgb(207, 201, 194),
+                selected: rgb(65, 72, 104),
+                border: rgb(86, 95, 137),
+            },
+            "nord" => Theme {
+                name: "nord".into(),
+                accent: rgb(163, 190, 140),
+                accent_dim: rgb(76, 86, 106),
+                warn: rgb(235, 203, 139),
+                crit: rgb(191, 97, 106),
+                text: rgb(216, 222, 233),
+                selected: rgb(76, 86, 106),
+                border: rgb(76, 86, 106),
             },
             _ => Theme {
                 name: "default".into(),

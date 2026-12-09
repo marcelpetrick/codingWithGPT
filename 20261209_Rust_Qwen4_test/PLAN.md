@@ -88,6 +88,7 @@ Done means all of these are true:
 | 18:0x | P10 headless checks pass: zsh completion resolves (`_rstop: function`), desktop-file-validate says the entry is valid, release --selftest works on the box. install.sh ran: binary in ~/.local/bin, completion and desktop entry installed, .zshrc line added. Konsole live check opened for the owner. |
 | 18:1x | Owner confirmed the live TUI: "it works, it works". P10 done. P9 (independent review) running. |
 | 18:2x | Review round 1 (pedantic subagent, 21 findings): correctness fixes committed: config update_ms and proc_sort now drive the app; dead prev state removed; source opens before the terminal; first tick uses one interval; kill refuses PID 1 and self. |
+| 18:3x | Pretty pass: CPU and memory history graphs (filled area, newest right), four palettes from the installed btop theme files; cycle themes with c. |
 
 ## Resume here
 

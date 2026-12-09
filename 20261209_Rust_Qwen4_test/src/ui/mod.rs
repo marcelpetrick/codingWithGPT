@@ -2,6 +2,8 @@
 // Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use std::collections::VecDeque;
+
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::{Modifier, Style};
@@ -80,9 +82,57 @@ fn cpu_block(frame: &mut Frame, area: Rect, app: &App) {
     if inner.is_empty() {
         return;
     }
-    let [info, cores] = Layout::vertical([Constraint::Length(2), Constraint::Min(0)]).areas(inner);
+    let core_rows = core_grid_rows(app.current.cpu.per_core.len(), inner.width);
+    let [info, graph, cores] = Layout::vertical([
+        Constraint::Length(2),
+        Constraint::Min(0),
+        Constraint::Length(core_rows),
+    ])
+    .areas(inner);
     frame.render_widget(Paragraph::new(info_text(app)), info);
+    let style = Style::new().fg(app.theme.usage(f64::from(app.current.cpu.total)));
+    draw_history(frame, graph, &app.cpu_hist, 100, style);
     draw_cores(frame, cores, &app.current.cpu.per_core, &app.theme);
+}
+
+/// Rows the core bar grid needs: n bars in width columns, at least one row.
+fn core_grid_rows(n: usize, width: u16) -> u16 {
+    if n == 0 || width == 0 {
+        return 0;
+    }
+    let cols = n.min(width as usize);
+    (n.div_ceil(cols) as u16).max(1)
+}
+
+/// Draw a history as a filled area graph: one column per sample, newest right.
+/// The value scale is 0..=max; values above max clamp to the full height.
+fn draw_history(frame: &mut Frame, area: Rect, values: &VecDeque<u64>, max: u64, style: Style) {
+    if area.is_empty() || values.is_empty() || max == 0 {
+        return;
+    }
+    let width = area.width as usize;
+    let height = area.height as usize;
+    let offset = values.len().saturating_sub(width);
+    for row in 0..height {
+        let from_bottom = (height - 1 - row) as f64;
+        let mut line = String::with_capacity(width);
+        for col in 0..width {
+            let idx = offset + col;
+            let filled = if idx < values.len() {
+                ((values[idx] as f64 / max as f64) * height as f64).min(height as f64)
+            } else {
+                0.0
+            };
+            line.push(if filled > from_bottom { '█' } else { ' ' });
+        }
+        frame.buffer_mut().set_stringn(
+            area.x,
+            area.y + row as u16,
+            line,
+            area.width as usize,
+            style,
+        );
+    }
 }
 
 /// The two CPU info lines: totals and the usage history.
@@ -122,7 +172,7 @@ fn draw_cores(frame: &mut Frame, area: Rect, values: &[f32], theme: &Theme) {
         return;
     }
     let cols = values.len().min(area.width as usize);
-    let rows = values.len().div_ceil(cols).min(area.height as usize);
+    let rows = core_grid_rows(values.len(), area.width) as usize;
     let cell = (area.width as usize / cols).max(1);
     let buf = frame.buffer_mut();
     for row in 0..rows {
@@ -152,15 +202,18 @@ fn mem_block(frame: &mut Frame, area: Rect, app: &App) {
     if inner.is_empty() {
         return;
     }
-    let [ram, swap, text] = Layout::vertical([
+    let [ram, swap, graph, text] = Layout::vertical([
         Constraint::Length(1),
         Constraint::Length(1),
+        Constraint::Max(3),
         Constraint::Min(0),
     ])
     .areas(inner);
     let mem = &app.current.mem;
     frame.render_widget(gauge(app, mem.used, mem.total, "RAM"), ram);
     frame.render_widget(gauge(app, mem.swap_used, mem.swap_total, "SWAP"), swap);
+    let style = Style::new().fg(app.theme.usage(pct(mem.used, mem.total)));
+    draw_history(frame, graph, &app.mem_hist, mem.total.max(1), style);
     frame.render_widget(
         Paragraph::new(Text::from(vec![
             Line::from(format!(
@@ -548,6 +601,19 @@ mod tests {
         app.tick(sample, Duration::from_secs(1));
         let _ = screen(&mut app, 10, 30);
         let _ = screen(&mut app, 200, 30);
+    }
+
+    #[test]
+    fn history_graphs_draw_blocks() {
+        let mut app = App::new(Config::default());
+        for i in 0..40 {
+            let mut sample = rich_sample();
+            sample.cpu.total = (i as f32) * 2.0;
+            sample.mem.used = i as u64;
+            app.tick(sample, Duration::from_secs(1));
+        }
+        let view = screen(&mut app, 100, 30);
+        assert!(view.contains('█'), "no graph blocks in:\n{view}");
     }
 
     #[test]
