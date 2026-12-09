@@ -1,0 +1,254 @@
+// Command line, terminal setup, the event loop, and --selftest.
+// Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+use std::collections::VecDeque;
+use std::io::{IsTerminal, Write};
+use std::time::{Duration, Instant};
+
+use anyhow::bail;
+use clap::Parser;
+use crossterm::event::{self, Event};
+
+use crate::app::App;
+use crate::config::Config;
+use crate::format;
+use crate::system::{RealSource, Source};
+
+/// Command line options.
+#[derive(Parser, Debug)]
+#[command(
+    name = "rstop",
+    version,
+    about = "btop-like system monitor for the terminal",
+    author
+)]
+pub struct Cli {
+    /// Print one system sample and exit; no terminal needed.
+    #[arg(long)]
+    pub selftest: bool,
+    /// Path to the config file (default: the XDG config directory).
+    #[arg(long, value_name = "PATH")]
+    pub config: Option<std::path::PathBuf>,
+}
+
+/// Where the event loop takes its events. Tests inject a script.
+pub trait EventSource {
+    /// The next event, or None after `timeout` with no event.
+    fn next(&mut self, timeout: Duration) -> Option<Event>;
+}
+
+/// The real event source: crossterm.
+#[derive(Debug, Default)]
+pub struct CrosstermEvents;
+
+impl EventSource for CrosstermEvents {
+    fn next(&mut self, timeout: Duration) -> Option<Event> {
+        match event::poll(timeout) {
+            Ok(true) => event::read().ok(),
+            _ => None,
+        }
+    }
+}
+
+/// A scripted event source for tests.
+#[derive(Debug, Default)]
+pub struct ScriptEvents {
+    /// Events handed out in order; None afterwards.
+    pub queue: VecDeque<Event>,
+}
+
+impl EventSource for ScriptEvents {
+    fn next(&mut self, _timeout: Duration) -> Option<Event> {
+        self.queue.pop_front()
+    }
+}
+
+/// Run the app until the owner quits, using the process arguments.
+pub fn run() -> anyhow::Result<()> {
+    run_with(std::env::args_os())
+}
+
+/// Run the app with given arguments; tests pass their own list.
+pub fn run_with(
+    args: impl IntoIterator<Item = impl Into<std::ffi::OsString>>,
+) -> anyhow::Result<()> {
+    let cli = Cli::parse_from(args.into_iter().map(Into::into));
+    if cli.selftest {
+        return selftest();
+    }
+    let config = Config::load(cli.config.as_deref())?;
+    if !std::io::stdin().is_terminal() {
+        bail!("rstop needs a terminal; use --selftest for a one-shot report");
+    }
+    let mut terminal = ratatui::try_init()?;
+    let mut source = RealSource::new()?;
+    let mut app = App::new(config);
+    let result = loop_events(&mut terminal, &mut source, &mut app, &mut CrosstermEvents);
+    ratatui::restore();
+    result
+}
+
+/// The event loop: sample, draw, handle events, wait. Testable with a
+/// scripted event source and a test backend.
+pub fn loop_events<B: ratatui::backend::Backend>(
+    terminal: &mut ratatui::Terminal<B>,
+    source: &mut dyn Source,
+    app: &mut App,
+    events: &mut dyn EventSource,
+) -> anyhow::Result<()> {
+    let mut last = Instant::now();
+    while !app.quit {
+        app.tick(source.sample(), last.elapsed());
+        last = Instant::now();
+        terminal
+            .draw(|frame| crate::ui::render(frame, app))
+            .map_err(|err| anyhow::anyhow!("{err}"))?;
+        if let Some(pid) = app.pending_kill.take() {
+            source.kill(pid);
+        }
+        let timeout = app.interval.saturating_sub(last.elapsed());
+        match events.next(timeout) {
+            Some(Event::Key(key)) => app.handle_key(key),
+            Some(Event::Mouse(mouse)) => app.handle_mouse(mouse),
+            Some(_) => {}
+            None => {}
+        }
+    }
+    Ok(())
+}
+
+/// Print one real sample as text and exit zero. No terminal needed.
+fn selftest() -> anyhow::Result<()> {
+    let mut source = RealSource::new()?;
+    let sample = source.sample();
+    let mut out = std::io::stdout();
+    writeln!(out, "rstop {} selftest", env!("CARGO_PKG_VERSION"))?;
+    writeln!(
+        out,
+        "cpu: {} cores, total {}, freq {}, temp {}, load {}, procs {}",
+        sample.cpu.per_core.len(),
+        format::percent(f64::from(sample.cpu.total)),
+        sample
+            .cpu
+            .freq_mhz
+            .map(format::mhz)
+            .unwrap_or_else(|| "-".into()),
+        sample
+            .cpu
+            .temp_c
+            .map(|t| format!("{t:.1} C"))
+            .unwrap_or_else(|| "-".into()),
+        sample
+            .cpu
+            .load
+            .map(|l| format!("{:.2} {:.2} {:.2}", l[0], l[1], l[2]))
+            .unwrap_or_else(|| "-".into()),
+        sample.cpu.proc_count
+    )?;
+    writeln!(
+        out,
+        "mem: {} used of {}, swap {} used of {}",
+        format::bytes(sample.mem.used),
+        format::bytes(sample.mem.total),
+        format::bytes(sample.mem.swap_used),
+        format::bytes(sample.mem.swap_total)
+    )?;
+    writeln!(
+        out,
+        "net: {} interfaces, gpu: {}",
+        sample.net.len(),
+        sample.gpus.len()
+    )?;
+    writeln!(out, "disks: {}", sample.disks.len())?;
+    writeln!(out, "procs: {}", sample.procs.len())?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::system::Sample;
+    use crossterm::event::{
+        KeyCode, KeyEvent, KeyEventKind, KeyEventState, KeyModifiers, MouseEvent, MouseEventKind,
+    };
+
+    fn key(code: KeyCode) -> Event {
+        Event::Key(KeyEvent {
+            code,
+            modifiers: KeyModifiers::NONE,
+            kind: KeyEventKind::Press,
+            state: KeyEventState::NONE,
+        })
+    }
+
+    fn mouse(kind: MouseEventKind) -> Event {
+        Event::Mouse(MouseEvent {
+            kind,
+            column: 0,
+            row: 0,
+            modifiers: KeyModifiers::NONE,
+        })
+    }
+
+    #[test]
+    fn loop_stops_on_quit_key() {
+        let mut app = App::new(Config::default());
+        let mut source = crate::system::FakeSource::new(vec![Sample::default()]);
+        let mut events = ScriptEvents::default();
+        events.queue.push_back(key(KeyCode::Char('j')));
+        events.queue.push_back(key(KeyCode::Char('q')));
+        let mut terminal =
+            ratatui::Terminal::new(ratatui::backend::TestBackend::new(80, 24)).unwrap();
+        loop_events(&mut terminal, &mut source, &mut app, &mut events).unwrap();
+        assert!(app.quit);
+    }
+
+    #[test]
+    fn loop_kills_through_source() {
+        let mut app = App::new(Config::default());
+        let mut sample = Sample::default();
+        sample
+            .procs
+            .push(crate::system::fake::proc_row(42, "victim", 1.0, 0));
+        let mut source = crate::system::FakeSource::new(vec![sample]);
+        let mut events = ScriptEvents::default();
+        events.queue.push_back(key(KeyCode::Char('d')));
+        events.queue.push_back(key(KeyCode::Char('y')));
+        events.queue.push_back(key(KeyCode::Char('q')));
+        let mut terminal =
+            ratatui::Terminal::new(ratatui::backend::TestBackend::new(80, 24)).unwrap();
+        loop_events(&mut terminal, &mut source, &mut app, &mut events).unwrap();
+        assert_eq!(source.kills(), &[42]);
+    }
+
+    #[test]
+    fn loop_handles_resize_and_paste() {
+        let mut app = App::new(Config::default());
+        let mut source = crate::system::FakeSource::new(vec![Sample::default()]);
+        let mut events = ScriptEvents::default();
+        events.queue.push_back(Event::Resize(80, 24));
+        events.queue.push_back(Event::Paste("text".into()));
+        events.queue.push_back(mouse(MouseEventKind::ScrollDown));
+        events.queue.push_back(key(KeyCode::Char('q')));
+        let mut terminal =
+            ratatui::Terminal::new(ratatui::backend::TestBackend::new(80, 24)).unwrap();
+        loop_events(&mut terminal, &mut source, &mut app, &mut events).unwrap();
+        assert!(app.quit);
+    }
+
+    #[test]
+    fn cli_parses_flags() {
+        let cli = Cli::try_parse_from(["rstop", "--selftest", "--config", "/tmp/x.toml"]).unwrap();
+        assert!(cli.selftest);
+        assert_eq!(cli.config, Some(std::path::PathBuf::from("/tmp/x.toml")));
+        let cli = Cli::try_parse_from(["rstop"]).unwrap();
+        assert!(!cli.selftest);
+        assert_eq!(cli.config, None);
+    }
+
+    #[test]
+    fn selftest_runs_without_a_terminal() {
+        assert!(run_with(["rstop", "--selftest"]).is_ok());
+    }
+}
