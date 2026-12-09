@@ -166,3 +166,22 @@ Traceback (most recent call last):
     ~~~~~~~~~~~~~~~~~~^^^
 BrokenPipeError: [Errno 32] Broken pipe
 ----------------------------------------
+[12-09 10:44:01] 5. shim changed 1573 requests
+[12-09 10:44:01] 5. B4 done
+[12-09 10:44:02] V7B-CHAIN-DONE
+idle: nothing resident on 192.168.100.67
+[12-09 10:44:32] 6. B6 speed screen (base, nb1024, nb2048, mtp1; 2 reps)
+12-09 10:44 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 pre9k 15006 3180.0 53 91.7 25.26
+12-09 10:45 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 pre35k 63085 3097.0 58 88.9 25.26
+12-09 10:45 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 py 49 338.2 1500 99.5 25.26
+12-09 10:45 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 cpp 54 415.2 1500 99.1 25.26
+12-09 10:46 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 sh 57 443.8 1500 100.3 25.26
+12-09 10:46 nb1024 qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024 1 pre9k 15006 3544.7 62 92.2 27.24
+12-09 10:46 nb1024 qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024 1 pre35k 63083 3505.0 52 87.7 27.24
+12-09 10:46 nb1024 qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024 1 py 49 329.3 1500 100.5 27.24
+12-09 10:47 nb1024 qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024 1 cpp 54 444.0 1500 99.9 27.24
+12-09 10:47 nb1024 qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024 1 sh 57 454.7 1500 99.9 27.24
+STOP: qwen4:35b-a3b-q4km-ctx327k-mtp0-nb2048 is not 100% GPU at 327680: {"models": [{"name": "qwen4:35b-a3b-q4km-ctx327k-mtp0-nb2048", "model": "qwen4:35b-a3b-q4km-ctx327k-mtp0-nb2048", "size": 42910110183, "digest": "3dd59a8dec5a59d6fc52bd9e73ecee6ba86673eb61d44498c06cbdada4ed85bc", "details": {"parent_model": "", "format": "gguf", "family": "qwen4exp", "families": ["q
+[12-09 10:47:45] B6 STOPPED: speed screen failed; read /home/mpetrick/repos/codingWithGPT/ollamaClaudeCode_v7_qwen4_35b_a3b/results/v7b.log
+[12-09 10:47:50] B6b STOPPED: B6 did not end with B6-DONE
+[12-09 10:48:18] B7 STOPPED: B6b did not end with B6b-DONE

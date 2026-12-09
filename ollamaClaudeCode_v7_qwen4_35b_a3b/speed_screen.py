@@ -18,6 +18,7 @@ CTX = 327680
 TAGS = {
     "base": (BASE_TAG, None),
     "nb1024": (BASE_TAG + "-nb1024", {"num_batch": 1024}),
+    "nb1536": (BASE_TAG + "-nb1536", {"num_batch": 1536}),
     "nb2048": (BASE_TAG + "-nb2048", {"num_batch": 2048}),
     "mtp1": ("qwen4:35b-a3b-q4km-ctx327k-mtp1", {"draft_num_predict": 1}),
 }
@@ -89,12 +90,23 @@ def main(reps):
     with open(OUT, "a") as f:
         if f.tell() == 0:
             f.write("date\tknob\tmodel\trep\tprompt\tprompt_tok\tprefill_tps\teval_tok\tgen_tps\tsize_vram_gb\n")
+        nofit = set()
         for rep in range(1, reps + 1):
             for knob, (tag, _) in TAGS.items():
+                if knob in nofit:
+                    continue
                 chat(tag, "hi", 8)  # load and warm-up, not booked
                 ps = json.load(urllib.request.urlopen(HOST + "/api/ps", timeout=30))
                 if not resident(ps, tag):
-                    raise SystemExit(f"STOP: {tag} is not 100% GPU at {CTX}: {json.dumps(ps)[:300]}")
+                    if knob == "base":
+                        raise SystemExit(f"STOP: the base tag {tag} is not 100% GPU at {CTX}: {json.dumps(ps)[:300]}")
+                    m = next((x for x in ps.get("models", []) if tag in (x.get("name"), x.get("model"))), {})
+                    nofit.add(knob)  # 12-09: a tag that does not fit is a result ("nofit"), not a stop
+                    row = [time.strftime("%m-%d %H:%M"), knob, tag, rep, "nofit", "-", "-", "-", "-",
+                           f"{m.get('size_vram', 0) / 1e9:.2f}/{m.get('size', 0) / 1e9:.2f}"]
+                    f.write("\t".join(map(str, row)) + "\n"); f.flush(); print(*row, flush=True)
+                    post("/api/generate", {"model": tag, "keep_alive": 0}, 120)
+                    continue
                 vram = next(m["size_vram"] for m in ps["models"] if m.get("name") == tag or m.get("model") == tag) / 1e9
                 jobs = [(f"pre{w // 1000}k", filler(w, uuid.uuid4().hex), 64) for w in PREFILL_WORDS]
                 jobs += [(k, p, 1500) for k, p in GEN_PROMPTS.items()]

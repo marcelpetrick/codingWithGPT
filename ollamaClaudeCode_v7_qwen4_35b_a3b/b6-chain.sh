@@ -13,7 +13,7 @@ grep -q V7B-CHAIN-DONE "$LOG" || stop "v7b chain did not end with V7B-CHAIN-DONE
 [ "$(curl -s -m 10 $BASE/api/version | grep -o '0\.40\.21')" = 0.40.21 ] || stop "server unreachable or moved"
 "$V4/idle.sh" --host 192.168.100.67 >>"$LOG" 2>&1 || stop "box busy"
 if [ ! -f "$RES/done-v7b-b6-screen" ]; then
-  say "6. B6 speed screen (base, nb1024, nb2048, mtp1; 2 reps)"
+  say "6. B6 speed screen (base, nb1024, nb1536, nb2048, mtp1; 2 reps)"
   python3 speed_screen.py 2 >>"$LOG" 2>&1 || stop "speed screen failed; read $LOG"
   date -Is >"$RES/done-v7b-b6-screen"
 fi
@@ -21,10 +21,11 @@ python3 - <<'PY' >"$RES/b6-winners.txt" || stop "decision failed"
 import csv, statistics, speed_screen as s
 rows = list(csv.DictReader(open("results/speed-screen.tsv"), delimiter="\t"))
 def v(knob, col, pre):
-    return [float(r[col]) for r in rows if r["knob"] == knob and r["prompt"].startswith("pre") == pre]
-for k in ("nb1024", "nb2048", "mtp1"):
+    return [float(r[col]) for r in rows if r["knob"] == knob and r["prompt"] != "nofit" and r["prompt"].startswith("pre") == pre]
+for k in ("nb1024", "nb1536", "nb2048", "mtp1"):
     pre_ok = s.decide(v("base", "prefill_tps", True), v(k, "prefill_tps", True))
     gen_ok = s.decide(v("base", "gen_tps", False), v(k, "gen_tps", False))
+    if not v(k, "gen_tps", False): print(k, s.TAGS[k][0], "nofit", sep="\t"); continue
     gen_held = statistics.median(v(k, "gen_tps", False)) >= 0.95 * statistics.median(v("base", "gen_tps", False))
     win = (pre_ok and gen_held) if k.startswith("nb") else gen_ok
     print(k, s.TAGS[k][0], "WIN" if win else "no", sep="\t")

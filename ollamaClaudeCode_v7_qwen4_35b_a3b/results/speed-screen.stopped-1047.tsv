@@ -1,0 +1,11 @@
+date	knob	model	rep	prompt	prompt_tok	prefill_tps	eval_tok	gen_tps	size_vram_gb
+12-09 10:44	base	qwen4:35b-a3b-q4km-ctx327k-mtp0	1	pre9k	15006	3180.0	53	91.7	25.26
+12-09 10:45	base	qwen4:35b-a3b-q4km-ctx327k-mtp0	1	pre35k	63085	3097.0	58	88.9	25.26
+12-09 10:45	base	qwen4:35b-a3b-q4km-ctx327k-mtp0	1	py	49	338.2	1500	99.5	25.26
+12-09 10:45	base	qwen4:35b-a3b-q4km-ctx327k-mtp0	1	cpp	54	415.2	1500	99.1	25.26
+12-09 10:46	base	qwen4:35b-a3b-q4km-ctx327k-mtp0	1	sh	57	443.8	1500	100.3	25.26
+12-09 10:46	nb1024	qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024	1	pre9k	15006	3544.7	62	92.2	27.24
+12-09 10:46	nb1024	qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024	1	pre35k	63083	3505.0	52	87.7	27.24
+12-09 10:46	nb1024	qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024	1	py	49	329.3	1500	100.5	27.24
+12-09 10:47	nb1024	qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024	1	cpp	54	444.0	1500	99.9	27.24
+12-09 10:47	nb1024	qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024	1	sh	57	454.7	1500	99.9	27.24
