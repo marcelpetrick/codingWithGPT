@@ -220,3 +220,67 @@ idle: nothing resident on 192.168.100.67
 12-09 12:23 mtp1 qwen4:35b-a3b-q4km-ctx327k-mtp1 2 cpp 54 391.3 1500 95.9 25.19
 12-09 12:23 mtp1 qwen4:35b-a3b-q4km-ctx327k-mtp1 2 sh 57 398.2 1500 95.6 25.19
 [12-09 12:23:17] 6. B6 decision: nb1024	qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024	WIN nb1536	qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1536	nofit nb2048	qwen4:35b-a3b-q4km-ctx327k-mtp0-nb2048	nofit mtp1	qwen4:35b-a3b-q4km-ctx327k-mtp1	no 
+idle: nothing resident on 192.168.100.67
+[12-09 14:26:05] 6. B6 decision: nb1024	qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024	WIN nb1536	qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1536	nofit nb2048	qwen4:35b-a3b-q4km-ctx327k-mtp0-nb2048	nofit mtp1	qwen4:35b-a3b-q4km-ctx327k-mtp1	no 
+  qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024       T5 run1: PASS     exact_1_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024       T5 run2: FAIL     no_tool_call
+  qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024       T5 run3: FAIL     no_tool_call
+  qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024       T5 run4: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024       T5 run5: FAIL     no_tool_call
+  qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024       T5 run6: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024       T5 run7: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024       T5 run8: FAIL     no_tool_call
+  qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024       T5 run9: PASS     exact_1_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024       T5 run10: PASS     exact_1_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024       T5 run11: PASS     exact_1_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024       T5 run12: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024       T5 run13: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024       T5 run14: FAIL     no_tool_call
+  qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024       T5 run15: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024       T5 run16: PASS     exact_1_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024       T5: 11/16 PASS  -> flaky
+
+[12-09 14:26:53] 6. B6 T5 x16 qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024: 11/16
+[12-09 14:26:53] B6-DONE
+[12-09 14:27:05] 6b. B6b single-card screen (main_gpu 0/1 at 327k/128k/64k vs split)
+12-09 14:27 split-327k qwen4:35b-a3b-q4km-ctx327k-mtp0 1 pre16k 15005 3502.1 64 93.5 25.26 25.26 ok
+12-09 14:27 split-327k qwen4:35b-a3b-q4km-ctx327k-mtp0 1 py 49 395.1 1500 92.0 25.26 25.26 ok
+12-09 14:27 split-327k qwen4:35b-a3b-q4km-ctx327k-mtp0 1 cpp 54 447.6 1500 95.9 25.26 25.26 ok
+12-09 14:28 split-327k qwen4:35b-a3b-q4km-ctx327k-mtp0 1 sh 57 359.2 1500 79.7 25.26 25.26 ok
+12-09 14:28 gpu0-320k qwen4:35b-a3b-q4km-ctx327k-mtp0-g0-c320k 1 - - - - - 25.76 11.54 nofit ctx=327680
+12-09 14:28 gpu1-320k qwen4:35b-a3b-q4km-ctx327k-mtp0-g1-c320k 1 - - - - - 26.51 12.29 nofit ctx=327680
+12-09 14:29 split-327k qwen4:35b-a3b-q4km-ctx327k-mtp0 2 pre16k 15007 2004.5 64 23.2 25.26 25.26 ok
+12-09 14:29 split-327k qwen4:35b-a3b-q4km-ctx327k-mtp0 2 py 49 231.2 1500 37.7 25.26 25.26 ok
+12-09 14:30 split-327k qwen4:35b-a3b-q4km-ctx327k-mtp0 2 cpp 54 259.4 1500 26.3 25.26 25.26 ok
+12-09 14:31 split-327k qwen4:35b-a3b-q4km-ctx327k-mtp0 2 sh 57 254.5 1500 41.4 25.26 25.26 ok
+[12-09 14:31:25] B6b-DONE
+idle: nothing resident on 192.168.100.67
+[12-09 14:31:35] 7. B7 knobs: {"num_batch": 1024}
+12-09 14:31 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 pre9k 15007 1867.6 38 32.7 25.26
+[12-09 14:32:34] B7 STOPPED: by hand; box slow since 14:29 (rep-2 gen 23-41 and B7 base 32.7 tok/s vs ~92); speed rows not valid
+12-09 14:32 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 pre35k 63087 1829.9 49 28.3 25.26
+12-09 14:33 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 py 49 208.5 1500 37.8 25.26
+12-09 14:33 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 cpp 54 441.0 1500 104.5 25.26
+idle: unloading ->
+  qwen4:35b-a3b-q4km-ctx327k-mtp0
+12-09 14:33 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 sh 57 479.1 1500 104.3 25.26
+idle: server is now empty (5s)
+[12-09 14:33:52] 7. B7 knobs: {"num_batch": 1024}
+12-09 14:34 best qwen4:35b-a3b-q4km-ctx327k-best 1 nofit - - - - 0.00/0.00
+12-09 14:34 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 pre9k 15002 2601.9 64 97.9 25.26
+[12-09 14:34:35] B7 STOPPED: by hand; an orphan B7 python from 14:32 overlapped the restart; rows 14:33-14:34 not valid
+12-09 14:34 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 pre35k 63083 3361.1 48 93.3 25.26
+idle: nothing resident on 192.168.100.67
+[12-09 14:34:59] 7. B7 knobs: {"num_batch": 1024}
+12-09 14:35 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 pre9k 15007 3446.6 64 96.9 25.26
+12-09 14:35 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 pre35k 63089 3332.0 34 91.0 25.26
+12-09 14:35 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 py 49 342.6 1500 88.5 25.26
+12-09 14:36 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 cpp 54 432.3 1500 103.8 25.26
+12-09 14:36 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 sh 57 439.4 1500 104.1 25.26
+12-09 14:36 best qwen4:35b-a3b-q4km-ctx327k-best 1 pre9k 15004 3781.6 34 95.1 27.24
+12-09 14:36 best qwen4:35b-a3b-q4km-ctx327k-best 1 pre35k 63084 3836.1 64 92.8 27.24
+12-09 14:37 best qwen4:35b-a3b-q4km-ctx327k-best 1 py 49 351.6 1500 87.8 27.24
+12-09 14:37 best qwen4:35b-a3b-q4km-ctx327k-best 1 cpp 54 442.5 1500 104.3 27.24
+12-09 14:37 best qwen4:35b-a3b-q4km-ctx327k-best 1 sh 57 473.0 1500 104.8 27.24
+[12-09 14:39:38] 7. qwen4:35b-a3b-q4km-ctx327k-best: 100% GPU at 327680, needle PASS at 160537 words
+[12-09 14:39:38]   s15 q4b1209 pass 1

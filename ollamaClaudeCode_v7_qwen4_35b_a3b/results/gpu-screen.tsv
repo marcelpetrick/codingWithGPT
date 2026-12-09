@@ -1,0 +1,7 @@
+date	variant	model	rep	prompt	prompt_tok	prefill_tps	eval_tok	gen_tps	size_gb	size_vram_gb	status
+12-09 14:27	split-327k	qwen4:35b-a3b-q4km-ctx327k-mtp0	1	pre16k	15005	3502.1	64	93.5	25.26	25.26	ok
+12-09 14:27	split-327k	qwen4:35b-a3b-q4km-ctx327k-mtp0	1	py	49	395.1	1500	92.0	25.26	25.26	ok
+12-09 14:27	split-327k	qwen4:35b-a3b-q4km-ctx327k-mtp0	1	cpp	54	447.6	1500	95.9	25.26	25.26	ok
+12-09 14:28	split-327k	qwen4:35b-a3b-q4km-ctx327k-mtp0	1	sh	57	359.2	1500	79.7	25.26	25.26	ok
+12-09 14:28	gpu0-320k	qwen4:35b-a3b-q4km-ctx327k-mtp0-g0-c320k	1	-	-	-	-	-	25.76	11.54	nofit ctx=327680
+12-09 14:28	gpu1-320k	qwen4:35b-a3b-q4km-ctx327k-mtp0-g1-c320k	1	-	-	-	-	-	26.51	12.29	nofit ctx=327680

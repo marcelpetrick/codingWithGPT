@@ -1,0 +1,5 @@
+date	variant	model	rep	prompt	prompt_tok	prefill_tps	eval_tok	gen_tps	size_gb	size_vram_gb	status
+12-09 14:29	split-327k	qwen4:35b-a3b-q4km-ctx327k-mtp0	2	pre16k	15007	2004.5	64	23.2	25.26	25.26	ok
+12-09 14:29	split-327k	qwen4:35b-a3b-q4km-ctx327k-mtp0	2	py	49	231.2	1500	37.7	25.26	25.26	ok
+12-09 14:30	split-327k	qwen4:35b-a3b-q4km-ctx327k-mtp0	2	cpp	54	259.4	1500	26.3	25.26	25.26	ok
+12-09 14:31	split-327k	qwen4:35b-a3b-q4km-ctx327k-mtp0	2	sh	57	254.5	1500	41.4	25.26	25.26	ok
