@@ -81,8 +81,10 @@ pub fn run_with(
     if !std::io::stdin().is_terminal() {
         bail!("rstop needs a terminal; use --selftest for a one-shot report");
     }
-    let mut terminal = ratatui::try_init()?;
+    // Open the data source before the terminal: if it fails, the terminal is
+    // never put into raw mode and nothing needs restoring.
     let mut source = RealSource::new()?;
+    let mut terminal = ratatui::try_init()?;
     let mut app = App::new(config);
     let result = loop_events(&mut terminal, &mut source, &mut app, &mut CrosstermEvents);
     ratatui::restore();
@@ -98,8 +100,13 @@ pub fn loop_events<B: ratatui::backend::Backend>(
     events: &mut dyn EventSource,
 ) -> anyhow::Result<()> {
     let mut last = Instant::now();
+    let mut first = true;
     while !app.quit {
-        app.tick(source.sample(), last.elapsed());
+        // The first tick has no previous sample: use one interval as the span,
+        // so the first frame shows near-zero rates, not counters-since-boot.
+        let dt = if first { app.interval } else { last.elapsed() };
+        first = false;
+        app.tick(source.sample(), dt);
         last = Instant::now();
         terminal
             .draw(|frame| crate::ui::render(frame, app))

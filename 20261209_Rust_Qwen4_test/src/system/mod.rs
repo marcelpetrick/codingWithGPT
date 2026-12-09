@@ -258,10 +258,18 @@ impl Source for RealSource {
     }
 
     fn kill(&mut self, pid: u32) -> bool {
+        if !killable(pid, std::process::id()) {
+            return false;
+        }
         self.sys
             .process(sysinfo::Pid::from_u32(pid))
             .is_some_and(|process| process.kill())
     }
+}
+
+/// True when rstop may signal this pid: never init (1) and never ourselves.
+pub fn killable(pid: u32, self_pid: u32) -> bool {
+    pid != 1 && pid != self_pid
 }
 
 impl RealSource {
@@ -330,6 +338,13 @@ impl RealSource {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn killable_guards_init_and_self() {
+        assert!(!killable(1, 42));
+        assert!(!killable(42, 42));
+        assert!(killable(42, 43));
+    }
 
     #[test]
     fn fixed_source_repeats() {

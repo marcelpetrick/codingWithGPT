@@ -74,7 +74,7 @@ Done means all of these are true:
 | P7 | Packaging: zsh completion, desktop entry, install.sh, README with badges | done | 17:4x–17:5x |
 | P8 | Quality pass: coverage gate, clippy, fmt, audit; per-commit semver | done | 17:5x |
 | P9 | Independent review (pedantic subagent), verify findings, review_20261209.md | left | |
-| P10 | Live check on the box (TUI in Konsole, completion, desktop entry) | left | |
+| P10 | Live check on the box (TUI in Konsole, completion, desktop entry) | done: owner saw the TUI ("it works"); completion and desktop entry validated headless | 18:0x |
 
 ## Status log
 
@@ -84,6 +84,10 @@ Done means all of these are true:
 | 17:1x | Resumed: P1–P6 built (crate, data layer, config, app, UI, CLI). 62 tests pass. |
 | 17:4x | P7: README, zsh completion, desktop entry, install.sh written. |
 | 17:5x | P8: pipeline green end to end. Two harness bugs fixed: clippy items-after-test-module (ui/mod.rs test module moved to the file end); coverage stage gated on a stale coverage.json (cargo-llvm-cov rejects --json with --html; now JSON for the gate, `report` for the HTML). Fresh coverage: lines 96.17, functions 95.36, branches 85.11. |
+| 18:0x | Committed and pushed: 134ddce chore skeleton (0.1.0), 26435ef feat core (0.2.0), 362f033 feat packaging (0.2.1). CI mirror triggered. |
+| 18:0x | P10 headless checks pass: zsh completion resolves (`_rstop: function`), desktop-file-validate says the entry is valid, release --selftest works on the box. install.sh ran: binary in ~/.local/bin, completion and desktop entry installed, .zshrc line added. Konsole live check opened for the owner. |
+| 18:1x | Owner confirmed the live TUI: "it works, it works". P10 done. P9 (independent review) running. |
+| 18:2x | Review round 1 (pedantic subagent, 21 findings): correctness fixes committed: config update_ms and proc_sort now drive the app; dead prev state removed; source opens before the terminal; first tick uses one interval; kill refuses PID 1 and self. |
 
 ## Resume here
 

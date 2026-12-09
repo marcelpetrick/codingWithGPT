@@ -38,8 +38,8 @@ pub struct App {
     pub config: Config,
     pub theme: Theme,
     pub current: Sample,
-    pub prev: Option<Sample>,
     pub cpu_hist: VecDeque<u64>,
+    pub mem_hist: VecDeque<u64>,
     pub rx_hist: VecDeque<u64>,
     pub tx_hist: VecDeque<u64>,
     pub disk_read_hist: VecDeque<u64>,
@@ -68,12 +68,14 @@ impl App {
     pub fn new(config: Config) -> App {
         let mut theme = Theme::builtin(&config.theme);
         theme.apply_overrides(&config.colors);
+        let interval = Duration::from_millis(config.update_ms);
+        let sort = config.proc_sort;
         App {
             config,
             theme,
             current: Sample::default(),
-            prev: None,
             cpu_hist: VecDeque::new(),
+            mem_hist: VecDeque::new(),
             rx_hist: VecDeque::new(),
             tx_hist: VecDeque::new(),
             disk_read_hist: VecDeque::new(),
@@ -82,14 +84,14 @@ impl App {
             disk_rates: Vec::new(),
             mode: Mode::Normal,
             search: String::new(),
-            sort: ProcSort::Cpu,
+            sort,
             tree: false,
             selected: 0,
             scroll: 0,
             view: Vec::new(),
             help: false,
             quit: false,
-            interval: Duration::from_millis(UPDATE_MS_MIN),
+            interval,
             pending_kill: None,
         }
     }
@@ -101,6 +103,7 @@ impl App {
         self.net_rates = net_rates(&old, &self.current, secs);
         self.disk_rates = disk_rates(&old, &self.current, secs);
         push(&mut self.cpu_hist, self.current.cpu.total as u64);
+        push(&mut self.mem_hist, self.current.mem.used);
         push(&mut self.rx_hist, rx_total(&self.net_rates) as u64);
         push(&mut self.tx_hist, tx_total(&self.net_rates) as u64);
         push(
@@ -111,7 +114,6 @@ impl App {
             &mut self.disk_write_hist,
             write_total(&self.disk_rates) as u64,
         );
-        self.prev = Some(old);
         self.rebuild_view();
     }
 
@@ -563,6 +565,26 @@ mod tests {
     }
 
     #[test]
+    fn interval_starts_at_the_configured_value() {
+        let config = Config {
+            update_ms: 250,
+            ..Config::default()
+        };
+        let app = App::new(config);
+        assert_eq!(app.interval, Duration::from_millis(250));
+    }
+
+    #[test]
+    fn sort_starts_at_the_configured_value() {
+        let config = Config {
+            proc_sort: ProcSort::Name,
+            ..Config::default()
+        };
+        let app = App::new(config);
+        assert_eq!(app.sort, ProcSort::Name);
+    }
+
+    #[test]
     fn interval_keys_stay_in_bounds() {
         let mut app = App::new(Config::default());
         app.interval = Duration::from_millis(1_000);
@@ -580,10 +602,10 @@ mod tests {
     fn theme_cycles_through_builtin() {
         let mut app = App::new(Config::default());
         assert_eq!(app.theme.name, "default");
-        app.handle_key(key(KeyCode::Char('c')));
-        assert_eq!(app.theme.name, "mono");
-        app.handle_key(key(KeyCode::Char('c')));
-        assert_eq!(app.theme.name, "ocean");
+        for expected in ["btop", "dracula", "tokyo-night", "nord", "ocean", "mono"] {
+            app.handle_key(key(KeyCode::Char('c')));
+            assert_eq!(app.theme.name, expected);
+        }
         app.handle_key(key(KeyCode::Char('c')));
         assert_eq!(app.theme.name, "default");
     }
