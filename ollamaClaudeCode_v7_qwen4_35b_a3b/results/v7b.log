@@ -185,3 +185,38 @@ STOP: qwen4:35b-a3b-q4km-ctx327k-mtp0-nb2048 is not 100% GPU at 327680: {"models
 [12-09 10:47:45] B6 STOPPED: speed screen failed; read /home/mpetrick/repos/codingWithGPT/ollamaClaudeCode_v7_qwen4_35b_a3b/results/v7b.log
 [12-09 10:47:50] B6b STOPPED: B6 did not end with B6-DONE
 [12-09 10:48:18] B7 STOPPED: B6b did not end with B6b-DONE
+idle: nothing resident on 192.168.100.67
+[12-09 12:13:23] 6. B6 speed screen (base, nb1024, nb1536, nb2048, mtp1; 2 reps)
+12-09 12:13 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 pre9k 15003 3226.1 47 90.2 25.26
+12-09 12:14 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 pre35k 63085 3119.4 51 86.7 25.26
+12-09 12:14 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 py 49 329.7 1500 101.7 25.26
+12-09 12:14 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 cpp 54 411.0 1500 101.9 25.26
+12-09 12:14 base qwen4:35b-a3b-q4km-ctx327k-mtp0 1 sh 57 461.1 1500 101.9 25.26
+12-09 12:15 nb1024 qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024 1 pre9k 15004 3576.8 64 93.2 27.24
+12-09 12:15 nb1024 qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024 1 pre35k 63084 3525.1 64 90.3 27.24
+12-09 12:15 nb1024 qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024 1 py 49 335.6 1500 101.4 27.24
+12-09 12:15 nb1024 qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024 1 cpp 54 437.3 1500 101.2 27.24
+12-09 12:16 nb1024 qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024 1 sh 57 442.4 1500 100.2 27.24
+12-09 12:16 nb1536 qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1536 1 nofit - - - - 27.10/41.52
+12-09 12:16 nb2048 qwen4:35b-a3b-q4km-ctx327k-mtp0-nb2048 1 nofit - - - - 28.16/42.69
+12-09 12:17 mtp1 qwen4:35b-a3b-q4km-ctx327k-mtp1 1 pre9k 15007 2203.1 57 92.9 25.19
+12-09 12:17 mtp1 qwen4:35b-a3b-q4km-ctx327k-mtp1 1 pre35k 63086 2047.7 49 92.9 25.19
+12-09 12:18 mtp1 qwen4:35b-a3b-q4km-ctx327k-mtp1 1 py 49 254.0 1500 102.0 25.19
+12-09 12:18 mtp1 qwen4:35b-a3b-q4km-ctx327k-mtp1 1 cpp 54 367.6 1500 103.7 25.19
+12-09 12:18 mtp1 qwen4:35b-a3b-q4km-ctx327k-mtp1 1 sh 57 387.5 1500 89.4 25.19
+12-09 12:18 base qwen4:35b-a3b-q4km-ctx327k-mtp0 2 pre9k 15004 3170.6 64 94.4 25.26
+12-09 12:19 base qwen4:35b-a3b-q4km-ctx327k-mtp0 2 pre35k 63078 3072.4 64 89.3 25.26
+12-09 12:19 base qwen4:35b-a3b-q4km-ctx327k-mtp0 2 py 49 345.7 1500 100.9 25.26
+12-09 12:19 base qwen4:35b-a3b-q4km-ctx327k-mtp0 2 cpp 54 448.2 1500 100.4 25.26
+12-09 12:20 base qwen4:35b-a3b-q4km-ctx327k-mtp0 2 sh 57 442.9 1500 99.9 25.26
+12-09 12:20 nb1024 qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024 2 pre9k 15008 3567.2 32 89.8 27.24
+12-09 12:20 nb1024 qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024 2 pre35k 63084 3497.4 64 90.0 27.24
+12-09 12:20 nb1024 qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024 2 py 49 342.2 1500 100.6 27.24
+12-09 12:21 nb1024 qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024 2 cpp 54 422.4 1500 100.8 27.24
+12-09 12:21 nb1024 qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024 2 sh 57 452.9 1500 100.6 27.24
+12-09 12:21 mtp1 qwen4:35b-a3b-q4km-ctx327k-mtp1 2 pre9k 15006 2207.1 30 90.5 25.19
+12-09 12:22 mtp1 qwen4:35b-a3b-q4km-ctx327k-mtp1 2 pre35k 63083 2068.5 64 96.4 25.19
+12-09 12:22 mtp1 qwen4:35b-a3b-q4km-ctx327k-mtp1 2 py 49 272.9 1500 98.4 25.19
+12-09 12:23 mtp1 qwen4:35b-a3b-q4km-ctx327k-mtp1 2 cpp 54 391.3 1500 95.9 25.19
+12-09 12:23 mtp1 qwen4:35b-a3b-q4km-ctx327k-mtp1 2 sh 57 398.2 1500 95.6 25.19
+[12-09 12:23:17] 6. B6 decision: nb1024	qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1024	WIN nb1536	qwen4:35b-a3b-q4km-ctx327k-mtp0-nb1536	nofit nb2048	qwen4:35b-a3b-q4km-ctx327k-mtp0-nb2048	nofit mtp1	qwen4:35b-a3b-q4km-ctx327k-mtp1	no 
