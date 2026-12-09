@@ -604,6 +604,21 @@ mod tests {
     }
 
     #[test]
+    fn gpu_without_counters_and_scroll_clamp() {
+        let mut app = App::new(Config::default());
+        let mut sample = rich_sample();
+        sample.gpus[0].util = None;
+        sample.gpus[0].mem_used = None;
+        sample.gpus[0].mem_total = None;
+        app.tick(sample, Duration::from_secs(1));
+        // A selection beyond the visible rows must move the scroll window.
+        app.selected = 50;
+        app.scroll = 0;
+        let _ = screen(&mut app, 100, 30);
+        assert!(app.scroll > 0);
+    }
+
+    #[test]
     fn history_graphs_draw_blocks() {
         let mut app = App::new(Config::default());
         for i in 0..40 {

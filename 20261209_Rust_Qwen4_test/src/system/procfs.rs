@@ -178,6 +178,13 @@ mod tests {
     use super::*;
 
     #[test]
+    fn missing_dirs_give_nothing() {
+        let base = std::path::Path::new("/nonexistent-rstop-dir");
+        assert!(thermal_max_c(base).is_none());
+        assert!(amdgpu_samples(base).is_empty());
+    }
+
+    #[test]
     fn meminfo_reads_buffers_and_cached() {
         let text = "MemTotal:       16384000 kB\nBuffers:         1234 kB\nCached:          5678 kB\nSwapCached:          0 kB\n";
         assert_eq!(meminfo_buffers_cached(text), (1234 * 1024, 5678 * 1024));

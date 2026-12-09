@@ -214,6 +214,44 @@ mod tests {
     }
 
     #[test]
+    fn parse_color_knows_every_name() {
+        for name in [
+            "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white", "gray", "grey",
+        ] {
+            assert!(parse_color(name).is_some(), "{name}");
+        }
+    }
+
+    #[test]
+    fn overrides_reach_every_slot() {
+        let mut theme = Theme::builtin("default");
+        let mut overrides = std::collections::BTreeMap::new();
+        for slot in [
+            "accent",
+            "accent_dim",
+            "warn",
+            "crit",
+            "text",
+            "selected",
+            "border",
+        ] {
+            overrides.insert(slot.to_string(), "#010203".to_string());
+        }
+        theme.apply_overrides(&overrides);
+        for color in [
+            theme.accent,
+            theme.accent_dim,
+            theme.warn,
+            theme.crit,
+            theme.text,
+            theme.selected,
+            theme.border,
+        ] {
+            assert_eq!(color, rgb(1, 2, 3));
+        }
+    }
+
+    #[test]
     fn overrides_change_only_named_slots() {
         let mut theme = Theme::builtin("default");
         let base = theme.clone();

@@ -258,4 +258,11 @@ mod tests {
     fn selftest_runs_without_a_terminal() {
         assert!(run_with(["rstop", "--selftest"]).is_ok());
     }
+
+    #[test]
+    fn crossterm_events_survive_without_a_terminal() {
+        // No tty in a test run: poll fails or times out; next() must give None.
+        let mut events = CrosstermEvents;
+        assert!(events.next(Duration::from_millis(0)).is_none());
+    }
 }

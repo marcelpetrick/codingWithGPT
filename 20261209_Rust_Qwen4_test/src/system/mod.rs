@@ -384,6 +384,16 @@ mod tests {
             return; // no /proc: skip quietly
         };
         assert!(!source.kill(u32::MAX));
+        // The guard protects init and this process: no signal may go out.
+        assert!(!source.kill(1));
+        assert!(!source.kill(std::process::id()));
+    }
+
+    #[test]
+    fn real_command_runner_runs_and_fails_clean() {
+        let runner = RealCommandRunner;
+        assert!(runner.run("/bin/echo", &["hi"]).is_some());
+        assert!(runner.run("/nonexistent-rstop-binary", &[]).is_none());
     }
 
     #[test]

@@ -575,6 +575,53 @@ mod tests {
     }
 
     #[test]
+    fn normal_mode_keys_drive_the_state() {
+        let mut app = App::new(Config::default());
+        let mut sample = sample_with(vec![]);
+        let mut victim = crate::system::fake::proc_row(7, "alpha", 1.0, 0);
+        victim.ppid = Some(7);
+        sample.procs.push(victim);
+        app.tick(sample, Duration::from_secs(1));
+        for code in [
+            KeyCode::Char('m'),
+            KeyCode::Char('t'),
+            KeyCode::PageUp,
+            KeyCode::PageDown,
+            KeyCode::Char('g'),
+            KeyCode::Char('G'),
+            KeyCode::Char('+'),
+            KeyCode::Char('-'),
+        ] {
+            app.handle_key(key(code));
+        }
+        // Search mode: characters build the query, Enter keeps, Esc clears.
+        app.handle_key(key(KeyCode::Char('/')));
+        assert_eq!(app.mode, Mode::Search);
+        app.handle_key(key(KeyCode::Char('a')));
+        app.handle_key(key(KeyCode::Enter));
+        assert_eq!(app.mode, Mode::Normal);
+        app.handle_key(key(KeyCode::Char('/')));
+        app.handle_key(key(KeyCode::Char('z')));
+        app.handle_key(key(KeyCode::Esc));
+        assert!(app.search.is_empty());
+        // Kill confirm: n cancels.
+        app.handle_key(key(KeyCode::Char('d')));
+        assert_eq!(app.mode, Mode::ConfirmKill);
+        app.handle_key(key(KeyCode::Char('n')));
+        assert_eq!(app.mode, Mode::Normal);
+    }
+
+    #[test]
+    fn tree_order_survives_parent_cycles() {
+        let mut a = crate::system::fake::proc_row(1, "a", 0.0, 0);
+        let mut b = crate::system::fake::proc_row(2, "b", 0.0, 0);
+        a.ppid = Some(2);
+        b.ppid = Some(1);
+        let rows = tree_order(&[a, b]);
+        assert_eq!(rows.len(), 2);
+    }
+
+    #[test]
     fn sort_starts_at_the_configured_value() {
         let config = Config {
             proc_sort: ProcSort::Name,
