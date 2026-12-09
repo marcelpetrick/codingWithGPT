@@ -37,3 +37,5 @@ qwen4:35b-a3b-q4km-ctx327k-mtp0	T5	4/8	systematic
 qwen3.6:35b-a3b-q4_K_M-agentic	T5	8/8	clean
 kat-coder-v2.5:q5km-ctx256k-agentic	T5	8/8	clean
 qwen4:35b-a3b-q4km-ctx327k-nothink	T5	3/8	systematic
+qwen4:35b-a3b-q4km-ctx327k-agentic	T5	9/16	flaky
+qwen4:35b-a3b-q4km-ctx327k-mtp0	T5	11/16	flaky
