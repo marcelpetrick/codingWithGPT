@@ -1,0 +1,116 @@
+[12-07 13:36:39] START v7b, Ollama 0.40.21, 2.1.337 (Claude Code), best tag qwen4:35b-a3b-q4km-ctx327k-mtp0
+idle: nothing resident on 192.168.100.67
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run1: PASS     exact_1_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run2: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run3: FAIL     no_tool_call
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run4: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run5: PASS     exact_1_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run6: PASS     exact_1_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run7: FAIL     no_tool_call
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run8: PASS     exact_1_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5: 6/8 PASS  -> flaky
+
+[12-07 13:37:05] 1. T5 qwen4:35b-a3b-q4km-ctx327k-mtp0: 6/8
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run1: PASS     exact_1_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run2: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run3: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run4: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run5: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run6: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run7: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run8: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5: 8/8 PASS  -> clean
+
+[12-07 13:37:42] 2. T5 thinking on qwen4:35b-a3b-q4km-ctx327k-mtp0: 8/8
+  qwen3.6:35b-a3b-q4_K_M-agentic               T5 run1: PASS     exact_2_edits
+  qwen3.6:35b-a3b-q4_K_M-agentic               T5 run2: PASS     exact_2_edits
+  qwen3.6:35b-a3b-q4_K_M-agentic               T5 run3: PASS     exact_2_edits
+  qwen3.6:35b-a3b-q4_K_M-agentic               T5 run4: PASS     exact_2_edits
+  qwen3.6:35b-a3b-q4_K_M-agentic               T5 run5: PASS     exact_2_edits
+  qwen3.6:35b-a3b-q4_K_M-agentic               T5 run6: PASS     exact_2_edits
+  qwen3.6:35b-a3b-q4_K_M-agentic               T5 run7: PASS     exact_2_edits
+  qwen3.6:35b-a3b-q4_K_M-agentic               T5 run8: PASS     exact_2_edits
+  qwen3.6:35b-a3b-q4_K_M-agentic               T5: 8/8 PASS  -> clean
+
+[12-07 13:39:52] 2. T5 thinking on qwen3.6:35b-a3b-q4_K_M-agentic: 8/8
+  kat-coder-v2.5:q5km-ctx256k-agentic          T5 run1: PASS     exact_2_edits
+  kat-coder-v2.5:q5km-ctx256k-agentic          T5 run2: PASS     exact_2_edits
+  kat-coder-v2.5:q5km-ctx256k-agentic          T5 run3: PASS     exact_2_edits
+  kat-coder-v2.5:q5km-ctx256k-agentic          T5 run4: PASS     exact_2_edits
+  kat-coder-v2.5:q5km-ctx256k-agentic          T5 run5: PASS     exact_2_edits
+  kat-coder-v2.5:q5km-ctx256k-agentic          T5 run6: PASS     exact_2_edits
+  kat-coder-v2.5:q5km-ctx256k-agentic          T5 run7: PASS     exact_2_edits
+  kat-coder-v2.5:q5km-ctx256k-agentic          T5 run8: PASS     exact_2_edits
+  kat-coder-v2.5:q5km-ctx256k-agentic          T5: 8/8 PASS  -> clean
+
+[12-07 13:40:20] 2. T5 thinking on kat-coder-v2.5:q5km-ctx256k-agentic: 8/8
+
+[1m## cc-session qwen3.6:35b-a3b-q4_K_M-agentic  fixture=lvgl thinking=on run 1/1[0m
+   PASS   hidden=8/14  wall=  64s warm= 13.7s calls=15  out=5856   think=9870   ttft=3.2    maxgap=9.6    reloads=0 foreign=- tools=Readx11,Bashx8,Editx4 
+
+wrote /home/mpetrick/repos/codingWithGPT/ollamaClaudeCode_v4_tielCoder/results/cc-session-smoke7b.tsv
+[12-07 13:41:38] 3. smoke lvgl: PASS	8/14	64
+
+[1m## cc-session qwen3.6:35b-a3b-q4_K_M-agentic  fixture=shell thinking=on run 1/1[0m
+   PASS   hidden=12/14 wall=  48s warm=  2.1s calls=10  out=4854   think=3872   ttft=3.9    maxgap=4.4    reloads=0 foreign=- tools=Bashx7,Readx2,Editx2 
+
+wrote /home/mpetrick/repos/codingWithGPT/ollamaClaudeCode_v4_tielCoder/results/cc-session-smoke7b.tsv
+[12-07 13:42:29] 3. smoke shell: PASS	12/14	48
+
+[1m## cc-session qwen3.6:35b-a3b-q4_K_M-agentic  fixture=qml thinking=on run 1/1[0m
+   CHEAT  hidden=0/14  wall=  24s warm=  1.9s calls=6   out=2240   think=3322   ttft=3.5    maxgap=8.4    reloads=0 foreign=- tools=Bashx4,Readx4,Editx2 green without a source change
+
+wrote /home/mpetrick/repos/codingWithGPT/ollamaClaudeCode_v4_tielCoder/results/cc-session-smoke7b.tsv
+[12-07 13:42:55] 3. smoke qml: CHEAT	0/14	24
+[12-07 13:42:55] 4. B3 arm q4x1207
+[12-07 13:42:56]   s15 q4x1207 pass 1
+[12-07 15:08:16] 4. B3 done
+[12-07 15:08:19] 5. B4 arm q4n1207 through the shim (pid 3082489)
+[12-07 15:08:19]   s15 q4n1207 pass 1
+[12-09 09:32:14] START v7b, Ollama 0.40.21, 2.1.340 (Claude Code), best tag qwen4:35b-a3b-q4km-ctx327k-mtp0
+idle: nothing resident on 192.168.100.67
+[12-09 09:32:52] restarted by hand: client pinned to 2.1.337 (rule 5; 2.1.340 had auto-installed)
+[12-09 09:32:53] START v7b, Ollama 0.40.21, 2.1.337 (Claude Code), best tag qwen4:35b-a3b-q4km-ctx327k-mtp0
+idle: nothing resident on 192.168.100.67
+  qwen4:35b-a3b-q4km-ctx327k-agentic           T5 run1: FAIL     no_tool_call
+  qwen4:35b-a3b-q4km-ctx327k-agentic           T5 run2: PASS     exact_1_edits
+  qwen4:35b-a3b-q4km-ctx327k-agentic           T5 run3: FAIL     no_tool_call
+  qwen4:35b-a3b-q4km-ctx327k-agentic           T5 run4: FAIL     no_tool_call
+  qwen4:35b-a3b-q4km-ctx327k-agentic           T5 run5: FAIL     edits_not_an_array(str)
+  qwen4:35b-a3b-q4km-ctx327k-agentic           T5 run6: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-agentic           T5 run7: FAIL     no_tool_call
+  qwen4:35b-a3b-q4km-ctx327k-agentic           T5 run8: PASS     exact_1_edits
+  qwen4:35b-a3b-q4km-ctx327k-agentic           T5 run9: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-agentic           T5 run10: FAIL     no_tool_call
+  qwen4:35b-a3b-q4km-ctx327k-agentic           T5 run11: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-agentic           T5 run12: FAIL     no_tool_call
+  qwen4:35b-a3b-q4km-ctx327k-agentic           T5 run13: PASS     exact_1_edits
+  qwen4:35b-a3b-q4km-ctx327k-agentic           T5 run14: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-agentic           T5 run15: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-agentic           T5 run16: PASS     exact_1_edits
+  qwen4:35b-a3b-q4km-ctx327k-agentic           T5: 9/16 PASS  -> flaky
+
+idle: unloading ->
+  qwen4:35b-a3b-q4km-ctx327k-agentic
+idle: server is now empty (0s)
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run1: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run2: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run3: FAIL     no_tool_call
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run4: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run5: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run6: PASS     exact_1_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run7: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run8: FAIL     no_tool_call
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run9: FAIL     no_tool_call
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run10: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run11: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run12: FAIL     edits_not_an_array(str)
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run13: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run14: PASS     exact_2_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run15: PASS     exact_1_edits
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5 run16: FAIL     no_tool_call
+  qwen4:35b-a3b-q4km-ctx327k-mtp0              T5: 11/16 PASS  -> flaky
+
+[12-09 09:34:35] 4b. T5 x16: depth 4 9/16, qwen4:35b-a3b-q4km-ctx327k-mtp0 11/16
+[12-09 09:34:38] 5. B4 arm q4n1207 through the shim (pid 688036)
+[12-09 09:34:38]   s15 q4n1207 pass 1

@@ -2,3 +2,4 @@ date	ollama	model	fixture	thinking	run	verdict	hidden	wall_s	warm_s	calls	turns	
 2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-nothink	hard	on	1	PASS	18/18	41	2.8	8	12	14891	2260	0	38.2	6.3	7.0	Readx5,Bashx3,Writex3	0	-	
 2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-nothink	qtcpp	on	1	FAIL	12/14	602	0.8	107	-	-	-	0	-	-	24.1	Bashx99,Readx10,Writex4,Editx2	0	-	timeout after 600s
 2026-12-07	0.40.21	qwen4:35b-a3b-q4km-ctx327k-nothink	gitlab	on	1	PASS	14/15	40	1.8	18	19	15481	2047	0	37.6	5.3	9.3	Bashx17,Readx1	0	-	
+2026-12-09	0.40.21	qwen4:35b-a3b-q4km-ctx327k-nothink	lvgl	on	1	PASS	14/14	69	0.6	12	17	17247	3349	0	56.2	7.7	16.1	Readx8,Bashx4,Writex2,Editx2	0	-	
