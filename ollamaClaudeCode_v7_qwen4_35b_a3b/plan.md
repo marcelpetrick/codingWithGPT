@@ -64,6 +64,7 @@ does not stop the scorer. A crate that does not compile scores 0.
 | 12-09 16:37 | C4 | **stopped: the box's Ollama is broken.** Every load fails: `llama-server binary not found` (/usr/local/lib/ollama/...). `/api/version` still says 0.40.21 and 45 tags are listed, so the files under the running server changed: someone works on the box (an install or upgrade). No session ran; nothing is booked. Files moved to `results/v7c-aborted-1633/`. This may also explain the VRAM drop and the slow box at 14:29. Waiting for the owner |
 | 12-09 16:45 | C4 | box works again (owner: "retry now"): Ollama 0.40.21, `-mtp0` 100% GPU (25.3/25.3 GB); `-best` still spills (25.8/40.1 GB). Arm restarted 16:46 with `-mtp0` |
 | 12-09 16:49 | C4 | **stopped by the owner** (box needed for coding). Done before the stop: residency (all three 100% GPU), T5 x8 in-arm: Qwen4 `-mtp0` 5/8, control 8/8; KAT T5 killed mid-run. No session ran. s15 keeps the valid T5 rows on resume |
+| 12-09 16:56 | — | **the `-best` "spill" is not a slowdown (own misreading, corrected):** quick bench, 1 rep each, empty box: `-mtp0` (25.3/25.3 GB) prefill 3031 tok/s, gen 101.9; `-best` (25.8/40.1 GB) prefill 3474 (+15%), gen 102.3. The 14.3 GB outside VRAM is Qwen4's n-gram table in host RAM (v7: no speed cost). Since the box reinstall (~16:37) Ollama counts it in `size`; at 14:36 it did not (27.2 GB). The s15 residency check (size == size_vram) and ollamaFarm's "SPLIT→CPU 5.3x" flag both misread it. The alias stays on `-best`. The arm keeps `-mtp0` so that s15 accepts Qwen4 (quality the same; prefill −13–15%) |
 
 ## Resume here
 
@@ -72,7 +73,7 @@ State (12-09 16:49): **paused by the owner.** The box is empty and free for codi
 What is left, in order:
 1. **C4:** arm rs1209 = Qwen4 `-mtp0`, control, KAT × `rsexpr rspool rsini` × n=3, thinking on (~1.5 h box time). s15 resumes and skips the valid rows.
 2. **C5:** read every FAIL and low score (harness first); add a Rust section to `report.html` (generated from `cc-session-rs1209.tsv`); write the verdict per rule 3/4 here; independent review → `review_YYYYMMDD.md`; fix findings; commit; push when asked.
-3. **Open for the owner:** the `-best` tag spills since ~16:33 (25.8/40.1 GB in VRAM) while `-mtp0` fits. `claude-ol-qwen4` uses `-best` and so runs partly on the CPU now. Recheck `-best` after the box work is done, or move the alias to `-mtp0`.
+3. **Later (harness):** the s15 residency check and ollamaFarm count Qwen4's n-gram table in host RAM as a spill. Fix: accept `size_vram` ≥ the tag's GPU part, or compare speed instead of sizes.
 
 Before the restart:
 1. Ask the owner that the box is free.
