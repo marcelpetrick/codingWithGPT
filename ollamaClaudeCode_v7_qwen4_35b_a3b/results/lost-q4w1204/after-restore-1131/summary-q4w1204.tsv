@@ -1,0 +1,4 @@
+model	run	phase	ollama	score	words	prompt_tok	prefill_s	prefill_tps	gen_tok	gen_tps	wall_s	void	missed
+qwen3.6:35b-a3b-q4_K_M-agentic	1	cold	0.40.21	15/16	200	151419	41.4	3660	3598	73.6	91.0		Risk: the sensor vendor Halberg stops de
+qwen3.6:35b-a3b-q4_K_M-agentic	2	repeat	0.40.21	15/16	200	151419	0.1	1220029	3598	73.3	49.9		Risk: the sensor vendor Halberg stops de
+qwen3.6:35b-a3b-q4_K_M-agentic	3	extend	0.40.21	15/16	196	151445	1.0	144358	2991	73.2	42.5		Decision: the telemetry retention drops 
