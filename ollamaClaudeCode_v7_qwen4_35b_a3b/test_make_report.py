@@ -130,3 +130,20 @@ def test_si_prefix():
     for keep in ("25.2 GB", "14/16", "0.40.21", "qwen4:35b-a3b", "82.5", "ERROR_400", ""):
         assert mr.si_cell(keep) == keep
     assert mr.fmt(None) == "-" and mr.fmt(151432) == "151k"
+
+
+def test_speed_table_medians_and_nofit(tmp_path):
+    p = tmp_path / "s.tsv"
+    h = "date\tknob\tmodel\trep\tprompt\tprompt_tok\tprefill_tps\teval_tok\tgen_tps\tsize_vram_gb\n"
+    rows = ["d\tbase\tqwen4:x-mtp0\t1\tpre9k\t1\t3000\t1\t90\t25",
+            "d\tbase\tqwen4:x-mtp0\t1\tpre35k\t1\t3200\t1\t91\t25",
+            "d\tbase\tqwen4:x-mtp0\t1\tpy\t1\t300\t1\t100\t25",
+            "d\tbase\tqwen4:x-mtp0\t1\tsh\t1\t300\t1\t104\t25",
+            "d\tnb2048\tqwen4:x-nb2048\t1\tnofit\t-\t-\t-\t-\t-"]
+    p.write_text(h + "\n".join(rows) + "\n")
+    t = {r["setting"]: r for r in mr.speed_table(p, "knob")}
+    assert t["base"]["prefill tok/s (median)"] == "3100"
+    assert t["base"]["gen tok/s (median)"] == "102.0"
+    assert t["base"]["rows"] == 4
+    assert t["nb2048"]["fits at 327680"].startswith("no")
+    assert mr.speed_table(tmp_path / "missing.tsv", "knob") == []
