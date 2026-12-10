@@ -17,8 +17,8 @@ required: it reads /proc and /sys directly.
 
 - CPU: total usage, a history graph, one bar per core, frequency, temperature,
   load average, process count, uptime.
-- Memory: a history graph plus RAM and swap gauges, available memory, buffers
-  and cache.
+- Memory: one row per category with a bar (Total, Used, Available, Cached,
+  Buffers, Swap), plus a history graph.
 - Network: receive and transmit sparklines plus rates per interface.
 - Disk: space per mount plus read and write rates.
 - GPU: utilization and VRAM when a GPU is visible (sysinfo, nvidia-smi, amdgpu).

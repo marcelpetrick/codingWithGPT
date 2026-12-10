@@ -18,8 +18,8 @@ desktop entry, installer, README.
 Done means all of these are true:
 
 1. `./localPipeline.sh` exits 0. Stages: fmt, clippy (deny warnings), coverage
-   (lines and functions >= 95 %; branch coverage reported, not gated — see the
-   decision below), license headers, CLI smoke, cargo audit.
+   (lines >= 99 %, functions >= 95 %, branches >= 85 % — see the decision
+   below), license headers, CLI smoke, cargo audit.
 2. Zero clippy warnings.
 3. An independent review ran. Every finding has a status in
    `review_20261209.md` (fixed with commit / scheduled / open).
@@ -55,11 +55,12 @@ Done means all of these are true:
 - Writing: Simplified Technical English ~80 % (AGENTS.md). No Liquid sequences
   (double opening braces, percent-brace tags) in any .md; the Pages build breaks
   on them.
-- Coverage gate: lines >= 95 % and functions >= 95 % are gated. Branch coverage is
-  reported but not gated, because uncovered branch directions depend on hardware
-  (GPU source order sysinfo, nvidia-smi, amdgpu; the tty guard). Both sides of
-  those branches cannot run in one CI run. Current: lines 95.99, functions 95.34,
-  branches 84.04; 62 tests pass.
+- Coverage gate (2026-12-10): lines >= 99 % and functions >= 95 % are gated.
+  Branches are pinned at >= 85 %, the measured floor (DEF-001), because
+  uncovered branch directions depend on hardware (GPU source order sysinfo,
+  nvidia-smi, amdgpu; the tty guard). Both sides of those branches cannot run
+  in one CI run. Current: lines 99.10 CI, functions 98.67 CI, branches 85.78;
+  103 lib tests pass.
 
 ## Plan
 
@@ -106,7 +107,9 @@ Restart:
 1. Read the status table below and docs/review_20261209.md.
 2. Run ./localPipeline.sh; fix any failure before committing.
 3. The next release follows the same path: bump Cargo.toml, commit, tag vX.Y.Z,
-   push the tag; the release workflow builds and publishes.| 18:3x | Packaging fixes: completion body is valid zsh; install.sh guards --prefix and appends to .zshrc only when zsh exists; pipeline parses the completion file. |
+   push the tag; the release workflow builds and publishes.
+
+| 18:3x | Packaging fixes: completion body is valid zsh; install.sh guards --prefix and appends to .zshrc only when zsh exists; pipeline parses the completion file. |
 | 18:4x | Coverage tests added (theme names, key modes, kill guard, command runner, missing dirs, scroll clamp): lines 98.43. Remaining uncovered lines are terminal/IO error paths; documented as exclusions in review_20261209.md. |
 | 18:5x | Docs: README rewritten (badges, themes, keys, search semantics), review_20261209.md records all 21 review findings with status, docs/architecture.md adds C4 context and container views in Mermaid. |
 | 10:0x | Btop-equivalent pass: outer frame, status bar (clock, battery, "— Nms +"), numbered box titles, btop layout (CPU over MEM+DISK over NET, PROC full height), per-core Cn rows, MEM category bars, DISK IO arrows, PROC sort arrow and count. 87 tests pass, pipeline green. |

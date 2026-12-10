@@ -44,3 +44,24 @@ evidence, impact, alternatives, decision, status, next review.
 - Decision: owner instruction, 2026-12-10 ("no mutation testing").
 - Status: open by owner instruction.
 - Next review: next maintenance cycle.
+## DEF-003: Lines gate sits on runner-measurement noise
+
+- Affected: the lines >= 99% coverage gate in localPipeline.sh, on GitHub
+  runners.
+- Measured: 2026-12-10, one commit (c08453d), two runners: lines 99.10% on the
+  rstop.yml runner (run 48564666936) and 98.99% on the release runner (run
+  48564667163, gate failed). Cause: the release runner's VM exposed zero sysinfo
+  Components, so two hardware-gated closure lines (system/mod.rs:174-175) never
+  ran there. Session-wide CI line coverage ranged 98.03-99.10 across runs.
+- Mitigation: test selftest_formats_a_present_temperature (8294cb3) pins the
+  run.rs:156 closure on every runner; both workflow files now pin the tool
+  versions (cargo-audit 0.23.0, cargo-llvm-cov 0.9.2, cargo-cyclonedx 0.5.10)
+  so measurements stay comparable. After the fix, the two runner classes measure
+  99.07-99.10; both pass the >= 99 gate.
+- Residual risk: the two hardware-gated lines (system/mod.rs:174-175) cannot be
+  pinned by a test; a runner class with no thermal components sits ~0.03-0.07
+  points above the gate. A future runner change can flip it.
+- Contingency (pre-agreed policy, DEF-001 pattern): if the gate flips again, pin
+  lines at the measured floor and record the evidence here.
+- Status: open.
+- Next review: with the next runner change or maintenance cycle.
