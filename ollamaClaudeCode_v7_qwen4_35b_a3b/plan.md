@@ -79,6 +79,8 @@ does not stop the scorer. A crate that does not compile scores 0.
 | 12-10 17:29 | C4 | 196 GB free (owner freed space; `uv cache prune`, qtscrobbler and qs-tools caches removed on the owner's order). Chain restarted; s15 kept T5, step C and the 2 sessions |
 | 12-10 17:32 | C5 | read Qwen4 rsexpr r1 (3/14, timeout): **real result, not the harness.** Model 100% GPU for the whole session (ps log). 4 tool calls; then ~140k characters of thinking in two blocks, with the full parser written inside the thinking, never as an edit. The 600 s limit stopped it; patch empty (285 B), so 3/14 = the untouched crate |
 | 12-10 18:08 | C4 | **stopped by the owner (laptop hibernates).** All chain processes killed, box unloaded (`/api/ps` empty). Booked: 10 sessions (round 1 complete for all three, Qwen3.6 rsexpr r2). The Qwen3.6 rspool r2 session was killed mid-run: check its row on resume and void it if booked. Restart with the command below; s15 skips valid rows |
+| 12-10 21:00 | C4 | **box unreachable**: the laptop is on WiFi (192.168.0.x) only; the box needs the USB ethernet link. Ping 0/2, Ollama no answer. Not started. The killed Qwen3.6 rspool r2 has no row (nothing to void) |
+| 12-10 21:02 | C5 (partial) | all 10 booked rows read. Three timeouts (Qwen4 rsexpr r1, Qwen4 rsini r1, Qwen3.6 rsini r1) are real: one 140–190k-char thinking block, no edit, empty patch. Re-scoring every patch on the laptop gives the booked score each time (harness consistent). Misses are the designed traps: rsexpr unary minus vs `^`, `i64::MIN`, checked overflow, char positions; rspool deadlocks on a full queue (h07, h12 time out) and drop with queued jobs; rsini borrowed quoted values, escapes, continuation, CRLF. Qwen4 rspool 14/14 |
 
 ## Resume here
 
