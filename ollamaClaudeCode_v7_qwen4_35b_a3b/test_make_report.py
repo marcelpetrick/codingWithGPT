@@ -156,6 +156,21 @@ def test_current_verdict_uses_the_owner_alias(tmp_path):
     assert len(lines) == 5
 
 
+HDR = "date\tollama\tmodel\tfixture\tthinking\trun\tverdict\thidden\twall_s\treloads\tforeign\tnote\n"
+
+
+def session_row(model, fx, run, hidden, wall, verdict="PASS", note="-"):
+    return "d\t0.40.21\t%s\t%s\ton\t%d\t%s\t%s\t%s\t0\t-\t%s\n" % (model, fx, run, verdict, hidden, wall, note)
+
+
+def ps_log(v4, model, fx, arm, run):
+    d = v4 / "cc"
+    d.mkdir(exist_ok=True)
+    base = d / ("%s-%s-thinkon-%s-r%d" % (mr.rc.safe(model), fx, arm, run))
+    base.with_name(base.name + ".ps.tsv").write_text("t\t%s|1|1\n" % model)
+    base.with_name(base.name + ".jsonl").write_text('{"type": "result", "is_error": false}\n')
+
+
 def test_rust_data_alias_rule_arm_and_state(tmp_path):
     res, v4 = tmp_path / "r", tmp_path / "v4"
     res.mkdir(); v4.mkdir()
@@ -166,11 +181,60 @@ def test_rust_data_alias_rule_arm_and_state(tmp_path):
     plan = tmp_path / "plan.md"
     plan.write_text("x\nState (12-10 09:40): **C4 waits** for `x`.\n")
     r = mr.rust_data(res, v4, plan)
-    assert "+9.8%" in r["alias"] and "-mtp0 becomes" in r["alias"]
+    assert "+9.8%" in r["alias"] and "-mtp0 becomes" in r["alias"] and r["alias_tag"] == "qwen4:x-mtp0"
     assert r["arm"] == [] and r["state"] == "12-10 09:40: C4 waits for x."
     assert "No session booked" in mr.rust_html(r)
-    (v4 / "cc-session-rs1209.tsv").write_text("model\tfixture\thidden\tverdict\twall_s\n"
-        + "kat\trsini\t7/14\tPASS\t100\nkat\trsini\t14/14\tPASS\t300\n")
+    (v4 / "cc-session-rs1209.tsv").write_text(HDR + session_row(mr.KAT, "rsini", 1, "7/14", 100)
+        + session_row(mr.KAT, "rsini", 2, "14/14", 300) + session_row(mr.KAT, "rsini", 2, "13/14", 200)
+        + session_row(mr.KAT, "rspool", 1, "14/14", 50))
+    ps_log(v4, mr.KAT, "rsini", "rs1209", 1)
+    ps_log(v4, mr.KAT, "rsini", "rs1209", 2)
     r = mr.rust_data(res, v4, tmp_path / "none.md")
-    assert r["arm"][0]["hidden checks (median)"] == "75%" and r["state"] == "-"
+    # the last row per run wins; the rspool run has no ps log and is void, never booked
+    assert r["arm"][0]["runs"] == 2 and r["arm"][0]["hidden checks (median)"] == "71%"
+    assert len(r["arm"]) == 1 and "no ps log" in r["void"][0] and r["state"] == "-"
     assert "<table" in mr.rust_html(r)
+
+
+def C(score, wall=None, lo=None, hi=None):
+    return {"score": score, "wall": wall, "lo": score if lo is None else lo, "hi": score if hi is None else hi}
+
+
+def test_winner_rule():
+    assert mr.winner({"Qwen4": C(100, 300), "KAT": C(96, 50)}) == (["Qwen4"], "Qwen4 wins")
+    assert mr.winner({"Qwen4": C(100, 300, lo=90), "KAT": C(96, 50, hi=93)}) == (["Qwen4"], "Qwen4 wins (ranges overlap)")
+    assert mr.winner({"Qwen4": C(100, 300), "KAT": C(97, 50)}) == (["Qwen4", "KAT"], "tie (KAT faster)")
+    assert mr.winner({"Qwen4": C(100), "KAT": C(98)}) == (["Qwen4", "KAT"], "tie")
+    assert mr.winner({"KAT": C(90, 1)}) == ([], "no data yet")
+    assert mr.pct("71%") == 71.0 and mr.pct("-") is None
+    assert mr.frac("13/14") == 13 / 14 and mr.frac("-") is None and mr.frac("1/0") is None
+
+
+def test_compare_and_mtp_gain():
+    rows = [{"label": "a", "cells": {"KAT": C(90), "Qwen3.6": C(80)}},
+            {"label": "b", "cells": {"KAT": C(70), "Qwen3.6": C(80)}},
+            {"label": "c", "cells": {"KAT": C(80)}}]
+    assert mr.compare(rows, "KAT", "Qwen3.6") == (["a"], ["b"])
+    assert round(mr.mtp_gain([{"MTP depth": "4 (shipped)", "median tok/s": "100"}, {"MTP depth": "0 (off)", "median tok/s": "136"}])) == 36
+    assert mr.mtp_gain([]) is None
+
+
+def test_owner_alias_newest_key_and_missing(tmp_path):
+    assert mr.owner_alias(tmp_path) == (None, None)
+    (tmp_path / "owner-decisions.json").write_text('{"2026-12-10 08:00": {"alias_tag": "b"}, "2026-12-09 16:10": {"alias_tag": "a"}, "2026-12-11": {"x": 1}}')
+    assert mr.owner_alias(tmp_path) == ("b", "2026-12-10 08:00")
+    assert mr.t5_runs(tmp_path / "none", "x") == []
+
+
+def test_deploy_from_the_real_files():
+    d = mr.deploy_data(mr.collect(), mr.followup_data(), mr.rust_data())
+    assert d["alias"].endswith("-best") and d["n"] == sum(d["wins"].values()) + d["ties"]
+    assert d["rule_tag"].endswith("-mtp0")          # 12-10 step 0: the rule points to -mtp0
+    rows = {x["key"]: x for x in d["rows"]}
+    assert rows["shell"]["cells"]["Qwen4"]["tag"] == d["alias"]   # the deployed tag is preferred
+    assert rows["lvgl"]["cells"]["Qwen4"]["tag"].endswith("-mtp0")
+    h = mr.deploy_html(d)
+    assert "claude-ol-kat" in h and "claude-ol-qwen4" in h and "Owner decision pending" in h
+    assert 'data-tip="' in h and 'tabindex="0"' in h and "pending: waits for a free box" in h and "(timeout)" in h
+    d["alias"] = None
+    assert "undecided" in mr.deploy_html(d)

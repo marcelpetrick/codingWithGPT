@@ -129,8 +129,7 @@ def collect():
 def current_verdict(res=HERE / "results", v4res=V4 / "results"):
     """The v7b verdict for the top of the page, computed from the result files and the owner's decisions."""
     f = followup_data(res, v4res)
-    dec = json.loads((res / "owner-decisions.json").read_text()) if (res / "owner-decisions.json").exists() else {}
-    alias = next((d["alias_tag"] for d in reversed(list(dec.values())) if "alias_tag" in d), Q4)
+    alias, decided = owner_alias(res)
     def med(arm, who, task):
         for r in f["arms"].get(arm, []):
             if r["model"].startswith(who) and r["task"] == task:
@@ -143,13 +142,19 @@ def current_verdict(res=HERE / "results", v4res=V4 / "results"):
     b7 = ", ".join("%s %s" % (r["task"], r["hidden checks (median)"]) for r in f["arms"].get("q4b1209", []))
     t5 = {r["model"]: r for r in f["t5"]}
     on = next((r["T5 thinking on (side run)"] for m, r in t5.items() if m.startswith("Qwen4") and r["T5 thinking on (side run)"] != "-"), "-")
-    head = "Use claude-ol-qwen4 (%s) when correctness matters most; KAT stays the default for speed." % alias
+    head = "Use claude-ol-qwen4 (%s) when correctness matters most; KAT stays the default for speed." % (alias or "undecided")
+    wall = lambda who: sum(float(r["session s (median)"]) for r in f["arms"].get("q4x1207", []) if r["model"].startswith(who) and r["session s (median)"] != "-")
+    ratio = "%.1fx KAT's and %.1fx the control's" % (wall("Qwen4") / wall("KAT"), wall("Qwen4") / wall("Qwen3.6")) if wall("KAT") and wall("Qwen3.6") else "?"
+    sh = lambda arm: pct(next((r["hidden checks (median)"] for r in f["arms"].get(arm, []) if r["task"] == "shell" and r["model"].startswith("Qwen4")), "-"))
+    gap = "%.0f points" % (sh("q4x1207") - sh("q4b1209")) if sh("q4x1207") is not None and sh("q4b1209") is not None else "?"
+    nshell = [r for r in f["arms"].get("q4n1207", []) if r["task"] == "shell"]
+    noff = next((r["T5 thinking off (booked gate; all runs)"] for r in f["t5"] if r["model"] == "Qwen4, thinking off"), "-")
     lines = [
         "Correctness: Qwen4 is the most correct model on the box. New tasks, hidden checks Qwen4/Qwen3.6/KAT: %s." % "; ".join(new),
-        "Speed: MTP off and num_batch 1024 (prefill %s, generation about %s tok/s). Qwen4 still takes 2.4-4.3x longer per round, because it thinks long." % (gain, sp.get("nb1024", {}).get("gen tok/s (median)", "?")),
-        "Best tag quality (arm q4b1209, n=3): %s. Shell is 7.1 points under the MTP-off tag; the owner accepted the tag (12-09 16:10)." % b7,
-        "Tool calls: with thinking on (how Claude Code runs it) T5 is %s, and no tool call was lost in 36 sessions. The v7 gate runs T5 with thinking off; there Qwen4 fails (below)." % on,
-        "Thinking off is not usable: T5 3/8, shell timed out 3 of 3.",
+        "Speed: MTP off and num_batch 1024 (prefill %s, generation about %s tok/s). On the three new tasks Qwen4 takes %s summed median session time, because it thinks long." % (gain, sp.get("nb1024", {}).get("gen tok/s (median)", "?"), ratio),
+        "Best tag quality (arm q4b1209, n=3): %s. Shell is %s under the MTP-off tag; the owner accepted the tag (%s)." % (b7, gap, decided or "not yet"),
+        "Tool calls: with thinking on (how Claude Code runs it) T5 is %s, and the P5 leak scan found no lost tool call in the 36 thinking-on v7b sessions (ROUND_2026-12-07b.md). The v7 gate runs T5 with thinking off; there Qwen4 fails (below)." % on,
+        "Thinking off is not usable: T5 %s, shell %s." % (noff, " ".join(r["verdicts"] for r in nshell) or "-"),
     ]
     return head, lines
 
@@ -320,23 +325,29 @@ def followup_data(res=HERE / "results", v4res=V4 / "results"):
     tags = list(on) + [t for t in off if t.startswith("qwen4") and t not in on]
     for t in tags:
         out["t5"].append({"model": short(t), "T5 thinking off (booked gate; all runs)": off.get(t, "-"), "T5 thinking on (side run)": on.get(t, "-")})
+    out["void"] = []
     for arm in ("q4x1207", "q4n1207", "q4b1209"):
-        rows = [r for r in read_tsv(v4res / ("cc-session-%s.tsv" % arm)) if r.get("thinking") == "on"]
-        cells = {}
-        for r in rows:
-            cells.setdefault((r["model"], r["fixture"]), []).append(r)
-        table = []
-        for (m, fx), rs in sorted(cells.items()):
-            score = [int(x["hidden"].split("/")[0]) / int(x["hidden"].split("/")[1]) for x in rs if "/" in x.get("hidden", "")]
-            table.append({"model": short(m), "task": fx, "runs": len(rs),
-                          "hidden checks (median)": "%.0f%%" % (100 * statistics.median(score)) if score else "-",
-                          "verdicts": " ".join(x["verdict"] for x in rs),
-                          "session s (median)": "%.0f" % statistics.median(float(x["wall_s"]) for x in rs)})
-        out["arms"][arm] = table
+        runs, void = session_runs(arm, v4res)
+        out["arms"][arm] = arm_table(runs)
+        out["void"] += ["%s: %s" % (arm, v) for v in void]
     out["speed"] = speed_table(res / "speed-screen.tsv", "knob")
     out["best"] = speed_table(res / "best-screen.tsv", "knob")
     out["gpu"] = speed_table(res / "gpu-screen.tsv", "variant")
     return out
+
+
+
+def arm_table(runs):
+    """One row per (tag, task) from session_runs()."""
+    table = []
+    for (m, fx), rs in sorted(runs.items()):
+        score = [frac(x["score"]) for x in rs if frac(x["score"]) is not None]
+        walls = [x["wall"] for x in rs if x["wall"] is not None]
+        table.append({"model": short(m), "task": fx, "runs": len(rs),
+                      "hidden checks (median)": "%.0f%%" % (100 * statistics.median(score)) if score else "-",
+                      "verdicts": " ".join(x["verdict"] for x in rs),
+                      "session s (median)": "%.0f" % statistics.median(walls) if walls else "-"})
+    return table
 
 
 def speed_table(path, key):
@@ -372,7 +383,7 @@ def followup_html(f):
 
 def rust_data(res=HERE / "results", v4res=V4 / "results", plan=HERE / "plan.md"):
     """Round v7c (plan.md): step 0 alias speed (rule B6-3) and arm rs1209 (Rust tasks)."""
-    out = {"speed": [], "alias": "-", "arm": [], "state": "-"}
+    out = {"speed": [], "alias": "-", "alias_tag": None, "arm": [], "state": "-"}
     rows = read_tsv(res / "speed-alias-rs1209.tsv")
     med = {}
     for t in dict.fromkeys(r["tag"] for r in rows):
@@ -386,17 +397,13 @@ def rust_data(res=HERE / "results", v4res=V4 / "results", plan=HERE / "plan.md")
                              "gen tok/s (median)": "%.1f" % statistics.median(gen)})
     if "best" in med and "mtp0" in med:
         gain = 100 * (med["best"] / med["mtp0"] - 1)
-        out["alias"] = "-best prefill %+.1f%% over -mtp0. Rule B6-3 needs +10%%: %s." % (
-            gain, "-best stays the alias" if gain >= 10 else "per the rule -mtp0 becomes the alias (owner decides)")
-    cells = {}
-    for r in read_tsv(v4res / "cc-session-rs1209.tsv"):
-        cells.setdefault((r["model"], r["fixture"]), []).append(r)
-    for (m, fx), rs in sorted(cells.items()):
-        score = [int(x["hidden"].split("/")[0]) / int(x["hidden"].split("/")[1]) for x in rs if "/" in x.get("hidden", "")]
-        out["arm"].append({"model": short(m), "task": fx, "runs": len(rs),
-                           "hidden checks (median)": "%.0f%%" % (100 * statistics.median(score)) if score else "-",
-                           "verdicts": " ".join(x["verdict"] for x in rs),
-                           "session s (median)": "%.0f" % statistics.median(float(x["wall_s"]) for x in rs)})
+        keep = gain >= 10
+        out["alias_tag"] = next(r["model"] for r in rows if r["tag"] == ("best" if keep else "mtp0"))
+        out["alias"] = "-best prefill %+.1f%% over -mtp0 (n=%d each). Rule B6-3 needs +10%%: %s." % (
+            gain, min(sum(1 for r in rows if r["tag"] == t) for t in ("best", "mtp0")),
+            "-best stays the alias" if keep else "per the rule -mtp0 becomes the alias (owner decides)")
+    out["runs"], out["void"] = session_runs("rs1209", v4res)
+    out["arm"] = arm_table(out["runs"])
     if plan.exists():
         m = re.search(r"^State \(([^)]*)\):\s*(.+)$", plan.read_text(), re.M)
         if m:
@@ -415,20 +422,229 @@ def rust_html(r):
     return h
 
 
+NEW_TASKS = [("lvgl", "LVGL", "An LVGL widget task in C with visible failing tests. 14 hidden checks score the result."),
+             ("shell", "Shell", "A shell-scripting task with visible failing tests. 14 hidden checks score the result."),
+             ("qml", "Qt/QML", "A Qt/QML task with visible failing tests. 14 hidden checks score the result.")]
+RUST_TASKS = [("rsexpr", "Rust: parser", "An i64 expression evaluator with checked arithmetic. 14 hidden checks (design)."),
+              ("rspool", "Rust: thread pool", "A fixed-size thread pool with a bounded queue and shutdown. 14 hidden checks (design)."),
+              ("rsini", "Rust: zero-copy INI", "An INI parser that borrows from its input. 14 hidden checks (design).")]
+WHO = [("Qwen4", "qwen4:"), ("Qwen3.6", Q36), ("KAT", KAT)]   # column, tag (or tag prefix for Qwen4)
+ALIASES = {"claude-ol-kat": KAT, "claude-ol-qwen4": None}       # None: the tag comes from owner-decisions.json
+BETTER = 3.0   # rule v7c 4 / 11-02: "better" = more than 3 points higher; within 3 points is a tie
+
+
+def pct(s):
+    return float(s.rstrip("%")) if s not in ("-", "", None) else None
+
+
+def frac(score):
+    """'13/14' -> 0.9286; anything else -> None."""
+    try:
+        a, b = str(score).split("/")
+        return int(a) / int(b)
+    except (ValueError, ZeroDivisionError):
+        return None
+
+
+def who_of(tag):
+    return next((w for w, t in WHO if tag == t or (t.endswith(":") and tag.startswith(t))), None)
+
+
+def owner_alias(res=HERE / "results"):
+    """The newest owner decision with an alias tag (keys are dates), or None."""
+    f = res / "owner-decisions.json"
+    dec = json.loads(f.read_text()) if f.exists() else {}
+    for k in sorted(dec, reverse=True):
+        if "alias_tag" in dec[k]:
+            return dec[k]["alias_tag"], k
+    return None, None
+
+
+def session_runs(arm, v4res=V4 / "results"):
+    """Valid sessions of an arm, as collect() counts them: thinking on, the last row per run, void runs left out.
+
+    Returns ({(tag, fixture): [run, ...]}, [void reason, ...])."""
+    last = {}
+    for r in read_tsv(v4res / ("cc-session-%s.tsv" % arm)):
+        if r.get("thinking") == "on" and r.get("run", "").isdigit():
+            last[(r["model"], r["fixture"], int(r["run"]))] = r
+    out, void = {}, []
+    for (tag, fx, run), r in sorted(last.items()):
+        why = rc.void_reason(r, tag, fx, run, arm, v4res)
+        if why:
+            void.append("%s %s r%d: %s" % (short(tag), fx, run, why))
+            continue
+        out.setdefault((tag, fx), []).append({"run": run, "score": r["hidden"], "wall": rc.num(r["wall_s"]),
+                                              "verdict": r["verdict"], "timeout": "timeout" in r.get("note", "")})
+    return out, void
+
+
+def run_text(runs):
+    return "; ".join("r%s %s%s%s%s" % (x["run"], x.get("verdict", "") + " " if x.get("verdict") else "", x["score"],
+                                       " %.0f s" % x["wall"] if x.get("wall") is not None else "",
+                                       " (timeout)" if x.get("timeout") else "") for x in runs)
+
+
+def cell(tag, arm, runs, summary=False):
+    sc = [frac(x["score"]) for x in runs if frac(x["score"]) is not None]
+    walls = [x["wall"] for x in runs if x.get("wall") is not None]
+    return {"tag": tag, "arm": arm, "runs": runs, "n": len(sc),
+            "score": 100 * statistics.median(sc) if sc else None, "lo": 100 * min(sc) if sc else None,
+            "hi": 100 * max(sc) if sc else None,
+            "wall": None if summary or not walls else statistics.median(walls)}
+
+
+def winner(cells):
+    """cells: {who: cell}. Returns (leaders, label). A lead of 3 points or less is a tie (pre-set rule).
+
+    A single leader whose worst run is not above the runner-up's best run gets "(ranges overlap)"."""
+    sc = {w: c for w, c in cells.items() if c and c["score"] is not None}
+    if len(sc) < 2:
+        return [], "no data yet"
+    top = max(c["score"] for c in sc.values())
+    lead = [w for w, c in sc.items() if top - c["score"] <= BETTER]
+    if len(lead) == 1:
+        rest = max((c["hi"] for w, c in sc.items() if w != lead[0] and c["hi"] is not None), default=None)
+        over = rest is not None and sc[lead[0]]["lo"] is not None and sc[lead[0]]["lo"] <= rest
+        return lead, "%s wins%s" % (lead[0], " (ranges overlap)" if over else "")
+    walls = {w: sc[w]["wall"] for w in lead if sc[w]["wall"] is not None}
+    fast = min(walls, key=walls.get) if walls else None
+    return lead, "tie" + (" (%s faster)" % fast if fast else "")
+
+
+def compare(rows, a, b):
+    """Tasks where a is better than b by more than BETTER points, and the reverse."""
+    both = [x for x in rows if x["cells"].get(a) and x["cells"].get(b)]
+    return ([x["label"] for x in both if x["cells"][a]["score"] - x["cells"][b]["score"] > BETTER],
+            [x["label"] for x in both if x["cells"][b]["score"] - x["cells"][a]["score"] > BETTER])
+
+
+def mtp_gain(mtp):
+    """Generation speed gain of MTP off (depth 0) over the shipped depth 4, from the MTP screen."""
+    by = {x["MTP depth"].split()[0]: float(x["median tok/s"]) for x in mtp}
+    return 100 * (by["0"] / by["4"] - 1) if "0" in by and "4" in by else None
+
+
+def t5_runs(path, tag):
+    """All T5 results of one tag in a gate file (no header: model, gate, score, label)."""
+    if not path.exists():
+        return []
+    return [f[2] for f in (line.split("\t") for line in path.read_text().splitlines()) if len(f) >= 3 and f[0] == tag and f[1] == "T5"]
+
+
+def deploy_data(ms, f, r, res=HERE / "results", v4res=V4 / "results"):
+    """The top of the page: what to deploy, and where each model wins. Every number comes from the result files."""
+    alias, decided = owner_alias(res)
+    rule = r.get("alias_tag")
+    by = {m["tag"]: m for m in ms}
+    arms = {a: session_runs(a, v4res)[0] for a in ("q4x1207", "q4b1209", "q4n1207")}
+    rows = []
+    def pick(fx, arm_list, summary=False):
+        """Per column the best evidence: for Qwen4 the deployed tag first, then the earlier tag."""
+        cells = {}
+        for w, t in WHO:
+            found = []
+            for name, arm in arm_list:
+                for (tag, x), runs in arm.items():
+                    if x == fx and who_of(tag) == w:
+                        found.append(cell(tag, name, runs, summary))
+            if found:
+                found.sort(key=lambda c: c["tag"] != alias)   # stable: the deployed tag first, else arm order
+                cells[w] = found[0]
+        return cells
+    v7 = (ARM, {(m["tag"], fx): runs for m in ms for fx, runs in m["runs"].items()})
+    best, new = ("q4b1209", arms["q4b1209"]), ("q4x1207", arms["q4x1207"])
+    for key, label in TASKS:
+        rows.append({"key": key, "label": label, "info": COL_INFO.get(label, ""),
+                     "cells": pick(key, [best, v7] if key != "summary" else [v7], key == "summary")})
+    for key, label, info in NEW_TASKS:
+        rows.append({"key": key, "label": label, "info": info, "cells": pick(key, [best, new])})
+    for key, label, info in RUST_TASKS:
+        rows.append({"key": key, "label": label, "info": info, "cells": pick(key, [("rs1209", r["runs"])])})
+    for row in rows:
+        row["lead"], row["result"] = winner(row["cells"])
+    scored = [x for x in rows if x["lead"]]
+    wins = {w: sum(1 for x in scored if x["lead"] == [w]) for w, _ in WHO}
+    ties = sum(1 for x in scored if len(x["lead"]) > 1)
+    timed = [x for x in scored if all(x["cells"].get(w) and x["cells"][w]["wall"] is not None for w, _ in WHO)]
+    tot = {w: sum(x["cells"][w]["wall"] for x in timed) for w, _ in WHO}
+    q4tags = sorted({x["cells"]["Qwen4"]["tag"] for x in scored if x["cells"].get("Qwen4")})
+    on = next((x["T5 thinking on (side run)"] for x in f["t5"] if x["model"] == short(alias or "") and x["T5 thinking on (side run)"] != "-"), None) \
+        or next((x["T5 thinking on (side run)"] for x in f["t5"] if x["model"].startswith("Qwen4") and x["T5 thinking on (side run)"] != "-"), "-")
+    noth = arms["q4n1207"]
+    shell = next((runs for (t, fx), runs in noth.items() if fx == "shell"), [])
+    return {"alias": alias, "decided": decided, "rule_tag": rule, "rule": r["alias"], "rows": rows, "wins": wins, "ties": ties,
+            "n": len(scored), "ntimed": len(timed), "tot": tot, "slow": tot["Qwen4"] / tot["KAT"] if tot["KAT"] else None,
+            "q4tags": q4tags, "nmin": min((c["n"] for x in scored for c in x["cells"].values()), default=0),
+            "kat_t5": t5_runs(v4res / "gate-rerun.tsv", KAT), "t5_on": on,
+            "t5_off": "; ".join(x["T5 thinking off (booked gate; all runs)"] for x in f["t5"] if x["model"] == "Qwen4, thinking off") or "-",
+            "nothink_shell": "fails %d of %d" % (sum(1 for x in shell if x["verdict"] == "FAIL"), len(shell)) if shell else "-",
+            "cmp": compare(scored, "KAT", "Qwen3.6"), "mtp": mtp_gain(f["mtp"]), "rust_pending": not r["runs"]}
+
+
+def deploy_html(d):
+    e = html.escape
+    tip = lambda t: ' tabindex="0" data-tip="%s"' % e(t, quote=True)
+    kt5 = d["kat_t5"]
+    kat_t5 = "%s (%d gate runs: %s)" % (statistics.median_low(kt5), len(kt5), ", ".join(kt5)) if kt5 else "-"
+    slow = "%.1f×" % d["slow"] if d["slow"] else "?"
+    pending = d["rule_tag"] and d["alias"] and d["rule_tag"] != d["alias"]
+    h = '<div class="deploy">'
+    h += '<div class="dcard d1"%s><div class="dk">Default: everyday coding</div><div class="dn"><code>claude-ol-kat</code></div><div class="dt"><code>%s</code></div>' % (
+        tip("KAT-Coder-V2.5 is the fastest of the three: %.0f s of median session time over %d timed tasks, against %.0f s for Qwen3.6 and %.0f s for Qwen4. It wins %d of %d scored tasks. Tool calls: T5 %s." % (
+            d["tot"]["KAT"], d["ntimed"], d["tot"]["Qwen3.6"], d["tot"]["Qwen4"], d["wins"]["KAT"], d["n"], kat_t5)), e(KAT))
+    h += '<ul><li>Fastest: %.0f s median session time over %d tasks (Qwen4 %.0f s)</li><li>Tool-call gate T5 %s</li><li>Wins %d of %d scored tasks</li></ul></div>' % (
+        d["tot"]["KAT"], d["ntimed"], d["tot"]["Qwen4"], e(kat_t5.split(" (")[0]), d["wins"]["KAT"], d["n"])
+    qtip = "Qwen4-35B-A3B, %s, window 327680, 100%% GPU. Owner decision %s. Run it with thinking on, as Claude Code does (T5 with thinking on: %s)." % (
+        short(d["alias"] or "?"), d["decided"] or "none", d["t5_on"])
+    h += '<div class="dcard d2"%s><div class="dk">When correctness matters more than time</div><div class="dn"><code>claude-ol-qwen4</code></div><div class="dt"><code>%s</code></div>' % (
+        tip(qtip), e(d["alias"] or "undecided"))
+    if pending:
+        h += '<div class="pend">Owner decision pending: rule B6-3 (12-10) points to <code>%s</code></div>' % e(d["rule_tag"])
+    h += '<ul><li>Most correct: wins %d of %d scored tasks%s</li><li>About %s the session time of KAT (same %d tasks)</li><li>Thinking on only (thinking off: T5 %s)</li></ul>' % (
+        d["wins"]["Qwen4"], d["n"], ", ties %d" % d["ties"] if d["ties"] else "", slow, d["ntimed"], e(d["t5_off"]))
+    h += '<div class="dt">Qwen4 cells use tags: %s</div></div>' % e(", ".join(short(t) for t in d["q4tags"]))
+    h += '<div class="dcard d3"%s><div class="dk">Do not deploy</div><ul>' % tip("Measured and rejected. The details are in the sections below.")
+    ka, qa = d["cmp"]
+    h += '<li><b>Qwen3.6-35B-A3B</b> (control): KAT, its fine-tune, is better on %d tasks (%s)%s</li>' % (
+        len(ka), e(", ".join(ka)), "; Qwen3.6 is better on %s" % e(", ".join(qa)) if qa else "")
+    h += '<li><b>Qwen4 thinking off</b>: T5 %s; shell %s</li>' % (e(d["t5_off"]), e(d["nothink_shell"]))
+    h += '<li><b>Qwen4 shipped tag</b> (<code>-agentic</code>, MTP depth 4): MTP off generates %s</li></ul></div></div>' % (
+        "%.0f%% faster" % d["mtp"] if d["mtp"] is not None else "faster")
+    h += '<p class="hint">Open for the owner: %s The v7 gate (T5 with thinking off) still blocks Qwen4 formally; the T5 rule for thinking models is your decision.</p>' % e(d["rule"])
+    h += '<h2 style="margin-top:18px">Where each model wins</h2><p class="hint">Median share of hidden checks and median session time (n=%d or more per cell). "Wins" means more than 3 points ahead (rule fixed before the data); within 3 points is a tie. "Ranges overlap" means the best run of another model reaches the winner\'s worst run. Hover or focus a cell for every run and the tag. The Qwen4 column uses the deployed tag where it ran, else the earlier tag (named in the tooltip).</p>' % d["nmin"]
+    h += '<div class="scroll"><table class="mx"><thead><tr><th>task</th>' + "".join('<th>%s</th>' % w for w, _ in WHO) + '<th>result</th></tr></thead><tbody>'
+    for x in d["rows"]:
+        h += '<tr><td%s>%s <i class="i">i</i></td>' % (tip(x["info"]), e(x["label"]))
+        for w, _ in WHO:
+            c = x["cells"].get(w)
+            if not c or c["score"] is None:
+                h += '<td class="na">–</td>'
+                continue
+            cls = "win" if x["lead"] == [w] else "tie" if w in x["lead"] else ""
+            mark = "" if c["tag"] == d["alias"] or w != "Qwen4" else "*"
+            h += '<td class="%s"%s><b>%.0f%%%s</b><span class="w">%s</span></td>' % (
+                cls, tip("%s, arm %s: %s" % (c["tag"], c["arm"], run_text(c["runs"]))), c["score"], mark,
+                "%.0f s" % c["wall"] if c["wall"] is not None else "probe")
+        h += '<td class="res">%s</td></tr>' % e(x["result"] if x["cells"] else "pending: waits for a free box")
+    return h + '</tbody></table></div><p class="hint">* Qwen4 cell from an earlier tag, not the deployed one.</p>'
+
+
 def render(ms, prof, published, stamp):
     v, lines = verdict(ms)
+    fu, ru = followup_data(), rust_data()
     cv, clines = current_verdict()
     data = json.dumps({"models": ms, "tasks": TASKS, "colInfo": COL_INFO, "arm": ARM})
     return TEMPLATE.replace("__DATA__", data).replace("__CVERDICT__", html.escape(cv)).replace("__CLINES__", "".join("<li>%s</li>" % html.escape(x) for x in clines)).replace("__VERDICT__", html.escape(v)) \
         .replace("__LINES__", "".join("<li>%s</li>" % html.escape(x) for x in lines)) \
         .replace("__STAMP__", stamp).replace("__ARM__", ARM).replace("__OLLAMA__", html.escape(prof["ollama"] or "?")) \
-        .replace("__PROFILE__", profile_html(prof)).replace("__FOLLOWUP__", followup_html(followup_data())).replace("__RUST__", rust_html(rust_data())).replace("__PUBLISHED__", published), v
+        .replace("__PROFILE__", profile_html(prof)).replace("__FOLLOWUP__", followup_html(fu)).replace("__RUST__", rust_html(ru)).replace("__DEPLOY__", deploy_html(deploy_data(ms, fu, ru))).replace("__PUBLISHED__", published), v
 
 
 def main(out=HERE / "report.html"):
     page, v = render(collect(), profile_data(), published_html(), datetime.now().strftime("%Y-%m-%d %H:%M"))
     out.write_text(page)
-    print("report.html:", v)
+    print("report.html written. v7 gate:", v)
 
 
 TEMPLATE = r"""<!doctype html>
@@ -437,18 +653,18 @@ TEMPLATE = r"""<!doctype html>
 <style>
 :root{color-scheme:light;--bg:#eefaf4;--surface:#f4fbf7;--card:#ffffff;--ink:#12322a;--ink2:#4a6b61;--muted:#7d968e;
 --line:#d3ece2;--grid:#e3f3ec;--accent:#3cc99a;--accent-soft:#c9f2e2;
---s1:#1baf7a;--s2:#2a78d6;--s3:#eb6834;--s4:#6250d6;--s5:#e87ba4}
+--s1:#1baf7a;--s2:#2a78d6;--s3:#eb6834;--s4:#6250d6;--s5:#e87ba4;--win:#c9f2e2;--warn:#fdebc8}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1a16;--surface:#14201b;--card:#18261f;
 --ink:#e4f5ee;--ink2:#a9c7bc;--muted:#7f9d92;--line:#28423a;--grid:#1f332c;--accent:#48d6a6;--accent-soft:#1f3d33;
---s1:#199e70;--s2:#3987e5;--s3:#d95926;--s4:#9085e9;--s5:#d55181}}
+--s1:#199e70;--s2:#3987e5;--s3:#d95926;--s4:#9085e9;--s5:#d55181;--win:#2b7a5f;--warn:#5a4520}}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#0f1a16;--surface:#14201b;--card:#18261f;--ink:#e4f5ee;--ink2:#a9c7bc;--muted:#7f9d92;
---line:#28423a;--grid:#1f332c;--accent:#48d6a6;--accent-soft:#1f3d33;--s1:#199e70;--s2:#3987e5;--s3:#d95926;--s4:#9085e9;--s5:#d55181}
+--line:#28423a;--grid:#1f332c;--accent:#48d6a6;--accent-soft:#1f3d33;--s1:#199e70;--s2:#3987e5;--s3:#d95926;--s4:#9085e9;--s5:#d55181;--win:#2b7a5f;--warn:#5a4520}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:1080px;margin:0 auto;padding:28px 16px 60px}
 h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}h2{font-size:17px;margin:0 0 4px}
 .sub{color:var(--ink2);margin:0 0 20px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 0 var(--grid)}
 .verdict{background:linear-gradient(135deg,var(--accent-soft),var(--card));border-color:var(--accent)}
-.verdict p{font-size:18px;font-weight:600;margin:0 0 6px}.verdict ul{margin:6px 0 0;padding-left:20px;color:var(--ink2)}
+.verdict p:not(.hint){font-size:18px;font-weight:600;margin:0 0 6px}.verdict p.hint{margin:6px 0}.verdict ul{margin:6px 0 0;padding-left:20px;color:var(--ink2)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;border-top:4px solid var(--c)}
 .tile .n{font-size:28px;font-weight:700}.tile .l{color:var(--ink2);font-size:13px}.tile .r{color:var(--muted);font-size:12px}
@@ -467,12 +683,26 @@ font-size:11px;font-weight:700;margin-left:4px;cursor:help;font-style:normal}
 .role{font-size:11px;color:var(--muted);margin-left:4px}h3{font-size:14px;margin:14px 0 4px;color:var(--ink2)}table.plain th{cursor:default}
 table.plain{width:100%;table-layout:auto}
 table.plain td{white-space:normal;overflow-wrap:anywhere}table.plain th::after{content:none}
+.deploy{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:4px 0 10px}
+.dcard{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:12px 14px;cursor:help}
+.dcard.d1{--c:var(--s3)}.dcard.d2{--c:var(--s1)}.dcard.d3{--c:var(--muted)}
+.dk{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}.dn{font-size:22px;font-weight:700;margin:2px 0}
+.dt{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.dcard ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+table.mx td{text-align:center}table.mx th{text-align:center;cursor:default}table.mx th::after{content:none}table.mx td:first-child{text-align:left;cursor:help}
+table.mx td[data-tip]{cursor:help}table.mx .w{display:block;font-size:11px;color:var(--muted)}
+td.win{background:var(--win);box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}td.tie{box-shadow:inset 0 0 0 2px var(--muted);background:var(--card)}
+.pend{margin:6px 0 0;padding:4px 8px;border-radius:8px;background:var(--warn);font-size:13px}[data-tip]:focus{outline:2px solid var(--accent);outline-offset:1px}td.na{color:var(--muted)}
+td.res{text-align:left!important;color:var(--ink2);font-size:13px}
+details>summary{cursor:pointer;list-style:none}details>summary h2{display:inline}details>summary::before{content:"▸ ";color:var(--muted)}details[open]>summary::before{content:"▾ "}
+h2.part{margin:28px 0 0;font-size:15px;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
 footer{color:var(--muted);font-size:12px;margin-top:24px}
 </style></head><body><main>
-<h1>Qwen4-35B-A3B on the Ollama box</h1>
-<p class="sub">Round v7 · arm __ARM__ · Ollama __OLLAMA__ · generated __STAMP__ from the result files by <code>make_report.py</code></p>
-<section class="card verdict"><h2>Verdict (round v7b, 12-09)</h2><p><b>__CVERDICT__</b></p><ul>__CLINES__</ul></section>
-<section class="card"><h2>v7 gate rule (T5 with thinking off)</h2><p>__VERDICT__</p><ul>__LINES__</ul></section>
+<h1>Which model to deploy on the Ollama box</h1>
+<p class="sub">Rounds v7, v7b, v7c · arms __ARM__, q4x1207, q4n1207, q4b1209, rs1209 · Ollama __OLLAMA__ · generated __STAMP__ from the result files by <code>make_report.py</code></p>
+<section class="card verdict">__DEPLOY__</section>
+<section class="card"><details><summary><h2>The evidence in short (round v7b, 12-09)</h2></summary><p><b>__CVERDICT__</b></p><ul>__CLINES__</ul></details></section>
+<section class="card"><details><summary><h2>Formal v7 gate rule (T5 with thinking off)</h2></summary><p class="hint">The rule fixed before round v7. It runs T5 with thinking off, which Claude Code never does. The owner accepted Qwen4 for correctness work on 12-09; the T5 rule for thinking models is open.</p><p>__VERDICT__</p><ul>__LINES__</ul></details></section>
+<h2 class="part">Details: round v7 tasks (Python, Qt/C++, GitLab, summary)</h2>
 <section class="tiles" id="tiles"></section>
 <section class="card"><h2>Correctness per task</h2><p class="hint">Median share of checks passed. Hover a bar for every run.</p>
 <div class="legend" id="lg1"></div><div id="c1"></div></section>
@@ -526,6 +756,11 @@ function table(){const rows=[...M].sort((a,b)=>{const x=cols[sortK][1](a),y=cols
   const v=c[3]?c[3](m):c[1](m);return `<td>${typeof v==="string"?v:f(v,c[2]||0)}</td>`}).join("")+"</tr>"});
  document.getElementById("tbl").innerHTML=h+"</tbody>";
  document.querySelectorAll("#tbl th").forEach(th=>th.onclick=()=>{const i=+th.dataset.i;dir=(i===sortK)?-dir:-1;sortK=i;table()})}
+document.querySelectorAll("[data-tip]").forEach(el=>{if(!el.dataset.tip)return;const t=()=>el.dataset.tip.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+ const at=()=>{const r=el.getBoundingClientRect();return{clientX:r.left,clientY:r.bottom}};
+ el.addEventListener("mousemove",e=>showTip(e,t()));el.addEventListener("mouseleave",hideTip);
+ el.addEventListener("focus",()=>showTip(at(),t()));el.addEventListener("blur",hideTip);
+ el.addEventListener("click",()=>tip.style.display==="block"?hideTip():showTip(at(),t()))});
 table();
 </script></body></html>
 """
