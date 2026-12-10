@@ -111,7 +111,10 @@ x=[(i["size"],i.get("size_vram",0)) for i in ms if i["name"]==sys.argv[1]]
 print("%d %d"%x[0] if x else "ABSENT")' "$m")"
   case "$r" in
     READ-FAILED|"") stop "empty read from /api/ps" 3 ;;
-    ABSENT) say "  $m did not load: $(printf '%s' "$reply" | head -c 300)"; return 1 ;;
+    # 12-10: a reply with "done":true means the model loaded and answered; ABSENT then means another
+    # client evicted it (the box is in use). That is not a model result: stop, book nothing.
+    ABSENT) printf '%s' "$reply" | grep -q '"done":true' && stop "$m loaded, then was evicted: the box is in use by another client" 3
+            say "  $m did not load: $(printf '%s' "$reply" | head -c 300)"; return 1 ;;
   esac
   set -- $r
   [ "$1" = "$2" ] && { say "  $m resident: $(( $1 / 1000000000 )) GB, 100% GPU"; return 0; }
