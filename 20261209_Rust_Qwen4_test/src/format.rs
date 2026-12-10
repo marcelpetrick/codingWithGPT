@@ -51,6 +51,19 @@ pub fn uptime(secs: u64) -> String {
     }
 }
 
+/// Seconds since the epoch as a local clock string "HH:MM:SS".
+/// `offset_secs` moves UTC to local time; negative offsets work too.
+pub fn clock(unix_secs: u64, offset_secs: i64) -> String {
+    let local = i64::try_from(unix_secs).unwrap_or(i64::MAX) + offset_secs;
+    let secs = local.rem_euclid(86_400) as u64;
+    format!(
+        "{:02}:{:02}:{:02}",
+        secs / 3_600,
+        (secs % 3_600) / 60,
+        secs % 60
+    )
+}
+
 /// Truncate a string to `width` characters, adding an ellipsis when cut.
 pub fn truncate(s: &str, width: usize) -> String {
     if width == 0 {
@@ -98,6 +111,15 @@ mod tests {
         assert_eq!(percent(12.34), "12.3%");
         assert_eq!(percent(-1.0), "0.0%");
         assert_eq!(percent(150.0), "100.0%");
+    }
+
+    #[test]
+    fn clock_shows_local_time() {
+        assert_eq!(clock(0, 3_600), "01:00:00");
+        assert_eq!(clock(0, -19_800), "18:30:00");
+        assert_eq!(clock(86_399, 0), "23:59:59");
+        assert_eq!(clock(86_400, 0), "00:00:00");
+        assert_eq!(clock(1_796_892_556, 3_600), clock(1_796_892_556, 3_600));
     }
 
     #[test]

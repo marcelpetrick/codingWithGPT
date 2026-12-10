@@ -46,6 +46,15 @@ impl ProcSort {
             ProcSort::Name => "NAME",
         }
     }
+
+    /// The direction arrow for this sort key: down for the highest-first
+    /// keys, up for the lowest-first keys.
+    pub fn arrow(self) -> &'static str {
+        match self {
+            ProcSort::Cpu | ProcSort::Mem => "↓",
+            ProcSort::Pid | ProcSort::Name => "↑",
+        }
+    }
 }
 
 /// All settings, with defaults for every field.
@@ -187,6 +196,14 @@ mod tests {
         }
         assert_eq!(seen, ["CPU", "MEM", "PID", "NAME"]);
         assert_eq!(key, ProcSort::Cpu);
+    }
+
+    #[test]
+    fn arrows_match_sort_direction() {
+        assert_eq!(ProcSort::Cpu.arrow(), "↓");
+        assert_eq!(ProcSort::Mem.arrow(), "↓");
+        assert_eq!(ProcSort::Pid.arrow(), "↑");
+        assert_eq!(ProcSort::Name.arrow(), "↑");
     }
 
     #[test]

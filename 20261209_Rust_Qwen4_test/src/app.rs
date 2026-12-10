@@ -59,6 +59,8 @@ pub struct App {
     pub help: bool,
     pub quit: bool,
     pub interval: Duration,
+    /// Seconds between local time and UTC; the status clock adds it.
+    pub tz_offset_secs: i64,
     /// Set when the owner confirms a kill; the loop passes it to the source.
     pub pending_kill: Option<u32>,
 }
@@ -92,6 +94,7 @@ impl App {
             help: false,
             quit: false,
             interval,
+            tz_offset_secs: 0,
             pending_kill: None,
         }
     }

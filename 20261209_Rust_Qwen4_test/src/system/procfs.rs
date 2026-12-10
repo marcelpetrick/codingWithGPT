@@ -12,6 +12,7 @@ pub const CPUINFO: &str = "/proc/cpuinfo";
 pub const DISKSTATS: &str = "/proc/diskstats";
 pub const THERMAL: &str = "/sys/class/thermal";
 pub const DRM: &str = "/sys/class/drm";
+pub const BATTERY: &str = "/sys/class/power_supply";
 
 /// Read a file to a string; None when it is missing or unreadable.
 pub fn read_text(path: &Path) -> Option<String> {
@@ -173,6 +174,23 @@ pub fn amdgpu_samples(base: &Path) -> Vec<GpuSample> {
     out
 }
 
+/// Battery charge in percent from the first BAT* supply, when present.
+/// Values above 100 clamp to 100; an unreadable supply gives None.
+pub fn battery_pct(base: &Path) -> Option<u8> {
+    let entries = std::fs::read_dir(base).ok()?;
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if !name.starts_with("BAT") {
+            continue;
+        }
+        let text = read_text(&entry.path().join("capacity"));
+        if let Some(value) = text.and_then(|t| t.trim().parse::<u8>().ok()) {
+            return Some(value.min(100));
+        }
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -314,5 +332,20 @@ mod tests {
         assert_eq!(gpus[0].util, Some(42.0));
         assert_eq!(gpus[0].mem_used, Some(1000));
         assert_eq!(gpus[0].mem_total, Some(2000));
+    }
+
+    #[test]
+    fn battery_reads_the_first_bat_supply() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(battery_pct(dir.path()).is_none());
+        std::fs::create_dir(dir.path().join("BAT0")).unwrap();
+        std::fs::write(dir.path().join("BAT0").join("capacity"), "87\n").unwrap();
+        assert_eq!(battery_pct(dir.path()), Some(87));
+        // A non-battery supply is skipped; a broken value clamps.
+        std::fs::create_dir(dir.path().join("usb0")).unwrap();
+        std::fs::write(dir.path().join("BAT0").join("capacity"), "250").unwrap();
+        assert_eq!(battery_pct(dir.path()), Some(100));
+        std::fs::write(dir.path().join("BAT0").join("capacity"), "junk").unwrap();
+        assert!(battery_pct(dir.path()).is_none());
     }
 }

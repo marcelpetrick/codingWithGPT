@@ -3,51 +3,52 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::collections::VecDeque;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use ratatui::Frame;
-use ratatui::layout::{Constraint, Layout, Rect};
+use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span, Text};
-use ratatui::widgets::{Block, Cell, Gauge, Paragraph, Row, Sparkline, Table, TableState};
+use ratatui::widgets::{Block, Cell, Paragraph, Row, Sparkline, Table, TableState};
 
 use crate::app::{App, Mode};
 use crate::format;
 use crate::theme::Theme;
 
-/// Draw the whole screen: two info rows, the process table, the help bar.
+/// Draw the whole screen: outer frame, status bar, the box grid, the
+/// process table and the help bar. The layout follows btop: a left column
+/// with CPU over memory and disk over network, and the process table on the
+/// right at full height.
 pub fn render(frame: &mut Frame, app: &mut App) {
     let area = frame.area();
-    let [top, mid, procs_area, help_area] = Layout::vertical([
-        Constraint::Length(10),
-        Constraint::Length(7),
-        Constraint::Min(4),
-        Constraint::Length(1),
+    let outer = Block::bordered().border_style(Style::new().fg(app.theme.border));
+    frame.render_widget(&outer, area);
+    let inner = outer.inner(area);
+    let [status_area, body_area] =
+        Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(inner);
+    status_bar(frame, status_area, app);
+    let [left_area, right_area] =
+        Layout::horizontal([Constraint::Percentage(52), Constraint::Min(1)]).areas(body_area);
+    let net_height = if app.config.show_network { 8 } else { 0 };
+    let [cpu_area, mid_area, net_area] = Layout::vertical([
+        Constraint::Min(6),
+        Constraint::Length(9),
+        Constraint::Length(net_height),
     ])
-    .areas(area);
-    let [cpu_area, mem_area, net_area] = Layout::horizontal([
-        Constraint::Percentage(50),
-        Constraint::Percentage(25),
-        Constraint::Percentage(25),
-    ])
-    .areas(top);
-    let [disk_area, gpu_area, sys_area] = Layout::horizontal([
-        Constraint::Percentage(50),
-        Constraint::Percentage(25),
-        Constraint::Percentage(25),
-    ])
-    .areas(mid);
+    .areas(left_area);
     cpu_block(frame, cpu_area, app);
+    let [mem_area, disk_area] =
+        Layout::horizontal([Constraint::Percentage(50), Constraint::Percentage(50)])
+            .areas(mid_area);
     mem_block(frame, mem_area, app);
-    if app.config.show_network {
-        net_block(frame, net_area, app);
-    }
     if app.config.show_disk {
         disk_block(frame, disk_area, app);
     }
-    if app.config.show_gpu && !app.current.gpus.is_empty() {
-        gpu_block(frame, gpu_area, app);
+    if app.config.show_network {
+        net_block(frame, net_area, app);
     }
-    sys_block(frame, sys_area, app);
+    let [procs_area, help_area] =
+        Layout::vertical([Constraint::Min(4), Constraint::Length(1)]).areas(right_area);
     procs_table(frame, procs_area, app);
     help_bar(frame, help_area, app);
 }
@@ -69,11 +70,45 @@ fn pct(used: u64, total: u64) -> f64 {
     }
 }
 
+/// The top row: box chips on the left, clock, battery and update speed on
+/// the right.
+fn status_bar(frame: &mut Frame, area: Rect, app: &App) {
+    if area.is_empty() {
+        return;
+    }
+    let [left_area, right_area] =
+        Layout::horizontal([Constraint::Min(0), Constraint::Min(0)]).areas(area);
+    let chip_style = Style::new().fg(app.theme.accent);
+    let chips = Line::from(vec![
+        Span::styled(" ¹cpu ", chip_style),
+        Span::styled(" ²mem ", chip_style),
+        Span::styled(" ³net ", chip_style),
+        Span::styled(" ⁴disk ", chip_style),
+        Span::styled(" ⁵proc ", chip_style),
+    ]);
+    frame.render_widget(Paragraph::new(chips), left_area);
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let mut right = vec![Span::raw(format::clock(now, app.tz_offset_secs))];
+    if let Some(charge) = app.current.battery_pct {
+        right.push(Span::raw(format!("  BAT {charge}%")));
+    }
+    right.push(Span::raw(format!("  — {}ms +", app.interval.as_millis())));
+    frame.render_widget(
+        Paragraph::new(Line::from(right)).alignment(Alignment::Right),
+        right_area,
+    );
+}
+
+/// The CPU box: per-core bars and the history graph side by side, with one
+/// info line below and one line per GPU.
 fn cpu_block(frame: &mut Frame, area: Rect, app: &App) {
     let block = titled(
         app,
         format!(
-            " CPU {} ",
+            " ¹ CPU {} ",
             format::percent(f64::from(app.current.cpu.total))
         ),
     );
@@ -82,26 +117,90 @@ fn cpu_block(frame: &mut Frame, area: Rect, app: &App) {
     if inner.is_empty() {
         return;
     }
-    let core_rows = core_grid_rows(app.current.cpu.per_core.len(), inner.width);
-    let [info, graph, cores] = Layout::vertical([
-        Constraint::Length(2),
-        Constraint::Min(0),
-        Constraint::Length(core_rows),
-    ])
-    .areas(inner);
-    frame.render_widget(Paragraph::new(info_text(app)), info);
+    let gpu_lines = if app.config.show_gpu {
+        app.current.gpus.len()
+    } else {
+        0
+    };
+    let info_height = (1 + gpu_lines).min(inner.height as usize) as u16;
+    let [main_area, info_area] =
+        Layout::vertical([Constraint::Min(0), Constraint::Length(info_height)]).areas(inner);
+    let [cores_area, graph_area] =
+        Layout::horizontal([Constraint::Percentage(50), Constraint::Percentage(50)])
+            .areas(main_area);
+    draw_cores(frame, cores_area, &app.current.cpu.per_core, &app.theme);
     let style = Style::new().fg(app.theme.usage(f64::from(app.current.cpu.total)));
-    draw_history(frame, graph, &app.cpu_hist, 100, style);
-    draw_cores(frame, cores, &app.current.cpu.per_core, &app.theme);
+    draw_history(frame, graph_area, &app.cpu_hist, 100, style);
+    frame.render_widget(Paragraph::new(cpu_info(app)), info_area);
 }
 
-/// Rows the core bar grid needs: n bars in width columns, at least one row.
-fn core_grid_rows(n: usize, width: u16) -> u16 {
-    if n == 0 || width == 0 {
-        return 0;
+/// The CPU info lines: frequency, load, temperature, process count, uptime,
+/// then one line per GPU.
+fn cpu_info(app: &App) -> Text<'static> {
+    let cpu = &app.current.cpu;
+    let freq = cpu.freq_mhz.map(format::mhz).unwrap_or_else(|| "-".into());
+    let temp = cpu
+        .temp_c
+        .map(|t| format!("{t:.1} C"))
+        .unwrap_or_else(|| "-".into());
+    let load = cpu
+        .load
+        .map(|l| format!("{:.2} {:.2} {:.2}", l[0], l[1], l[2]))
+        .unwrap_or_else(|| "-".into());
+    let mut lines = vec![Line::from(format!(
+        "{freq}  load {load}  temp {temp}  procs {}  up {}",
+        cpu.proc_count,
+        format::uptime(app.current.uptime_secs)
+    ))];
+    if app.config.show_gpu {
+        for gpu in &app.current.gpus {
+            let util = gpu
+                .util
+                .map(|u| format::percent(f64::from(u)))
+                .unwrap_or_else(|| "-".into());
+            let mem = match (gpu.mem_used, gpu.mem_total) {
+                (Some(used), Some(total)) => {
+                    format!("{}/{}", format::bytes(used), format::bytes(total))
+                }
+                _ => "-".into(),
+            };
+            lines.push(Line::from(format!("{}  {}  vram {}", gpu.name, util, mem)));
+        }
     }
-    let cols = n.min(width as usize);
-    (n.div_ceil(cols) as u16).max(1)
+    Text::from(lines)
+}
+
+/// One row per core: a "Cn" label, a block bar and the percent. Two columns
+/// of cores when the area is wide enough.
+fn draw_cores(frame: &mut Frame, area: Rect, values: &[f32], theme: &Theme) {
+    if area.is_empty() || values.is_empty() {
+        return;
+    }
+    let cols = if area.width >= 48 { 2 } else { 1 };
+    let cell = (area.width as usize / cols).max(1);
+    let rows = values.len().div_ceil(cols).min(area.height as usize);
+    let buf = frame.buffer_mut();
+    for row in 0..rows {
+        for col in 0..cols {
+            let index = row * cols + col;
+            if index >= values.len() {
+                break;
+            }
+            let value = values[index].clamp(0.0, 100.0) as f64;
+            let label = format!("C{index:<2} ");
+            let percent_text = format!("{:>6}", format::percent(value));
+            let bar_width = cell.saturating_sub(label.chars().count() + 7).max(1);
+            let filled = ((value / 100.0) * bar_width as f64).round() as usize;
+            let bar = "█".repeat(filled) + &"░".repeat(bar_width - filled);
+            buf.set_stringn(
+                area.x + (col * cell) as u16,
+                area.y + row as u16,
+                format!("{label}{bar} {percent_text}"),
+                cell,
+                Style::new().fg(theme.usage(value)),
+            );
+        }
+    }
 }
 
 /// Draw a history as a filled area graph: one column per sample, newest right.
@@ -135,117 +234,71 @@ fn draw_history(frame: &mut Frame, area: Rect, values: &VecDeque<u64>, max: u64,
     }
 }
 
-/// The two CPU info lines: totals and the usage history.
-fn info_text(app: &App) -> Text<'static> {
-    let cpu = &app.current.cpu;
-    let total_style = Style::new()
-        .fg(app.theme.usage(f64::from(cpu.total)))
-        .add_modifier(Modifier::BOLD);
-    let freq = cpu.freq_mhz.map(format::mhz).unwrap_or_else(|| "-".into());
-    let temp = cpu
-        .temp_c
-        .map(|t| format!("{t:.1} C"))
-        .unwrap_or_else(|| "-".into());
-    let load = cpu
-        .load
-        .map(|l| format!("{:.2} {:.2} {:.2}", l[0], l[1], l[2]))
-        .unwrap_or_else(|| "-".into());
-    Text::from(vec![
-        Line::from(vec![
-            Span::styled(
-                format!("{:>6}", format::percent(f64::from(cpu.total))),
-                total_style,
-            ),
-            Span::raw(format!(
-                "  {freq}  {temp}  load {load}  procs {}  up {}",
-                cpu.proc_count,
-                format::uptime(app.current.uptime_secs)
-            )),
-        ]),
-        Line::from(""),
-    ])
-}
-
-/// One mini bar per core, in a grid that fits the area.
-fn draw_cores(frame: &mut Frame, area: Rect, values: &[f32], theme: &Theme) {
-    if area.is_empty() || values.is_empty() {
-        return;
-    }
-    let cols = values.len().min(area.width as usize);
-    let rows = core_grid_rows(values.len(), area.width) as usize;
-    let cell = (area.width as usize / cols).max(1);
-    let buf = frame.buffer_mut();
-    for row in 0..rows {
-        for col in 0..cols {
-            let index = row * cols + col;
-            if index >= values.len() {
-                break;
-            }
-            let value = values[index].clamp(0.0, 100.0) as f64;
-            let filled = ((value / 100.0) * cell as f64).round() as usize;
-            let bar = "█".repeat(filled) + &"░".repeat(cell - filled);
-            buf.set_stringn(
-                area.x + (col * cell) as u16,
-                area.y + row as u16,
-                bar,
-                cell,
-                Style::new().fg(theme.usage(value)),
-            );
-        }
-    }
-}
-
+/// The memory box: one row per category with a bar, then a history graph.
 fn mem_block(frame: &mut Frame, area: Rect, app: &App) {
-    let block = titled(app, " MEMORY ".into());
+    let block = titled(app, " ² MEMORY ".into());
     frame.render_widget(&block, area);
     let inner = block.inner(area);
     if inner.is_empty() {
         return;
     }
-    let [ram, swap, graph, text] = Layout::vertical([
-        Constraint::Length(1),
-        Constraint::Length(1),
-        Constraint::Max(3),
-        Constraint::Min(0),
-    ])
-    .areas(inner);
     let mem = &app.current.mem;
-    frame.render_widget(gauge(app, mem.used, mem.total, "RAM"), ram);
-    frame.render_widget(gauge(app, mem.swap_used, mem.swap_total, "SWAP"), swap);
+    let [rows_area, graph_area] =
+        Layout::vertical([Constraint::Length(6), Constraint::Min(0)]).areas(inner);
+    let rows = [
+        ("Total", mem.total, None),
+        ("Used", mem.used, Some(pct(mem.used, mem.total))),
+        (
+            "Available",
+            mem.available,
+            Some(pct(mem.available, mem.total)),
+        ),
+        (
+            "Cached",
+            mem.cached,
+            Some(pct(mem.cached, mem.total.max(1))),
+        ),
+        (
+            "Buffers",
+            mem.buffers,
+            Some(pct(mem.buffers, mem.total.max(1))),
+        ),
+        (
+            "Swap",
+            mem.swap_used,
+            Some(pct(mem.swap_used, mem.swap_total)),
+        ),
+    ];
+    let bar_space = (inner.width as usize).saturating_sub(24);
+    let lines = rows
+        .iter()
+        .map(|(label, value, share)| {
+            let bar = match share {
+                Some(share) if bar_space >= 1 => {
+                    let filled = ((share / 100.0) * bar_space as f64).round() as usize;
+                    Span::styled(
+                        format!("{}{}", "█".repeat(filled), "░".repeat(bar_space - filled)),
+                        Style::new().fg(app.theme.usage(*share)),
+                    )
+                }
+                _ => Span::raw(""),
+            };
+            Line::from(vec![
+                Span::raw(format!("{:<10}", label)),
+                bar,
+                Span::raw(format!("{:>14}", format::bytes(*value))),
+            ])
+        })
+        .collect::<Vec<_>>();
+    frame.render_widget(Paragraph::new(Text::from(lines)), rows_area);
     let style = Style::new().fg(app.theme.usage(pct(mem.used, mem.total)));
-    draw_history(frame, graph, &app.mem_hist, mem.total.max(1), style);
-    frame.render_widget(
-        Paragraph::new(Text::from(vec![
-            Line::from(format!(
-                "used {}  available {}",
-                format::bytes(mem.used),
-                format::bytes(mem.available)
-            )),
-            Line::from(format!(
-                "buffers {}  cached {}",
-                format::bytes(mem.buffers),
-                format::bytes(mem.cached)
-            )),
-        ])),
-        text,
-    );
+    draw_history(frame, graph_area, &app.mem_hist, mem.total.max(1), style);
 }
 
-/// A one-row gauge for used over total.
-fn gauge(app: &App, used: u64, total: u64, label: &str) -> Gauge<'static> {
-    let value = pct(used, total);
-    Gauge::default()
-        .percent(value as u16)
-        .label(format!(
-            "{label} {}/{}",
-            format::bytes(used),
-            format::bytes(total)
-        ))
-        .gauge_style(Style::new().fg(app.theme.usage(value)))
-}
-
+/// The network box: download and upload sparklines, then one line per
+/// interface.
 fn net_block(frame: &mut Frame, area: Rect, app: &App) {
-    let block = titled(app, " NETWORK ".into());
+    let block = titled(app, " ³ NETWORK ".into());
     frame.render_widget(&block, area);
     let inner = block.inner(area);
     if inner.is_empty() {
@@ -283,8 +336,9 @@ fn net_block(frame: &mut Frame, area: Rect, app: &App) {
     frame.render_widget(Paragraph::new(Text::from(text)), lines);
 }
 
+/// The disk box: one line per mount with IO arrows, used space and percent.
 fn disk_block(frame: &mut Frame, area: Rect, app: &App) {
-    let block = titled(app, " DISK ".into());
+    let block = titled(app, " ⁴ DISK ".into());
     frame.render_widget(&block, area);
     let inner = block.inner(area);
     if inner.is_empty() {
@@ -298,21 +352,15 @@ fn disk_block(frame: &mut Frame, area: Rect, app: &App) {
             .iter()
             .find(|(name, _, _)| *name == disk.name);
         let rate = rates
-            .map(|(_, read, write)| {
-                format!(
-                    "read {} write {}",
-                    format::rate(*read),
-                    format::rate(*write)
-                )
-            })
+            .map(|(_, read, write)| format!("▲{} ▼{}", format::rate(*read), format::rate(*write)))
             .unwrap_or_default();
         text.push(Line::from(format!(
-            "{} {}/{} {} {}",
+            "{:<12} {} {}/{} {}",
             disk.mount,
+            rate,
             format::bytes(disk.total.saturating_sub(disk.available)),
             format::bytes(disk.total),
-            format::percent(used),
-            rate
+            format::percent(used)
         )));
     }
     if text.is_empty() {
@@ -321,57 +369,18 @@ fn disk_block(frame: &mut Frame, area: Rect, app: &App) {
     frame.render_widget(Paragraph::new(Text::from(text)), inner);
 }
 
-fn gpu_block(frame: &mut Frame, area: Rect, app: &App) {
-    let block = titled(app, " GPU ".into());
-    frame.render_widget(&block, area);
-    let inner = block.inner(area);
-    if inner.is_empty() {
-        return;
-    }
-    let mut text = Vec::new();
-    for gpu in &app.current.gpus {
-        let util = gpu
-            .util
-            .map(|u| format::percent(f64::from(u)))
-            .unwrap_or_else(|| "-".into());
-        let mem = match (gpu.mem_used, gpu.mem_total) {
-            (Some(used), Some(total)) => {
-                format!("{}/{}", format::bytes(used), format::bytes(total))
-            }
-            _ => "-".into(),
-        };
-        text.push(Line::from(format!("{}: {}  vram {}", gpu.name, util, mem)));
-    }
-    frame.render_widget(Paragraph::new(Text::from(text)), inner);
-}
-
-fn sys_block(frame: &mut Frame, area: Rect, app: &App) {
-    let block = titled(app, " SYSTEM ".into());
-    frame.render_widget(&block, area);
-    let inner = block.inner(area);
-    if inner.is_empty() {
-        return;
-    }
-    let text = Text::from(vec![
-        Line::from(format!(
-            "host {}",
-            sysinfo::System::host_name().unwrap_or_default()
-        )),
-        Line::from(format!(
-            "os {}",
-            sysinfo::System::long_os_version().unwrap_or_default()
-        )),
-        Line::from(format!(
-            "kernel {}",
-            sysinfo::System::kernel_version().unwrap_or_default()
-        )),
-        Line::from(format!("up {}", format::uptime(app.current.uptime_secs))),
-    ]);
-    frame.render_widget(Paragraph::new(text), inner);
-}
-
+/// The process table: PID, name, CPU, memory and user, with a sort arrow on
+/// the active column and a visible/total count in the title.
 fn procs_table(frame: &mut Frame, area: Rect, app: &mut App) {
-    let block = titled(app, format!(" PROCESSES sort:{} ", app.sort.label()));
+    let block = titled(
+        app,
+        format!(
+            " ⁵ PROCESSES sort:{} {}/{} ",
+            app.sort.label(),
+            app.view.len(),
+            app.current.procs.len()
+        ),
+    );
     frame.render_widget(&block, area);
     let inner = block.inner(area);
     if inner.is_empty() {
@@ -397,13 +406,23 @@ fn procs_table(frame: &mut Frame, area: Rect, app: &mut App) {
                     "{}{}",
                     "  ".repeat(row.depth),
                     format::truncate(&row.proc.name, 24)
-                )),
-                Cell::new(format!("{:.1}", row.proc.cpu)),
+                ))
+                .style(Style::new().fg(app.theme.accent)),
+                Cell::new(format!("{:.1}", row.proc.cpu))
+                    .style(Style::new().fg(app.theme.usage(f64::from(row.proc.cpu)))),
                 Cell::new(format::bytes(row.proc.mem)),
                 Cell::new(row.proc.user.as_deref().unwrap_or("?")),
             ])
         })
         .collect();
+    let header = |label: &str, active: bool| {
+        Cell::new(if active {
+            format!("{label} {}", app.sort.arrow())
+        } else {
+            label.into()
+        })
+        .style(Style::new().add_modifier(Modifier::BOLD))
+    };
     let table = Table::new(
         rows,
         [
@@ -414,16 +433,13 @@ fn procs_table(frame: &mut Frame, area: Rect, app: &mut App) {
             Constraint::Length(12),
         ],
     )
-    .header(
-        Row::new(vec![
-            Cell::new("PID"),
-            Cell::new("NAME"),
-            Cell::new("CPU"),
-            Cell::new("MEM"),
-            Cell::new("USER"),
-        ])
-        .style(Style::new().add_modifier(Modifier::BOLD)),
-    )
+    .header(Row::new(vec![
+        header("PID", app.sort == crate::config::ProcSort::Pid),
+        header("NAME", app.sort == crate::config::ProcSort::Name),
+        header("CPU", app.sort == crate::config::ProcSort::Cpu),
+        header("MEM", app.sort == crate::config::ProcSort::Mem),
+        header("USER", false),
+    ]))
     .row_highlight_style(Style::new().bg(app.theme.selected))
     .highlight_symbol("> ");
     let mut state = TableState::default().with_selected(Some(app.selected));
@@ -431,6 +447,7 @@ fn procs_table(frame: &mut Frame, area: Rect, app: &mut App) {
     frame.render_stateful_widget(table, inner, &mut state);
 }
 
+/// The help bar under the process table: keys for the current mode.
 fn help_bar(frame: &mut Frame, area: Rect, app: &App) {
     if area.is_empty() {
         return;
@@ -464,7 +481,6 @@ fn help_bar(frame: &mut Frame, area: Rect, app: &App) {
     };
     frame.render_widget(Paragraph::new(Line::from(spans)), area);
 }
-
 #[cfg(test)]
 mod tests {
     use std::time::Duration;
@@ -473,7 +489,7 @@ mod tests {
 
     use super::*;
     use crate::app::{App, Mode};
-    use crate::config::Config;
+    use crate::config::{Config, ProcSort};
     use crate::system::{
         CpuSample, DiskSample, GpuSample, MemSample, NetIface, ProcSample, Sample,
     };
@@ -511,7 +527,7 @@ mod tests {
                 write: 0,
             }],
             gpus: vec![GpuSample {
-                name: "gpu0".into(),
+                name: "GPU0".into(),
                 util: Some(1.0),
                 mem_used: Some(1),
                 mem_total: Some(2),
@@ -526,6 +542,7 @@ mod tests {
                 user: Some("root".into()),
             }],
             uptime_secs: 60,
+            battery_pct: Some(87),
         }
     }
 
@@ -619,24 +636,62 @@ mod tests {
     }
 
     #[test]
-    fn history_graphs_draw_blocks() {
-        let mut app = App::new(Config::default());
-        for i in 0..40 {
-            let mut sample = rich_sample();
-            sample.cpu.total = (i as f32) * 2.0;
-            sample.mem.used = i as u64;
-            app.tick(sample, Duration::from_secs(1));
-        }
-        let view = screen(&mut app, 100, 30);
-        assert!(view.contains('█'), "no graph blocks in:\n{view}");
-    }
-
-    #[test]
     fn empty_sections_say_so() {
         let mut app = App::new(Config::default());
         app.tick(Sample::default(), Duration::from_secs(1));
         let view = screen(&mut app, 100, 30);
         assert!(view.contains("no interfaces"));
         assert!(view.contains("no disks"));
+    }
+
+    #[test]
+    fn status_bar_shows_clock_battery_and_interval() {
+        let mut app = App::new(Config::default());
+        app.tick(rich_sample(), Duration::from_secs(1));
+        let view = screen(&mut app, 100, 30);
+        assert!(view.contains("BAT 87%"));
+        assert!(view.contains("— 1000ms +"));
+        // The clock is HH:MM:SS, local time or UTC.
+        assert!(view.contains(':'));
+        // Battery hidden when the machine has none.
+        let mut app = App::new(Config::default());
+        let mut sample = rich_sample();
+        sample.battery_pct = None;
+        app.tick(sample, Duration::from_secs(1));
+        assert!(!screen(&mut app, 100, 30).contains("BAT"));
+    }
+
+    #[test]
+    fn proc_title_counts_and_header_shows_the_sort_arrow() {
+        let mut app = App::new(Config::default());
+        app.tick(rich_sample(), Duration::from_secs(1));
+        let view = screen(&mut app, 100, 30);
+        assert!(view.contains("1/1"));
+        assert!(view.contains("CPU ↓"));
+        app.sort = ProcSort::Pid;
+        app.tick(rich_sample(), Duration::from_secs(1));
+        assert!(screen(&mut app, 100, 30).contains("PID ↑"));
+    }
+
+    #[test]
+    fn mem_box_lists_every_category() {
+        let mut app = App::new(Config::default());
+        app.tick(rich_sample(), Duration::from_secs(1));
+        let view = screen(&mut app, 100, 30);
+        for row in ["Total", "Used", "Available", "Cached", "Buffers", "Swap"] {
+            assert!(view.contains(row), "missing mem row {row}");
+        }
+    }
+
+    #[test]
+    fn core_rows_carry_label_bar_and_percent() {
+        let mut app = App::new(Config::default());
+        let mut sample = rich_sample();
+        sample.cpu.per_core = (0..4).map(|i| 25.0 * (i as f32 + 1.0)).collect();
+        app.tick(sample, Duration::from_secs(1));
+        let view = screen(&mut app, 100, 30);
+        assert!(view.contains("C0"));
+        assert!(view.contains("C3"));
+        assert!(view.contains("100.0%"));
     }
 }

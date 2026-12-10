@@ -86,6 +86,7 @@ pub fn run_with(
     let mut source = RealSource::new()?;
     let mut terminal = ratatui::try_init()?;
     let mut app = App::new(config);
+    app.tz_offset_secs = crate::system::local_offset_secs();
     let result = loop_events(&mut terminal, &mut source, &mut app, &mut CrosstermEvents);
     ratatui::restore();
     result

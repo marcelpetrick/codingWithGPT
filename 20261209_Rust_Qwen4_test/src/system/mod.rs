@@ -85,6 +85,8 @@ pub struct Sample {
     pub gpus: Vec<GpuSample>,
     pub procs: Vec<ProcSample>,
     pub uptime_secs: u64,
+    /// Battery charge in percent, when a battery is present.
+    pub battery_pct: Option<u8>,
 }
 
 /// Where system data comes from. Implementations never fail: missing data
@@ -252,6 +254,7 @@ impl Source for RealSource {
             gpus: self.gpu_samples(),
             procs: self.proc_rows(),
             uptime_secs: sysinfo::System::uptime().unwrap_or(0),
+            battery_pct: procfs::battery_pct(Path::new(procfs::BATTERY)),
         };
         procfs::attach_disk_io(&mut sample, &stats);
         sample
@@ -270,6 +273,36 @@ impl Source for RealSource {
 /// True when rstop may signal this pid: never init (1) and never ourselves.
 pub fn killable(pid: u32, self_pid: u32) -> bool {
     pid != 1 && pid != self_pid
+}
+
+/// Seconds between local time and UTC, from `date +%z`. One call at startup.
+/// The zone database layout varies between distributions, so the system
+/// command is the one reader that is always right. Missing or broken output
+/// gives 0: the clock then shows UTC, which is still a clock.
+pub fn local_offset_secs() -> i64 {
+    RealCommandRunner
+        .run("date", &["+%z"])
+        .as_deref()
+        .map(parse_tz_offset)
+        .unwrap_or(0)
+}
+
+/// Parse a `date +%z` zone offset like "+0100", "-0530" or "+01:00".
+/// Anything else gives 0.
+pub fn parse_tz_offset(text: &str) -> i64 {
+    let text = text.trim();
+    let (sign, digits) = match text.as_bytes().first() {
+        Some(b'+') => (1, &text[1..]),
+        Some(b'-') => (-1, &text[1..]),
+        _ => return 0,
+    };
+    let digits: String = digits.chars().filter(|c| *c != ':').collect();
+    if digits.len() != 4 || !digits.chars().all(|c| c.is_ascii_digit()) {
+        return 0;
+    }
+    let hours: i64 = digits[..2].parse().unwrap_or(0);
+    let minutes: i64 = digits[2..].parse().unwrap_or(0);
+    sign * (hours * 3600 + minutes * 60)
 }
 
 impl RealSource {
@@ -470,5 +503,22 @@ mod tests {
         for gpu in &sample.gpus {
             assert!(gpu.util.is_none() || (0.0..=100.0).contains(&gpu.util.unwrap()));
         }
+    }
+
+    #[test]
+    fn tz_offset_parses_and_rejects() {
+        assert_eq!(parse_tz_offset("+0100"), 3600);
+        assert_eq!(parse_tz_offset("-0530"), -19800);
+        assert_eq!(parse_tz_offset("+01:00"), 3600);
+        assert_eq!(parse_tz_offset("+0000"), 0);
+        assert_eq!(parse_tz_offset("junk"), 0);
+        assert_eq!(parse_tz_offset(""), 0);
+        assert_eq!(parse_tz_offset("+01"), 0);
+    }
+
+    #[test]
+    fn local_offset_is_a_real_timezone_offset() {
+        // Any sane zone offset fits in +/-14 hours.
+        assert!(local_offset_secs().abs() <= 50_400);
     }
 }
