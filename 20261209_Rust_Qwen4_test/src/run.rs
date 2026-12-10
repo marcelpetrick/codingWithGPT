@@ -280,6 +280,17 @@ mod tests {
     }
 
     #[test]
+    fn selftest_formats_a_present_temperature() {
+        // The temperature closure runs only when the sample carries one.
+        // A fixed test sample pins this line on every runner, so the
+        // coverage gate does not depend on the runner's thermal sensors.
+        let mut sample = Sample::default();
+        sample.cpu.temp_c = Some(55.5);
+        let mut source = crate::system::FixedSource::new(sample);
+        assert!(selftest_with(&mut source).is_ok());
+    }
+
+    #[test]
     fn loop_tolerates_timeouts_before_a_quit() {
         struct TimeoutsThenQuit {
             calls: u32,
