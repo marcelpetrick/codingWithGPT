@@ -75,6 +75,7 @@ does not stop the scorer. A crate that does not compile scores 0.
 | 12-10 09:45 | report | `report.html` has a v7c section, generated from `speed-alias-rs1209.tsv`, `cc-session-rs1209.tsv` and the "Resume here" state. No arm data yet |
 | 12-10 09:55 | report | owner: "make it crisp, which model to deploy". The top of `report.html` is now a deploy view: three cards (default, correctness, do not deploy) and a "where each model wins" matrix with tooltips. Self-review: 12 findings, all fixed (`review_20261210.md`). Open: the overlap rule (finding 7) |
 | 12-10 15:59 | C4 | owner: "the box is available, do the Rust benchmarks". Box checked: 0.40.21, only the owner's `-best` resident (keep-alive ran out 16:00). `c7-chain.sh` started; Qwen4 as `-mtp0` (rule B6-3). 16:00: all three models 100% GPU; T5 in-arm: Qwen4 `-mtp0` 5/8, control 8/8, KAT 8/8 |
+| 12-10 16:24 | C4 | **stopped by the chain's own guard: less than 5 GB free in /home** (4.0 GB; other projects on the laptop write too, e.g. Rust_and_Robbery builds). Nothing wrong is booked; 2 Qwen4 sessions done (rsexpr 21%, rspool 100%; not read yet), s15 resumes them. Side result, step C: prefix cache works for Qwen4: 151k-token prompt, repeat prefill 0.1 s, extend 0.5 s (cold 2845 tok/s). Waits for disk space (owner) |
 
 ## Resume here
 
