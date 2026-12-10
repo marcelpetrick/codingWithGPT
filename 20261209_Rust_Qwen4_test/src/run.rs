@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::collections::VecDeque;
+use std::fmt::Write as _;
 use std::io::{IsTerminal, Write};
 use std::time::{Duration, Instant};
 
@@ -132,13 +133,15 @@ fn selftest() -> anyhow::Result<()> {
     selftest_with(&mut source)
 }
 
-/// Print one sample as text; the source is injectable for tests.
+/// Print one sample as text; the source is injectable for tests. The text is
+/// built in one buffer and written once, so the only I/O error point is the
+/// final write.
 fn selftest_with(source: &mut dyn Source) -> anyhow::Result<()> {
     let sample = source.sample();
-    let mut out = std::io::stdout();
-    writeln!(out, "rstop {} selftest", env!("CARGO_PKG_VERSION"))?;
-    writeln!(
-        out,
+    let mut text = String::new();
+    let _ = writeln!(text, "rstop {} selftest", env!("CARGO_PKG_VERSION"));
+    let _ = writeln!(
+        text,
         "cpu: {} cores, total {}, freq {}, temp {}, load {}, procs {}",
         sample.cpu.per_core.len(),
         format::percent(f64::from(sample.cpu.total)),
@@ -158,23 +161,26 @@ fn selftest_with(source: &mut dyn Source) -> anyhow::Result<()> {
             .map(|l| format!("{:.2} {:.2} {:.2}", l[0], l[1], l[2]))
             .unwrap_or_else(|| "-".into()),
         sample.cpu.proc_count
-    )?;
-    writeln!(
-        out,
+    );
+    let _ = writeln!(
+        text,
         "mem: {} used of {}, swap {} used of {}",
         format::bytes(sample.mem.used),
         format::bytes(sample.mem.total),
         format::bytes(sample.mem.swap_used),
         format::bytes(sample.mem.swap_total)
-    )?;
-    writeln!(
-        out,
+    );
+    let _ = writeln!(
+        text,
         "net: {} interfaces, gpu: {}",
         sample.net.len(),
         sample.gpus.len()
-    )?;
-    writeln!(out, "disks: {}", sample.disks.len())?;
-    writeln!(out, "procs: {}", sample.procs.len())?;
+    );
+    let _ = writeln!(text, "disks: {}", sample.disks.len());
+    let _ = writeln!(text, "procs: {}", sample.procs.len());
+    let mut out = std::io::stdout();
+    out.write_all(text.as_bytes())?;
+    out.flush()?;
     Ok(())
 }
 

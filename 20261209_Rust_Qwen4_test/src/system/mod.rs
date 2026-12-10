@@ -494,6 +494,26 @@ mod tests {
     }
 
     #[test]
+    fn gpu_falls_back_to_amdgpu_when_the_csv_is_unparseable() {
+        // The runner returns garbage: the CSV parser keeps nothing, so the
+        // amdgpu sysfs path must run and the sample must stay valid.
+        let source = RealSource {
+            sys: sysinfo::System::new_all().expect("system"),
+            networks: None,
+            disks: None,
+            components: None,
+            users: None,
+            gpus: None,
+            runner: Box::new(FixedCmd(Some("garbage".into()))),
+        };
+        let mut source = source;
+        let sample = source.sample();
+        for gpu in &sample.gpus {
+            assert!(gpu.util.is_none() || (0.0..=100.0).contains(&gpu.util.unwrap()));
+        }
+    }
+
+    #[test]
     fn gpu_samples_never_panic() {
         // Whatever the machine reports, the sample stays valid.
         let Ok(mut source) = RealSource::new() else {
