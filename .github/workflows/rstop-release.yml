@@ -28,9 +28,11 @@ jobs:
           components: rustfmt, clippy, llvm-tools-preview
       - name: Install pipeline tools
         run: |
-          cargo install cargo-audit --locked
-          cargo install cargo-llvm-cov --locked
-          cargo install cargo-cyclonedx --locked
+          # Pin the tool versions: unpinned installs drift between runs and
+          # the coverage gate then compares different measurements.
+          cargo install cargo-audit --locked --version 0.23.0
+          cargo install cargo-llvm-cov --locked --version 0.9.2
+          cargo install cargo-cyclonedx --locked --version 0.5.10
       - name: Run the quality gate at the tagged commit
         run: ./localPipeline.sh
       - name: Build the release binary
@@ -59,6 +61,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "${TAG}" dist/* \
-            --title "rstop ${TAG}" \
-            --notes-file dist/CHANGELOG.md
+          # Idempotent: a re-run uploads over the existing assets instead of
+          # failing with "release already exists".
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" dist/* --clobber
+          else
+            gh release create "${TAG}" dist/* \
+              --title "rstop ${TAG}" \
+              --notes-file dist/CHANGELOG.md
+          fi
