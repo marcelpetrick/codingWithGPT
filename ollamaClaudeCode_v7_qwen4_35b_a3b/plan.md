@@ -67,6 +67,8 @@ does not stop the scorer. A crate that does not compile scores 0.
 | 12-09 16:56 | — | **the `-best` "spill" is not a slowdown (own misreading, corrected):** quick bench, 1 rep each, empty box: `-mtp0` (25.3/25.3 GB) prefill 3031 tok/s, gen 101.9; `-best` (25.8/40.1 GB) prefill 3474 (+15%), gen 102.3. The 14.3 GB outside VRAM is Qwen4's n-gram table in host RAM (v7: no speed cost). Since the box reinstall (~16:37) Ollama counts it in `size`; at 14:36 it did not (27.2 GB). The s15 residency check (size == size_vram) and ollamaFarm's "SPLIT→CPU 5.3x" flag both misread it. The alias stays on `-best`. The arm keeps `-mtp0` so that s15 accepts Qwen4 (quality the same; prefill −13–15%) |
 | 12-09 17:05 | — | Ollama on .67 checked: still 0.40.21 (latest stable; 0.40.22 is rc1 only). .37 runs 0.40.14. The 16:37 failure was a reinstall or repair of the same version |
 | 12-09 17:07 | — | repeat speed runs (3 per tag) stopped before the first result: the owner uses the box with `claude-ol-qwen4` (`-best`). Speed stays n=1: `-best` prefill +15%, gen equal |
+| 12-10 09:0x | step 0 | speed repeat done, empty box, alternating n=3: mtp0 prefill median 3150 tok/s, gen 100.3; best prefill 3459 (+9.8%), gen 99.1 (−1.2%). Rule B6-3 needs +10% prefill for `-best` to stay the alias: 9.8% < 10% → per the rule `-mtp0` becomes the alias. The alias lives on the box (no SSH from here): owner switches it or keeps `-best`; rows in results/speed-alias-rs1209.tsv |
+| 12-10 09:1x | C4 | chain started: arm rs1209 = Qwen4 `-mtp0`, control, KAT × rsexpr rspool rsini × n=3, thinking on; s15 resumes and skips valid rows |
 
 ## Resume here
 
