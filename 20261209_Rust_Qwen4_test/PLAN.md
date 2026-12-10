@@ -108,3 +108,4 @@ Restart:
 | 18:4x | Coverage tests added (theme names, key modes, kill guard, command runner, missing dirs, scroll clamp): lines 98.43. Remaining uncovered lines are terminal/IO error paths; documented as exclusions in review_20261209.md. |
 | 18:5x | Docs: README rewritten (badges, themes, keys, search semantics), review_20261209.md records all 21 review findings with status, docs/architecture.md adds C4 context and container views in Mermaid. |
 | 10:0x | Btop-equivalent pass: outer frame, status bar (clock, battery, "— Nms +"), numbered box titles, btop layout (CPU over MEM+DISK over NET, PROC full height), per-core Cn rows, MEM category bars, DISK IO arrows, PROC sort arrow and count. 87 tests pass, pipeline green. |
+| 10:1x | Visual fix: one blank column between the core grid and the CPU graph; an ignored screen-dump test (tests/cli.rs) renders a 120x30 frame for visual checks. 0.4.1. |

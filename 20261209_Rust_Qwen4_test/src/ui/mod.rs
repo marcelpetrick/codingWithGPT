@@ -125,9 +125,14 @@ fn cpu_block(frame: &mut Frame, area: Rect, app: &App) {
     let info_height = (1 + gpu_lines).min(inner.height as usize) as u16;
     let [main_area, info_area] =
         Layout::vertical([Constraint::Min(0), Constraint::Length(info_height)]).areas(inner);
-    let [cores_area, graph_area] =
-        Layout::horizontal([Constraint::Percentage(50), Constraint::Percentage(50)])
-            .areas(main_area);
+    // One blank column between the core grid and the history graph, so the
+    // graph edge never touches the percent text.
+    let [cores_area, _, graph_area] = Layout::horizontal([
+        Constraint::Percentage(50),
+        Constraint::Length(1),
+        Constraint::Percentage(50),
+    ])
+    .areas(main_area);
     draw_cores(frame, cores_area, &app.current.cpu.per_core, &app.theme);
     let style = Style::new().fg(app.theme.usage(f64::from(app.current.cpu.total)));
     draw_history(frame, graph_area, &app.cpu_hist, 100, style);
