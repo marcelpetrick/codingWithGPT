@@ -1,0 +1,64 @@
+# Release pipeline for 20261209_Rust_Qwen4_test/ (rstop): a version tag builds,
+# gates, packages and publishes. Releases come from the pipeline, not a machine.
+# Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: rstop-release
+
+on:
+  push:
+    tags: ["v[0-9]*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: 20261209_Rust_Qwen4_test
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy, llvm-tools-preview
+      - name: Install pipeline tools
+        run: |
+          cargo install cargo-audit --locked
+          cargo install cargo-llvm-cov --locked
+          cargo install cargo-cyclonedx --locked
+      - name: Run the quality gate at the tagged commit
+        run: ./localPipeline.sh
+      - name: Build the release binary
+        run: cargo build --release --locked
+      - name: Package artifacts, checksums, SBOM and changelog
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          mkdir -p dist
+          cp target/release/rstop "dist/rstop-${TAG}-x86_64-unknown-linux-gnu"
+          cp README.md LICENSE dist/
+          tar -C dist -czf "dist/rstop-${TAG}-x86_64-linux.tar.gz" \
+            "rstop-${TAG}-x86_64-unknown-linux-gnu" README.md LICENSE
+          cargo cyclonedx -f json
+          cp rstop.cdx.json "dist/rstop-${TAG}-cyclonedx.json"
+          prev=$(git tag --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed -n '2p' || true)
+          if [ -n "${prev}" ]; then
+            git log "${prev}..HEAD" --pretty=format:'- %s (%h)' -- . > dist/CHANGELOG.md
+          else
+            git log --pretty=format:'- %s (%h)' -- . > dist/CHANGELOG.md
+          fi
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "${TAG}" dist/* \
+            --title "rstop ${TAG}" \
+            --notes-file dist/CHANGELOG.md

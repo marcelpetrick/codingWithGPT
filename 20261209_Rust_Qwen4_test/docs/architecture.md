@@ -15,7 +15,7 @@ C4Context
   System(rstop, "rstop", "Terminal system monitor: CPU, memory, network, disk, GPU, processes")
   SystemDb_Ext(kernel, "/proc and /sys", "Kernel interfaces: meminfo, cpuinfo, diskstats, thermal, DRM")
   SystemDb_Ext(sysinfo, "sysinfo crate", "Processes, networks, disks, components, GPUs")
-  SystemExt_Ext(nvidia, "nvidia-smi", "Optional GPU vendor tool")
+  System_Ext(nvidia, "nvidia-smi", "Optional GPU vendor tool")
   Rel(owner, rstop, "Uses", "keyboard, mouse wheel")
   Rel(rstop, kernel, "Reads")
   Rel(rstop, sysinfo, "Reads")

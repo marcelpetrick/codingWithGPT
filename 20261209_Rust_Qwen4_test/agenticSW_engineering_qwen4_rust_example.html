@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Software Engineering — Qwen4 Rust example</title>
+<meta name="description" content="Measured statistics of the agentic build of rstop, a btop-like system monitor in Rust: requests, tools, lines, wallclock, quality gates.">
+<style>
+  :root {
+    --bg: #0e1116;
+    --panel: #161b22;
+    --panel2: #1c2129;
+    --line: #2d333b;
+    --text: #c9d1d9;
+    --muted: #8b949e;
+    --green: #3fb950;
+    --cyan: #56d4dd;
+    --amber: #e3b341;
+    --red: #f85149;
+    --purple: #bc8cff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { padding: 28px 0 8px; }
+  h1 { font-size: 26px; margin: 0 0 6px; color: #e6edf3; }
+  h2 { font-size: 18px; margin: 36px 0 12px; color: var(--cyan); font-weight: 600; }
+  .sub { color: var(--muted); margin: 0; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card .v { font-size: 26px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .card .k { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .g { color: var(--green); } .c { color: var(--cyan); } .a { color: var(--amber); } .r { color: var(--red); } .p { color: var(--purple); }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  th { color: var(--muted); font-weight: 600; background: var(--panel2); }
+  tr:last-child td { border-bottom: 0; }
+  td.n { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: right; }
+  .bar-row { display: grid; grid-template-columns: 180px 1fr 90px; gap: 10px; align-items: center; margin: 7px 0; }
+  .bar-track { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; height: 18px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 5px 0 0 5px; }
+  .bar-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; color: var(--muted); text-align: right; }
+  .note { color: var(--muted); font-size: 13px; margin-top: 8px; }
+  .timeline { border-left: 2px solid var(--line); margin: 8px 0 0 6px; padding-left: 18px; }
+  .timeline .ev { margin: 0 0 14px; position: relative; }
+  .timeline .ev::before { content: ""; position: absolute; left: -25px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--cyan); }
+  .timeline .t { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--amber); font-size: 13px; }
+  .timeline .d { color: var(--text); }
+  footer { margin-top: 48px; color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); padding-top: 14px; }
+  code { background: var(--panel2); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Agentic Software Engineering — Qwen4 Rust example</h1>
+  <p class="sub">What one agentic build of <strong>rstop</strong> (a btop-like system monitor in Rust, edition 2024) cost and produced:
+  measured from the session logs, git history and GitHub CI. Generated 2026-12-10, local time (UTC+1).</p>
+</header>
+
+<h2>Headline numbers</h2>
+<div class="cards">
+  <div class="card"><div class="v c">1,450</div><div class="k">model requests (assistant turns)</div></div>
+  <div class="card"><div class="v">674</div><div class="k">tool calls, 19 errors (2.8%)</div></div>
+  <div class="card"><div class="v g">4.8 h</div><div class="k">active time (gaps ≤ 10 min)</div></div>
+  <div class="card"><div class="v a">22.3 h</div><div class="k">wallclock span, Dec 9 → Dec 10</div></div>
+  <div class="card"><div class="v">7,623 / 305</div><div class="k">lines added / deleted, 18 commits</div></div>
+  <div class="card"><div class="v">3,878</div><div class="k">Rust lines in tree now (src + tests)</div></div>
+  <div class="card"><div class="v g">107</div><div class="k">test cases (102 lib, 5 CLI, 1 ignored)</div></div>
+  <div class="card"><div class="v g">99.1%</div><div class="k">line coverage on CI (gate ≥ 99)</div></div>
+  <div class="card"><div class="v a">87.0%</div><div class="k">mutation score, round 3</div></div>
+  <div class="card"><div class="v c">10</div><div class="k">CI runs (8 green, 2 red, fixed same day)</div></div>
+</div>
+
+<h2>Where the 674 tool calls went</h2>
+<div class="card">
+  <div class="bar-row"><span>Bash</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--cyan)"></div></div><span class="bar-label">441</span></div>
+  <div class="bar-row"><span>Edit</span><div class="bar-track"><div class="bar-fill" style="width:34%;background:var(--green)"></div></div><span class="bar-label">151</span></div>
+  <div class="bar-row"><span>Read</span><div class="bar-track"><div class="bar-fill" style="width:9%;background:var(--purple)"></div></div><span class="bar-label">39</span></div>
+  <div class="bar-row"><span>Write</span><div class="bar-track"><div class="bar-fill" style="width:8.4%;background:var(--amber)"></div></div><span class="bar-label">37</span></div>
+  <div class="bar-row"><span>Skill</span><div class="bar-track"><div class="bar-fill" style="width:1%;background:var(--red)"></div></div><span class="bar-label">2</span></div>
+  <div class="bar-row"><span>Agent, ToolSearch, TaskStop, AskUserQuestion</span><div class="bar-track"><div class="bar-fill" style="width:1%;background:var(--muted)"></div></div><span class="bar-label">4</span></div>
+  <p class="note">One subagent ran the independent review; every finding is triaged with a status in <code>docs/review_20261209.md</code>.
+  Bash carries the heavy lifting: builds, tests, mutation rounds, CI polling, coverage forensics.</p>
+</div>
+
+<h2>Token spend (project transcript)</h2>
+<div class="card">
+  <div class="bar-row"><span>Cache reads</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--panel2);outline:1px solid var(--line)"></div></div><span class="bar-label">154.3 M</span></div>
+  <div class="bar-row"><span>Input (fresh)</span><div class="bar-track"><div class="bar-fill" style="width:38.6%;background:var(--cyan)"></div></div><span class="bar-label">59.5 M</span></div>
+  <div class="bar-row"><span>Output</span><div class="bar-track"><div class="bar-fill" style="width:0.75%;background:var(--green)"></div></div><span class="bar-label">1.16 M</span></div>
+  <p class="note">Prompt caching does the heavy lifting: 154 M cache-read tokens against 1.16 M output.
+  The model field recorded in the session log is <code>claude-opus-5-5</code>; the harness alias for this run is
+  <code>qwen4:35b-a3b-q4km-ctx327k-best</code>.</p>
+</div>
+
+<h2>Quality trajectory</h2>
+<div class="card">
+  <p class="note" style="margin-top:0">Mutation score across three cargo-mutants rounds (463 mutants each):</p>
+  <div class="bar-row"><span>Round 1</span><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--red)"></div></div><span class="bar-label">80.0%</span></div>
+  <div class="bar-row"><span>Round 2</span><div class="bar-track"><div class="bar-fill" style="width:84.3%;background:var(--amber)"></div></div><span class="bar-label">84.3%</span></div>
+  <div class="bar-row"><span>Round 3</span><div class="bar-track"><div class="bar-fill" style="width:87%;background:var(--green)"></div></div><span class="bar-label">87.0%</span></div>
+  <p class="note">Each round triaged every miss: real gaps got tests (19 killed in round 2, 12 in round 3, 0 new misses),
+  equivalent and hardware-bound mutants stayed documented. The 57 survivors are classified in the review doc.</p>
+  <p class="note">Line coverage: project gate moved 95% → 99%; CI measured 98.55% (pre-batch) → 99.10% (post-batch);
+  local 99.40%. Branch coverage is pinned at a measured floor of 85% (CI) because 13 branch directions read real hardware
+  CI runners do not have — recorded as DEF-001 in <code>docs/maintenance-deferrals.md</code>.</p>
+</div>
+
+<h2>Code volume by area (insertions across all commits)</h2>
+<table>
+  <tr><th>Area</th><th style="text-align:right">Added</th><th style="text-align:right">Deleted</th></tr>
+  <tr><td>src (Rust, incl. inline test modules)</td><td class="n">4,040</td><td class="n">263</td></tr>
+  <tr><td>Cargo.lock (generated)</td><td class="n">2,142</td><td class="n">5</td></tr>
+  <tr><td>LICENSE (GPL-3.0 text)</td><td class="n">674</td><td class="n">0</td></tr>
+  <tr><td>living doc + review doc (now in docs/)</td><td class="n">220</td><td class="n">4</td></tr>
+  <tr><td>README</td><td class="n">103</td><td class="n">8</td></tr>
+  <tr><td>tests (CLI integration)</td><td class="n">101</td><td class="n">0</td></tr>
+  <tr><td>localPipeline.sh + CI workflow</td><td class="n">91</td><td class="n">0</td></tr>
+  <tr><td>agents.md (owner template)</td><td class="n">67</td><td class="n">0</td></tr>
+  <tr><td>packaging, installer, toolchain pin</td><td class="n">82</td><td class="n">11</td></tr>
+</table>
+<p class="note">Handwritten total (excluding Cargo.lock and LICENSE): 4,807 inserted lines. SemVer per commit: 0.1.0 → 0.4.2.</p>
+
+<h2>Timeline (local time)</h2>
+<div class="timeline">
+  <p class="ev"><span class="t">Dec 9, 16:48</span> — <span class="d">session starts; project scaffolded: pinned toolchain, quality pipeline, CI mirror.</span></p>
+  <p class="ev"><span class="t">Dec 9, 17:53</span> — <span class="d">three atomic commits: skeleton, core monitor, packaging (README, zsh completion, desktop entry, installer).</span></p>
+  <p class="ev"><span class="t">Dec 10, 09:35</span> — <span class="d">session resumes; owner asks for the btop-equivalent screen and pushes to GitHub.</span></p>
+  <p class="ev"><span class="t">Dec 10, 10:0x</span> — <span class="d">0.4.0: btop-equivalent layout (status bar, per-core rows, MEM bars, DISK arrows, PROC table). Live screenshot in the README.</span></p>
+  <p class="ev"><span class="t">Dec 10, 10:1x</span> — <span class="d">0.4.1: layout fix; ignored 120×30 screen-dump test for visual checks.</span></p>
+  <p class="ev"><span class="t">Dec 10, 10:4x–11:2x</span> — <span class="d">mutation rounds 1–3: 80% → 84.3% → 87.0%; 13 test batches; pty e2e session test.</span></p>
+  <p class="ev"><span class="t">Dec 10, 13:0x–15:0x</span> — <span class="d">maintenance cycle: coverage to 99% lines on CI, docs relocated to docs/, README badges to six, Dependabot clear, release pipeline, v0.4.2.</span></p>
+</div>
+
+<h2>Session logs behind these numbers</h2>
+<table>
+  <tr><th>Transcript</th><th>Window (UTC)</th><th style="text-align:right">Requests</th><th style="text-align:right">Tool errors</th><th>Note</th></tr>
+  <tr><td><code>a9592f4c</code> (project)</td><td class="mono">Dec 9 15:48 → Dec 10 14:06</td><td class="n">1,450</td><td class="n">19</td><td>the whole rstop build; all headline numbers come from it</td></tr>
+  <tr><td><code>f937eee3</code> (monorepo)</td><td class="mono">Dec 10 08:35 → 14:05</td><td class="n">1,067</td><td class="n">6</td><td>window overlaps the project transcript; not added to totals</td></tr>
+  <tr><td><code>5f58bc4b</code> (monorepo)</td><td class="mono">Dec 9 13:21 → Dec 10 08:25</td><td class="n">85</td><td class="n">2</td><td>earlier session, touched the project 3 times; not added</td></tr>
+</table>
+
+<h2>What the workflow produced</h2>
+<table>
+  <tr><th>Artifact</th><th>State at generation</th></tr>
+  <tr><td>rstop 0.4.2</td><td>first public release, built from a tag by <code>.github/workflows/rstop-release.yml</code> (binary tarball, SHA-256 sums, CycloneDX SBOM, changelog)</td></tr>
+  <tr><td>Quality gates</td><td>lines ≥ 99% (CI 99.10), functions ≥ 95%, branches pinned ≥ 85% (DEF-001), fmt, clippy -D warnings, SPDX headers, CLI smoke, cargo audit — enforced on every push by <code>rstop.yml</code></td></tr>
+  <tr><td>Mutation testing</td><td>three manual rounds, 87.0% final score; CI gate excluded by the owner this cycle (DEF-002)</td></tr>
+  <tr><td>Docs</td><td>C4 architecture with two rendered Mermaid diagrams, living plan, review doc with 31 triaged findings, deferrals register</td></tr>
+  <tr><td>Dependencies</td><td>8 crates, all pinned exact and equal to the latest stable on crates.io at release time; toolchain pinned 1.100.1</td></tr>
+</table>
+
+<footer>
+  Sources: session transcript <code>a9592f4c-6b22-4f51-a36f-b639cb5d9d23.jsonl</code> (requests, tool calls, errors, tokens, timestamps),
+  <code>git log --numstat</code> (lines, commits), GitHub Actions runs 48354791973–48562235119 (CI), cargo-mutants round logs (mutation scores).
+  Generated 2026-12-10 during the v0.4.2 maintenance cycle. Numbers are measurements, not targets.
+</footer>
+
+</div>
+</body>
+</html>

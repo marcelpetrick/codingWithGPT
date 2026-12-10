@@ -92,19 +92,21 @@ Done means all of these are true:
 
 ## Resume here
 
-State: code complete, pipeline green, nothing committed yet. The v7c/v4 result
-files in the parent repo are modified by earlier benchmark jobs; leave them alone.
+State (2026-12-10): maintenance cycle complete, version 0.4.2. The public
+release is built from the tag by .github/workflows/rstop-release.yml. Pipeline
+gates: lines >= 99%, functions >= 95%, branches >= 85% (DEF-001 in
+docs/maintenance-deferrals.md). Mutation testing closed at 87.0% (DEF-002).
+The v7c/v4 result files in the parent repo are modified by earlier benchmark
+jobs; leave them alone.
 
-Check: `git status --short` in 20261209_Rust_Qwen4_test.
+Check: `git status --short` in 20261209_Rust_Qwen4_test, then
+`./localPipeline.sh`; every stage must print ok.
 
 Restart:
-1. Atomic conventional commits: (A) chore skeleton: PLAN.md, .gitignore,
-   rust-toolchain.toml, Cargo.toml, Cargo.lock, localPipeline.sh,
-   ../.github/workflows/rstop.yml. (B) feat core: src/**, tests/cli.rs.
-   (C) feat packaging: README.md, packaging/, install.sh. Semver per commit.
-2. Push origin master (owner asked for the GitHub README URL).
-3. P9: independent review subagent, verify findings, write review_20261209.md.
-4. P10: live check on the box: TUI in Konsole, zsh completion, desktop entry.| 18:3x | Packaging fixes: completion body is valid zsh; install.sh guards --prefix and appends to .zshrc only when zsh exists; pipeline parses the completion file. |
+1. Read the status table below and docs/review_20261209.md.
+2. Run ./localPipeline.sh; fix any failure before committing.
+3. The next release follows the same path: bump Cargo.toml, commit, tag vX.Y.Z,
+   push the tag; the release workflow builds and publishes.| 18:3x | Packaging fixes: completion body is valid zsh; install.sh guards --prefix and appends to .zshrc only when zsh exists; pipeline parses the completion file. |
 | 18:4x | Coverage tests added (theme names, key modes, kill guard, command runner, missing dirs, scroll clamp): lines 98.43. Remaining uncovered lines are terminal/IO error paths; documented as exclusions in review_20261209.md. |
 | 18:5x | Docs: README rewritten (badges, themes, keys, search semantics), review_20261209.md records all 21 review findings with status, docs/architecture.md adds C4 context and container views in Mermaid. |
 | 10:0x | Btop-equivalent pass: outer frame, status bar (clock, battery, "— Nms +"), numbered box titles, btop layout (CPU over MEM+DISK over NET, PROC full height), per-core Cn rows, MEM category bars, DISK IO arrows, PROC sort arrow and count. 87 tests pass, pipeline green. |
@@ -112,3 +114,5 @@ Restart:
 | 10:4x | Mutation round 1: 463 mutants, 80% caught. Ten test batches added (keys, search clamp, speed clamp, move_sel, rates, NaN, scroll exact, diskstats boundary, amdgpu partial, fake vmem) plus a pty e2e test via script. review_20261209.md records the triage. |
 | 11:0x | Mutation round 2: 370/439 = 84.3%. The round 1 test batches killed 19 misses; 69 remain, classified in review_20261209.md (8 equivalent, 12 fixed by a new rates test, 11 hardware, 38 glyph/color). Round 3 verifies the new test. |
 | 11:2x | Mutation round 3: 382/439 = 87.0%. The round 2 rates test killed all 12 predicted misses, 0 new. Remaining 57 are documented clusters (8 equivalent, 11 hardware, 38 glyph/color). Mutation testing closed. |
+| 13:0x | Maintenance cycle: coverage batch (lines 99.40 local, 99.10 CI), gates lines >= 99 / functions >= 95 / branches >= 85 pinned (DEF-001), docs relocated to docs/, README badges to six, Mermaid verified with mmdc, release workflow added. |
+| 15:0x | v0.4.2 prepared: Cargo.toml bump, statistics page agenticSW_engineering_qwen4_rust_example.html, deferrals register, tag pushed; the release workflow builds and publishes. |

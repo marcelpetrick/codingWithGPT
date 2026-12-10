@@ -1,8 +1,11 @@
 # rstop — a btop-like system monitor in Rust
 
 [![CI](https://github.com/marcelpetrick/codingWithGPT/actions/workflows/rstop.yml/badge.svg)](https://github.com/marcelpetrick/codingWithGPT/actions/workflows/rstop.yml)
+[![rstop release](https://img.shields.io/github/v/tag/marcelpetrick/codingWithGPT?filter=v0.4*&label=release)](https://github.com/marcelpetrick/codingWithGPT/releases)
 [![license: GPL-3.0-or-later](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
 [![rust 1.100, edition 2024](https://img.shields.io/badge/rust-1.100%20edition%202024-orange)](https://doc.rust-lang.org/edition/edition-2024.html)
+[![lines 99.1%](https://img.shields.io/badge/lines-99.1%25-brightgreen)](docs/maintenance-deferrals.md)
+[![branches floor 85%](https://img.shields.io/badge/branches-%E2%89%A585%25-yellow)](docs/maintenance-deferrals.md)
 
 rstop shows CPU, memory, network, disk, GPU and processes in one terminal box.
 It works in any terminal: zsh on KDE, ssh, a container. No daemon, no config
@@ -79,9 +82,19 @@ accent = "#50c8ff"         # optional overrides by name
 ## Development
 
 `./localPipeline.sh` runs the full quality gate: fmt, clippy (deny warnings),
-coverage (lines and functions at 95% or better, branches reported), license
-headers, CLI smoke, cargo audit. CI runs exactly this script:
-`.github/workflows/rstop.yml`.
+coverage (lines ≥ 99%, functions ≥ 95%, branches ≥ 85%), license headers, CLI
+smoke, cargo audit. CI runs exactly this script: `.github/workflows/rstop.yml`.
+The branch floor is not 99% because 13 branch directions read real hardware
+(the sysinfo GPU list, thermal sensors, the battery) that CI runners do not
+have; the owner approved the pinned floor on 2026-12-10, recorded as DEF-001
+in `docs/maintenance-deferrals.md`. Coverage badges show the last verified
+measurement and are refreshed each maintenance cycle. Mutation testing ran in
+three manual rounds (87% score, `docs/review_20261209.md`); the owner excluded
+a CI mutation gate from this cycle (DEF-002).
+
+Supported target: x86_64-unknown-linux-gnu. A version tag builds and publishes
+the release through `.github/workflows/rstop-release.yml`: binary tarball,
+SHA-256 checksums, CycloneDX SBOM and a changelog, never from a dev machine.
 
 Architecture: the data layer sits behind a `Source` trait, so tests drive the
 whole app with fake samples and a scripted event source. The UI is pure render
