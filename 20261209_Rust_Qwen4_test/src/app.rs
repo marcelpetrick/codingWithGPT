@@ -941,4 +941,30 @@ mod tests {
         assert_eq!(app.disk_read_hist.back(), Some(&544));
         assert_eq!(app.disk_write_hist.back(), Some(&320));
     }
+
+    #[test]
+    fn unknown_keys_change_nothing_in_both_modes() {
+        let mut app = App::new(Config::default());
+        app.mode = Mode::Search;
+        app.handle_key(key(KeyCode::F(5)));
+        assert_eq!(app.mode, Mode::Search);
+        assert!(app.search.is_empty());
+        app.mode = Mode::Normal;
+        app.handle_key(key(KeyCode::F(5)));
+        assert_eq!(app.mode, Mode::Normal);
+    }
+
+    #[test]
+    fn tree_order_survives_duplicate_pids_and_a_cycle() {
+        // Two rows share one pid: the walk must not hang or drop a row.
+        let dup = vec![
+            proc(7, "a", 1.0, 0, None),
+            proc(7, "b", 1.0, 0, None),
+            proc(8, "c", 1.0, 0, Some(7)),
+        ];
+        assert_eq!(tree_order(&dup).len(), 3);
+        // A parent cycle has no root: both rows join at the end.
+        let cycle = vec![proc(1, "x", 1.0, 0, Some(2)), proc(2, "y", 1.0, 0, Some(1))];
+        assert_eq!(tree_order(&cycle).len(), 2);
+    }
 }

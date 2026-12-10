@@ -736,4 +736,51 @@ mod tests {
         let _ = screen(&mut app, 100, 30);
         assert_eq!(app.scroll, 27);
     }
+
+    #[test]
+    fn core_grid_breaks_when_the_values_run_out() {
+        // Three cores fill two columns: the last row is partial and the
+        // grid must stop drawing instead of reading past the values.
+        let app = App::new(Config::default());
+        let mut terminal = ratatui::Terminal::new(TestBackend::new(60, 8)).unwrap();
+        terminal
+            .draw(|frame| draw_cores(frame, frame.area(), &[10.0, 20.0, 30.0], &app.theme))
+            .unwrap();
+        let buf = terminal.backend().buffer();
+        let text: String = buf
+            .content()
+            .chunks(buf.area().width as usize)
+            .map(|row| row.iter().map(|cell| cell.symbol()).collect::<String>())
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(text.contains("C2"));
+    }
+
+    #[test]
+    fn scroll_clamp_follows_the_selection_both_ways() {
+        let mut app = App::new(Config::default());
+        let procs: Vec<ProcSample> = (0..10)
+            .map(|i| ProcSample {
+                pid: i as u32,
+                name: format!("p{i}"),
+                cpu: 0.0,
+                mem: 0,
+                vmem: 0,
+                ppid: None,
+                user: None,
+            })
+            .collect();
+        let mut sample = rich_sample();
+        sample.procs = procs;
+        app.tick(sample, Duration::from_secs(1));
+        // A selection above the scroll window pulls the window back up.
+        app.scroll = 5;
+        app.selected = 2;
+        let _ = screen(&mut app, 100, 30);
+        assert_eq!(app.scroll, 2);
+        // A selection below the window pushes the window down.
+        app.selected = 29;
+        let _ = screen(&mut app, 100, 30);
+        assert_eq!(app.scroll, 6);
+    }
 }

@@ -222,6 +222,9 @@ mod tests {
         );
         unsafe { std::env::remove_var("XDG_CONFIG_HOME") };
         unsafe { std::env::remove_var("HOME") };
+        // Both unset: there is no config path, and load(None) gives the defaults.
+        assert!(default_path().is_none());
+        assert_eq!(Config::load(None).unwrap(), Config::default());
     }
 
     #[test]

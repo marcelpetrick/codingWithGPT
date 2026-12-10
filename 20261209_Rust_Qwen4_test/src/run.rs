@@ -129,6 +129,11 @@ pub fn loop_events<B: ratatui::backend::Backend>(
 /// Print one real sample as text and exit zero. No terminal needed.
 fn selftest() -> anyhow::Result<()> {
     let mut source = RealSource::new()?;
+    selftest_with(&mut source)
+}
+
+/// Print one sample as text; the source is injectable for tests.
+fn selftest_with(source: &mut dyn Source) -> anyhow::Result<()> {
     let sample = source.sample();
     let mut out = std::io::stdout();
     writeln!(out, "rstop {} selftest", env!("CARGO_PKG_VERSION"))?;
@@ -258,6 +263,38 @@ mod tests {
     #[test]
     fn selftest_runs_without_a_terminal() {
         assert!(run_with(["rstop", "--selftest"]).is_ok());
+    }
+
+    #[test]
+    fn selftest_prints_fallbacks_for_missing_fields() {
+        // An empty sample has no frequency, temperature or load: every "-"
+        // fallback arm must run and the output must stay well formed.
+        let mut source = crate::system::FixedSource::new(Sample::default());
+        assert!(selftest_with(&mut source).is_ok());
+    }
+
+    #[test]
+    fn loop_tolerates_timeouts_before_a_quit() {
+        struct TimeoutsThenQuit {
+            calls: u32,
+        }
+        impl EventSource for TimeoutsThenQuit {
+            fn next(&mut self, _timeout: Duration) -> Option<Event> {
+                self.calls += 1;
+                if self.calls <= 2 {
+                    None
+                } else {
+                    Some(key(KeyCode::Char('q')))
+                }
+            }
+        }
+        let mut app = App::new(Config::default());
+        let mut source = crate::system::FakeSource::new(vec![Sample::default()]);
+        let mut events = TimeoutsThenQuit { calls: 0 };
+        let mut terminal =
+            ratatui::Terminal::new(ratatui::backend::TestBackend::new(80, 24)).unwrap();
+        loop_events(&mut terminal, &mut source, &mut app, &mut events).unwrap();
+        assert!(app.quit);
     }
 
     #[test]

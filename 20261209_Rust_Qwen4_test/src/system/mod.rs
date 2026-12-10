@@ -521,4 +521,31 @@ mod tests {
         // Any sane zone offset fits in +/-14 hours.
         assert!(local_offset_secs().abs() <= 50_400);
     }
+
+    #[test]
+    fn kill_signals_a_real_child_process() {
+        // The guard must allow killing our own child and nothing else.
+        let Ok(mut source) = RealSource::new() else {
+            return; // no /proc: skip quietly
+        };
+        let Ok(mut child) = std::process::Command::new("/bin/sleep")
+            .arg("30")
+            .stdout(std::process::Stdio::null())
+            .spawn()
+        else {
+            return; // no sleep: skip quietly
+        };
+        // Refresh so the live source sees the new child, then kill it for real.
+        let _ = source.sample();
+        let mut killed = false;
+        for _ in 0..50 {
+            if source.kill(child.id()) {
+                killed = true;
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert!(killed, "the child process must die");
+        assert!(!child.wait().unwrap().success());
+    }
 }
