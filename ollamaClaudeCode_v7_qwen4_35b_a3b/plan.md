@@ -69,13 +69,15 @@ does not stop the scorer. A crate that does not compile scores 0.
 | 12-09 17:07 | — | repeat speed runs (3 per tag) stopped before the first result: the owner uses the box with `claude-ol-qwen4` (`-best`). Speed stays n=1: `-best` prefill +15%, gen equal |
 | 12-10 09:0x | step 0 | speed repeat done, empty box, alternating n=3: mtp0 prefill median 3150 tok/s, gen 100.3; best prefill 3459 (+9.8%), gen 99.1 (−1.2%). Rule B6-3 needs +10% prefill for `-best` to stay the alias: 9.8% < 10% → per the rule `-mtp0` becomes the alias. The alias lives on the box (no SSH from here): owner switches it or keeps `-best`; rows in results/speed-alias-rs1209.tsv |
 | 12-10 09:1x | C4 | chain started: arm rs1209 = Qwen4 `-mtp0`, control, KAT × rsexpr rspool rsini × n=3, thinking on; s15 resumes and skips valid rows |
+| 12-10 09:18–09:22 | C4 | **stopped, no session ran:** s15 booked all three models as "did not load". Read: each reply has `"done":true` and a load time (14–117 s), so each model loaded and answered. Then `/api/ps` showed `-best`, not our model. Another client (the owner's `claude-ol-qwen4`) evicted it. Harness defect, not a model result |
+| 12-10 09:32–09:36 | C4 | same at the restart (pass 1). `-best` stayed resident and its `expires_at` moved forward: the box is in use. Chain stopped by hand 09:36. Nothing booked |
+| 12-10 09:38 | harness | `s15-refresh.sh` residency: a `"done":true` reply with the model absent from `/api/ps` now **stops** the job ("evicted: box in use"). It never books "did not load" for it |
 
 ## Resume here
 
-State (12-09 17:10): **paused until 12-10.** The owner uses the box for coding with `claude-ol-qwen4` (`-best`, confirmed as the alias). No job of ours runs. C0–C3 done; C4 stopped after residency and T5, before any session.
+State (12-10 09:40): **C4 waits for a free box.** Step 0 done (alias rule: `-mtp0`, owner decides). The owner (or a colleague) uses `-best` on the box. No job of ours runs. No row of rs1209 is booked.
 
-What is left, in order (12-10):
-0. **Speed repeat:** `-mtp0` vs `-best`, 3 alternating runs each, empty box (~10 min). Rule: `-best` stays the alias if its median prefill is ≥ 10% higher and generation is not more than 5% lower (B6 rule 3).
+What is left, in order:
 1. **C4:** arm rs1209 = Qwen4 `-mtp0`, control, KAT × `rsexpr rspool rsini` × n=3, thinking on (~1.5 h box time). s15 resumes and skips the valid rows.
 2. **C5:** read every FAIL and low score (harness first); add a Rust section to `report.html` (generated from `cc-session-rs1209.tsv`); write the verdict per rule 3/4 here; independent review → `review_YYYYMMDD.md`; fix findings; commit; push when asked.
 3. **Later (harness):** the s15 residency check and ollamaFarm count Qwen4's n-gram table in host RAM as a spill. Fix: accept `size_vram` ≥ the tag's GPU part, or compare speed instead of sizes.
