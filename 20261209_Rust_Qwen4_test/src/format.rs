@@ -119,7 +119,10 @@ mod tests {
         assert_eq!(clock(0, -19_800), "18:30:00");
         assert_eq!(clock(86_399, 0), "23:59:59");
         assert_eq!(clock(86_400, 0), "00:00:00");
-        assert_eq!(clock(1_796_892_556, 3_600), clock(1_796_892_556, 3_600));
+        // A real epoch: 1_796_892_556 is 2026-12-10 08:49:16 UTC; plus the
+        // 3_600 offset it must print 09:49:16. The old form compared the
+        // expression with itself and could never fail.
+        assert_eq!(clock(1_796_892_556, 3_600), "09:49:16");
     }
 
     #[test]
