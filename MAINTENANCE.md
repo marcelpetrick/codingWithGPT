@@ -160,6 +160,31 @@ Do them in this order. Each step is one atomic commit, with a test run of the af
 6. **Raise the Docker images to the latest patch.** Keep the digest pin in
    `ollamaClaudeCode_v5_kolibri_tests` and update the digest with the tag.
 
+## Cleanup of 2026-12-10
+
+The cleanup freed 4.9 GB on `/home` and made the checkout 2.5 GB instead of 7.5 GB. Only output that can
+be rebuilt was removed.
+
+| Removed | Size | How to rebuild |
+| --- | --- | --- |
+| `20261209_Rust_Qwen4_test/target/` | 2.5 GB | `cargo build` (the installed `~/.local/bin/rstop` is a separate copy) |
+| `bonsaiTestrun/runtime/` (llama.cpp fork clone and CUDA build of 2026-07-14) | 1.0 GB | Clone `PrismML-Eng/llama.cpp`, check out `62061f9`, then run `scripts/build-llama.sh` |
+| `cmakeFetchContentVersusGitSubmodule/build/` | 726 MB | CMake configure and build |
+| `minimalLvglProject/build/` | 382 MB | CMake configure and build |
+| `20261126_MR_reviewFeedbackEvaluation/.venv/` | 297 MB | `uv sync` |
+| `ollama_northmini_jumpNRun/node_modules/`, `dist/` | 123 MB | `npm ci`, `npm run build` |
+| `20261209_Rust_Qwen4_test/mutants.out.old/` | 39 MB | Older mutation run; `mutants.out/` keeps the latest |
+| `__pycache__/`, `.mypy_cache/`, `.ruff_cache/`, `.pytest_cache/`, `htmlcov/`, `.coverage` | about 9 MB | Created by the next test run |
+| Two stale worktree entries (`/tmp/coding-linkedin-security`, `/tmp/codingWithGPT-pr31`) | 0 | Their folders were already gone; the branch stays |
+
+Kept on purpose:
+
+- `20261126_MR_reviewFeedbackEvaluation/out/` (1.1 GB): results of real evaluation runs. A new run
+  costs hours of box time. Remove `out/real` only when its results are no longer needed.
+- `20261209_Rust_Qwen4_test/mutants.out/` (40 MB): the latest mutation run, which the review document uses.
+- `ollamaClaudeCode_v4_tielCoder/results/*.log`: benchmark logs.
+- `ollama_ornith_restore.md`: excluded on purpose in `.git/info/exclude`.
+
 ## How to repeat the check
 
 Run these commands from the repository root.
@@ -187,3 +212,4 @@ Run these commands from the repository root.
 | Date | Check or change | Result |
 | --- | --- | --- |
 | 2026-12-10 | Read-only check: alerts, settings, Python, npm, Cargo, Actions, Docker | 0 vulnerabilities; no `dependabot.yml`; 32 Python pins and 6 npm packages behind; 4 actions and 3 images behind |
+| 2026-12-10 | Cleanup of rebuildable output, environments and caches | 4.9 GB freed; repository 7.5 GB → 2.5 GB |
