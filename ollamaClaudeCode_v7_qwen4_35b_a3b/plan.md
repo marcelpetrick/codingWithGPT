@@ -78,6 +78,7 @@ does not stop the scorer. A crate that does not compile scores 0.
 | 12-10 16:24 | C4 | **stopped by the chain's own guard: less than 5 GB free in /home** (4.0 GB; other projects on the laptop write too, e.g. Rust_and_Robbery builds). Nothing wrong is booked; 2 Qwen4 sessions done (rsexpr 21%, rspool 100%; not read yet), s15 resumes them. Side result, step C: prefix cache works for Qwen4: 151k-token prompt, repeat prefill 0.1 s, extend 0.5 s (cold 2845 tok/s). Waits for disk space (owner) |
 | 12-10 17:29 | C4 | 196 GB free (owner freed space; `uv cache prune`, qtscrobbler and qs-tools caches removed on the owner's order). Chain restarted; s15 kept T5, step C and the 2 sessions |
 | 12-10 17:32 | C5 | read Qwen4 rsexpr r1 (3/14, timeout): **real result, not the harness.** Model 100% GPU for the whole session (ps log). 4 tool calls; then ~140k characters of thinking in two blocks, with the full parser written inside the thinking, never as an edit. The 600 s limit stopped it; patch empty (285 B), so 3/14 = the untouched crate |
+| 12-10 18:08 | C4 | **stopped by the owner (laptop hibernates).** All chain processes killed, box unloaded (`/api/ps` empty). Booked: 10 sessions (round 1 complete for all three, Qwen3.6 rsexpr r2). The Qwen3.6 rspool r2 session was killed mid-run: check its row on resume and void it if booked. Restart with the command below; s15 skips valid rows |
 
 ## Resume here
 
