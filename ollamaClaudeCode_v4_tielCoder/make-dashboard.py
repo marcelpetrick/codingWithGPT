@@ -376,6 +376,7 @@ def refresh_panel(arm="rb1102"):
         return f"<td class='num' data-v='{'' if x is None else x}'>{'&mdash;' if x is None else fmt.format(x)}</td>"
 
     a, b = [], []
+    keys = sorted({k for e in by.values() for k in e["tasks"]})  # per-arm task keys, not a fixed list
     for t in order:
         e = by[t]
         c = e["correct"]
@@ -384,7 +385,7 @@ def refresh_panel(arm="rb1102"):
         t5ok = d.isdigit() and int(d) >= rc.T5_MIN
         bar = (f"<td class='cicell' data-v='{c:.2f}'><b>{c:.1f}</b><div class='ci'>"
                f"<div class='ci-range' style='left:0;width:{c:.1f}%'></div></div></td>") if c is not None else "<td data-v=''>&mdash;</td>"
-        a.append(f"<tr>{cell(pos, '#{:.0f}')}{name(t)}{bar}" + "".join(share(e["tasks"][k]) for k in ("hard", "qtcpp", "gitlab", "summary"))
+        a.append(f"<tr>{cell(pos, '#{:.0f}')}{name(t)}{bar}" + "".join(share(e["tasks"][k]) for k in keys)
                  + f"<td class='num' data-v='{d if d.isdigit() else ''}'><span class='chip {'good' if t5ok else 'crit'}'>{E(e['t5'])}</span></td>"
                  + cell(e["n"]) + cell(e["session_s"]) + "</tr>")
         s = e["speed"]
@@ -412,9 +413,11 @@ def refresh_panel(arm="rb1102"):
         notes.append(f"Control (Qwen3.6, Python task) against 10-19: {100 * drift:+.0f}% median wall. Compare speed inside this table only.")
     if voids:
         notes.append("Void runs, not counted: " + " | ".join(voids))
-    return (f"<h2>This round: Qt/C++, Python, GitLab and long summaries</h2>{pick}"
-            f"<div class='panel'><table><tr>{th('rank','r_rank')}{th('model','model')}{th('correct','r_correct')}{th('Python','r_py')}{th('Qt/C++','r_qt')}"
-            f"{th('GitLab','r_gl')}{th('summary','r_sum')}{th('T5','r_t5')}{th('n','r_n')}{th('session s','r_sess')}</tr>{''.join(a)}</table></div>"
+    tasks = ", ".join(rc.LABEL.get(k, k) for k in keys)
+    return (f"<h2>This round: {tasks}</h2>{pick}"
+            f"<div class='panel'><table><tr>{th('rank','r_rank')}{th('model','model')}{th('correct','r_correct')}"
+            f"{''.join(th(rc.LABEL.get(k, k), f'r_{k}') for k in keys)}"
+            f"{th('T5','r_t5')}{th('n','r_n')}{th('session s','r_sess')}</tr>{''.join(a)}</table></div>"
             "<h2>Speed, token cache and context</h2>"
             f"<div class='panel'><table><tr>{th('model','model')}{th('context tokens','r_ctx')}{th('read tok/s','r_cold')}{th('cache repeat s','r_rep')}"
             f"{th('cache extend s','r_ext')}{th('generate tok/s','r_gen')}</tr>{''.join(b)}</table></div>"
