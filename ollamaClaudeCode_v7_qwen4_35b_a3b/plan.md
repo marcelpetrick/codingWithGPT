@@ -5,7 +5,18 @@ Living document of this round. It holds the verdict so far, the plan with times,
 
 ## Verdict so far
 
-None yet. The plan and the rule were committed before any task or data exists.
+**Interim (12-10 21:05, 10 of 27 sessions, round 1 complete; not a result yet, n=1 per cell):**
+
+| task | Qwen4 `-mtp0` | Qwen3.6 (control) | KAT |
+|---|---|---|---|
+| rsexpr | 3/14, timeout 600 s | 4/14 42 s; r2 5/14 56 s | 6/14, 249 s |
+| rspool | **14/14**, 376 s | 12/14, 105 s | 10/14, 131 s |
+| rsini | 0/14, timeout 601 s | 0/14, timeout 600 s | **8/14**, 305 s |
+
+- The tasks meet design goal 3 so far: no model is at 100% on all three.
+- Qwen4's long thinking does not fit the 600 s limit on two of three Rust tasks (code written inside the thinking, never edited). Same failure once for Qwen3.6.
+- Side result (step C): the prefix cache works for Qwen4: 151k-token prompt, repeat prefill 0.1 s, extend 0.5 s.
+- Possible later A/B arm (owner decides, labelled, not pooled): session limit 1200 s for the Rust tasks.
 
 ## The task (owner, 12-09 16:12)
 
@@ -84,7 +95,7 @@ does not stop the scorer. A crate that does not compile scores 0.
 
 ## Resume here
 
-State (12-10 09:40): **C4 waits for a free box.** Step 0 done (alias rule: `-mtp0`, owner decides). The owner (or a colleague) uses `-best` on the box. No job of ours runs. No row of rs1209 is booked.
+State (12-10 21:05): **C4 paused, 10 of 27 sessions booked** (round 1 all three models; Qwen3.6 rsexpr r2). No job of ours runs; the box was left empty at 18:08. Blocked on the network: the box needs the USB ethernet link (WiFi 192.168.0.x cannot reach 192.168.100.67). Disk: 189 GB free. The killed Qwen3.6 rspool r2 has no row. Owner: resume 12-11.
 
 Owner 12-10 14:4x: box time comes soon for more tests and the Rust arm. Start nothing until the owner says the box is free.
 
