@@ -79,6 +79,17 @@ does not stop the scorer. A crate that does not compile scores 0.
 
 State (12-10 09:40): **C4 waits for a free box.** Step 0 done (alias rule: `-mtp0`, owner decides). The owner (or a colleague) uses `-best` on the box. No job of ours runs. No row of rs1209 is booked.
 
+Owner 12-10 14:4x: box time comes soon for more tests and the Rust arm. Start nothing until the owner says the box is free.
+
+Decisions to get from the owner before the run (they change what C4 measures):
+1. Qwen4 tag for the arm and the alias: `-mtp0` (rule B6-3) or `-best`. Generation speed is equal; for one continuous agent the choice is cosmetic.
+2. Overlap rule (review_20261210 finding 7): overlapping run ranges count as a tie, yes or no. Fix it before the Rust data.
+3. T5 rule for thinking models: book T5 with thinking on, or add `read_file` to T5.
+
+Candidate tests after C4/C5 (owner picks; est. box time):
+- Thinking length: Ollama 0.40.22+ may honour the effort level; retest `low`/`medium` vs default on shell and Qt/QML (~1 h). This is the only real speed lever for Qwen4 (generation is 60–86% of a session).
+- Cache check for one continuous agent: TTFT per turn in a long session with a preset 90k context, to prove the prefix cache holds for Qwen4's linear-attention layers (~20 min).
+
 What is left, in order:
 1. **C4:** arm rs1209 = Qwen4 `-mtp0`, control, KAT × `rsexpr rspool rsini` × n=3, thinking on (~1.5 h box time). s15 resumes and skips the valid rows.
 2. **C5:** read every FAIL and low score (harness first); add a Rust section to `report.html` (generated from `cc-session-rs1209.tsv`); write the verdict per rule 3/4 here; independent review → `review_YYYYMMDD.md`; fix findings; commit; push when asked.
