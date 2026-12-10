@@ -111,3 +111,4 @@ Restart:
 | 10:1x | Visual fix: one blank column between the core grid and the CPU graph; an ignored screen-dump test (tests/cli.rs) renders a 120x30 frame for visual checks. 0.4.1. |
 | 10:4x | Mutation round 1: 463 mutants, 80% caught. Ten test batches added (keys, search clamp, speed clamp, move_sel, rates, NaN, scroll exact, diskstats boundary, amdgpu partial, fake vmem) plus a pty e2e test via script. review_20261209.md records the triage. |
 | 11:0x | Mutation round 2: 370/439 = 84.3%. The round 1 test batches killed 19 misses; 69 remain, classified in review_20261209.md (8 equivalent, 12 fixed by a new rates test, 11 hardware, 38 glyph/color). Round 3 verifies the new test. |
+| 11:2x | Mutation round 3: 382/439 = 87.0%. The round 2 rates test killed all 12 predicted misses, 0 new. Remaining 57 are documented clusters (8 equivalent, 11 hardware, 38 glyph/color). Mutation testing closed. |
