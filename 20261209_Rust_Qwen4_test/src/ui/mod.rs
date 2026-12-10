@@ -699,4 +699,41 @@ mod tests {
         assert!(view.contains("C3"));
         assert!(view.contains("100.0%"));
     }
+
+    #[test]
+    fn zero_totals_show_zero_not_nan() {
+        let mut app = App::new(Config::default());
+        let mut sample = rich_sample();
+        sample.mem.total = 0;
+        sample.disks[0].total = 0;
+        app.tick(sample, Duration::from_secs(1));
+        let view = screen(&mut app, 100, 30);
+        assert!(view.contains("0.0%"));
+        assert!(!view.contains("NaN"));
+    }
+
+    #[test]
+    fn scroll_clamp_lands_exactly_on_the_last_visible_row() {
+        let mut app = App::new(Config::default());
+        let procs: Vec<ProcSample> = (0..10)
+            .map(|i| ProcSample {
+                pid: i as u32,
+                name: format!("p{i}"),
+                cpu: 0.0,
+                mem: 0,
+                vmem: 0,
+                ppid: None,
+                user: None,
+            })
+            .collect();
+        let mut sample = rich_sample();
+        sample.procs = procs;
+        app.tick(sample, Duration::from_secs(1));
+        // At 30 rows the process table shows 24 rows; a selection of 50 must
+        // put the first visible row at 50 + 1 - 24 = 27.
+        app.selected = 50;
+        app.scroll = 0;
+        let _ = screen(&mut app, 100, 30);
+        assert_eq!(app.scroll, 27);
+    }
 }

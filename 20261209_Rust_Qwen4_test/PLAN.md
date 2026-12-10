@@ -109,3 +109,4 @@ Restart:
 | 18:5x | Docs: README rewritten (badges, themes, keys, search semantics), review_20261209.md records all 21 review findings with status, docs/architecture.md adds C4 context and container views in Mermaid. |
 | 10:0x | Btop-equivalent pass: outer frame, status bar (clock, battery, "— Nms +"), numbered box titles, btop layout (CPU over MEM+DISK over NET, PROC full height), per-core Cn rows, MEM category bars, DISK IO arrows, PROC sort arrow and count. 87 tests pass, pipeline green. |
 | 10:1x | Visual fix: one blank column between the core grid and the CPU graph; an ignored screen-dump test (tests/cli.rs) renders a 120x30 frame for visual checks. 0.4.1. |
+| 10:4x | Mutation round 1: 463 mutants, 80% caught. Ten test batches added (keys, search clamp, speed clamp, move_sel, rates, NaN, scroll exact, diskstats boundary, amdgpu partial, fake vmem) plus a pty e2e test via script. review_20261209.md records the triage. |

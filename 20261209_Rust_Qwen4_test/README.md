@@ -8,6 +8,8 @@ rstop shows CPU, memory, network, disk, GPU and processes in one terminal box.
 It works in any terminal: zsh on KDE, ssh, a container. No daemon, no config
 required: it reads /proc and /sys directly.
 
+![rstop running in Konsole on KDE](docs/screenshot.png)
+
 ## What it shows
 
 - CPU: total usage, a history graph, one bar per core, frequency, temperature,

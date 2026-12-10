@@ -79,4 +79,12 @@ mod tests {
         assert_eq!(fake.sample().cpu.proc_count, 0);
         assert!(fake.kills().is_empty());
     }
+
+    #[test]
+    fn proc_row_doubles_mem_into_vmem() {
+        let row = proc_row(1, "x", 2.0, 8);
+        assert_eq!(row.vmem, 16);
+        assert_eq!(row.cpu, 2.0);
+        assert_eq!(row.user.as_deref(), Some("test"));
+    }
 }

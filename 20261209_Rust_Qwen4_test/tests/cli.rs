@@ -64,3 +64,38 @@ fn dump_screen_for_eyes() {
         .collect();
     println!("{}", text.join("\n"));
 }
+
+#[test]
+fn pty_session_quit_key_exits_cleanly() {
+    // `script` gives the child a real pty, so the terminal paths run end to
+    // end: raw mode, event loop, quit key, restore.
+    let spawned = Command::new("script")
+        .args(["-qec", env!("CARGO_BIN_EXE_rstop"), "/dev/null"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn();
+    let Ok(mut child) = spawned else {
+        eprintln!("script missing; pty e2e skipped");
+        return;
+    };
+    use std::io::{Read, Write};
+    // Watchdog: if the session never exits, kill it by pid so the test fails
+    // with a message instead of hanging.
+    let pid = child.id();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_secs(30));
+        let _ = Command::new("kill").args(["-9", &pid.to_string()]).status();
+    });
+    child.stdin.as_mut().unwrap().write_all(b"q").unwrap();
+    // The read ends when the child exits and the pipe closes.
+    let mut buf = Vec::new();
+    child
+        .stdout
+        .as_mut()
+        .unwrap()
+        .read_to_end(&mut buf)
+        .unwrap();
+    let status = child.wait().unwrap();
+    assert!(status.success(), "the pty session exited with {status}");
+}

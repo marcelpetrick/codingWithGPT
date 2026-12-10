@@ -767,4 +767,120 @@ mod tests {
         app.handle_key(key(KeyCode::PageDown));
         assert_eq!(app.selected, 0);
     }
+
+    #[test]
+    fn keys_m_t_help_search_and_kill_drive_state() {
+        let mut app = App::new(Config::default());
+        let sample = sample_with(vec![proc(1, "a", 1.0, 1, None), proc(2, "b", 9.0, 9, None)]);
+        app.tick(sample, Duration::from_secs(1));
+        assert_eq!(app.sort, ProcSort::Cpu);
+        app.handle_key(key(KeyCode::Char('m')));
+        assert_eq!(app.sort, ProcSort::Mem);
+        app.handle_key(key(KeyCode::Char('t')));
+        assert!(app.tree);
+        app.handle_key(key(KeyCode::Char('t')));
+        assert!(!app.tree);
+        app.handle_key(key(KeyCode::Char('?')));
+        assert!(app.help);
+        app.handle_key(key(KeyCode::Char('d')));
+        assert_eq!(app.mode, Mode::ConfirmKill);
+        assert_eq!(app.pending_kill, Some(2));
+        app.handle_key(key(KeyCode::Char('n')));
+        assert_eq!(app.mode, Mode::Normal);
+        assert_eq!(app.pending_kill, None);
+    }
+
+    #[test]
+    fn search_clamps_the_selection() {
+        let mut app = App::new(Config::default());
+        let sample = sample_with(vec![
+            proc(1, "alpha", 1.0, 1, None),
+            proc(2, "beta", 2.0, 2, None),
+            proc(3, "gamma", 3.0, 3, None),
+        ]);
+        app.tick(sample, Duration::from_secs(1));
+        app.selected = 2;
+        app.handle_key(key(KeyCode::Char('/')));
+        for c in "gam".chars() {
+            app.handle_key(key(KeyCode::Char(c)));
+        }
+        assert_eq!(app.view.len(), 1);
+        // The view shrank to one row, so the selection must fall back to zero.
+        assert_eq!(app.selected, 0);
+    }
+
+    #[test]
+    fn speed_keys_shrink_and_grow_the_interval() {
+        let mut app = App::new(Config::default());
+        let start = app.interval;
+        app.handle_key(key(KeyCode::Char('+')));
+        assert!(app.interval < start, "'+' makes the refresh faster");
+        for _ in 0..40 {
+            app.handle_key(key(KeyCode::Char('+')));
+        }
+        assert_eq!(app.interval, Duration::from_millis(UPDATE_MS_MIN));
+        for _ in 0..80 {
+            app.handle_key(key(KeyCode::Char('-')));
+        }
+        assert_eq!(app.interval, Duration::from_millis(UPDATE_MS_MAX));
+    }
+
+    #[test]
+    fn move_sel_walks_and_clamps_at_both_ends() {
+        let mut app = App::new(Config::default());
+        let sample = sample_with(vec![
+            proc(1, "a", 1.0, 1, None),
+            proc(2, "b", 2.0, 2, None),
+            proc(3, "c", 3.0, 3, None),
+        ]);
+        app.tick(sample, Duration::from_secs(1));
+        for _ in 0..3 {
+            app.handle_key(key(KeyCode::Char('j')));
+        }
+        // Three steps down on a three-row view clamp to the last row.
+        assert_eq!(app.selected, 2);
+        for _ in 0..10 {
+            app.handle_key(key(KeyCode::Char('k')));
+        }
+        assert_eq!(app.selected, 0);
+    }
+
+    #[test]
+    fn rates_are_the_difference_between_two_ticks() {
+        use crate::system::DiskSample;
+        let mut app = App::new(Config::default());
+        let mut first = sample_with(vec![]);
+        first.net = vec![
+            NetIface {
+                name: "eth0".into(),
+                rx: 100,
+                tx: 0,
+            },
+            NetIface {
+                name: "wlan0".into(),
+                rx: 0,
+                tx: 50,
+            },
+        ];
+        first.disks = vec![DiskSample {
+            name: "sda".into(),
+            mount: "/".into(),
+            total: 0,
+            available: 0,
+            read: 0,
+            write: 0,
+        }];
+        app.tick(first.clone(), Duration::from_secs(1));
+        let mut second = first;
+        second.net[0].rx = 300;
+        second.disks[0].read = 1024;
+        app.tick(second, Duration::from_secs(1));
+        let eth = app.net_rates.iter().find(|(n, _, _)| n == "eth0").unwrap();
+        assert_eq!(eth.1, 200.0);
+        let wlan = app.net_rates.iter().find(|(n, _, _)| n == "wlan0").unwrap();
+        assert_eq!(wlan.1, 0.0);
+        let sda = app.disk_rates.iter().find(|(n, _, _)| n == "sda").unwrap();
+        assert_eq!(sda.1, 1024.0);
+        assert_eq!(app.rx_hist.back(), Some(&200));
+    }
 }

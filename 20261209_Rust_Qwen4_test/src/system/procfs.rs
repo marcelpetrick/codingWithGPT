@@ -348,4 +348,29 @@ mod tests {
         std::fs::write(dir.path().join("BAT0").join("capacity"), "junk").unwrap();
         assert!(battery_pct(dir.path()).is_none());
     }
+
+    #[test]
+    fn diskstats_skips_lines_with_too_few_fields() {
+        // Fields: 0 major, 1 minor, 2 name, 5 read, 9 write.
+        let boundary = " 0 0 sda 1 2 6 4 5 6 7\n";
+        assert_eq!(diskstats(boundary), vec![("sda".into(), 6 * 512, 7 * 512)]);
+        let short = " 0 0 sda 1 2 6 4 5 6\n";
+        assert!(diskstats(short).is_empty());
+        let empty = "";
+        assert!(diskstats(empty).is_empty());
+    }
+
+    #[test]
+    fn amdgpu_keeps_a_partially_readable_card() {
+        let dir = tempfile::tempdir().unwrap();
+        let device = dir.path().join("card0").join("device");
+        std::fs::create_dir_all(&device).unwrap();
+        std::fs::write(device.join("gpu_busy_percent"), "42").unwrap();
+        // Only the busy file exists: the card stays, the memory stays None.
+        let gpus = amdgpu_samples(dir.path());
+        assert_eq!(gpus.len(), 1);
+        assert_eq!(gpus[0].util, Some(42.0));
+        assert_eq!(gpus[0].mem_used, None);
+        assert_eq!(gpus[0].mem_total, None);
+    }
 }
