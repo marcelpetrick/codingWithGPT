@@ -883,4 +883,62 @@ mod tests {
         assert_eq!(sda.1, 1024.0);
         assert_eq!(app.rx_hist.back(), Some(&200));
     }
+
+    /// Two disks, non-zero tx and a 2 s interval: pins the `==` name lookup,
+    /// the `/ secs` division and the three sum functions with exact values.
+    #[test]
+    fn rates_divide_by_the_interval_and_totals_sum_the_rows() {
+        use crate::system::DiskSample;
+        let mut app = App::new(Config::default());
+        let mut first = sample_with(vec![]);
+        first.net = vec![
+            NetIface {
+                name: "eth0".into(),
+                rx: 100,
+                tx: 10,
+            },
+            NetIface {
+                name: "wlan0".into(),
+                rx: 0,
+                tx: 50,
+            },
+        ];
+        first.disks = vec![
+            DiskSample {
+                name: "sda".into(),
+                mount: "/".into(),
+                total: 0,
+                available: 0,
+                read: 0,
+                write: 0,
+            },
+            DiskSample {
+                name: "sdb".into(),
+                mount: "/data".into(),
+                total: 0,
+                available: 0,
+                read: 10,
+                write: 20,
+            },
+        ];
+        app.tick(first.clone(), Duration::from_secs(1));
+        let mut second = first;
+        second.net[0].rx = 300;
+        second.net[0].tx = 74;
+        second.disks[0].read = 1024;
+        second.disks[0].write = 512;
+        second.disks[1].read = 74;
+        second.disks[1].write = 148;
+        app.tick(second, Duration::from_secs(2));
+        let sda = app.disk_rates.iter().find(|(n, _, _)| n == "sda").unwrap();
+        assert_eq!(sda.1, 512.0);
+        assert_eq!(sda.2, 256.0);
+        let sdb = app.disk_rates.iter().find(|(n, _, _)| n == "sdb").unwrap();
+        assert_eq!(sdb.1, 32.0);
+        assert_eq!(sdb.2, 64.0);
+        assert_eq!(app.rx_hist.back(), Some(&100));
+        assert_eq!(app.tx_hist.back(), Some(&32));
+        assert_eq!(app.disk_read_hist.back(), Some(&544));
+        assert_eq!(app.disk_write_hist.back(), Some(&320));
+    }
 }
