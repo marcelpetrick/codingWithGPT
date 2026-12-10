@@ -370,6 +370,51 @@ def followup_html(f):
     return h
 
 
+def rust_data(res=HERE / "results", v4res=V4 / "results", plan=HERE / "plan.md"):
+    """Round v7c (plan.md): step 0 alias speed (rule B6-3) and arm rs1209 (Rust tasks)."""
+    out = {"speed": [], "alias": "-", "arm": [], "state": "-"}
+    rows = read_tsv(res / "speed-alias-rs1209.tsv")
+    med = {}
+    for t in dict.fromkeys(r["tag"] for r in rows):
+        rs = [r for r in rows if r["tag"] == t]
+        pre = [float(r["prefill_tok_s"]) for r in rs]
+        gen = [float(r["gen_tok_s"]) for r in rs]
+        med[t] = statistics.median(pre)
+        out["speed"].append({"tag": short(rs[0]["model"]), "runs": len(rs),
+                             "prefill tok/s (median)": "%.0f" % med[t],
+                             "prefill range": "%.0f–%.0f" % (min(pre), max(pre)),
+                             "gen tok/s (median)": "%.1f" % statistics.median(gen)})
+    if "best" in med and "mtp0" in med:
+        gain = 100 * (med["best"] / med["mtp0"] - 1)
+        out["alias"] = "-best prefill %+.1f%% over -mtp0. Rule B6-3 needs +10%%: %s." % (
+            gain, "-best stays the alias" if gain >= 10 else "per the rule -mtp0 becomes the alias (owner decides)")
+    cells = {}
+    for r in read_tsv(v4res / "cc-session-rs1209.tsv"):
+        cells.setdefault((r["model"], r["fixture"]), []).append(r)
+    for (m, fx), rs in sorted(cells.items()):
+        score = [int(x["hidden"].split("/")[0]) / int(x["hidden"].split("/")[1]) for x in rs if "/" in x.get("hidden", "")]
+        out["arm"].append({"model": short(m), "task": fx, "runs": len(rs),
+                           "hidden checks (median)": "%.0f%%" % (100 * statistics.median(score)) if score else "-",
+                           "verdicts": " ".join(x["verdict"] for x in rs),
+                           "session s (median)": "%.0f" % statistics.median(float(x["wall_s"]) for x in rs)})
+    if plan.exists():
+        m = re.search(r"^State \(([^)]*)\):\s*(.+)$", plan.read_text(), re.M)
+        if m:
+            out["state"] = "%s: %s" % (m.group(1), re.sub(r"\*\*|`", "", m.group(2)))
+    return out
+
+
+def rust_html(r):
+    h = "<p class=\"hint\">Living document: <code>plan.md</code>. Tasks: <code>rsexpr</code> (parser, checked arithmetic), <code>rspool</code> (thread pool), <code>rsini</code> (zero-copy INI). Each has 14 hidden checks.</p>"
+    h += "<p><b>State</b> %s</p>" % html.escape(r["state"])
+    h += "<h3>Step 0: alias speed, -best vs -mtp0 (empty box, alternating)</h3>" + table_html(r["speed"], ["tag", "runs", "prefill tok/s (median)", "prefill range", "gen tok/s (median)"])
+    h += "<p>%s</p>" % html.escape(r["alias"])
+    cols = ["model", "task", "runs", "hidden checks (median)", "verdicts", "session s (median)"]
+    h += "<h3>Arm rs1209: Rust tasks, thinking on, n=3</h3>"
+    h += table_html(r["arm"], cols) if r["arm"] else "<p class=\"hint\">No session booked yet. The arm waits for a free box.</p>"
+    return h
+
+
 def render(ms, prof, published, stamp):
     v, lines = verdict(ms)
     cv, clines = current_verdict()
@@ -377,7 +422,7 @@ def render(ms, prof, published, stamp):
     return TEMPLATE.replace("__DATA__", data).replace("__CVERDICT__", html.escape(cv)).replace("__CLINES__", "".join("<li>%s</li>" % html.escape(x) for x in clines)).replace("__VERDICT__", html.escape(v)) \
         .replace("__LINES__", "".join("<li>%s</li>" % html.escape(x) for x in lines)) \
         .replace("__STAMP__", stamp).replace("__ARM__", ARM).replace("__OLLAMA__", html.escape(prof["ollama"] or "?")) \
-        .replace("__PROFILE__", profile_html(prof)).replace("__FOLLOWUP__", followup_html(followup_data())).replace("__PUBLISHED__", published), v
+        .replace("__PROFILE__", profile_html(prof)).replace("__FOLLOWUP__", followup_html(followup_data())).replace("__RUST__", rust_html(rust_data())).replace("__PUBLISHED__", published), v
 
 
 def main(out=HERE / "report.html"):
@@ -435,6 +480,7 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}
 <div class="legend" id="lg2"></div><div id="c2"></div></section>
 <section class="card"><h2>Tool calls per session</h2><p class="hint">Median over all valid sessions.</p><div id="c3"></div></section>
 <section class="card"><h2>Follow-up v7b: new tasks and better parameters (complete 12-09)</h2>__FOLLOWUP__</section>
+<section class="card"><h2>Round v7c: Rust tasks (in progress)</h2>__RUST__</section>
 <section class="card"><h2>Profile</h2>__PROFILE__</section>
 <section class="card"><h2>Published benchmark values (claims, not measured here)</h2>__PUBLISHED__</section>
 <section class="card"><h2>All numbers</h2><p class="hint">Click a column to sort. Hover (i) for what a column or a model means.</p>

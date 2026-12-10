@@ -154,3 +154,23 @@ def test_current_verdict_uses_the_owner_alias(tmp_path):
     head, lines = mr.current_verdict(tmp_path, tmp_path)
     assert "qwen4:x-best" in head and "KAT stays the default" in head
     assert len(lines) == 5
+
+
+def test_rust_data_alias_rule_arm_and_state(tmp_path):
+    res, v4 = tmp_path / "r", tmp_path / "v4"
+    res.mkdir(); v4.mkdir()
+    hdr = "tag\tmodel\tat\tprefill_tok\tprefill_tok_s\tgen_tok\tgen_tok_s\tload_s\tgen_wall_s\n"
+    (res / "speed-alias-rs1209.tsv").write_text(hdr
+        + "mtp0\tqwen4:x-mtp0\t-\t1\t3000\t1\t100\t1\t1\n"
+        + "best\tqwen4:x-best\t-\t1\t3294\t1\t99\t1\t1\n")
+    plan = tmp_path / "plan.md"
+    plan.write_text("x\nState (12-10 09:40): **C4 waits** for `x`.\n")
+    r = mr.rust_data(res, v4, plan)
+    assert "+9.8%" in r["alias"] and "-mtp0 becomes" in r["alias"]
+    assert r["arm"] == [] and r["state"] == "12-10 09:40: C4 waits for x."
+    assert "No session booked" in mr.rust_html(r)
+    (v4 / "cc-session-rs1209.tsv").write_text("model\tfixture\thidden\tverdict\twall_s\n"
+        + "kat\trsini\t7/14\tPASS\t100\nkat\trsini\t14/14\tPASS\t300\n")
+    r = mr.rust_data(res, v4, tmp_path / "none.md")
+    assert r["arm"][0]["hidden checks (median)"] == "75%" and r["state"] == "-"
+    assert "<table" in mr.rust_html(r)

@@ -72,6 +72,7 @@ does not stop the scorer. A crate that does not compile scores 0.
 | 12-10 09:18–09:22 | C4 | **stopped, no session ran:** s15 booked all three models as "did not load". Read: each reply has `"done":true` and a load time (14–117 s), so each model loaded and answered. Then `/api/ps` showed `-best`, not our model. Another client (the owner's `claude-ol-qwen4`) evicted it. Harness defect, not a model result |
 | 12-10 09:32–09:36 | C4 | same at the restart (pass 1). `-best` stayed resident and its `expires_at` moved forward: the box is in use. Chain stopped by hand 09:36. Nothing booked |
 | 12-10 09:38 | harness | `s15-refresh.sh` residency: a `"done":true` reply with the model absent from `/api/ps` now **stops** the job ("evicted: box in use"). It never books "did not load" for it |
+| 12-10 09:45 | report | `report.html` has a v7c section, generated from `speed-alias-rs1209.tsv`, `cc-session-rs1209.tsv` and the "Resume here" state. No arm data yet |
 
 ## Resume here
 
