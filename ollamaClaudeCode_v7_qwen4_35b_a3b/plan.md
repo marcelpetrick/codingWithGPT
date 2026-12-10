@@ -74,6 +74,7 @@ does not stop the scorer. A crate that does not compile scores 0.
 | 12-10 09:38 | harness | `s15-refresh.sh` residency: a `"done":true` reply with the model absent from `/api/ps` now **stops** the job ("evicted: box in use"). It never books "did not load" for it |
 | 12-10 09:45 | report | `report.html` has a v7c section, generated from `speed-alias-rs1209.tsv`, `cc-session-rs1209.tsv` and the "Resume here" state. No arm data yet |
 | 12-10 09:55 | report | owner: "make it crisp, which model to deploy". The top of `report.html` is now a deploy view: three cards (default, correctness, do not deploy) and a "where each model wins" matrix with tooltips. Self-review: 12 findings, all fixed (`review_20261210.md`). Open: the overlap rule (finding 7) |
+| 12-10 15:59 | C4 | owner: "the box is available, do the Rust benchmarks". Box checked: 0.40.21, only the owner's `-best` resident (keep-alive ran out 16:00). `c7-chain.sh` started; Qwen4 as `-mtp0` (rule B6-3). 16:00: all three models 100% GPU; T5 in-arm: Qwen4 `-mtp0` 5/8, control 8/8, KAT 8/8 |
 
 ## Resume here
 
