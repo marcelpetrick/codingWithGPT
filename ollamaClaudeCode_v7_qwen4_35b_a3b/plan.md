@@ -117,7 +117,7 @@ does not stop the scorer. A crate that does not compile scores 0.
 
 ## Resume here
 
-State (12-11 17:55): **arm rs1209 complete (27/27), C5 done, verdict written.** No job runs; the box is empty. Left: review file, push.
+State (12-11 19:00): **arm rs1209 complete, pushed.** Harness items 2 and 3 done. The box is unreachable after hibernate (no USB ethernet). Left: owner decisions only.
 
 Owner 12-10 14:4x: box time comes soon for more tests and the Rust arm. Start nothing until the owner says the box is free.
 
@@ -134,8 +134,8 @@ Client (owner 12-11 18:00): use the newest client for every new arm. Pin: `~/ben
 
 What is left, in order:
 1. **Owner decides (after the round):** a labelled A/B arm with a 1200 s session limit for Qwen4 on rsexpr/rsini; Ollama 0.40.22 effort levels for Qwen4 (needs a server upgrade, so not during a round).
-2. **Later (harness):** the s15 residency check and ollamaFarm count Qwen4's n-gram table in host RAM as a spill. Fix: accept `size_vram` ≥ the tag's GPU part, or compare speed instead of sizes.
-3. **Later (harness):** the TSV column `verdict` mixes session state and score (Qwen4 rspool r2: FAIL with 14/14). Rename or document it (review_20261211 finding 6).
+2. ~~s15 residency vs Qwen4 n-gram table~~: done 12-11 (`hostram-ok.tsv`). ollamaFarm (not in this repo) still reads it as a spill.
+3. ~~TSV `verdict` label~~: done 12-11, documented in `BENCHMARK_HARNESS.md` section 7.
 
 Before the restart:
 1. Ask the owner that the box is free.

@@ -284,6 +284,9 @@ willingness and apparent correctness only, never run.
 
 ---
 
+- **The `verdict` column of `cc-session-*.tsv` is the session state, not the score.** FAIL means a timeout, a red visible test or no edit. The score is the `hidden` column (rule: median share of hidden checks). Example: v7c Qwen4 rspool r2 is FAIL (timeout after a correct Write) with hidden 14/14, and 14/14 counts.
+- **A host-RAM part is a spill unless `hostram-ok.tsv` lists the tag.** s15 accepts `size > size_vram` only for a listed tag with `size_vram` at or above the listed minimum. Add a tag only after a speed test shows no cost (v7b: Qwen4 n-gram table).
+
 ## 8. What comes out
 
 Every round produces all of these. Nothing is a deliverable until it is committed.
