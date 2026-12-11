@@ -36,7 +36,7 @@ MODELS=(
 [ "${SKIP_PREPARE:-0}" = 1 ] && NEW=()   # v7: pull nothing; MiniCPM and the Distill were deleted 11-18
 read -r -a TASKS <<<"${S15_TASKS:-hard qtcpp gitlab}"   # v7b: S15_TASKS="lvgl shell qml"
 RUNS="${RUNS:-3}"
-SESSION_TIMEOUT=600   # the slowest Python median is 156 s; a longer session is a failed session
+SESSION_TIMEOUT="${SESSION_TIMEOUT:-600}"   # env override for labelled A/B arms (v7c-t1200); the slowest Python median is 156 s; a longer session is a failed session
 BUDGET_S=6480         # 108 min: last session start; with the timeout, the end is before 2 h
 PULL_TIMEOUT=3600
 
