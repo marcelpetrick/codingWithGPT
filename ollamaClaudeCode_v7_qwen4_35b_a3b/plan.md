@@ -92,10 +92,23 @@ does not stop the scorer. A crate that does not compile scores 0.
 | 12-10 18:08 | C4 | **stopped by the owner (laptop hibernates).** All chain processes killed, box unloaded (`/api/ps` empty). Booked: 10 sessions (round 1 complete for all three, Qwen3.6 rsexpr r2). The Qwen3.6 rspool r2 session was killed mid-run: check its row on resume and void it if booked. Restart with the command below; s15 skips valid rows |
 | 12-10 21:00 | C4 | **box unreachable**: the laptop is on WiFi (192.168.0.x) only; the box needs the USB ethernet link. Ping 0/2, Ollama no answer. Not started. The killed Qwen3.6 rspool r2 has no row (nothing to void) |
 | 12-10 21:02 | C5 (partial) | all 10 booked rows read. Three timeouts (Qwen4 rsexpr r1, Qwen4 rsini r1, Qwen3.6 rsini r1) are real: one 140–190k-char thinking block, no edit, empty patch. Re-scoring every patch on the laptop gives the booked score each time (harness consistent). Misses are the designed traps: rsexpr unary minus vs `^`, `i64::MIN`, checked overflow, char positions; rspool deadlocks on a full queue (h07, h12 time out) and drop with queued jobs; rsini borrowed quoted values, escapes, continuation, CRLF. Qwen4 rspool 14/14 |
+| 12-11 14:05 | C4 | owner: "continue the Rust benchmark, get all done". Box reachable again (USB ethernet), 0.40.21, `/api/ps` empty |
+| 12-11 14:07 | harness | the pinned client was gone: `~/.local/share/claude/versions/2.1.337` was removed by the auto-update cleanup (symlink dangling). Restored from npm into `~/bench-pin-claude-npm`; symlink points there now; `--version` = 2.1.337 |
+| 12-11 14:08 | news | owner: check for new Claude Code guides; give simple tasks to `claude-ol-qwen4` (dogfooding, save Anthropic tokens). Qwen4 subagent did the web check in 2 min (box idle, before C4). Findings below ("News check 12-11"). Then `-best` unloaded |
+| 12-11 14:10 | C4 | chain restarted with 2.1.337. Qwen4 `-mtp0` resident 25 GB, 100% GPU. Disk: 8.4 GB free in /home (guard stops at 5 GB; other projects write too) |
+
+## News check 12-11 (done by the `claude-ol-qwen4` subagent; changelog items re-checked against the source)
+
+1. Claude Code 2.1.340/341: `lockedEffortLevel` setting; a mistyped `maxEffortLevel` was ignored silently before. Use it to pin effort for a subagent.
+2. 2.1.340: numeric env vars keep their unit now (`64k` = 64000). Our harness sets plain numbers (`290000`), so it is not affected.
+3. 2.1.345: a resumed session behind `ANTHROPIC_BASE_URL` no longer switches to another model ID. Subagent status lines use fewer tokens behind a proxy.
+4. 2.1.345: hooks get `model` and `context_window.context_window_size`. A Stop hook can log context use per turn.
+5. Ollama 0.40.22 (12-05, not re-checked: GitHub API rate limit): the renderer advertises Qwen4's reasoning effort levels. This supports the "thinking length" candidate test. It is an "after the round" item: no server change during C4.
+6. Reddit search was blocked (403/404). HN had no new authoritative guide, only small tools (token, context and subagent watchers); none tested.
 
 ## Resume here
 
-State (12-10 21:05): **C4 paused, 10 of 27 sessions booked** (round 1 all three models; Qwen3.6 rsexpr r2). No job of ours runs; the box was left empty at 18:08. Blocked on the network: the box needs the USB ethernet link (WiFi 192.168.0.x cannot reach 192.168.100.67). Disk: 189 GB free. The killed Qwen3.6 rspool r2 has no row. Owner: resume 12-11.
+State (12-11 14:10): **C4 running again** (chain restarted 14:10, client 2.1.337 restored). 10 of 27 sessions were booked before. Check: `tail results/v7c.log`.
 
 Owner 12-10 14:4x: box time comes soon for more tests and the Rust arm. Start nothing until the owner says the box is free.
 
