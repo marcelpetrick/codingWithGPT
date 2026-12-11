@@ -95,6 +95,9 @@ does not stop the scorer. A crate that does not compile scores 0.
 | 12-11 14:05 | C4 | owner: "continue the Rust benchmark, get all done". Box reachable again (USB ethernet), 0.40.21, `/api/ps` empty |
 | 12-11 14:07 | harness | the pinned client was gone: `~/.local/share/claude/versions/2.1.337` was removed by the auto-update cleanup (symlink dangling). Restored from npm into `~/bench-pin-claude-npm`; symlink points there now; `--version` = 2.1.337 |
 | 12-11 14:08 | news | owner: check for new Claude Code guides; give simple tasks to `claude-ol-qwen4` (dogfooding, save Anthropic tokens). Qwen4 subagent did the web check in 2 min (box idle, before C4). Findings below ("News check 12-11"). Then `-best` unloaded |
+| 12-11 15:09 | C4 | stopped by the 5 GB disk guard (4 GB free). 18 of 27 booked (round 2 complete) |
+| 12-11 16:03 | disk | owner allowed: `uv cache prune`, `~/.cache/qs-maint-dec11.*` (11 GB), `~/.cache/pip`, `~/.cache/puppeteer`; owner asked for a cleanup of finished work: `target/` removed in 14 merged, clean, unused `RR_wt_*` worktrees. 130 GB free |
+| 12-11 16:03 | C4 | chain restarted for round 3 (9 sessions) |
 | 12-11 14:10 | C4 | chain restarted with 2.1.337. Qwen4 `-mtp0` resident 25 GB, 100% GPU. Disk: 8.4 GB free in /home (guard stops at 5 GB; other projects write too) |
 
 ## News check 12-11 (done by the `claude-ol-qwen4` subagent; changelog items re-checked against the source)
