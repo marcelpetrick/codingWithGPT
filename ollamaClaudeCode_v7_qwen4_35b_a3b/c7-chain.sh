@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # c7-chain.sh: round v7c (plan.md). C3 smoke (control, rsini, 1 session, not booked), then C4 arm rs1209:
 # Qwen4 -best, control, KAT on rsexpr rspool rsini, n=3, thinking on. Idempotent: markers results/done-v7c-*.
-# Start: PATH=$HOME/bench-pin-claude-2.1.337:$PATH setsid nohup systemd-inhibit --what=sleep:idle --why=v7c ./c7-chain.sh >/dev/null 2>&1 &
+# Start: PATH=$HOME/bench-pin-claude-2.1.345:$PATH   (owner 12-11: newest client for new arms; rs1209 ran on 2.1.337)
+# Old start: PATH=$HOME/bench-pin-claude-2.1.337:$PATH setsid nohup systemd-inhibit --what=sleep:idle --why=v7c ./c7-chain.sh >/dev/null 2>&1 &
 set -uo pipefail
 HERE="$(dirname "$(readlink -f "$0")")"; V4="$HERE/../ollamaClaudeCode_v4_tielCoder"; cd "$HERE"
 RES="$HERE/results"; LOG="$RES/v7c.log"; HOST=192.168.100.67; BASE=http://$HOST:11434
@@ -12,7 +13,8 @@ TASKS="rsexpr rspool rsini"
 export NO_PROXY="$HOST,127.0.0.1" no_proxy="$HOST,127.0.0.1" DISABLE_AUTOUPDATER=1
 say () { printf '[%s] %s\n' "$(date '+%m-%d %H:%M:%S')" "$*" | tee -a "$LOG"; }
 stop () { say "C7 STOPPED: $1"; timeout 5 notify-send "v7c" "stopped: $1" 2>/dev/null; exit 3; }
-[ "$(claude --version | cut -d' ' -f1)" = 2.1.337 ] || stop "client is not 2.1.337 (rule 5)"
+CLIENT="${BENCH_CLIENT:-2.1.345}"   # one client per arm (rule 5); a new client means a new arm, never pooled
+[ "$(claude --version | cut -d' ' -f1)" = "$CLIENT" ] || stop "client is not $CLIENT (rule 5)"
 [ "$(curl -s -m 10 $BASE/api/version | grep -o '0\.40\.21')" = 0.40.21 ] || stop "server unreachable or moved"
 command -v cargo >/dev/null || stop "no cargo"
 [ "$(df --output=avail -BG /home | tail -1 | tr -dc 0-9)" -ge 5 ] || stop "less than 5 GB free in /home"

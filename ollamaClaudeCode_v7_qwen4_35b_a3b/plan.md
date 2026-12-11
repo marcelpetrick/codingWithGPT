@@ -130,11 +130,12 @@ Candidate tests after C4/C5 (owner picks; est. box time):
 - Thinking length: Ollama 0.40.22+ may honour the effort level; retest `low`/`medium` vs default on shell and Qt/QML (~1 h). This is the only real speed lever for Qwen4 (generation is 60–86% of a session).
 - Cache check for one continuous agent: TTFT per turn in a long session with a preset 90k context, to prove the prefix cache holds for Qwen4's linear-attention layers (~20 min).
 
+Client (owner 12-11 18:00): use the newest client for every new arm. Pin: `~/bench-pin-claude-2.1.345` (a copy, outside the auto-update path). Arm rs1209 stays on 2.1.337. A new arm re-runs all its models on the new client and is never pooled with rs1209.
+
 What is left, in order:
-1. Push codingWithGPT master when the owner asks (the 12-11 "push only" answer was for another window). Before the push: check the changed .md files for Liquid tags (double curly braces, brace-percent); they break the Pages build.
-2. **Owner decides (after the round):** a labelled A/B arm with a 1200 s session limit for Qwen4 on rsexpr/rsini; Ollama 0.40.22 effort levels for Qwen4 (needs a server upgrade, so not during a round).
-3. **Later (harness):** the s15 residency check and ollamaFarm count Qwen4's n-gram table in host RAM as a spill. Fix: accept `size_vram` ≥ the tag's GPU part, or compare speed instead of sizes.
-4. **Later (harness):** the TSV column `verdict` mixes session state and score (Qwen4 rspool r2: FAIL with 14/14). Rename or document it (review_20261211 finding 6).
+1. **Owner decides (after the round):** a labelled A/B arm with a 1200 s session limit for Qwen4 on rsexpr/rsini; Ollama 0.40.22 effort levels for Qwen4 (needs a server upgrade, so not during a round).
+2. **Later (harness):** the s15 residency check and ollamaFarm count Qwen4's n-gram table in host RAM as a spill. Fix: accept `size_vram` ≥ the tag's GPU part, or compare speed instead of sizes.
+3. **Later (harness):** the TSV column `verdict` mixes session state and score (Qwen4 rspool r2: FAIL with 14/14). Rename or document it (review_20261211 finding 6).
 
 Before the restart:
 1. Ask the owner that the box is free.
@@ -142,6 +143,6 @@ Before the restart:
 3. Start (smoke marker is set; s15 resumes):
 ```
 cd ollamaClaudeCode_v7_qwen4_35b_a3b
-PATH=$HOME/bench-pin-claude-2.1.337:$PATH setsid nohup systemd-inhibit --what=sleep:idle --why=v7c ./c7-chain.sh >/dev/null 2>&1 &
+PATH=$HOME/bench-pin-claude-2.1.345:$PATH setsid nohup systemd-inhibit --what=sleep:idle --why=v7c ./c7-chain.sh >/dev/null 2>&1 &
 ```
 To stop: kill `c7-chain.sh`, `s15-refresh.sh`, `cc-session.sh`, `gate-rerun.py`, `summary-probe.py` and any `claude -p` child; then unload the box.
