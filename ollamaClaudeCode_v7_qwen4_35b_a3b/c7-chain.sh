@@ -40,7 +40,7 @@ if [ ! -f "$RES/done-v7c-arm" ]; then
     (cd "$V4" && ARM=rs1209 RUNS=3 SKIP_PREPARE=1 MODELS_OVERRIDE="$MODELS" S15_TASKS="$TASKS" ./s15-refresh.sh) >>"$LOG" 2>&1
     last="$(grep -E 'STOPPED:|S15-REFRESH-DONE' "$SLOG" | tail -1)"
     case "$last" in
-      *S15-REFRESH-DONE*) grep -qE "(spilled|did not load|is left out)|void twice" "$SLOG" && stop "s15 left a model out; read $SLOG"; break ;;
+      *S15-REFRESH-DONE*) awk '/START arm/{buf=""} {buf=buf $0 "\n"} END{printf "%s", buf}' "$SLOG" | grep -qE "(spilled|did not load|is left out)|void twice" && stop "s15 left a model out; read $SLOG"; break ;;
       *"STOPPED: time budget"*) continue ;;
       *) stop "s15 rs1209: $last" ;;
     esac
