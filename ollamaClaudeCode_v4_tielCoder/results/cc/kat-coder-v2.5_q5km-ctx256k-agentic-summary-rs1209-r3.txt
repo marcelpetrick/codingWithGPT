@@ -1,0 +1,30 @@
+# Project Status Summary
+
+## Overall Status
+All modules (parser, logger, scheduler, driver, report, module, adapter, cache, queue, dialog, widget, exporter) remain on schedule with no changes required from the lead.
+
+## Valid Decisions
+1. Release freeze for version 7.4 starts on **14 March**.
+2. Windows installer moves to **WiX 5** (owner: **Nadia**).
+3. Hamburg trade fair budget is **€65,000** (revised from €90,000; original figure voided per Status entry 162).
+4. **Lena** leads the Android port (Oskar left the project; per Status entry 190).
+5. API gateway uses **port 9443** (corrected from 8443, which collides with the proxy; per Status entry 217).
+6. Beta starts on **17 May** (corrected from 3 May; per Status entry 239).
+7. Telemetry retention drops to **45 days** due to the audit.
+8. Customer pilot moves from **Graz to Linz**.
+9. Support hotline for the pilot opens at **7:00 AM**.
+10. Team drops the nightly Solaris build.
+
+## Open Risks
+1. Sensor vendor **Halberg** may stop delivery of the **K9 board** in June.
+2. Qt license renewal costs **€38,000** against a budget of **€30,000** (€8,000 shortfall).
+3. Database migration requires a **two-hour downtime window**.
+
+## Actions & Owners
+1. **Tomasz** — Write the serial port recovery test before the demo.
+2. **Priya** — Review the installer signing key before Friday.
+3. **Rafael** — Send the final price list to the Linz customer.
+4. **Mirela** — Update the CI matrix (nightly Solaris build removed).
+
+## Notable Event
+- **Tuesday outage**: Root cause was a full disk on build agent nine.

@@ -1,0 +1,28 @@
+date	ollama	model	fixture	thinking	run	verdict	hidden	wall_s	warm_s	calls	turns	in_tok	out_tok	think_chars	api_s	ttft_s	max_gap_s	tools	reloads	foreign	note
+2026-12-10	0.40.21	qwen4:35b-a3b-q4km-ctx327k-mtp0	rsexpr	on	1	FAIL	3/14	600	14.2	4	-	-	-	140990	-	-	303.0	Bashx3,Readx2	0	-	timeout after 600s
+2026-12-10	0.40.21	qwen4:35b-a3b-q4km-ctx327k-mtp0	rspool	on	1	PASS	14/14	376	1.3	18	22	20757	31581	89152	365.0	5.6	199.1	Bashx13,Editx4,Readx3,Writex1	0	-	
+2026-12-10	0.40.21	qwen4:35b-a3b-q4km-ctx327k-mtp0	rsini	on	1	FAIL	0/14	601	13.8	4	-	-	-	189110	-	-	354.7	Readx2,Bashx1	0	-	timeout after 600s
+2026-12-10	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	rsexpr	on	1	PASS	4/14	42	12.2	15	18	18319	3644	4883	38.3	3.8	5.6	Editx8,Bashx6,Readx3	0	-	
+2026-12-10	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	rspool	on	1	PASS	12/14	105	2.0	8	11	20265	11317	27415	101.4	3.4	37.3	Bashx5,Readx3,Writex2	0	-	
+2026-12-10	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	rsini	on	1	FAIL	0/14	600	2.3	3	-	-	-	158630	-	-	279.3	Readx3,Bashx2	0	-	timeout after 600s
+2026-12-10	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	rsexpr	on	1	PASS	6/14	249	13.6	9	21	24703	24268	61263	242.2	3.6	159.6	Bashx10,Readx6,Editx3,Writex1	0	-	
+2026-12-10	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	rspool	on	1	PASS	10/14	131	1.6	8	14	26684	11486	25988	118.7	4.5	59.5	Bashx5,Readx5,Writex2,Editx1	0	-	
+2026-12-10	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	rsini	on	1	PASS	8/14	305	1.2	9	20	18504	29711	91021	293.9	3.8	229.7	Bashx9,Editx5,Readx4,Writex1	0	-	
+2026-12-10	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	rsexpr	on	2	PASS	5/14	56	13.7	12	15	17210	4945	8558	48.4	4.4	16.4	Editx6,Bashx5,Readx3	0	-	
+2026-12-11	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	rspool	on	2	FAIL	4/14	601	12.1	4	-	-	-	157615	-	-	283.4	Bashx3,Readx3	0	-	timeout after 600s
+2026-12-11	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	rsini	on	2	PASS	6/14	478	2.6	15	18	22513	54359	220014	477.1	3.3	277.3	Editx6,Bashx5,Readx4,Writex1	0	-	
+2026-12-11	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	rsexpr	on	2	PASS	8/14	68	13.3	7	15	17653	6784	8149	67.2	3.5	23.7	Bashx10,Readx2,Writex1,Editx1	0	-	
+2026-12-11	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	rspool	on	2	PASS	10/14	128	1.5	5	8	29827	12697	39075	126.9	4.3	91.2	Bashx4,Readx2,Writex1	0	-	
+2026-12-11	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	rsini	on	2	PASS	11/14	279	0.9	8	12	18048	28478	86951	277.7	3.5	181.2	Bashx5,Readx4,Writex2	0	-	
+2026-12-11	0.40.21	qwen4:35b-a3b-q4km-ctx327k-mtp0	rsexpr	on	2	FAIL	3/14	600	12.6	5	-	-	-	181538	-	-	354.9	Bashx2,Readx2	0	-	timeout after 600s
+2026-12-11	0.40.21	qwen4:35b-a3b-q4km-ctx327k-mtp0	rspool	on	2	FAIL	14/14	600	0.9	12	-	-	-	112759	-	-	199.5	Bashx11,Readx2,Writex1	0	-	timeout after 600s
+2026-12-11	0.40.21	qwen4:35b-a3b-q4km-ctx327k-mtp0	rsini	on	2	FAIL	0/14	600	1.8	5	-	-	-	170006	-	-	286.0	Bashx3,Readx2	0	-	timeout after 600s
+2026-12-11	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	rsexpr	on	3	PASS	4/14	23	0.4	7	11	16901	1793	1472	21.1	3.6	3.5	Bashx4,Editx4,Readx2	0	-	
+2026-12-11	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	rspool	on	3	PASS	10/14	92	1.8	7	12	24375	8928	23046	89.8	3.5	52.1	Bashx6,Readx3,Writex1,Editx1	0	-	
+2026-12-11	0.40.21	kat-coder-v2.5:q5km-ctx256k-agentic	rsini	on	3	PASS	10/14	470	0.9	12	23	21727	45845	135655	465.9	4.1	224.6	Bashx12,Readx5,Editx3,Writex2	0	-	
+2026-12-11	0.40.21	qwen4:35b-a3b-q4km-ctx327k-mtp0	rsexpr	on	3	FAIL	3/14	600	12.8	4	-	-	-	158738	-	-	355.4	Readx3,Bashx1	0	-	timeout after 600s
+2026-12-11	0.40.21	qwen4:35b-a3b-q4km-ctx327k-mtp0	rspool	on	3	PASS	14/14	536	1.0	26	28	20198	42410	132136	487.9	6.7	215.5	Bashx16,Editx5,Writex3,Readx2	0	-	
+2026-12-11	0.40.21	qwen4:35b-a3b-q4km-ctx327k-mtp0	rsini	on	3	FAIL	0/14	601	1.7	3	-	-	-	92486	-	-	266.0	Readx2,Bashx1	0	-	timeout after 600s
+2026-12-11	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	rsexpr	on	3	PASS	4/14	337	13.1	16	19	21709	36921	133907	328.2	4.3	277.9	Bashx7,Editx6,Readx4	0	-	
+2026-12-11	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	rspool	on	3	PASS	9/14	83	2.0	13	17	23508	7919	15854	75.5	3.4	18.7	Bashx6,Editx5,Readx4,Writex1	0	-	
+2026-12-11	0.40.21	qwen3.6:35b-a3b-q4_K_M-agentic	rsini	on	3	FAIL	0/14	600	2.2	5	-	-	-	117081	-	-	277.2	Bashx3,Readx3	0	-	timeout after 600s

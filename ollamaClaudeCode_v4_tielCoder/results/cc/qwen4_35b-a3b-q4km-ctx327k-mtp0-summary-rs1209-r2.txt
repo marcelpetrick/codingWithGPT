@@ -1,0 +1,30 @@
+## Summary for the Project Lead
+
+**Overall status.** Every routine log line across all 270 entries reports its component "on schedule with no change for the lead." No schedule slippage, scope change or escalation is recorded anywhere in the log. The items below are the only entries carrying information beyond that.
+
+### Decisions still valid
+- **Release freeze for version 7.4 starts 14 March.**
+- **Beta starts 17 May.** (An earlier entry set 3 May; the correction supersedes it.)
+- **Windows installer moves to WiX 5**, owner Nadia.
+- **API gateway uses port 9443.** (Port 8443 was decided earlier, then changed because 8443 collides with the proxy.)
+- **Hamburg trade fair budget is 65,000 euro.** (The earlier 90,000 euro figure is void.)
+- **Lena leads the Android port.** (Oskar was originally named, then left the project.)
+- **Telemetry retention drops to 45 days**, following the audit.
+- **The customer pilot moves from Graz to Linz.**
+- **The pilot support hotline opens at 07:00.**
+
+### Open risks (no mitigation or closure recorded)
+- Sensor vendor **Halberg stops delivery of the K9 board in June**.
+- **Qt licence renewal costs 38,000 euro while the budget holds 30,000 euro** — an 8,000 euro shortfall.
+- **The database migration needs a two-hour downtime window.**
+- Context item: the outage on Tuesday was attributed to a **full disk on build agent nine**; no follow-up owner or fix is logged.
+
+### Actions with owners
+- **Tomasz** — write the serial port recovery test before the demo.
+- **Priya** — review the installer signing key before Friday.
+- **Rafael** — send the final price list to the Linz customer.
+
+### Notes on corrections
+Three statements in the log were later corrected and only the current state is given above: the beta date (3 May → 17 May), the Hamburg trade fair budget (90,000 → 65,000 euro), and the API gateway port (8443 → 9443). One decision was also overtaken by a personnel change: Android port leadership moved from Oskar to Lena. Rafael's action to price the Linz customer is consistent with the pilot having moved from Graz to Linz.
+
+**No decision, risk or action in this log has been marked resolved or closed.**

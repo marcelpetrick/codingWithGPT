@@ -1,0 +1,31 @@
+**Summary for the project lead**
+
+The log consists almost entirely of routine ticket activity (profile, refactor, review, merge, clean, document, rebuild, test) across adapter, cache, dialog, driver, exporter, logger, module, parser, queue, report, scheduler and widget components. Every such entry reports the component "on schedule with no change for the lead", so no schedule impact arises from them. Only the dated decision, risk, action and correction lines below need your attention.
+
+**Decisions still valid**
+- Release freeze for version 7.4 starts on 14 March.
+- The Windows installer moves to WiX 5; owner: Nadia.
+- Telemetry retention drops to 45 days, because of the audit.
+- The customer pilot moves from Graz to Linz.
+- The support hotline for the pilot opens at 7 in the morning.
+- The Android port is led by Lena (corrects the earlier statement that Oskar leads it; Oskar has left the project).
+- The API gateway uses port 9443 (corrects the earlier 8443, which collides with the proxy).
+- The beta starts on 17 May (corrects the earlier date of 3 May).
+- The Hamburg trade fair budget is 65000 euro (corrects the earlier figure of 90000 euro, which is void).
+
+**Open risks**
+- The sensor vendor Halberg stops delivery of the K9 board in June.
+- The Qt licence renewal costs 38000 euro while the budget holds 30000 — an 8000 euro shortfall as recorded.
+- The database migration needs a two-hour downtime window.
+- Root cause of Tuesday's outage (already identified, no remediation logged): a full disk on build agent nine.
+
+**Actions and owners**
+- Tomasz: write the serial port recovery test before the demo.
+- Priya: review the installer signing key before Friday.
+- Rafael: send the final price list to the Linz customer.
+- Nadia: owns the move of the Windows installer to WiX 5 (from the decision above).
+
+**Notes on corrections**
+Four earlier statements were superseded and should not be repeated: the Hamburg budget (65000, not 90000), the Android port lead (Lena, not Oskar), the API gateway port (9443, not 8443) and the beta date (17 May, not 3 May). The valid state of each is given above.
+
+No other decisions, risks or actions appear in the log, and no unresolved contradictions remain besides the three risks listed.

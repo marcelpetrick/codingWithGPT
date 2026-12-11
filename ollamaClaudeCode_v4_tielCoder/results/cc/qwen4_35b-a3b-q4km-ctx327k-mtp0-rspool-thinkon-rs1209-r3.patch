@@ -1,0 +1,191 @@
+diff --git a/src/lib.rs b/src/lib.rs
+index 6e7e9a9..fd2dcce 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -3,7 +3,7 @@
+ //! - `Pool::new(workers, capacity)` starts `workers` threads. At most `capacity` jobs wait in the
+ //!   queue (jobs that run do not count). Both must be at least 1, else `new` panics.
+ //! - Jobs run in parallel: a worker must not hold any lock while it runs a job.
+-//! - `submit` blocks while the queue is full. `try_submit` never blocks; on a full queue it returns
++//! - `submit` blocks while the queue is full; `try_submit` never blocks; on a full queue it returns
+ //!   `SubmitError::Full(job)` and gives the job back. After `shutdown_now`, both return
+ //!   `SubmitError::ShutDown(job)`.
+ //! - `Ticket::wait` blocks until the job ends: `Ok(value)`, `Err(JobError::Panicked)` if the job
+@@ -17,7 +17,7 @@
+ //! - `Pool` is `Send + Sync`: several threads may submit to one pool.
+ 
+ use std::collections::VecDeque;
+-use std::sync::mpsc::{channel, Receiver};
++use std::sync::mpsc::{channel, Receiver, Sender};
+ use std::sync::{Arc, Condvar, Mutex};
+ use std::thread::JoinHandle;
+ 
+@@ -62,26 +62,62 @@ struct State {
+ 
+ struct Shared {
+     state: Mutex<State>,
++    /// Signalled when a job is queued (workers wake up) and when the pool stops.
+     not_empty: Condvar,
++    /// Signalled when queue space frees up (blocked submitters wake up) and when the pool stops.
++    not_full: Condvar,
+     capacity: usize,
+ }
+ 
++impl Shared {
++    /// Blocks until a queued job is available, or until the pool is stopping and no job is left.
++    /// Returns `None` once the pool is stopping and the queue has been drained.
++    fn take_job(&self) -> Option<Job> {
++        let mut st = self.state.lock().unwrap();
++        loop {
++            if let Some(job) = st.queue.pop_front() {
++                // A waiting slot freed up: wake one blocked submitter, if any.
++                self.not_full.notify_one();
++                return Some(job);
++            }
++            if st.stop {
++                return None;
++            }
++            st = self.not_empty.wait(st).unwrap();
++        }
++    }
++}
++
+ pub struct Pool {
+     shared: Arc<Shared>,
+     workers: Mutex<Vec<JoinHandle<()>>>,
+ }
+ 
++/// Wraps a user job so that a panic becomes `Err(JobError::Panicked)` on its ticket and the
++/// worker thread survives.
++fn wrap_job<T, F>(job: F, tx: Sender<Result<T, JobError>>) -> Job
++where
++    F: FnOnce() -> T + Send + 'static,
++    T: Send + 'static,
++{
++    Box::new(move || {
++        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || job()));
++        let _ = tx.send(match outcome {
++            Ok(value) => Ok(value),
++            Err(_) => Err(JobError::Panicked),
++        });
++    })
++}
++
+ fn worker(shared: Arc<Shared>) {
+-    let mut st = shared.state.lock().unwrap();
+     loop {
+-        if let Some(job) = st.queue.pop_front() {
+-            job();
+-            continue;
+-        }
+-        if st.stop {
+-            return;
+-        }
+-        st = shared.not_empty.wait(st).unwrap();
++        let job = match shared.take_job() {
++            Some(job) => job,
++            None => return,
++        };
++        // The job runs with no lock held, so jobs can run in parallel and a panicking job
++        // cannot poison the pool's mutex or stop this worker.
++        job();
+     }
+ }
+ 
+@@ -91,6 +127,7 @@ impl Pool {
+         let shared = Arc::new(Shared {
+             state: Mutex::new(State { queue: VecDeque::new(), stop: false }),
+             not_empty: Condvar::new(),
++            not_full: Condvar::new(),
+             capacity,
+         });
+         let handles = (0..workers)
+@@ -110,10 +147,18 @@ impl Pool {
+     {
+         let (tx, rx) = channel();
+         let mut st = self.shared.state.lock().unwrap();
+-        st.queue.push_back(Box::new(move || {
+-            let _ = tx.send(Ok(job()));
+-        }));
++        loop {
++            if st.stop {
++                return Err(SubmitError::ShutDown(job));
++            }
++            if st.queue.len() < self.shared.capacity {
++                break;
++            }
++            st = self.shared.not_full.wait(st).unwrap();
++        }
++        st.queue.push_back(wrap_job(job, tx));
+         self.shared.not_empty.notify_one();
++        drop(st);
+         Ok(Ticket { rx })
+     }
+ 
+@@ -123,8 +168,17 @@ impl Pool {
+         F: FnOnce() -> T + Send + 'static,
+         T: Send + 'static,
+     {
+-        let _ = self.shared.capacity;
+-        todo!("try_submit")
++        let (tx, rx) = channel();
++        let mut st = self.shared.state.lock().unwrap();
++        if st.stop {
++            return Err(SubmitError::ShutDown(job));
++        }
++        if st.queue.len() >= self.shared.capacity {
++            return Err(SubmitError::Full(job));
++        }
++        st.queue.push_back(wrap_job(job, tx));
++        self.shared.not_empty.notify_one();
++        Ok(Ticket { rx })
+     }
+ 
+     /// The number of jobs that wait.
+@@ -132,22 +186,35 @@ impl Pool {
+         self.shared.state.lock().unwrap().queue.len()
+     }
+ 
+-    /// Discards the waiting jobs, lets the running jobs finish, and joins all workers.
++    /// Discards the jobs that wait, lets the running jobs finish, and joins all workers.
+     pub fn shutdown_now(&self) {
+-        self.shared.state.lock().unwrap().stop = true;
++        {
++            let mut st = self.shared.state.lock().unwrap();
++            st.stop = true;
++            st.queue.clear();
++        }
+         self.shared.not_empty.notify_all();
++        self.shared.not_full.notify_all();
++        self.join_workers();
+     }
+-}
+ 
+-impl Drop for Pool {
+-    fn drop(&mut self) {
+-        let mut st = self.shared.state.lock().unwrap();
+-        st.stop = true;
+-        st.queue.clear();
+-        drop(st);
+-        self.shared.not_empty.notify_all();
++    fn join_workers(&self) {
+         for h in self.workers.lock().unwrap().drain(..) {
+             let _ = h.join();
+         }
+     }
+ }
++
++impl Drop for Pool {
++    fn drop(&mut self) {
++        {
++            let mut st = self.shared.state.lock().unwrap();
++            st.stop = true;
++        }
++        self.shared.not_empty.notify_all();
++        self.shared.not_full.notify_all();
++        // Unlike `shutdown_now`, the queue is left intact: workers drain it, so every job
++        // that waits is run before the pool stops.
++        self.join_workers();
++    }
++}
+\ No newline at end of file
