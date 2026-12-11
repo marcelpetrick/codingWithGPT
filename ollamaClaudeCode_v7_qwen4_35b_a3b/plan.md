@@ -131,7 +131,7 @@ Candidate tests after C4/C5 (owner picks; est. box time):
 - Cache check for one continuous agent: TTFT per turn in a long session with a preset 90k context, to prove the prefix cache holds for Qwen4's linear-attention layers (~20 min).
 
 What is left, in order:
-1. Push codingWithGPT master (owner asked 12-11: push only, no release).
+1. Push codingWithGPT master when the owner asks (the 12-11 "push only" answer was for another window). Before the push: no `{{` or `{%` in changed .md files (Pages Liquid).
 2. **Owner decides (after the round):** a labelled A/B arm with a 1200 s session limit for Qwen4 on rsexpr/rsini; Ollama 0.40.22 effort levels for Qwen4 (needs a server upgrade, so not during a round).
 3. **Later (harness):** the s15 residency check and ollamaFarm count Qwen4's n-gram table in host RAM as a spill. Fix: accept `size_vram` ≥ the tag's GPU part, or compare speed instead of sizes.
 4. **Later (harness):** the TSV column `verdict` mixes session state and score (Qwen4 rspool r2: FAIL with 14/14). Rename or document it (review_20261211 finding 6).
