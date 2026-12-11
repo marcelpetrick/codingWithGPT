@@ -5,18 +5,21 @@ Living document of this round. It holds the verdict so far, the plan with times,
 
 ## Verdict so far
 
-**Interim (12-10 21:05, 10 of 27 sessions, round 1 complete; not a result yet, n=1 per cell):**
+**Final (12-11 17:00, arm rs1209 complete, 27 of 27 sessions, n=3, C5 done):**
 
 | task | Qwen4 `-mtp0` | Qwen3.6 (control) | KAT |
 |---|---|---|---|
-| rsexpr | 3/14, timeout 600 s | 4/14 42 s; r2 5/14 56 s | 6/14, 249 s |
-| rspool | **14/14**, 376 s | 12/14, 105 s | 10/14, 131 s |
-| rsini | 0/14, timeout 601 s | 0/14, timeout 600 s | **8/14**, 305 s |
+| rsexpr | 3/14 (21%), 600 s, 3/3 timeouts | 4/14 (29%), 56 s | **6/14 (43%), 68 s** |
+| rspool | **14/14 (100%)**, 536 s | 9/14 (64%), 105 s | 10/14 (71%), 128 s |
+| rsini | 0/14, 600 s, 3/3 timeouts | 0/14, 600 s, 2/3 timeouts | **10/14 (71%), 305 s** |
 
-- The tasks meet design goal 3 so far: no model is at 100% on all three.
-- Qwen4's long thinking does not fit the 600 s limit on two of three Rust tasks (code written inside the thinking, never edited). Same failure once for Qwen3.6.
-- Side result (step C): the prefix cache works for Qwen4: 151k-token prompt, repeat prefill 0.1 s, extend 0.5 s.
-- Possible later A/B arm (owner decides, labelled, not pooled): session limit 1200 s for the Rust tasks.
+Median hidden checks and median wall time per task.
+
+1. **KAT is the model for Rust.** By rule 4 it is better on rsexpr and rsini. It finished all 9 sessions, with no timeout.
+2. **Qwen4 is better only on rspool** (100% vs 71%). On rsexpr and rsini it writes the code only inside its thinking (90k–190k characters) and makes no edit before the 600 s limit. Its score is then the score of the untouched crate.
+3. **Design goal (rule 3) is met on all three tasks:** no model is at 100% on all of them, and the control and KAT are below 100% on each task.
+4. The misses are the designed traps: `^` vs unary minus, `i64::MIN`, checked overflow, char positions (rsexpr); full-queue blocking and `shutdown_now` (rspool); escapes, continuation lines, duplicate keys (rsini).
+5. Not tested: a 1200 s session limit for Qwen4, and the Ollama 0.40.22 effort levels. Both are "after the round" items (owner decides).
 
 ## The task (owner, 12-09 16:12)
 
@@ -47,9 +50,9 @@ does not stop the scorer. A crate that does not compile scores 0.
 | C0 | plan and rule (this file), committed before any task exists | 15 min | done 16:13 (128010e) |
 | C1 | write the three tasks (crate, visible tests, hidden checks, reference solution, prompt) | 1.5 h (laptop) | done 16:23 (67cbdcc, a4671df, e04c338) |
 | C2 | calibration test (`test_fixtures_v7c.py`): reference green and 14/14; untouched red and ≤ 40% | 15 min | done 16:23 (5c715e1) |
-| C3 | smoke: one session of the control on one task, to prove the harness path (not booked) | 10 min (box) | open |
-| C4 | arm **rs1209**: Qwen4 `-mtp0` (deviation 16:37, see status), control, KAT; three tasks; n=3; thinking on; s15 round-robin | ~1.5 h (box) | open |
-| C5 | read every FAIL and every low score (suspect the harness first); report section; verdict; review | 45 min | open |
+| C3 | smoke: one session of the control on one task, to prove the harness path (not booked) | 10 min (box) | done 12-09 16:33 |
+| C4 | arm **rs1209**: Qwen4 `-mtp0` (deviation 16:37, see status), control, KAT; three tasks; n=3; thinking on; s15 round-robin | ~1.5 h (box) | done 12-11 17:02 (27/27) |
+| C5 | read every FAIL and every low score (suspect the harness first); report section; verdict; review | 45 min | done 12-11 17:00 |
 
 ## The rule (fixed before the data, 12-09)
 
@@ -98,6 +101,9 @@ does not stop the scorer. A crate that does not compile scores 0.
 | 12-11 15:09 | C4 | stopped by the 5 GB disk guard (4 GB free). 18 of 27 booked (round 2 complete) |
 | 12-11 16:03 | disk | owner allowed: `uv cache prune`, `~/.cache/qs-maint-dec11.*` (11 GB), `~/.cache/pip`, `~/.cache/puppeteer`; owner asked for a cleanup of finished work: `target/` removed in 14 merged, clean, unused `RR_wt_*` worktrees. 130 GB free |
 | 12-11 16:03 | C4 | chain restarted for round 3 (9 sessions) |
+| 12-11 17:02 | C4 | **arm complete: 27 of 27 sessions.** The chain stopped with "s15 left a model out": a false alarm. Its grep read the whole log and matched the stopped 12-10 09:19 pass. The last pass has 0 matches. Fixed (b67f84b). Dashboard crashed on missing (i) tips for the Rust columns; fixed (cf2c152). Done marker set, results copied to `~/bench-backup-v7b/` |
+| 12-11 17:05–17:51 | C5 | the `claude-ol-qwen4` subagent re-scored and read the 18 rows of runs 2–3 (box free, chain ended). All 18 re-scores match the booked score. Every session 100% GPU for its whole time, no other model seen. Every timeout: 0 edits, one 90k–157k-char thinking block, no result event = model result. Qwen4 rspool r2: one correct Write, then the 600 s limit; 14/14 counts (rule 2). One subagent re-score was wrong at first (rsexpr r3 4/14 on an empty patch); my own re-score of the untouched crate gave 3/14 three times; the subagent then corrected it. The subagent wrote no report in 48 min and was stopped; its data file was complete |
+| 12-11 17:55 | C5 | verdict written (above). KAT best on rsexpr and rsini, Qwen4 best on rspool |
 | 12-11 14:10 | C4 | chain restarted with 2.1.337. Qwen4 `-mtp0` resident 25 GB, 100% GPU. Disk: 8.4 GB free in /home (guard stops at 5 GB; other projects write too) |
 
 ## News check 12-11 (done by the `claude-ol-qwen4` subagent; changelog items re-checked against the source)
@@ -111,7 +117,7 @@ does not stop the scorer. A crate that does not compile scores 0.
 
 ## Resume here
 
-State (12-11 14:10): **C4 running again** (chain restarted 14:10, client 2.1.337 restored). 10 of 27 sessions were booked before. Check: `tail results/v7c.log`.
+State (12-11 17:55): **arm rs1209 complete (27/27), C5 done, verdict written.** No job runs; the box is empty. Left: review file, push.
 
 Owner 12-10 14:4x: box time comes soon for more tests and the Rust arm. Start nothing until the owner says the box is free.
 
@@ -125,9 +131,10 @@ Candidate tests after C4/C5 (owner picks; est. box time):
 - Cache check for one continuous agent: TTFT per turn in a long session with a preset 90k context, to prove the prefix cache holds for Qwen4's linear-attention layers (~20 min).
 
 What is left, in order:
-1. **C4:** arm rs1209 = Qwen4 `-mtp0`, control, KAT × `rsexpr rspool rsini` × n=3, thinking on (~1.5 h box time). s15 resumes and skips the valid rows.
-2. **C5:** read every FAIL and low score (harness first); add a Rust section to `report.html` (generated from `cc-session-rs1209.tsv`); write the verdict per rule 3/4 here; independent review → `review_YYYYMMDD.md`; fix findings; commit; push when asked.
+1. Push codingWithGPT master (owner asked 12-11: push only, no release).
+2. **Owner decides (after the round):** a labelled A/B arm with a 1200 s session limit for Qwen4 on rsexpr/rsini; Ollama 0.40.22 effort levels for Qwen4 (needs a server upgrade, so not during a round).
 3. **Later (harness):** the s15 residency check and ollamaFarm count Qwen4's n-gram table in host RAM as a spill. Fix: accept `size_vram` ≥ the tag's GPU part, or compare speed instead of sizes.
+4. **Later (harness):** the TSV column `verdict` mixes session state and score (Qwen4 rspool r2: FAIL with 14/14). Rename or document it (review_20261211 finding 6).
 
 Before the restart:
 1. Ask the owner that the box is free.

@@ -235,6 +235,6 @@ def test_deploy_from_the_real_files():
     assert rows["lvgl"]["cells"]["Qwen4"]["tag"].endswith("-mtp0")
     h = mr.deploy_html(d)
     assert "claude-ol-kat" in h and "claude-ol-qwen4" in h and "Owner decision pending" in h
-    assert 'data-tip="' in h and 'tabindex="0"' in h and "pending: waits for a free box" in h and "(timeout)" in h
+    assert 'data-tip="' in h and 'tabindex="0"' in h and "pending: waits for a free box" not in h and "(timeout)" in h   # 12-11: arm rs1209 complete
     d["alias"] = None
     assert "undecided" in mr.deploy_html(d)
