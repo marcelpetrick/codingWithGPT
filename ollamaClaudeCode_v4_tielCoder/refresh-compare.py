@@ -28,7 +28,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 RES = HERE / "results"
 SESSIONS = tuple(os.environ.get("S15_TASKS", "hard qtcpp gitlab").split())   # v7b: other task sets
-LABEL = {"hard": "Python", "qtcpp": "Qt/C++", "gitlab": "GitLab", "lvgl": "LVGL", "shell": "shell", "qml": "Qt/QML"}
+LABEL = {"hard": "Python", "qtcpp": "Qt/C++", "gitlab": "GitLab", "lvgl": "LVGL", "shell": "shell", "qml": "Qt/QML", "rsexpr": "rsexpr", "rspool": "rspool", "rsini": "rsini"}
 RUNS = 3
 T5_MIN = 7
 TIE_POINTS = 3.0

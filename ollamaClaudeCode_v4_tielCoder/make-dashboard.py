@@ -185,6 +185,12 @@ TIPS = {
             "The notes contain reversed decisions, and some tickets must stay untouched.",
     "r_sum": "Summary: a project log of about 150k tokens goes in, and a summary of at most 450 words comes out. "
              "12 facts must appear, and 4 corrected values must replace the old ones. An answer above 600 words scores 0.",
+    "r_rsexpr": "Rust rsexpr: a real Claude Code session completes an i64 expression evaluator (Pratt parser). "
+                "14 hidden checks test operator binding, checked overflow, i64::MIN and char error positions. The share is the median over the runs.",
+    "r_rspool": "Rust rspool: a real Claude Code session completes a fixed-size thread pool with tickets and a bounded queue. "
+                "14 hidden checks test parallel jobs, panics, drop and shutdown without deadlock. The share is the median over the runs.",
+    "r_rsini": "Rust rsini: a real Claude Code session completes a zero-copy INI parser that borrows from the input. "
+               "14 hidden checks test borrowed values, escapes, quotes, continuation lines and duplicate keys. The share is the median over the runs.",
     "r_t5": "T5 x8: a nested tool-call schema, sent eight times. A model needs at least 7 of 8 to be ranked.",
     "r_n": "The number of valid runs for the task with the fewest. 3 is final, 2 is preliminary, and below 2 is not ranked. Void runs do not count.",
     "r_sess": "The sum of the median wall times of the Python, Qt/C++ and GitLab sessions. It breaks a correctness tie. Lower is better.",
@@ -207,6 +213,12 @@ TIPS = {
     "tps": "Raw generation speed, tokens per second at a 2,000-word prompt, thinking off. Higher is better; a fast decoder can still need many turns.",
     "vram": "GPU memory with the full 262,144-token context loaded. The box has ~35.5 GB usable.",
 }
+
+# The refresh panel uses the session keys of refresh-compare.py (r_<key>); alias the older short names.
+TIPS.update({"r_hard": TIPS["r_py"], "r_qtcpp": TIPS["r_qt"], "r_gitlab": TIPS["r_gl"], "r_summary": TIPS["r_sum"]})
+TIPS.setdefault("r_lvgl", "LVGL: a real Claude Code session completes a small LVGL C widget task. Hidden checks score the final code. The share is the median over the runs.")
+TIPS.setdefault("r_shell", "shell: a real Claude Code session writes and fixes a POSIX shell script. Hidden checks score the final script. The share is the median over the runs.")
+TIPS.setdefault("r_qml", "Qt/QML: a real Claude Code session fixes a QML user interface with a C++ backend. Hidden checks score the final code. The share is the median over the runs.")
 
 # Model fact cards for the (i) next to each model name. Sources: the model cards and
 # registry manifests checked in ROUND_2026-09-24.md / CANDIDATE_REGISTER.md, and this
