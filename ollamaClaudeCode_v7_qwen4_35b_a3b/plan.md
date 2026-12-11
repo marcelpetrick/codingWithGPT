@@ -117,32 +117,35 @@ does not stop the scorer. A crate that does not compile scores 0.
 
 ## Resume here
 
-State (12-11 19:00): **arm rs1209 complete, pushed.** Harness items 2 and 3 done. The box is unreachable after hibernate (no USB ethernet). Left: owner decisions only.
+State (12-11 21:05): **round v7c is complete and pushed.** Arm rs1209: 27 of 27 sessions, C5 done, verdict above, review `review_20261211.md` (7 fixed, 1 open for the owner). No job runs. The box is empty, but the laptop cannot reach it now (no USB ethernet after hibernate).
 
-Owner 12-10 14:4x: box time comes soon for more tests and the Rust arm. Start nothing until the owner says the box is free.
+Result in one line: **KAT is the model for Rust** (71.4); Qwen4 is second (52.2, best only on rspool, 6 of 9 sessions time out at 600 s); Qwen3.6 is third (46.7).
 
-Decisions to get from the owner before the run (they change what C4 measures):
-1. Qwen4 tag for the arm and the alias: `-mtp0` (rule B6-3) or `-best`. Generation speed is equal; for one continuous agent the choice is cosmetic.
-2. Overlap rule (review_20261210 finding 7): overlapping run ranges count as a tie, yes or no. Fix it before the Rust data.
-3. T5 rule for thinking models: book T5 with thinking on, or add `read_file` to T5.
+Fixed settings for the next arm:
+- Client: the newest. Pin `~/bench-pin-claude-2.1.345` (a copy outside the auto-update path). Before a new arm, check `claude --version` against the newest release; copy a newer one to `~/bench-pin-claude-<ver>` and set `BENCH_CLIENT=<ver>`.
+- A new client or a new limit makes a new arm. It re-runs all its models and is never pooled with rs1209.
+- Disk: check `df -h /home` before the start (the chain stops below 5 GB; other projects fill /home fast).
 
-Candidate tests after C4/C5 (owner picks; est. box time):
-- Thinking length: Ollama 0.40.22+ may honour the effort level; retest `low`/`medium` vs default on shell and Qt/QML (~1 h). This is the only real speed lever for Qwen4 (generation is 60–86% of a session).
-- Cache check for one continuous agent: TTFT per turn in a long session with a preset 90k context, to prove the prefix cache holds for Qwen4's linear-attention layers (~20 min).
+Open decisions for the owner (nothing starts without one):
+1. **A/B arm `rs1209-t1200`**: the session limit 1200 s instead of 600 s, Qwen4 `-mtp0` plus KAT (same limit for both), tasks rsexpr and rsini, n=3. About 12 sessions, ~3 h box time. Question: does Qwen4 finish the code when it has time?
+2. **Ollama 0.40.22 upgrade** (shared server) and a Qwen4 effort-level test (`low`/`medium` vs default) on shell, Qt/QML and the Rust tasks (~1–2 h). This is the only real speed lever for Qwen4.
+3. Overlap rule (review_20261210 finding 7): do overlapping run ranges count as a tie? Fix it before new data.
+4. T5 rule for thinking models: book T5 with thinking on, or add `read_file` to T5.
+5. Optional: cache check for one continuous agent (TTFT per turn, preset 90k context, ~20 min).
 
-Client (owner 12-11 18:00): use the newest client for every new arm. Pin: `~/bench-pin-claude-2.1.345` (a copy, outside the auto-update path). Arm rs1209 stays on 2.1.337. A new arm re-runs all its models on the new client and is never pooled with rs1209.
+Known and not fixed: ollamaFarm (not in this repo) still reads Qwen4's host-RAM n-gram table as a spill. s15 accepts it now (`hostram-ok.tsv`).
 
-What is left, in order:
-1. **Owner decides (after the round):** a labelled A/B arm with a 1200 s session limit for Qwen4 on rsexpr/rsini; Ollama 0.40.22 effort levels for Qwen4 (needs a server upgrade, so not during a round).
-2. ~~s15 residency vs Qwen4 n-gram table~~: done 12-11 (`hostram-ok.tsv`). ollamaFarm (not in this repo) still reads it as a spill.
-3. ~~TSV `verdict` label~~: done 12-11, documented in `BENCHMARK_HARNESS.md` section 7.
+Checks before any box run:
+1. Plug in the USB ethernet. `ping -c2 192.168.100.67`.
+2. Ask the owner that the box is free.
+3. `curl --noproxy '*' -fsS http://192.168.100.67:11434/api/version` (0.40.21 unless the owner upgraded) and `/api/ps` empty.
+4. `df -h /home` shows more than 20 GB free.
 
-Before the restart:
-1. Ask the owner that the box is free.
-2. `curl --noproxy '*' -fsS http://192.168.100.67:11434/api/version` (must be 0.40.21) and `/api/ps` empty.
-3. Start (smoke marker is set; s15 resumes):
+Start the A/B arm (after decision 1). s15 takes `SESSION_TIMEOUT` from the environment (default 600, since 12-11):
 ```
-cd ollamaClaudeCode_v7_qwen4_35b_a3b
-PATH=$HOME/bench-pin-claude-2.1.345:$PATH setsid nohup systemd-inhibit --what=sleep:idle --why=v7c ./c7-chain.sh >/dev/null 2>&1 &
+cd ollamaClaudeCode_v4_tielCoder
+PATH=$HOME/bench-pin-claude-2.1.345:$PATH SESSION_TIMEOUT=1200 ARM=rs1209-t1200 RUNS=3 SKIP_PREPARE=1 \
+  MODELS_OVERRIDE="qwen4:35b-a3b-q4km-ctx327k-mtp0 kat-coder-v2.5:q5km-ctx256k-agentic" S15_TASKS="rsexpr rsini" \
+  setsid nohup systemd-inhibit --what=sleep:idle --why=v7c-t1200 ./s15-refresh.sh >/dev/null 2>&1 &
 ```
-To stop: kill `c7-chain.sh`, `s15-refresh.sh`, `cc-session.sh`, `gate-rerun.py`, `summary-probe.py` and any `claude -p` child; then unload the box.
+Watch: `tail -f results/s15-rs1209-t1200.log`. s15 stops at its 108 min budget ("STOPPED: time budget"); start the same command again, it skips valid rows. To stop: kill `s15-refresh.sh`, `cc-session.sh`, `gate-rerun.py`, `summary-probe.py` and any `claude -p` child; then unload the box (`keep_alive 0`).
