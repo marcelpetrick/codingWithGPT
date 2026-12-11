@@ -118,6 +118,9 @@ print("%d %d"%x[0] if x else "ABSENT")' "$m")"
   esac
   set -- $r
   [ "$1" = "$2" ] && { say "  $m resident: $(( $1 / 1000000000 )) GB, 100% GPU"; return 0; }
+  # 12-11 (review_20261210/20261211): a known host-RAM part (Qwen4 n-gram table) is not a spill.
+  local min; min="$(awk -F'\t' -v t="$m" '$1==t {print $2}' ./hostram-ok.tsv 2>/dev/null)"
+  [ -n "$min" ] && [ "$2" -ge "$min" ] && { say "  $m resident: $(( $2 / 1000000000 )) GB on the GPU, $(( ($1 - $2) / 1000000000 )) GB known host-RAM part (hostram-ok.tsv)"; return 0; }
   say "  $m spilled: size $1, size_vram $2"; return 1
 }
 

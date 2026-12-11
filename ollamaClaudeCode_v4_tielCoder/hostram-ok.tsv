@@ -1,0 +1,2 @@
+# tag	min_size_vram_bytes	reason (s15 residency check: size > size_vram is accepted for these tags only)
+qwen4:35b-a3b-q4km-ctx327k-best	25000000000	Qwen4 n-gram table (~14 GB) sits in host RAM by design; measured 12-09: no speed cost (prefill +15%, gen equal vs -mtp0), size_vram 25.8 GB
