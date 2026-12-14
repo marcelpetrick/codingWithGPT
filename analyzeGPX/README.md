@@ -27,7 +27,7 @@ pip install -r requirements.txt
 ## Usage
 
 ```bash
-python analyzeGpx.py COURSE_371589292.gpx
+python analyzeGPX.py COURSE_371589292.gpx
 ```
 
 Example output:

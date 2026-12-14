@@ -1,11 +1,11 @@
 """
-analyzeGpx.py
+analyzeGPX.py
 --------------
 Compute the total length of a GPX track using accurate geodesic distance.
 
 Usage::
 
-    python3 analyzeGpx.py my_track.gpx
+    python3 analyzeGPX.py my_track.gpx
 
 Dependencies are listed in *requirements.txt* (see below).
 """
@@ -52,7 +52,7 @@ def total_length_km(gpx: gpxpy.gpx.GPX) -> float:
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Compute total distance of a GPX file.",
-        epilog="Example: python3 analyzeGpx.py foo.gpx",
+        epilog="Example: python3 analyzeGPX.py foo.gpx",
     )
     parser.add_argument("gpx_file", type=Path, help="Path to GPX file")
     args = parser.parse_args()
