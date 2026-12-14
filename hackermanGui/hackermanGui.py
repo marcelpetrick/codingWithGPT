@@ -1,7 +1,6 @@
 import sys
 import markdown
-import os
-import openai
+from openai import OpenAI
 import time
 from PyQt5.QtCore import QThread, pyqtSignal, QTimer
 from PyQt5.QtGui import QPainter, QColor, QPen
@@ -10,38 +9,35 @@ from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QHBoxLayout,
 from PyQt5.QtGui import QIcon
 
 
+MODEL = "gpt-5.6-sol"
+
 def gpt4request(gpt_prompt, apiKey):
     """
-    Send a request to the GPT-4 model with the provided prompt and API key.
+    Send a request to the configured model with the provided prompt and API key.
 
     :param gpt_prompt: The prompt to send to the GPT-4 model.
     :type gpt_prompt: str
     :param apiKey: The API key to use.
     :type apiKey: str
     :return: The response from the GPT-4 model.
-    :rtype: openai.api_resources.completion.ChatCompletion
+    :rtype: dict
     """
     start_time = time.time()
 
-    if apiKey:
-        openai.api_key = apiKey
-    else:
-        openai.api_key = os.getenv("OPENAI_API_KEY")
-
-    message = [{"role": "user", "content": gpt_prompt}]
-    response = openai.ChatCompletion.create(
-        model="gpt-4-0613",
-        messages=message,
-        temperature=0.2,
-        max_tokens=4000,
-        frequency_penalty=0.0
-    )
+    with OpenAI(api_key=apiKey or None) as client:
+        response = client.chat.completions.create(
+            model=MODEL,
+            messages=[{"role": "user", "content": gpt_prompt}],
+            reasoning_effort="none",
+            temperature=0.2,
+            max_completion_tokens=4000,
+        )
     end_time = time.time()
 
     elapsed_time = end_time - start_time
     print(f"API call took {elapsed_time} seconds to run.")
     # print(f"response: {response}")
-    return response
+    return response.model_dump()
 
 
 FUTURISTIC_STYLE = """
@@ -222,7 +218,7 @@ class MainWindow(QMainWindow):
 
         self.stats_label1 = QLabel("Stat 1:")
         self.stats_label2 = QLabel("Stat 2:")
-        self.stats_label3 = QLabel("Stat 3:")
+        self.stats_label3 = QLabel(f"Model: {MODEL}")
 
         self.time_label = QLabel("Time for last request: %")
 
@@ -339,11 +335,10 @@ class MainWindow(QMainWindow):
 
     def updateStatistics(self):
         """
-        Update the statistics labels with the current and total token counts and the approximate cost.
+        Update the statistics labels with the current and total token counts.
         """
         self.stats_label1.setText("Used tokens currently: {}".format(self.currentTokens))
         self.stats_label2.setText("Used tokens total: {}".format(self.usedTokens))
-        self.stats_label3.setText("Used money: ~{:.4f} $".format(self.usedTokens / 1000 * 0.03))
 
 
 if __name__ == "__main__":
