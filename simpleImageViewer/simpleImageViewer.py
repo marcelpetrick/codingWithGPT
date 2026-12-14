@@ -22,13 +22,14 @@ class PhotoViewer(QtWidgets.QGraphicsView):
 
         self._empty = True
         self._photo.setPixmap(QtGui.QPixmap())
-        self.anim = QPropertyAnimation(self, b"horizontalScrollBar.value")
+        self.anim = QPropertyAnimation(self.horizontalScrollBar(), b"value")
         self.anim.setDuration(500)
         self.anim.setEasingCurve(QEasingCurve.OutQuint)
+        self.anim.finished.connect(self.photoSwitched.emit)
 
     def loadImage(self, pixmap):
         self._empty = False
-        self.setSceneRect(pixmap.rect())
+        self.setSceneRect(QtCore.QRectF(pixmap.rect()))
         self._photo.setPixmap(pixmap)
         self.fitInView()
 
@@ -46,7 +47,6 @@ class PhotoViewer(QtWidgets.QGraphicsView):
         self.anim.setStartValue(startValue)
         self.anim.setEndValue(endValue)
         self.anim.start()
-        self.anim.finished.connect(self.photoSwitched.emit)
 
 class ImageViewer(QtWidgets.QMainWindow):
     def __init__(self):
