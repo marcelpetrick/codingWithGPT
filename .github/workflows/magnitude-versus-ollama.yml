@@ -28,7 +28,7 @@ jobs:
         working-directory: 20261129_magnitudeVersusOllama
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.3.2
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.14"
       - name: Run local pipeline
