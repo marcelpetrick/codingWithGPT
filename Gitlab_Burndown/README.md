@@ -123,7 +123,7 @@ Count: 2
 
 Each day is emitted as a clearly delimited block, making it straightforward to feed intoAG (retrieval-augmented generation) or summarization pipelines.
 
-![](example_output.png)
+![GitLab burndown chart](burndown_4k.png)
 
 ---
 

@@ -164,5 +164,5 @@ For quick text-to-image with the existing Ollama server: use this. For full crea
 
 ## Related projects
 
-- [`ollamaClaudeCode/`](../ollamaClaudeCode/) — Claude Code routed through the network Ollama server for LLM tasks
-- [`ollamaClaudeCode/LOCAL_OLLAMA_SERVER.md`](../ollamaClaudeCode/LOCAL_OLLAMA_SERVER.md) — full benchmark and model list for the network server
+- [`ollamaClaudeCode_v0/`](../ollamaClaudeCode_v0/) — Claude Code routed through the network Ollama server for LLM tasks
+- [`ollamaClaudeCode_v0/LOCAL_OLLAMA_SERVER.md`](../ollamaClaudeCode_v0/LOCAL_OLLAMA_SERVER.md) — full benchmark and model list for the network server

@@ -153,4 +153,4 @@ The pool format strongly shapes how I'd play:
    scoreline.
 
 These deductions flow into [`model_picks.md`](model_picks.md) and the
-template in [`my_picks.md`](my_picks.md).
+template in `my_picks.md` (local).

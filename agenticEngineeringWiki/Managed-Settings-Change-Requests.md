@@ -1,6 +1,6 @@
 # Managed settings change requests
 
-Claude Code runs with company-wide managed settings (see [Current managed settings](Current-Managed-Settings)).
+Claude Code runs with company-wide managed settings (see [Current managed settings](Current-Managed-Settings.md)).
 If they block something you need for your work, request a change.
 
 ## How
@@ -29,4 +29,4 @@ If they block something you need for your work, request a change.
 ## Decision
 
 Alex Berger and Marcel Petrick discuss each request and record the decision in the ticket.
-If a request is accepted, the change is deployed and [Current managed settings](Current-Managed-Settings) is updated.
+If a request is accepted, the change is deployed and [Current managed settings](Current-Managed-Settings.md) is updated.

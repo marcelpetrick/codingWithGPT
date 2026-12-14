@@ -61,4 +61,4 @@ Same as Ollama: add `host:port` to `sandbox.network.allowedDomains` and route th
 
 Managed settings take precedence over your own settings. If a fix above has no effect, or the setting is
 locked (for example by `allowManagedDomainsOnly`), open a
-[managed settings change request](Managed-Settings-Change-Requests).
+[managed settings change request](Managed-Settings-Change-Requests.md).

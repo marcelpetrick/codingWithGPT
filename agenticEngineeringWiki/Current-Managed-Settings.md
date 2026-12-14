@@ -23,4 +23,4 @@ The managed settings JSON as currently deployed. Paste the full file below and r
 }
 ```
 
-To request a change, see [Managed settings change requests](Managed-Settings-Change-Requests).
+To request a change, see [Managed settings change requests](Managed-Settings-Change-Requests.md).

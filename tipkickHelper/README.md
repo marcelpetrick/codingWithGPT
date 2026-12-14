@@ -21,7 +21,7 @@ Canada, Mexico.
 
 ## Live Pick Workflow
 
-Use [`my_picks.md`](my_picks.md) as the submitted-pick record. Do not
+Use `my_picks.md` (local) as the submitted-pick record. Do not
 rewrite it casually during the tournament. Use
 [`pick_adjustment_watchlist.md`](pick_adjustment_watchlist.md) to see
 which future lines need review before entry.
@@ -42,7 +42,7 @@ The pool's actual entry happens **inside the Kicktipp app**, but
 | [`hosts.md`](hosts.md) | USA, Canada, Mexico — home advantage analysis |
 | [`dark_horses.md`](dark_horses.md) | Morocco, Croatia, Uruguay, Colombia, Portugal |
 | [`model_picks.md`](model_picks.md) | My data-driven prediction — bonus picks, group winners, R32, R16, QF, SF, F, winner |
-| [`my_picks.md`](my_picks.md) | **YOUR pick sheet** — fill this in |
+| `my_picks.md` (local) | **YOUR pick sheet** — fill this in |
 | [`prediction_timeline.md`](prediction_timeline.md) | Chronological pick-vs-result audit through current results |
 | [`pick_adjustment_watchlist.md`](pick_adjustment_watchlist.md) | Current "review before entry" queue for future picks |
 | [`StrategyReview20260613.md`](StrategyReview20260613.md) | Superseded early in-tournament review; kept for audit history |

@@ -8,7 +8,7 @@ Primary goal: top-5 finish (≥ €23.20 back). Stretch: 1st (€116).
 **Strategy A locked 2026-05-15**: chalk/cash-out. No mid-tournament switches.  
 Semi-finalists: France, Spain, Argentina, Brazil. Champion: France.
 
-Key file chain: [`pool_rules.md`](pool_rules.md) → [`strategy.md`](strategy.md) → [`model_picks.md`](model_picks.md) → [`my_picks.md`](my_picks.md).  
+Key file chain: [`pool_rules.md`](pool_rules.md) → [`strategy.md`](strategy.md) → [`model_picks.md`](model_picks.md) → `my_picks.md` (local).\
 Active queue: [`pick_adjustment_watchlist.md`](pick_adjustment_watchlist.md).  
 Audit trail: dated `StrategyReviewYYYYMMDD.md` files.
 
