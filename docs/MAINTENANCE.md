@@ -9,7 +9,7 @@ each check. Put the newest result first and add one line to the log at the end.
 - Updated package or image dependencies in 21 projects. Updated actions in the Kolibri, Recreate 101, Magnitude, and Reply Desk workflows.
 - Both npm audits and the Rust audit passed. PyPI listed no active advisories for the 85 installed distribution versions checked.
 - The previous Dependabot minimatch job failed to select a patched version. The current game lockfile resolves minimatch 11.0.12 and cross-spawn 7.1.2.
-- The local documentation check found no missing relative paths across 555 Markdown files. Mermaid rendered all 27 diagrams.
+- The local documentation check found no missing relative paths across 556 Markdown files. Mermaid rendered all 27 diagrams.
 - See [maintenance deferrals](maintenance-deferrals.md) for the remaining dependency work and verification limits.
 
 ### Local verification
@@ -21,7 +21,7 @@ each check. Put the newest result first and add one line to the log at the end.
 | Recreate 101 | All 30 tests passed in the existing pipeline. |
 | Four GitLab tools | Local API runs passed. The resolver and job overview also passed 53 and 10 unit tests. |
 | HTTP image demo | Flask accepted a test image. The sender passed with a stub HTTP client. NumPy 2.4.6 preserves Python 3.11 support. |
-| Magnitude and Reply Desk | The local pipelines passed with 47 and 48 tests. |
+| Magnitude and Reply Desk | The local pipelines passed with 47 and 48 tests. The Magnitude CI repair gives the fake engines equal clock steps. |
 | rstop | The local pipeline, 108 tests, Cargo audit, and optimized locked build passed. One manual screen-dump test stayed ignored. |
 | Slide extractor | All 57 tests passed. The synthetic video produced two slides. |
 | Hex comparison and swear stats | The suites passed with seven and six tests. |

@@ -6,13 +6,17 @@ from __future__ import annotations
 
 import json
 import shutil
+from functools import partial
+from itertools import count
 from pathlib import Path
 
 import pytest
 from fake_engine import FakeEngine
 
 from mvo import cli, dashboard
+from mvo.client import stream_chat
 from mvo.report import _fmt, overall
+from mvo.runner import run_arm
 from mvo.stats import Summary
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -63,7 +67,12 @@ def make_root(tmp_path: Path, url: str) -> Path:
     return tmp_path
 
 
-def test_full_flow(fake: FakeEngine, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_full_flow(
+    fake: FakeEngine, tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Each fake engine emits the same three chunks. Measure them with equal clock steps.
+    stream = partial(stream_chat, clock=count().__next__)
+    monkeypatch.setattr(cli, "run_arm", partial(run_arm, stream=stream))
     root = make_root(tmp_path, fake.url)
     base = ["--root", str(root)]
     for label in ("ollama-t", "magnitude-t"):
