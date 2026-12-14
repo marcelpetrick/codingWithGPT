@@ -18,7 +18,7 @@ The tag passes long-context retrieval. Tool-call reliability depends on the requ
 
 ## Run checks
 
-Install Python 3, `coverage` 7.14.0, `ruff` 0.17.2 and ShellCheck. Run `./localPipeline.sh`. This checks shell syntax, ShellCheck, Python compilation and unit tests. It requires at least 95% statement coverage across the Python modules listed in `localPipeline.sh`. The tests do not contact the server.
+Install Python 3.12, `coverage` 7.18.0, `ruff` 0.17.7 and ShellCheck. Run `./localPipeline.sh`. This checks shell syntax, ShellCheck, Python compilation and unit tests. It requires at least 95% statement coverage across the Python modules listed in `localPipeline.sh`. The tests do not contact the server.
 
 ## Dashboard
 
