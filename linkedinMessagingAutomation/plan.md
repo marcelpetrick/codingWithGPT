@@ -48,7 +48,7 @@ Route I+ (active navigation) is not in the plan. It enters only if the owner dec
 
 ## Resume here
 
-- State: v0.2.2. Skeleton, pipeline and ruleset engine are done. Open owner decisions: D1, D2, D3 (`vision.md` §4).
+- State: see `reply_desk/version.py` for the version. Skeleton, pipeline and ruleset engine are done. Open owner decisions: D1, D2, D3 (`vision.md` §4).
 - Check: `./localPipeline.sh` (exit 0 = green).
 - Owner actions before phase 0:
   1. Export the "unsolicited decline" GPT instructions (GPT editor → Configure → Instructions) into `prompts/unsolicited_decline.md`.

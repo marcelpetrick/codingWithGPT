@@ -3,7 +3,7 @@
 [![CI](https://github.com/marcelpetrick/codingWithGPT/actions/workflows/rstop.yml/badge.svg)](https://github.com/marcelpetrick/codingWithGPT/actions/workflows/rstop.yml)
 [![rstop release](https://img.shields.io/github/v/tag/marcelpetrick/codingWithGPT?filter=v0.4*&label=release)](https://github.com/marcelpetrick/codingWithGPT/releases)
 [![license: GPL-3.0-or-later](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
-[![rust 1.100, edition 2024](https://img.shields.io/badge/rust-1.100%20edition%202024-orange)](https://doc.rust-lang.org/edition/edition-2024.html)
+[![rust 1.100, edition 2024](https://img.shields.io/badge/rust-1.100%20edition%202024-orange)](https://doc.rust-lang.org/edition-guide/rust-2024/index.html)
 [![lines 99.1%](https://img.shields.io/badge/lines-99.1%25-brightgreen)](docs/maintenance-deferrals.md)
 [![branches floor 85%](https://img.shields.io/badge/branches-%E2%89%A585%25-yellow)](docs/maintenance-deferrals.md)
 
