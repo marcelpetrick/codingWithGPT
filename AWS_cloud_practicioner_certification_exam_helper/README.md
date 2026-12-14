@@ -21,7 +21,7 @@ To run the application, follow these steps:
 
 3. **Install Dependencies**:
    - Ensure `pip` is up to date: `pip install --upgrade pip`
-   - Install required packages: `pip install Flask`
+   - Install required packages: `python -m pip install -r requirements.txt`
 
 4. **Run the Flask Application**:
    - In the project directory, run `flask run`.
@@ -43,7 +43,7 @@ To run the application, follow these steps:
 |-- /static
     |-- style.css
     |-- script.js
-|-- questions.txt
+|-- questions.md
 ```
 
 ## Author
