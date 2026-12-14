@@ -30,7 +30,7 @@ LinkedIn does not provide an official API for managing sent invitations. This sc
 ## Requirements
 
 - Linux (tested on Manjaro, should work on most distros)
-- Node.js (recommended: **v20 LTS**)
+- Node.js (tested with **24.x LTS**)
 - npm
 
 ---
@@ -58,9 +58,8 @@ exec zsh
 Install Node:
 
 ```bash
-fnm install 20
-fnm use 20
-fnm default 20
+fnm install 24
+fnm use 24
 ```
 
 Verify:
@@ -75,7 +74,7 @@ npm -v
 ### 2. Install project dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
 Install Playwright browser:
