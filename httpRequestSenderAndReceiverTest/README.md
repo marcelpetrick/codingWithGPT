@@ -3,7 +3,7 @@ Test project to implement some sender-receiver-functionality, where the receiver
 
 ## Python environment
 
-Use Python 3.11 with the pinned requirements. Pillow 13 requires Python 3.11 or later. The existing NumPy 1.24.3 pin supports Python 3.11.
+Use Python 3.11 with the pinned requirements. Pillow 13 requires Python 3.11 or later. NumPy 2.4.6 supports Python 3.11.
 
 ```sh
 python3.11 -m venv .venv
