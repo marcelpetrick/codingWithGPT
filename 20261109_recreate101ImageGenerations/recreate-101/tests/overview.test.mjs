@@ -39,7 +39,7 @@ test('overview lists runs and prompts from the data', () => {
   const other = path.join(d, 't.png');
   spawnSync('convert', ['-size', '30x20', 'xc:orange', other]);
   const skill = path.join(d, 'SKILL.md');
-  fs.writeFileSync(skill, '# Skill\n\n> Copy the image | exactly.\n');
+  fs.writeFileSync(skill, '# Skill\n\n> Copy the image | exactly. Use C:\\images & notes.\n');
   const v2 = path.join(d, 'prompt-v2.txt');
   fs.writeFileSync(v2, 'Copy it\nexactly.\n');
 
@@ -58,7 +58,7 @@ test('overview lists runs and prompts from the data', () => {
   assert.doesNotMatch(t, /old/);
   assert.match(t, /\| \[A\]\([^)]+\/\) \| <img [^|]*source"> \| <img [^|]*generation 1"><br>gen 1, d = (0\.\d{3}|n\/a) · \[GIF\]\([^)]+evolution\.gif\) \| `codex-host-image-tool` \| v1 \| 1 \/ 1 \| complete \|/);
   assert.match(t, /\| \[B\]\([^)]+\/\) \| .*gen 0, d = 0\.000 \| `comfy-test` \| prompt-v2 \| 0 \/ 3 \| request pending \|/);
-  assert.match(t, /\| \[v1\]\(SKILL\.md\) \| Copy the image \\\| exactly\. \| A \|/);
+  assert.ok(t.includes('| [v1](SKILL.md) | Copy the image &#124; exactly. Use C:&#92;images &amp; notes. | A |'));
   assert.match(t, /\| \[prompt-v2\]\(prompt-v2\.txt\) \| Copy it exactly\. \| B \|/);
   assert.match(t, /\| \[v9\]\(prompt-v2\.txt\) \| Copy it exactly\. \| — \|/);
   assert.ok(fs.existsSync(path.join(cmp, `overview-${path.basename(a)}-last.jpg`)));

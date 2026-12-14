@@ -100,7 +100,8 @@ function main() {
 
   const promptRows = ['| Prompt | Text | Runs |', '| --- | --- | --- |'];
   for (const p of prompts) {
-    const text = p.text.replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+    // Character references keep literal backslashes and pipes inside the table cell.
+    const text = p.text.replaceAll('&', '&amp;').replaceAll('\\', '&#92;').replaceAll('|', '&#124;').replace(/\s+/g, ' ');
     promptRows.push(`| [${p.id}](${rel(p.file)}) | ${text} | ${p.runs.length ? p.runs.join(', ') : '—'} |`);
   }
 
