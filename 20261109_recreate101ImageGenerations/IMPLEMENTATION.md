@@ -23,6 +23,7 @@ Verdict: the Codex host-tool workflow and ten-generation example work. The conti
 | 2026-11-12 | Archive | Reduced the runs from 7.1 GB to 0.19 GB: every 10th frame as AVIF, 320 px GIFs, no checkpoint GIFs. See `SHRINK_20261112.md`. |
 | 2026-12-14 | CI maintenance | Updated checkout and setup-node. The local pipeline passed all 30 tests on Node 24. |
 | 2026-12-14 | Markdown table escaping | Encoded literal pipes and backslashes in prompt cells. All 30 local tests passed. |
+| 2026-12-14 | Image size cleanup | Passed the validated size directly to ImageMagick. All 30 local tests and the non-square mock run passed. |
 
 ## Results
 
