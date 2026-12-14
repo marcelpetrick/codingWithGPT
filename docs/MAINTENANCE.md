@@ -3,7 +3,34 @@
 This file records the security and dependency state of the codingWithGPT repository. Update it after
 each check. Put the newest result first and add one line to the log at the end.
 
-## Current verdict (2026-12-10)
+## Current verdict (2026-12-14)
+
+- GitHub reported **0 open, 75 fixed, and 0 dismissed** Dependabot alerts. No dependency pull requests or related open issues were found.
+- Updated package or image dependencies in 21 projects. Updated actions in the Kolibri, Recreate 101, Magnitude, and Reply Desk workflows.
+- Both npm audits and the Rust audit passed. PyPI listed no active advisories for the 85 installed distribution versions checked.
+- The previous Dependabot minimatch job failed to select a patched version. The current game lockfile resolves minimatch 11.0.12 and cross-spawn 7.1.2.
+- The local documentation check found no missing relative paths across 555 Markdown files. Mermaid rendered all 27 diagrams.
+- See [maintenance deferrals](maintenance-deferrals.md) for the remaining dependency work and verification limits.
+
+### Local verification
+
+| Project | Result |
+| --- | --- |
+| Kolibri Q3 | Fixed the v4 runner adaptation. All 55 tests passed. The Python 3.12.16 container served the dashboard. |
+| Jump n Run and invitation cleanup | Game lint, type check, nine tests, and build passed. Playwright launched Chromium and loaded a local test page. |
+| Recreate 101 | All 30 tests passed in the existing pipeline. |
+| Four GitLab tools | Local API runs passed. The resolver and job overview also passed 53 and 10 unit tests. |
+| HTTP image demo | Flask accepted a test image. The sender passed with a stub HTTP client. NumPy 2.4.6 preserves Python 3.11 support. |
+| Magnitude and Reply Desk | The local pipelines passed with 47 and 48 tests. |
+| rstop | The local pipeline, 108 tests, Cargo audit, and optimized locked build passed. One manual screen-dump test stayed ignored. |
+| Slide extractor | All 57 tests passed. The synthetic video produced two slides. |
+| Hex comparison and swear stats | The suites passed with seven and six tests. |
+| Hackerman GUI | The replacement SDK and GPT-5.6 Sol request passed against a local API fixture. The footer now shows the model in place of the old cost estimate. |
+| AWS quiz, GPX, certificate, directory tree, speed test, and image viewer | Local smoke checks passed using a quiz answer, GPX file, PDF output, treemap, HTTP fixture, and Qt image navigation. |
+
+The five workflow badges and the license badge in the root README returned SVG images. Actionlint passed on all workflows.
+
+## Prior verdict (2026-12-10)
 
 - **No known vulnerabilities.** GitHub shows 0 open Dependabot alerts. `npm audit` and `cargo audit`
   find nothing.
@@ -213,3 +240,4 @@ Run these commands from the repository root.
 | --- | --- | --- |
 | 2026-12-10 | Read-only check: alerts, settings, Python, npm, Cargo, Actions, Docker | 0 vulnerabilities; no `dependabot.yml`; 32 Python pins and 6 npm packages behind; 4 actions and 3 images behind |
 | 2026-12-10 | Cleanup of rebuildable output, environments and caches | 4.9 GB freed; repository 7.5 GB → 2.5 GB |
+| 2026-12-14 | Alert, dependency, and document maintenance | 0 open alerts. Updated dependencies in 21 projects and verified the affected local checks. |
