@@ -9,16 +9,16 @@ CRaST (Completely Random Speed Test) is a Python tool for automated internet spe
 ## Getting Started
 
 ### Prerequisites
-- Python 3.x
+- Python 3.11 or later
 - `requests` Python library
 
 ### Installation
-1. Ensure Python 3.x is installed on your system.
+1. Ensure Python 3.11 or later is installed on your system.
 2. Install the `requests` library:
 ```bash
 pip install -r requirements.txt
 ```
-or via toml:
+Or install from the Poetry lockfile:
 ```bash
 pip install poetry
 poetry install
