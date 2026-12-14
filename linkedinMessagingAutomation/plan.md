@@ -44,6 +44,7 @@ Route I+ (active navigation) is not in the plan. It enters only if the owner dec
 | 2026-10-27 | Phase 3 (part): ruleset engine `reply_desk/rules.py`, `reply_desk/data/rules.yaml` | v0.2.0, 48 tests, golden case per rule. Prompts and LLM still open (needs D1, D3). |
 | 2026-10-27 | Side task: report + two LinkedIn carousels on automation and the crackdown 2025–2026 | `research/automation_crackdown_2025_2026.md`, `carousel/v1_timeline.pdf` (9 slides), `carousel/v2_status_codes.pdf` (7 slides), `carousel/post.md`. Build: `scripts/build_carousel.sh`. Self-review fixed 4 issues (contradiction on DM reading, slide count, unsupported "mostly", overflow on v2 slide 2). |
 | 2026-11-03 | Dependency refresh | Updated mypy, pytest and types-PyYAML. All eight local pipeline stages passed. CI runs after the push. |
+| 2026-12-14 | v0.2.3 dependency maintenance | Updated PyYAML, types-PyYAML, Ruff, and CI actions. The local pipeline and wheel smoke check passed. |
 
 ## Resume here
 

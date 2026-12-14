@@ -28,14 +28,14 @@ jobs:
         working-directory: linkedinMessagingAutomation
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.3.2
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.14"
       - name: Run local pipeline
         run: ./localPipeline.sh
       - name: Upload coverage report
         if: always()
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: coverage-html
           path: linkedinMessagingAutomation/htmlcov
