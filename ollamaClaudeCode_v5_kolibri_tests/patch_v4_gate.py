@@ -31,7 +31,7 @@ def apply(source, adaptive=False):
         raise ValueError("Unexpected v4 summary")
     source = source.replace(old, new, 1)
     if adaptive:
-        old = '"thinking": {"type": "disabled"}'
+        old = '"thinking": {"type": a.thinking}'
         if source.count(old) != 1:
             raise ValueError("Unexpected thinking setting")
         source = source.replace(old, '"thinking": {"type": "adaptive"}', 1)

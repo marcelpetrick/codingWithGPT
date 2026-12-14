@@ -54,7 +54,7 @@ class PatchGateTest(unittest.TestCase):
             )
         with self.assertRaises(ValueError):
             patch_v4_gate.apply(
-                source.replace('"thinking": {"type": "disabled"}', "broken"),
+                source.replace('"thinking": {"type": a.thinking}', "broken"),
                 adaptive=True,
             )
         with tempfile.TemporaryDirectory() as tmp:

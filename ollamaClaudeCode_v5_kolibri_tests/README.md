@@ -18,7 +18,7 @@ The tag passes long-context retrieval. Tool-call reliability depends on the requ
 
 ## Run checks
 
-Install Python 3, `coverage` 7.14.0, `ruff` 0.17.2 and ShellCheck. Run `./localPipeline.sh`. This checks shell syntax, ShellCheck, Python compilation and unit tests. It requires at least 95% statement coverage across `residency.py` and `refine.py`. The tests do not contact the server.
+Install Python 3, `coverage` 7.14.0, `ruff` 0.17.2 and ShellCheck. Run `./localPipeline.sh`. This checks shell syntax, ShellCheck, Python compilation and unit tests. It requires at least 95% statement coverage across the Python modules listed in `localPipeline.sh`. The tests do not contact the server.
 
 ## Dashboard
 
@@ -31,7 +31,7 @@ Open [dashboard.html](dashboard.html) in a browser. It is generated from the res
 - `pull-model.sh` checks that the server is idle and downloads the selected model. It uses `results/pull.lock` to prevent duplicate local pulls.
 - `after-pull.sh` waits on the pull lock and starts the residency probe. Run it only after starting the pull.
 - `speed-probe.sh` runs three cold v4 throughput samples per prompt size for each model. It waits for the retrieval stage.
-- `thinking-retry.sh` repeats v4 T1 with adaptive thinking as a separate arm. Use `after-invalid` after reviewing an empty fidelity response.
+- `thinking-retry.sh` repeats v4 T1 with adaptive thinking as a separate arm. The retry keeps the original 4,000-token budget. Use `after-invalid` after reviewing an empty fidelity response.
 - `fidelity-retry.sh` repeats v4 T10 up to eight times and saves full API responses. Use `after-native` after reviewing an interrupted deep gate.
 - `deep-probe.sh` runs the v4 multi-turn and long-context tool gates after coding sessions.
 - `parser-arm.sh` tests Ollama’s Qwen3 thinking parser as a separate T1 arm.
@@ -49,7 +49,7 @@ Open [dashboard.html](dashboard.html) in a browser. It is generated from the res
 - `near-limit.sh` waits for completed speed tests and retries retrieval below the overflow point.
 - `needle-probe.sh` runs the v4 retrieval ladder with stricter error checks.
 - `gate-reliability.sh` repeats v4 T1 or T5 up to eight times and keeps the raw responses. It stops and saves the raw response when API content is empty.
-- `agentic-smoke.sh` runs the unchanged v4 T1 gate once at the measured context. Pass a model tag and result label to test a separate variant.
+- `agentic-smoke.sh` runs the v4 T1 gate with strict scoring once at the measured context. Pass a model tag and result label to test a separate variant.
 - `after-residency.sh` waits for the ladder and starts `refine.py`.
 - `refine.py` searches the remaining context interval in steps of 1,024 tokens.
 - `residency.py` checks the server, tests context sizes and writes `results/residency.jsonl`. It resumes matching results and refuses to unload another model.
@@ -67,4 +67,4 @@ Open [dashboard.html](dashboard.html) in a browser. It is generated from the res
 
 The scripts use `192.168.100.67:11434`. Do not run them while another user occupies the server. Check `results/pull.log` and `results/chain.log` after a detached run. The probe stops on errors or the first GPU spill. A successful allocation does not establish retrieval or tool-use quality.
 
-The experiment code is GPL-3.0-or-later. The model and upstream runtimes have separate licenses. See [LICENSE](LICENSE) and the model publisher's license.
+The experiment code is GPL-3.0-or-later. The model and upstream runtimes have separate licenses. See [LICENSE](../LICENSE) and the model publisher's license.
