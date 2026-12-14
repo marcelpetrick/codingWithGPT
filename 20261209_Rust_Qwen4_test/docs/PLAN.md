@@ -93,12 +93,10 @@ Done means all of these are true:
 
 ## Resume here
 
-State (2026-12-10): maintenance cycle complete, version 0.4.2. The public
-release is built from the tag by .github/workflows/rstop-release.yml. Pipeline
+State (2026-12-14): dependency maintenance passed at version 0.4.3. The last public
+release is v0.4.2. The release workflow builds from a tag. Pipeline
 gates: lines >= 99%, functions >= 95%, branches >= 85% (DEF-001 in
 docs/maintenance-deferrals.md). Mutation testing closed at 87.0% (DEF-002).
-The v7c/v4 result files in the parent repo are modified by earlier benchmark
-jobs; leave them alone.
 
 Check: `git status --short` in 20261209_Rust_Qwen4_test, then
 `./localPipeline.sh`; every stage must print ok.
@@ -106,8 +104,7 @@ Check: `git status --short` in 20261209_Rust_Qwen4_test, then
 Restart:
 1. Read the status table below and docs/review_20261209.md.
 2. Run ./localPipeline.sh; fix any failure before committing.
-3. The next release follows the same path: bump Cargo.toml, commit, tag vX.Y.Z,
-   push the tag; the release workflow builds and publishes.
+3. Check a locked build with `cargo build --release --locked`.
 
 | 18:3x | Packaging fixes: completion body is valid zsh; install.sh guards --prefix and appends to .zshrc only when zsh exists; pipeline parses the completion file. |
 | 18:4x | Coverage tests added (theme names, key modes, kill guard, command runner, missing dirs, scroll clamp): lines 98.43. Remaining uncovered lines are terminal/IO error paths; documented as exclusions in review_20261209.md. |
@@ -120,3 +117,5 @@ Restart:
 | 13:0x | Maintenance cycle: coverage batch (lines 99.40 local, 99.10 CI), gates lines >= 99 / functions >= 95 / branches >= 85 pinned (DEF-001), docs relocated to docs/, README badges to six, Mermaid verified with mmdc, release workflow added. |
 | 15:0x | v0.4.2 prepared: Cargo.toml bump, statistics page agenticSW_engineering_qwen4_rust_example.html, deferrals register, tag pushed; the release workflow builds and publishes. |
 | 15:2x | Release v0.4.2 published: https://github.com/marcelpetrick/codingWithGPT/releases/tag/v0.4.2 (tarball, binary, CycloneDX SBOM, SHA256SUMS, changelog). First tag run 48564667163 failed the coverage gate: runner variance, lines 98.99 vs 99.10 on one commit. Fixed with the pin test 8294cb3; tag moved; re-run 48568437807 green. Local deploy refreshed (0.4.2 at 8cdf18e). |
+
+2026-12-14: Updated six locked crates. The pipeline passed 108 tests. The locked optimized build, self-test, and Cargo audit passed.
