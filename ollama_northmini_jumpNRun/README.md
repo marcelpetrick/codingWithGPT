@@ -26,18 +26,18 @@ Navigate through challenging levels as you collect coins, avoid enemies, and rea
 
 ### Prerequisites
 
-- Node.js 24.15 or higher (or Node.js 26+)
+- Node.js 24.15 or later in the 24.x series, or Node.js 26 or later
 - Modern web browser (Firefox recommended)
 
 ### Installation
 
 ```bash
 # Clone the repository
-cgit clone <repository-url>
-cd ollama-northmini-jumpnrun
+git clone https://github.com/marcelpetrick/codingWithGPT.git
+cd codingWithGPT/ollama_northmini_jumpNRun
 
 # Install dependencies
-npm install
+npm ci
 ```
 
 ### Running the Game
@@ -57,8 +57,10 @@ npm run build
 
 # Serve the built files
 npm run serve
-```\n
+```
 ### Testing
+
+Run `npm run ci` to lint, type-check, test, and build the game.
 
 ```bash
 # Run unit tests
@@ -157,4 +159,4 @@ This project is part of the Coding with GPT initiative, focusing on autonomous g
 
 ## Credits
 
-This project is based on the vision documented in `vision.md` and follows the autonomous development guidelines.
+This project is based on the vision documented in [vision.md](vision.md) and follows the autonomous development guidelines.

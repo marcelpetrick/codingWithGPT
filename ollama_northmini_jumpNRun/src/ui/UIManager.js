@@ -131,7 +131,7 @@ class UIManager {
 
     // Version
     this.ctx.font = '12px Press Start 2P';
-    this.ctx.fillText('Version 1.0.0', this.canvas.width / 2, this.canvas.height / 2 + 140);
+    this.ctx.fillText('Version 1.0.1', this.canvas.width / 2, this.canvas.height / 2 + 140);
   }
 
   showPause() {
