@@ -214,7 +214,7 @@ Invoke with:
 ### Coverage
 
 ```
-coverage run -m pytest
+pytest
 coverage combine
 coverage html
 coverage report -m
