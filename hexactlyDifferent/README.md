@@ -205,7 +205,7 @@ SUPPRESSED_ERASED: differences detected but all are FF<->00 only (suppressed_byt
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -U pip
-python -m pip install pytest coverage pytest-cov
+python -m pip install pytest==9.2.0 coverage==7.18.0 pytest-cov==7.1.0
 ```
 
 Invoke with:
@@ -214,7 +214,7 @@ Invoke with:
 ### Coverage
 
 ```
-COVERAGE_PROCESS_START=.coveragerc pytest
+coverage run -m pytest
 coverage combine
 coverage html
 coverage report -m
