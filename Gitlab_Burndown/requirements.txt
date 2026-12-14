@@ -1,2 +1,2 @@
-python-gitlab
-matplotlib
+python-gitlab==9.0.1
+matplotlib==3.11.2
