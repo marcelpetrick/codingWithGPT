@@ -17,9 +17,40 @@ The desktop launcher starts the script in a terminal with verbose output and wai
 ## Files
 
 - `codex_and_claude_code_mini_trigger.sh`: regular POSIX-style shell script and main entry point.
+- `codex_and_claude_code_mini_trigger_v2.py` runs four parallel checks.
 - `codex_and_claude_code_mini_trigger.desktop`: desktop launcher for double-click terminal use.
 
-## Usage
+## V2 parallel trigger
+
+Run the four checks with Python 3 and Zsh.
+
+```sh
+python3 codex_and_claude_code_mini_trigger_v2.py
+```
+
+On KDE, use Konsole to open a new terminal window. Press Enter to close it.
+
+```sh
+konsole -e python3 "$(pwd)/codex_and_claude_code_mini_trigger_v2.py" --wait
+```
+
+The script uses the commands and account wrappers from your interactive Zsh setup.
+It runs `claude`, `claude-dmo`, `codex`, and `dcodex-dmo` in parallel.
+If Zsh cannot find `dcodex-dmo`, the script tries `codex-dmo`.
+
+V2 prints the selected models and the shared prompt before it starts the requests.
+Each success line shows the harness name and elapsed time.
+Failure also prints CLI output and the exit code or timeout.
+The script returns exit status 1 if any harness fails and waits for all four results.
+Use `--timeout SECONDS` to change the 120-second limit for each harness.
+
+V2 defaults to [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview)
+and [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna).
+Set `CLAUDE_TRIGGER_MODEL` or `CODEX_TRIGGER_MODEL` to override either default.
+V2 keeps session logging enabled so tokenUsage2 can ingest usage from the configured account folders.
+Claude token usage comes from session logs. The Claude quota panel uses separate statusline snapshots.
+
+## V1 usage
 
 ```sh
 ./codex_and_claude_code_mini_trigger.sh
