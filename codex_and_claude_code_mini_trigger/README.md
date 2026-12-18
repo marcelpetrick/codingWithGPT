@@ -48,7 +48,10 @@ V2 defaults to [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/hai
 and [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna).
 Set `CLAUDE_TRIGGER_MODEL` or `CODEX_TRIGGER_MODEL` to override either default.
 V2 keeps session logging enabled so tokenUsage2 can ingest usage from the configured account folders.
-Claude token usage comes from session logs. The Claude quota panel uses separate statusline snapshots.
+Claude token usage comes from session logs. When tokenUsage2 0.16.3 or later
+is available, V2 also sends Claude's measured quota events to the matching
+archive account. V2 checks PATH and a sibling tokenUsage2 checkout.
+Use `--tokenusage2 PATH` to select a different installation.
 
 ## V1 usage
 

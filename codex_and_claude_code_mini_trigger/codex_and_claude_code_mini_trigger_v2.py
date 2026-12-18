@@ -3,9 +3,11 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import json
 import math
 import os
 from pathlib import Path
+import shutil
 import signal
 import subprocess
 import sys
@@ -23,7 +25,7 @@ fi
 """
 
 
-def run(harness, arguments, timeout):
+def run(harness, arguments, timeout, quota_importer=None):
     started = time.monotonic()
     try:
         # Keep the wrapper and its CLI in one group for timeout cleanup.
@@ -51,13 +53,39 @@ def run(harness, arguments, timeout):
 
     elapsed = time.monotonic() - started
     if not error:
-        print(f"{harness}: {elapsed:.2f}s", flush=True)
+        quota_status = ""
+        if quota_importer is not None:
+            try:
+                imported = subprocess.run(
+                    [quota_importer, "--import-claude-quota", harness],
+                    input=quota_events(output), text=True, capture_output=True, timeout=10,
+                )
+                quota_status = " · quota updated" if imported.returncode == 0 else (
+                    " · quota unchanged (" + imported.stderr.strip() + ")"
+                )
+            except (OSError, subprocess.TimeoutExpired):
+                quota_status = " · quota import unavailable"
+        print(f"{harness}: {elapsed:.2f}s{quota_status}", flush=True)
         return True
 
-    detail = output.strip() or "No CLI output."
-    print(f"{harness}: failed after {elapsed:.2f}s ({error})\n{detail}",
+    detail = output.strip() if quota_importer is None else ""
+    print(f"{harness}: failed after {elapsed:.2f}s ({error})" + (f"\n{detail}" if detail else ""),
           file=sys.stderr, flush=True)
     return False
+
+
+def quota_events(output):
+    events = []
+    for line in output.splitlines():
+        if '"rate_limit_event"' not in line:
+            continue
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict) and event.get("type") == "rate_limit_event":
+            events.append(line)
+    return "\n".join(events)
 
 
 def main():
@@ -66,11 +94,15 @@ def main():
                         help="timeout per harness in seconds (default: 120)")
     parser.add_argument("--wait", action="store_true",
                         help="wait for Enter before closing the terminal")
+    parser.add_argument("--tokenusage2", metavar="PATH",
+                        help="tokenUsage2 executable for Claude quota capture")
     args = parser.parse_args()
     if not math.isfinite(args.timeout) or args.timeout <= 0:
         parser.error("--timeout must be a finite positive number")
 
     root = Path(__file__).resolve().parent
+    sibling = root.parents[1] / "tokenUsage2" / ".venv" / "bin" / "tokenusage2"
+    quota_importer = args.tokenusage2 or shutil.which("tokenusage2") or shutil.which(sibling)
     os.chdir(root)
     claude_model = os.environ.get("CLAUDE_TRIGGER_MODEL", "claude-haiku-5-5")
     codex_model = os.environ.get("CODEX_TRIGGER_MODEL", "gpt-6-luna")
@@ -83,6 +115,7 @@ def main():
         "--effort", "low", "--system-prompt", "Answer with one digit.",
         "--tools", "", "--disable-slash-commands",
         "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
+        *(["--output-format", "stream-json", "--verbose"] if quota_importer else []),
         "--", PROMPT,
     ]
     codex = [
@@ -92,12 +125,12 @@ def main():
         "-c", "mcp_servers={}", "--", PROMPT,
     ]
     targets = [
-        ("claude", claude), ("claude-dmo", claude),
-        ("codex", codex), ("dcodex-dmo", codex),
+        ("claude", claude, quota_importer), ("claude-dmo", claude, quota_importer),
+        ("codex", codex, None), ("dcodex-dmo", codex, None),
     ]
     with ThreadPoolExecutor(max_workers=len(targets)) as pool:
-        futures = [pool.submit(run, name, command, args.timeout)
-                   for name, command in targets]
+        futures = [pool.submit(run, name, command, args.timeout, importer)
+                   for name, command, importer in targets]
         results = [future.result() for future in as_completed(futures)]
 
     if args.wait and sys.stdin.isatty():

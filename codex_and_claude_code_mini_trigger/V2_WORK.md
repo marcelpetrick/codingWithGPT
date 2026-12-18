@@ -27,6 +27,17 @@ Verdict: The installed CLIs support the required command options. Both Codex acc
 The live run confirmed `claude-haiku-5-5` and `gpt-6-luna` in the tokenUsage2 archive.
 The new terminal command uses Konsole, which is installed on this machine.
 
+## Quota follow-up
+
+The morning batch recorded all four usage events per account. Claude quota
+snapshots still held the previous day's values. A stream probe returned fresh
+5-hour and weekly data for both Claude accounts. The V2 trigger now imports
+the measured quota events so the dashboard can refresh both quota columns.
+
+The local 0.16.3 deployment passed all 12 pipeline stages. The verification
+run completed all four requests and imported both Claude profiles' quotas.
+Both 5-hour windows reported 0% used and a reset at 13:50 CET.
+
 ## Resume here
 
 Run `python3 codex_and_claude_code_mini_trigger_v2.py --help` to check the interface.
