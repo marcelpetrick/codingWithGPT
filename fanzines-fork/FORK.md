@@ -82,7 +82,8 @@ If Playwright reports a missing browser revision, run `npx playwright install ch
 | functional suite (`node ace test functional`) | 702/702 passed                                                                                                                                  |
 | unit suite (`node ace test unit`)             | 210/210 passed                                                                                                                                  |
 | browser suite, social auth spec               | 11/11 passed                                                                                                                                    |
-| browser suite, full                           | 829/831 in one suite run; the 2 timeouts (cloud_autosave, cloud_reconnect) pass when their spec files run alone. Load flakes, not stub defects. |
+| browser suite, full                           | 831/831 passed with playwright 1.66.1 (2026-12-21, maintenance cycle). The earlier 829/831 run had 2 load flakes; a detached full run passed everything. |
+| `npm run build` (vite production build)         | clean with the pinned manifest (posthog rollup-plugin 2.0.1, vite 8.4.5)                                                                                |
 | server smoke test                             | /health, /en, /en/editor, /templates all 200                                                                                                    |
 
 ## Privacy posture of this fork
