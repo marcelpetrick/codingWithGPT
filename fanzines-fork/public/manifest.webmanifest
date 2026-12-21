@@ -1,0 +1,80 @@
+{
+  "id": "/",
+  "name": "Fanzines",
+  "short_name": "Fanzines",
+  "description": "Editor en el navegador para diseñar ocho paneles de un fanzine A4 plegable y exportarlo como PDF listo para imprimir.",
+  "lang": "es",
+  "dir": "ltr",
+  "start_url": "/editor?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#1d3f36",
+  "theme_color": "#1d3f36",
+  "categories": ["design", "graphics", "productivity", "education"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/images/editor-shot-1200.webp",
+      "sizes": "1200x750",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Editor de fanzines A4 de 8 páginas"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Editor de fanzines",
+      "short_name": "Editor",
+      "url": "/editor?source=pwa-shortcut",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "/editor?source=pwa-file",
+      "accept": {
+        "application/vnd.fanzines+zip": [".fanzine"]
+      },
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        },
+        {
+          "src": "/icons/icon-512.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ],
+      "launch_type": "single-client"
+    }
+  ]
+}

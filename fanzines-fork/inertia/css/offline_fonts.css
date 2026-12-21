@@ -1,0 +1,48 @@
+/* Also used by open editors after preparation. The main stylesheet provides the UI faces. */
+@import '@fontsource/anton/latin-400.css';
+@import '@fontsource/archivo/latin-400.css';
+@import '@fontsource/archivo/latin-700.css';
+@import '@fontsource/archivo/latin-400-italic.css';
+@import '@fontsource/archivo-black/latin-400.css';
+@import '@fontsource/bangers/latin-400.css';
+@import '@fontsource/bricolage-grotesque/latin-400.css';
+@import '@fontsource/caveat/latin-400.css';
+@import '@fontsource/caveat/latin-700.css';
+@import '@fontsource/coming-soon/latin-400.css';
+@import '@fontsource/eb-garamond/latin-400.css';
+@import '@fontsource/eb-garamond/latin-700.css';
+@import '@fontsource/eb-garamond/latin-400-italic.css';
+@import '@fontsource/henny-penny/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-700.css';
+@import '@fontsource/ibm-plex-mono/latin-400-italic.css';
+@import '@fontsource/instrument-serif/latin-400.css';
+@import '@fontsource/instrument-serif/latin-400-italic.css';
+@import '@fontsource/mountains-of-christmas/latin-400.css';
+@import '@fontsource/mountains-of-christmas/latin-700.css';
+@import '@fontsource/newsreader/latin-400.css';
+@import '@fontsource/newsreader/latin-700.css';
+@import '@fontsource/newsreader/latin-400-italic.css';
+@import '@fontsource/outfit/latin-400.css';
+@import '@fontsource/outfit/latin-700.css';
+@import '@fontsource/permanent-marker/latin-400.css';
+@import '@fontsource/playfair-display/latin-400.css';
+@import '@fontsource/playfair-display/latin-700.css';
+@import '@fontsource/playfair-display/latin-400-italic.css';
+@import '@fontsource/space-grotesk/latin-400.css';
+@import '@fontsource/space-grotesk/latin-700.css';
+@import '@fontsource/special-elite/latin-400.css';
+@import '@fontsource/syne/latin-400.css';
+@import '@fontsource/syne/latin-700.css';
+@import '@fontsource/syne-mono/latin-400.css';
+@import '@fontsource/work-sans/latin-400.css';
+@import '@fontsource/work-sans/latin-700.css';
+@import '@fontsource/work-sans/latin-400-italic.css';
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-italic.woff2')
+    format('woff2');
+}

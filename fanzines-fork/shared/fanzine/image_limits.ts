@@ -1,0 +1,3 @@
+export const MAX_SINGLE_ASSET_BYTES = 15 * 1024 * 1024
+export const MAX_IMAGE_EDGE_PX = 8192
+export const MAX_IMAGE_PIXELS = 40_000_000

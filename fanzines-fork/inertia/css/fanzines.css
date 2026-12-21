@@ -1,0 +1,120 @@
+@import './fonts.css';
+
+/* Minimal preflight matching Tailwind v4 base resets used by Fanzines. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+figure,
+dl,
+dd,
+ol,
+ul {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Brand tokens: Mesa de corte (unified design system across site and editor). */
+:root {
+  --mc-bg: #ffffff;
+  --mc-surface: #f3f4f2;
+  --mc-line: #e3e4e1;
+  --mc-ink: #151716;
+  --mc-muted: #606561;
+  --mc-accent: #e8612f;
+  --mc-accent-hover: #d35223;
+  --mc-accent-on-mat: #ff9468;
+  --mc-mat: #1d3f36;
+  --mc-mat-deep: #132b25;
+  --mc-mat-line: #4e7f70;
+  --mc-mat-text: #eaf1ed;
+  --mc-mat-muted: #a7bdb4;
+  --mc-control-target: 44px;
+  --mc-guide: #00a3ff;
+  --mc-font-display:
+    'Bricolage Grotesque', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mc-font-ui:
+    'Instrument Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mc-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--mc-bg);
+  color: var(--mc-ink);
+  font-family: var(--mc-font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Shared SVG thumbnail wrapper used by LayoutPreview on home, templates, and editor. */
+.layout-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.layout-preview-text-box {
+  overflow: visible;
+}
+
+.layout-preview-text {
+  margin: 0;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}

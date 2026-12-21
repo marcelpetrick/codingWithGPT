@@ -1,0 +1,149 @@
+{
+  "seo": {
+    "title": "How to make and fold an 8-page A4 zine",
+    "description": "Step-by-step guide to laying out, imposing, printing at 100% scale, cutting, and folding an 8-page one-sheet A4 zine with no staples or glue.",
+    "socialDescription": "Learn how to make a one-page 8-panel A4 zine: page imposition, printing at 100% scale, the single center cut, and the accordion fold.",
+    "imageAlt": "Illustrated guide showing how to cut and fold an 8-page zine from a single A4 sheet"
+  },
+  "anchors": {
+    "content": "content",
+    "what": "what-is-an-a4-zine",
+    "imposition": "page-imposition",
+    "design": "make-a-digital-zine",
+    "steps": "print-cut-and-fold",
+    "paper": "paper-and-printer-tips",
+    "faq": "frequently-asked-questions"
+  },
+  "hero": {
+    "eyebrow": "PRACTICAL GUIDE · 1 A4 SHEET · 8 PAGES",
+    "title": "How to make and fold\nan 8-page A4 zine\nfrom a single sheet.",
+    "lede": "Fanzines is a free browser editor that arranges eight pages on one A4 sheet. This guide shows why half the pages print upside down and how one cut and three folds turn the sheet into a pocket zine.",
+    "primaryCta": "Open the free editor",
+    "secondaryCta": "Browse 9 A4 templates"
+  },
+  "summary": {
+    "title": "At a glance",
+    "items": {
+      "format": "Format: 1 landscape A4 sheet (297 × 210 mm) → pocket A7 booklet (74 × 105 mm).",
+      "materials": "Materials: 1 sheet of A4 paper, a printer, and scissors or a craft knife.",
+      "binding": "Binding: 3 folds and 1 center cut. No staples, thread, or glue.",
+      "time": "Time: 10 minutes to lay out and 2 minutes to cut and fold."
+    }
+  },
+  "toc": {
+    "title": "In this guide",
+    "ctaTitle": "Want to jump straight into the editor?",
+    "ctaBody": "Fanzines arranges all 8 panels, rotates the top row automatically, and exports a print-ready A4 PDF with cut and fold guides.",
+    "ctaLink": "Open editor"
+  },
+  "schema": {
+    "supplyPaper": "1 sheet of A4 paper (80–120 gsm)",
+    "toolPrinter": "A4 printer (color or black and white)",
+    "toolScissors": "Scissors or craft knife and ruler"
+  },
+  "sections": {
+    "what": {
+      "title": "What is a one-sheet 8-page A4 zine?",
+      "p1": "A one-page zine is an independent mini-magazine printed single-sided on one landscape A4 sheet and folded into an 8-page booklet (front cover, 6 interior pages, and back cover) with three folds and one center slit.",
+      "p2": "Folding an A4 sheet (297 × 210 mm) into eighths gives you A7 pocket pages (74.25 × 105 mm)—easy to carry, trade, photocopy in small runs, or hand out with zero binding cost."
+    },
+    "imposition": {
+      "title": "Page imposition: why half the panels are upside down",
+      "p1": "Before folding, the flat A4 sheet is a 4-column by 2-row grid. For every page to sit right-side up and in reading order once folded, the top row has to print rotated 180 degrees. In printmaking, this arrangement is called imposition.",
+      "p2": "The top row holds pages 6, 5, 4, and 3 upside down; the bottom row holds the back cover, front cover, page 1, and page 2 upright. In Fanzines, you design every page upright and the exported PDF imposes the sheet automatically.",
+      "sheetLabel": "Landscape A4 sheet · 8-panel imposition map",
+      "sheetAlt": "A4 zine imposition diagram: top row shows pages 6, 5, 4, and 3 upside down; bottom row shows back cover, front cover, page 1, and page 2 upright; orange cut line runs across the center.",
+      "sheetNote": "top row prints rotated 180° · cut only between the two middle columns"
+    },
+    "design": {
+      "title": "How to make your zine digitally or by hand",
+      "p1": "Choose whichever workflow fits your project—both end up on the same single A4 sheet:",
+      "digitalTitle": "Option A · Make a digital zine in your browser",
+      "digitalText": "Open the free editor, pick one of the 9 starter templates or a blank sheet, add photos, text, and shapes, preview the folded booklet, and export a print-ready A4 PDF.",
+      "analogTitle": "Option B · Draw or collage by hand",
+      "analogText": "Download the printable blank A4 template from the templates page, print it with fold and cut marks, draw or paste your collage keeping the top row upside down, and photocopy the flat sheet for copies.",
+      "editorLink": "Make a zine in the editor",
+      "templatesLink": "Browse templates & blank PDF"
+    },
+    "steps": {
+      "title": "Step-by-step: how to print, cut, and fold your zine",
+      "intro": "Start with the print-ready A4 PDF from Fanzines, the free browser editor. You’ll need paper and scissors, with no staples or glue.",
+      "diagramCaption": "Visual folding and center-cut guide for a single A4 sheet",
+      "items": {
+        "print": {
+          "title": "Print landscape A4 at 100% scale (Actual Size)",
+          "text": "Open the PDF exported from Fanzines and choose A4 paper, landscape orientation, single-sided, and 100% scale (Actual Size). Turn off \"Fit to page\" or \"Shrink to fit\"—shrinking the sheet shifts the fold guides off center."
+        },
+        "foldLengthwise": {
+          "title": "Fold lengthwise in half",
+          "text": "With the printed side facing out, bring the two long edges together to form a long strip. Press the crease firmly with a fingernail or ruler, then unfold the sheet."
+        },
+        "foldQuarters": {
+          "title": "Fold widthwise into quarters",
+          "text": "Fold the sheet in half widthwise (short edge to short edge), then fold each outer flap back to the center crease like an accordion. Unfold—all 8 panels should now have crisp creases."
+        },
+        "cutCenter": {
+          "title": "Make one single center cut",
+          "text": "Fold the sheet in half widthwise again (short edge to short edge) and cut along the center crease from the folded spine to the first intersection—only the orange line between the middle panels. Do not cut to the outer edge."
+        },
+        "foldBooklet": {
+          "title": "Push the ends together and close into a booklet",
+          "text": "Unfold the sheet, fold it lengthwise with the printed side facing out, and push both ends inward. The center slit opens into a diamond; bring the pages together and fold the front cover around to finish your 8-page zine."
+        }
+      }
+    },
+    "paper": {
+      "title": "Paper and printer tips",
+      "intro": "The right paper weight and two quick print checks prevent bulky spines and clipped edges.",
+      "items": {
+        "weight": {
+          "title": "Best paper weight: 80–120 gsm",
+          "text": "Standard copy paper (80–90 gsm) folds flat without cracking. Slightly heavier 100–120 gsm paper feels more substantial while still creasing cleanly. Avoid cardstock over 150 gsm—it springs open and cracks along the spine."
+        },
+        "scale": {
+          "title": "Double-check print scale every time",
+          "text": "Most PDF viewers (Chrome, Safari, Preview, Acrobat) default to \"Fit to page\". Switching to \"Actual size\" or \"100%\" keeps margins even and fold lines aligned."
+        },
+        "bw": {
+          "title": "Black-and-white laser, risograph, or photocopy",
+          "text": "One-sheet zines look great on a monochrome laser printer or office copier. For black-and-white prints, use strong contrast and try printing on tinted pastel or recycled paper."
+        },
+        "margins": {
+          "title": "Leave a small safe margin",
+          "text": "Most home printers have a 4–6 mm unprintable border. Keep important text inside the editor's safe-margin guides so nothing gets clipped."
+        }
+      }
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "items": {
+        "paperSize": {
+          "question": "Can I use US Letter paper instead of A4?",
+          "answer": "The fold works on US Letter (8.5 × 11 in), but the Fanzines PDF is A4. For Letter, fit the whole sheet to the printable area, center it and trim the extra paper around the scaled layout before folding. For exact dimensions, print on A4 at 100%."
+        },
+        "scale": {
+          "question": "Why don't my folds line up with the printed guides?",
+          "answer": "This almost always means \"Fit to page\" or \"Scale to fit\" was enabled in the print dialog. Reprint with \"Actual size\" or \"100%\" selected."
+        },
+        "blackAndWhite": {
+          "question": "Can I print my zine in black and white?",
+          "answer": "Yes. Both the templates and exported PDFs print cleanly on black-and-white laser or inkjet printers, and you can photocopy the unfolded sheet to make as many copies as you like."
+        },
+        "photocopy": {
+          "question": "How do I print multiple copies at a copy shop?",
+          "answer": "Bring the A4 PDF or one unfolded master print and ask for single-sided A4 copies at 100% scale. Each copy takes under two minutes to cut and fold."
+        },
+        "noAccount": {
+          "question": "Do I need an account to make and download a zine?",
+          "answer": "No. You can design and print for free. Keep the A4 PDF for printing. To edit again, download a .fanzine file or save to the cloud before closing the tab."
+        }
+      }
+    }
+  },
+  "closing": {
+    "title": "Ready to make your first zine?",
+    "lede": "Lay out all eight pages in your browser or start from an A4 template with the page order already set.",
+    "primaryCta": "Open the editor",
+    "secondaryCta": "Browse A4 templates"
+  }
+}

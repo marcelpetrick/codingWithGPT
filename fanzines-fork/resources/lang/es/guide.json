@@ -1,0 +1,149 @@
+{
+  "seo": {
+    "title": "Cómo hacer y doblar un fanzine de 8 páginas en una hoja A4",
+    "description": "Guía paso a paso para diseñar, imponer, imprimir al 100%, cortar y doblar un fanzine plegable de 8 páginas en una sola hoja A4 sin grapas ni pegamento.",
+    "socialDescription": "Aprende a hacer un fanzine plegable de 8 páginas en una sola hoja A4: imposición, impresión al 100%, corte central y plegado en acordeón.",
+    "imageAlt": "Guía ilustrada para doblar y cortar un fanzine de 8 páginas en una sola hoja A4"
+  },
+  "anchors": {
+    "content": "contenido",
+    "what": "que-es-un-fanzine-a4",
+    "imposition": "imposicion-de-paginas",
+    "design": "hacer-un-fanzine-digital",
+    "steps": "imprimir-cortar-y-doblar",
+    "paper": "papel-e-impresion",
+    "faq": "preguntas-frecuentes"
+  },
+  "hero": {
+    "eyebrow": "GUÍA PRÁCTICA · 1 HOJA A4 · 8 PÁGINAS",
+    "title": "Cómo hacer y doblar\nun fanzine de 8 páginas\nen una hoja A4.",
+    "lede": "Fanzines es un editor gratuito que organiza ocho páginas en una hoja A4 desde el navegador. Descubre por qué la mitad se imprimen al revés y cómo convertir la hoja en un fanzine de bolsillo con un corte y tres pliegues.",
+    "primaryCta": "Abrir el editor gratis",
+    "secondaryCta": "Ver las 9 plantillas A4"
+  },
+  "summary": {
+    "title": "Ficha rápida",
+    "items": {
+      "format": "Formato: 1 hoja A4 horizontal (297 × 210 mm) → librito A7 (74 × 105 mm).",
+      "materials": "Materiales: 1 hoja de papel A4, impresora y tijeras o cúter con regla.",
+      "binding": "Encuadernación: 3 dobleces y 1 solo corte central. Sin grapas ni pegamento.",
+      "time": "Tiempo: 10 minutos para diseñar y 2 minutos para cortar y doblar."
+    }
+  },
+  "toc": {
+    "title": "En esta guía",
+    "ctaTitle": "¿Prefieres saltar directo al editor?",
+    "ctaBody": "Fanzines acomoda las 8 páginas, gira la fila superior y genera el PDF A4 con guías de corte y doblez.",
+    "ctaLink": "Abrir editor"
+  },
+  "schema": {
+    "supplyPaper": "1 hoja de papel A4 (80 a 120 g/m²)",
+    "toolPrinter": "Impresora A4 (color o blanco y negro)",
+    "toolScissors": "Tijeras o cúter con regla"
+  },
+  "sections": {
+    "what": {
+      "title": "Qué es un fanzine plegable de 8 páginas en una hoja A4",
+      "p1": "Un fanzine de una sola hoja es una publicación independiente que se imprime por una sola cara en una hoja A4 apaisada y se transforma en un librito de 8 páginas (portada, 6 páginas interiores y contraportada) mediante tres dobleces y un corte central.",
+      "p2": "Al doblar la hoja A4 (297 × 210 mm) en ocho paneles, cada página mide 74,25 × 105 mm (tamaño A7), perfecto para llevar en el bolsillo, repartir en ferias, fotocopiar en tiradas cortas o regalar sin gastar en encuadernación."
+    },
+    "imposition": {
+      "title": "Imposición de páginas: por qué la mitad sale al revés",
+      "p1": "Si miras el pliego A4 antes de doblarlo, verás una cuadrícula de 4 columnas por 2 filas. Para que todas las páginas queden derechas y en orden al cerrar el librito, la fila superior debe imprimirse girada 180 grados. En imprenta esto se llama imposición.",
+      "p2": "En la fila superior van las páginas 6, 5, 4 y 3 cabeza abajo; en la fila inferior van la contraportada, la portada y las páginas 1 y 2 al derecho. Si usas el editor de Fanzines, diseñas cada página al derecho y el PDF final se impone automáticamente.",
+      "sheetLabel": "Pliego A4 horizontal · distribución de las 8 páginas",
+      "sheetAlt": "Diagrama de imposición A4: fila superior con páginas 6, 5, 4 y 3 al revés; fila inferior con contraportada, portada, página 1 y página 2; línea naranja de corte en el centro.",
+      "sheetNote": "fila superior girada 180° · corta solo entre las dos columnas centrales"
+    },
+    "design": {
+      "title": "Cómo hacer tu fanzine digital o a mano",
+      "p1": "Tienes dos caminos igual de rápidos según si prefieres trabajar en pantalla o sobre papel:",
+      "digitalTitle": "Opción A · Fanzine digital en el navegador",
+      "digitalText": "Abre el editor gratuito, elige una de las 9 plantillas A4 o una hoja en blanco, añade fotos, textos y formas, revisa la vista previa plegada y descarga el PDF listo para imprimir.",
+      "analogTitle": "Opción B · Fanzine a mano o collage analógico",
+      "analogText": "Descarga la plantilla A4 en blanco desde la página de plantillas, imprímela con sus líneas guía, dibuja o pega recortes respetando la fila superior al revés y fotocopia el pliego para sacar copias.",
+      "editorLink": "Crear fanzine en el editor",
+      "templatesLink": "Explorar plantillas y PDF en blanco"
+    },
+    "steps": {
+      "title": "Paso a paso: cómo imprimir, cortar y doblar el fanzine",
+      "intro": "Empieza con el PDF A4 para imprimir de Fanzines, el editor gratuito para navegador. Solo necesitas papel y tijeras, sin grapas ni pegamento.",
+      "diagramCaption": "Guía visual de plegado y corte central en una hoja A4",
+      "items": {
+        "print": {
+          "title": "Imprime en A4 horizontal al 100% (tamaño real)",
+          "text": "Abre el PDF exportado desde Fanzines y selecciona papel A4, orientación horizontal y escala 100% o «Tamaño real». Desactiva «Ajustar a la página» o «Reducir para ajustar»: si la impresora encoge el pliego, las líneas de doblez quedarán descentradas."
+        },
+        "foldLengthwise": {
+          "title": "Dobla la hoja a lo largo por la mitad",
+          "text": "Con la cara impresa hacia afuera, junta los bordes largos para formar una tira estrecha. Marca bien el pliegue con la uña o el lomo de una regla y vuelve a abrir la hoja."
+        },
+        "foldQuarters": {
+          "title": "Dobla a lo ancho en cuatro partes",
+          "text": "Dobla la hoja por la mitad a lo ancho (juntando los bordes cortos) y luego pliega cada extremo hacia el centro, como un acordeón. Al abrir la hoja deben quedar bien marcados los 8 rectángulos."
+        },
+        "cutCenter": {
+          "title": "Haz un solo corte en el centro",
+          "text": "Dobla de nuevo la hoja por la mitad a lo ancho (borde corto con borde corto) y corta desde el pliegue central hasta la primera intersección: solo la línea naranja entre los dos paneles del medio. No cortes hasta el borde exterior."
+        },
+        "foldBooklet": {
+          "title": "Empuja los extremos y cierra como un libro",
+          "text": "Abre la hoja, dóblala a lo largo con lo impreso hacia afuera y empuja ambos extremos hacia el centro. El corte se abrirá en forma de rombo; junta las páginas y dobla la portada hacia adelante para terminar el librito."
+        }
+      }
+    },
+    "paper": {
+      "title": "Consejos de papel e impresora",
+      "intro": "Un buen papel y dos ajustes rápidos evitan dobleces gruesos o textos cortados.",
+      "items": {
+        "weight": {
+          "title": "Gramaje ideal: 80 a 120 g/m²",
+          "text": "El papel común de oficina (80–90 g/m²) se dobla sin agrietarse y queda plano. El de 100–120 g/m² da un tacto más editorial sin abultar el lomo. Evita cartulinas de más de 150 g/m²: se abren solas y rompen la tinta en el pliegue."
+        },
+        "scale": {
+          "title": "Revisa siempre la escala antes de imprimir",
+          "text": "Cada visor de PDF (Chrome, Safari, Vista Previa o Acrobat) activa «Ajustar» por defecto. Cambiarlo a «100%» o «Tamaño real» mantiene los márgenes simétricos y las guías en su lugar."
+        },
+        "bw": {
+          "title": "Blanco y negro, risografía o fotocopia",
+          "text": "El fanzine funciona igual de bien en impresora láser monocromática o fotocopiadora. Si imprimes en blanco y negro, usa buen contraste entre fondo y tipografía y prueba imprimir sobre papel de color pastel."
+        },
+        "margins": {
+          "title": "Respeta un margen de seguridad",
+          "text": "La mayoría de impresoras domésticas dejan entre 4 y 6 mm sin imprimir en los bordes. Mantén los textos importantes dentro de las guías de margen del editor para que nada quede cortado."
+        }
+      }
+    },
+    "faq": {
+      "title": "Preguntas frecuentes",
+      "items": {
+        "paperSize": {
+          "question": "¿Sirve papel Carta (Letter) en lugar de A4?",
+          "answer": "El mismo pliegue funciona en papel Carta (US Letter, 8,5 × 11 pulgadas), aunque el PDF de Fanzines es A4. En Carta, ajusta el diseño al área imprimible, céntralo y recorta el papel sobrante antes de doblar. Para mantener las medidas exactas, imprime en A4 al 100 %."
+        },
+        "scale": {
+          "question": "¿Por qué mis dobleces no coinciden con las marcas?",
+          "answer": "Casi siempre ocurre porque la impresora tenía activada la opción «Ajustar a la página» o «Escalar». Vuelve a imprimir eligiendo «Tamaño real» o «Escala 100%»."
+        },
+        "blackAndWhite": {
+          "question": "¿Puedo imprimir el fanzine en blanco y negro?",
+          "answer": "Sí. Tanto las plantillas como el PDF exportado se leen con claridad en impresoras láser o de tinta en blanco y negro, y puedes fotocopiar el pliego abierto tantas veces como quieras."
+        },
+        "photocopy": {
+          "question": "¿Cómo saco varias copias en una papelería?",
+          "answer": "Lleva el archivo PDF en A4 o una sola hoja impresa sin doblar y pide copias a una cara en A4 al 100%. Luego corta y dobla cada copia en menos de dos minutos."
+        },
+        "noAccount": {
+          "question": "¿Necesito registrarme para crear y descargar mi fanzine?",
+          "answer": "No. Puedes diseñar e imprimir gratis. Conserva el PDF A4 para imprimir. Para seguir editando, descarga el archivo .fanzine o guarda en la nube antes de cerrar la pestaña."
+        }
+      }
+    }
+  },
+  "closing": {
+    "title": "¿Listo para armar tu primer fanzine?",
+    "lede": "Diseña las ocho páginas en el navegador o parte de una plantilla A4 con el orden ya resuelto.",
+    "primaryCta": "Abrir el editor",
+    "secondaryCta": "Ver plantillas A4"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "label": {
+    "frontCover": "Couverture",
+    "backCover": "Quatrième",
+    "inner": "Page {n}"
+  },
+  "short": {
+    "frontCover": "Couv.",
+    "backCover": "Dos"
+  },
+  "name": {
+    "frontCover": "couverture",
+    "backCover": "quatrième de couverture",
+    "inner": "page {n}"
+  },
+  "place": {
+    "frontCover": "la couverture",
+    "backCover": "la quatrième de couverture",
+    "inner": "la page {n}"
+  },
+  "abbr": "p. {n}"
+}

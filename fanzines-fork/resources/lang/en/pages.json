@@ -1,0 +1,22 @@
+{
+  "label": {
+    "frontCover": "Front cover",
+    "backCover": "Back cover",
+    "inner": "Page {n}"
+  },
+  "short": {
+    "frontCover": "Front",
+    "backCover": "Back"
+  },
+  "name": {
+    "frontCover": "front cover",
+    "backCover": "back cover",
+    "inner": "page {n}"
+  },
+  "place": {
+    "frontCover": "the front cover",
+    "backCover": "the back cover",
+    "inner": "page {n}"
+  },
+  "abbr": "p. {n}"
+}

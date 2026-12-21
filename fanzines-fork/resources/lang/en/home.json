@@ -1,0 +1,221 @@
+{
+  "seo": {
+    "title": "Free Online Zine Maker — 8-Page Printable A4 PDF",
+    "description": "Free online zine maker with no sign-up. Design an 8-page zine and export a printable A4 PDF, digital reading PDF, social carousel, or shareable web link.",
+    "socialDescription": "Free online zine maker with no sign-up: design an 8-page zine and export a printable A4 PDF, digital reading PDF, social carousel, or shareable link.",
+    "imageAlt": "An 8-page A4 zine sheet with fold and cut guides on the Fanzines cutting mat"
+  },
+  "anchors": {
+    "content": "content",
+    "how": "how-it-folds",
+    "print": "print",
+    "faq": "questions"
+  },
+  "skip": "Skip to content",
+  "nav": {
+    "label": "Sections",
+    "how": "How it folds",
+    "print": "Print",
+    "templates": "Templates",
+    "guide": "Guide",
+    "pro": "Pro",
+    "editor": "Open editor",
+    "menu": "Menu"
+  },
+  "hero": {
+    "eyebrow": "Free · No sign-up",
+    "title": "One A4 sheet.\nEight pages.\nYour zine.",
+    "body": "Add photos and text in your browser. Print your zine or read it on screen.",
+    "recovery": "Browser draft recovery ends",
+    "recoveryHelp": "To recover an old draft, open the editor in the browser you used to create it.",
+    "example": "Example · Folded zine",
+    "read": "Read sample",
+    "fold": "See how it folds",
+    "printSheet": "Download sample PDF",
+    "tag": "Free · No sign-up · 1 A4 sheet",
+    "cta": "Make my zine",
+    "printingSheet": "Generating PDF…"
+  },
+  "stage": {
+    "close": "Close",
+    "previous": "Back",
+    "stepsLabel": "Zine folding steps",
+    "steps": {
+      "pliego": {
+        "label": "Sheet",
+        "title": "Print one side of the sheet.",
+        "body": "Print the A4 PDF in landscape at 100%. The top row is upside down so every page reads the right way up after folding.",
+        "caption": "A4 · 297 × 210 mm · prints on one side",
+        "cue": "Fold the sheet"
+      },
+      "doblar": {
+        "label": "Fold",
+        "title": "Crease eight panels.",
+        "body": "Fold lengthwise with the print facing out. Unfold, bring the short edges together, then fold each flap back along the blue guides.",
+        "ghostNote": "the top half folds behind",
+        "cue": "Make the cut"
+      },
+      "cortar": {
+        "label": "Cut",
+        "title": "Cut along the orange line.",
+        "body": "Unfold the sheet. Cut just the center slit between the two inner blue guides. Leave the outside panels intact.",
+        "cue": "Fold the booklet"
+      },
+      "leer": {
+        "label": "Read",
+        "title": "Bring the pages together.",
+        "body": "Fold lengthwise again, print facing out. Push both ends inward until the slit opens into a diamond. Wrap the cover around the pages.",
+        "cue": "Read sample"
+      }
+    },
+    "reader": {
+      "prev": "Previous spread",
+      "next": "Next spread",
+      "cover": "Cover · page 1 of 8",
+      "spread23": "Pages 2–3 of 8",
+      "spread45": "Pages 4–5 of 8",
+      "spread67": "Pages 6–7 of 8",
+      "back": "Back cover · page 8 of 8",
+      "issue": "Issue 0",
+      "expand": "Enlarge reader",
+      "restore": "Restore reader size",
+      "page": "Page {page} of 8",
+      "prevPage": "Previous page",
+      "nextPage": "Next page",
+      "hint": "Swipe or tap to turn"
+    }
+  },
+  "houseZine": {
+    "p1PhotoAlt": "Sunlit classic doorway",
+    "p1Title": "A zine about making zines",
+    "p1Footer": "fanzines.app · no. 0 · free",
+    "p2Title": "One sheet. Eight pages.",
+    "p2Body": "A zine is a magazine you make yourself. This one fits on a single A4 sheet: fold it three times, cut it once, and it's a booklet.",
+    "p2Spec": "297 × 210 mm",
+    "p3Title": "1. Pick a template",
+    "p3Body": "Or start from a blank sheet. Every template already has the page order worked out.",
+    "p4PhotoAlt": "Street flower stand lit at night",
+    "p4Title": "2. Add your photos & text",
+    "p4Body": "Drag, type, nudge. Nothing else.",
+    "p5Title": "3. We impose the sheet",
+    "p5Body": "Pages come out rotated and ordered, ready for single-sided printing.",
+    "p6Title": "4. Print, fold, cut",
+    "p6StepA": "Fold lengthwise.",
+    "p6StepB": "Fold in quarters.",
+    "p6StepC": "Cut the center.",
+    "p7PhotoAlt": "Warm evening bar interior",
+    "p7Title": "Leave it at a bar.",
+    "p7Body": "Zines are meant to be gifted, traded, or left behind on purpose.",
+    "p8Title": "Make yours.",
+    "p8Body": "One A4 sheet, three folds, one cut. Photos: Rome.",
+    "pdfFilename": "fanzines-issue-0-a4.pdf",
+    "downloadError": "Could not generate the PDF for this sheet. Please try again."
+  },
+  "templates": {
+    "title": "Start from a template.\nOr from a blank sheet.",
+    "allLink": "Browse printable A4 zine templates",
+    "categories": {
+      "photo": "Photo",
+      "text": "Text",
+      "editorial": "Editorial",
+      "collage": "Collage"
+    }
+  },
+  "how": {
+    "title": "From the browser\nto the table.",
+    "intro": "The editor arranges the pages on the A4 sheet automatically, including the upside-down top row.",
+    "sheetLabel": "A4 sheet · it prints like this",
+    "sheetAlt": "A4 sheet: on top, pages 7, 6, 5 and 4 upside down; below, pages 8, 1, 2 and 3.",
+    "sheetNote": "the top row prints upside down · cut only the center line",
+    "steps": {
+      "design": {
+        "title": "Design each panel",
+        "text": "Upload photos, write, and move, rotate or scale each piece right on the page."
+      },
+      "download": {
+        "title": "Download the PDF",
+        "text": "All eight pages come out in order on a landscape A4 sheet, with cut and fold guides."
+      },
+      "print": {
+        "title": "Print, cut, fold",
+        "text": "Any standard A4 printer works. Print at 100%, cut the center line, and fold it into a booklet."
+      }
+    }
+  },
+  "feature": {
+    "eyebrow": "The editor",
+    "title": "Built for a single\nA4 sheet.",
+    "intro": "All eight pages in view, measurements in millimeters and a sheet review before you download.",
+    "shotAlt": "The Fanzines editor: the eight pages as thumbnails on the left, the front cover on the canvas and the options of the selected image on the right",
+    "list": {
+      "guides": "Cut and fold guides",
+      "collage": "Photos, text and free-form collage",
+      "pdf": "Print-ready A4 PDF with cut and fold guides",
+      "digitalPdf": "Digital reading PDF (single pages and spreads)",
+      "socialCarousel": "Social carousel PNG export (ZIP)",
+      "fanzineFile": "Editable .fanzine project files (save and reopen without an account)",
+      "cloudDrafts": "Optional Google sign-in for cloud drafts",
+      "shareLink": "Shareable interactive digital zine reader links",
+      "noAccount": "Free in your browser, no account required"
+    }
+  },
+  "faq": {
+    "title": "Before\nyou start.",
+    "sticker": "8 questions, 8 answers",
+    "guideLink": "Read the full printing & folding guide",
+    "items": {
+      "need": {
+        "question": "What do I need?",
+        "answer": "Just a browser. Editing and exports run on your device. To work offline, open the editor online first. Check File or More options for “Ready for offline editing”. If your browser clears the files, open the editor online again. For paper copies, add an A4 printer, paper and scissors."
+      },
+      "formats": {
+        "question": "What formats can I export or share?",
+        "answer": "Download a print-ready A4 PDF with cut and fold guides, a digital reading PDF (8 single pages or 5 spreads), a ZIP of 5 PNG slides for social carousels, or an editable .fanzine project file. With optional Google sign-in, you can also publish a shareable link to read it interactively online."
+      },
+      "account": {
+        "question": "Do I have to create an account?",
+        "answer": "No. Open the editor, design, and export for free without signing up, and save your project as an editable .fanzine file on your device. Signing in with Google is optional—only needed to keep cloud drafts or publish a shareable digital zine link. For Save or Share, this tab keeps a temporary copy for up to two hours during Google sign-in."
+      },
+      "save": {
+        "question": "Can I save my zine and keep editing later?",
+        "answer": "Yes. Choose Save → Download .fanzine to reopen your work on any device without an account. If you start a new zine while signed in and online, your first edit saves a private copy in My fanzines. Choose Work in a file only before editing to keep it off the cloud. Closing or reloading this tab can lose unsaved changes. Browser drafts no longer autosave. For 30 days after the change, open the editor in the original browser to recover an old draft. The deadline is the same for everyone. Once the recovery notice disappears from Home, you can no longer recover drafts in the app."
+      },
+      "blackAndWhite": {
+        "question": "Can I print it in black and white?",
+        "answer": "Yes. The PDF prints cleanly in both color and black and white."
+      },
+      "fold": {
+        "question": "How do I fold it?",
+        "answer": "Print the A4 PDF (297 × 210 mm) at 100%. Follow the fold guides, cut the center slit and close the booklet. Each page is about A7 (74 × 105 mm)."
+      },
+      "origin": {
+        "question": "Where does this fold come from?",
+        "answer": "It's a traditional single-sheet fold that zine makers have used for decades. {pocketmod} brought it to the web years ago, and {bookbinder} includes it alongside other formats. To make the pages read in order after folding, half of them have to be placed upside down on the sheet (called imposition), which Fanzines handles automatically."
+      },
+      "plans": {
+        "question": "What’s free and what does Fanzines Pro add?",
+        "answer": "Editing and exports are free without sign-up or watermarks. All accounts can save any number of fanzines. Free includes 50 MB of image storage. Pro Annual and Pro Lifetime include 1 GB and remove reader branding.",
+        "link": "See prices for your country"
+      }
+    }
+  },
+  "cta": {
+    "title": "One A4 sheet and a printer. Nothing else needed.",
+    "lede": "Design all eight pages on screen, download the single-sheet A4 PDF to fold at home, or export a digital PDF, social carousel, or shareable link. Then leave it somewhere someone will find it.",
+    "button": "Start my zine",
+    "note": "Free, in your browser, no account needed.",
+    "photoAlt": "Nighttime street flower stall in Rome"
+  },
+  "footer": {
+    "by": "By Wilson Tovar",
+    "explore": "Explore",
+    "project": "Project",
+    "legal": "Legal",
+    "guide": "How to make a zine",
+    "pro": "Fanzines Pro",
+    "support": "Support",
+    "privacy": "Privacy",
+    "terms": "Terms of use",
+    "comparison": "Compare with Electric Zine Maker"
+  }
+}

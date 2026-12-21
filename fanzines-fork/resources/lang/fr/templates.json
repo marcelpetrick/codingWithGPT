@@ -1,0 +1,131 @@
+{
+  "seo": {
+    "title": "Gabarit PDF de fanzine A4 à imprimer et à plier",
+    "description": "Téléchargez un gabarit PDF gratuit avec repères de coupe et de pliage ou personnalisez l’un des 9 modèles de mini-zine de 8 pages dans le navigateur.",
+    "socialDescription": "Neuf modèles de fanzine de 8 pages prêts à éditer gratuitement et un gabarit A4 vierge en PDF à imprimer et plier.",
+    "imageAlt": "Modèles de fanzine A4 pliable de huit pages dans Fanzines"
+  },
+  "anchors": {
+    "content": "contenu",
+    "gallery": "modeles-editables",
+    "printable": "gabarit-vierge"
+  },
+  "hero": {
+    "tag": "9 modèles éditables · PDF A4 vierge · Gratuit",
+    "title": "Modèles de mini-zine et gabarit PDF A4",
+    "lede": "Tous tiennent sur une seule feuille A4 avec l'ordre des pages déjà réglé. Changez photos, textes et couleurs ; le pliage ne change pas.",
+    "primaryCta": "Voir les 9 modèles",
+    "secondaryCta": "PDF A4 vierge"
+  },
+  "filters": {
+    "label": "Filtrer les modèles par catégorie",
+    "all": "Tous",
+    "photo": "Photo",
+    "text": "Texte",
+    "collage": "Collage",
+    "drawing": "Dessin",
+    "utility": "Agenda",
+    "formatLabel": "Format :",
+    "formatValue": "Mini · 8 pages",
+    "empty": "Aucun modèle dans cette catégorie.",
+    "showAll": "Tout afficher"
+  },
+  "featured": {
+    "eyebrow": "LA PLANCHE MAISON",
+    "title": "Le fanzine de l'accueil, prêt à détourner.",
+    "body": "Le même qui se plie sur la page d'accueil. Ouvrez-le, remplacez nos textes et photos par les vôtres, et imprimez les 8 pages sur une feuille.",
+    "cta": "Utiliser ce modèle"
+  },
+  "blankCard": {
+    "prompt": "Partir sans modèle",
+    "title": "Feuille blanche",
+    "meta": "8 pages",
+    "description": "Huit pages vierges sur une feuille A4 paysage. Idéal pour composer votre propre rythme de zéro."
+  },
+  "gallery": {
+    "eyebrow": "Modèles modifiables",
+    "title": "Choisissez une base\net adaptez-la.",
+    "intro": "Chaque modèle remplit les 8 pages avec couverture, pages intérieures et papier assortis. Un clic l'ouvre dans l'éditeur pour changer textes, photos, couleurs et polices.",
+    "previewTabsLabel": "Aperçu des pages pour {template}",
+    "previewCover": "Couv. + p. 1",
+    "previewInterior": "Pages 2–3",
+    "previewBack": "P. 6 + dos",
+    "paperLabel": "Papier : {paper}",
+    "pagesCount": "8 pages · A4",
+    "useTemplate": "Utiliser ce modèle",
+    "useTemplateAria": "Utiliser le modèle {template} dans l'éditeur"
+  },
+  "items": {
+    "photo-zine": {
+      "description": "Couverture photo remplie, pages N&B avec légendes, doubles vues, photo en cercle risographie et colophon vert forêt sur papier grainé.",
+      "bestFor": "Essais photo, carnets de voyage, argentique"
+    },
+    "pocket-planner": {
+      "description": "Agenda quotidien pliable façon PocketMod : couverture crème, blocs horaires teintés, top 3 en pastilles, listes, pages lignées et grille à points.",
+      "bestFor": "Organisation quotidienne, listes, PocketMod"
+    },
+    "kids-zine": {
+      "description": "Couverture illustrée encadrée, six pages combinant dessin en haut et lignes en bas, et portrait circulaire au dos sur papier crème.",
+      "bestFor": "Histoires illustrées, ateliers, activités enfants"
+    },
+    "mini-comic": {
+      "description": "Couverture tramée et grilles de 3, 4 et 6 cases blanches sur papier journal pour glisser vos dessins ou encrer à la main.",
+      "bestFor": "Mini-BD, strips courts, storyboards"
+    },
+    "poetry-essay": {
+      "description": "Typographie éditoriale serif, marges généreuses, pages de vers, texte long, citation et colophon sur papier crème.",
+      "bestFor": "Poésie, essais courts, récits de poche"
+    },
+    "collage-punk": {
+      "description": "Couverture photocopie contrastée, formes inclinées N&B et risographie, citation et grille à points sur papier kraft texturé.",
+      "bestFor": "Fanzines musique, découpage, DIY"
+    },
+    "recipe-zine": {
+      "description": "Couverture terre cuite à médaillon circulaire, photos de plats en cercle, fiches ingrédients, étapes sur page terre cuite et dos vert forêt.",
+      "bestFor": "Recettes de famille, cuisine, carnets gourmands"
+    },
+    "manifesto": {
+      "description": "Couverture noir encre en Anton, points numérotés, photo circulaire risographie, page manifeste sombre et colophon sur papier journal.",
+      "bestFor": "Manifestes, prises de position, essais courts"
+    },
+    "field-notebook": {
+      "description": "Couverture botanique, planches de spécimens, cercles risographie vert, notes éditoriales et grille à points sur papier grainé.",
+      "bestFor": "Herbiers, carnets de nature, croquis d'architecture"
+    }
+  },
+  "printable": {
+    "eyebrow": "À imprimer et dessiner à la main",
+    "title": "Gabarit A4 vierge\nprêt à plier.",
+    "intro": "Besoin d'un gabarit de fanzine à imprimer sans vous battre avec les marges dans Word ? Téléchargez ce PDF A4 paysage avec les 8 panneaux numérotés, la rangée du haut déjà inversée et les repères de pliage et de coupe.",
+    "note": "Imprimez à 100 % sur une feuille A4 paysage (297 × 210 mm). La marge de sécurité de 5 mm protège votre dessin sur chaque page au format A7 (environ 74 × 105 mm).",
+    "downloadCta": "Télécharger le gabarit A4 (PDF)",
+    "downloading": "Création du PDF…",
+    "downloadError": "Impossible de générer le gabarit PDF. Réessayez.",
+    "openEditorCta": "Ou ouvrir une feuille vierge dans l'éditeur",
+    "guideLink": "Lire le guide pas à pas d'impression et de pliage",
+    "sheetLabel": "Gabarit A4 vierge · 8 panneaux",
+    "sheetAlt": "Planche A4 vierge de 8 panneaux : en haut les pages 6, 5, 4 et 3 à l'envers ; en bas quatrième de couverture, couverture, 1 et 2, avec repères de pliage et ligne centrale de coupe.",
+    "sheetNote": "les pointillés se plient · la ligne orange centrale est l'unique coupe",
+    "pdfFilename": "modele-fanzine-a4.pdf",
+    "pdfPanelHint": "↑ haut de page",
+    "steps": {
+      "print": {
+        "title": "Imprimez à 100 % en A4",
+        "text": "Désactivez « Ajuster à la page » pour que les 8 panneaux s'alignent au millimètre au pliage."
+      },
+      "cut": {
+        "title": "Dessinez et coupez la ligne centrale",
+        "text": "La rangée du haut est inversée volontairement : suivez la flèche de chaque volet puis faites une seule entaille au centre."
+      },
+      "fold": {
+        "title": "Pliez en petit livret",
+        "text": "Marquez les plis sur les pointillés, poussez vers le centre et refermez la couverture."
+      }
+    }
+  },
+  "cta": {
+    "title": "Plutôt envie d'une\nfeuille blanche ?",
+    "button": "Ouvrir l'éditeur gratuit",
+    "note": "Sans compte, sans filigrane, directement dans votre navigateur."
+  }
+}

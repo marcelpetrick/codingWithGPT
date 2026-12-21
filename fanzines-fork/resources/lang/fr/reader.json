@@ -1,0 +1,38 @@
+{
+  "ogBadge": "FANZINE NUMÉRIQUE · 8 PAGES",
+  "byAuthor": "par {author}",
+  "loading": "Chargement du fanzine…",
+  "madeWith": "Créé avec",
+  "report": "Signaler",
+  "pdfReady": "PDF prêt à imprimer téléchargé",
+  "pdfFailed": "Impossible de générer le PDF",
+  "remixLoaded": "Copie chargée dans l'éditeur",
+  "remixFailed": "Impossible de préparer le remix",
+  "remixUnavailable": "Impossible d’ouvrir le remix",
+  "remixRecovery": "Retournez au lecteur et choisissez « Télécharger .fanzine » si cette option est disponible. Ouvrez ensuite le fichier dans l’éditeur.",
+  "seo": {
+    "defaultDescription": "Lisez et imprimez « {title} », un mini fanzine de 8 pages créé sur fanzines.app."
+  },
+  "actions": {
+    "menu": "Imprimer et plus",
+    "printPdf": "Imprimer PDF",
+    "exportingPdf": "Génération du PDF…",
+    "foldGuide": "Comment plier",
+    "downloadFanzine": "Télécharger .fanzine",
+    "remix": "Remixer",
+    "edit": "Modifier"
+  },
+  "banner": {
+    "unpublishedOwner": "Aperçu auteur : ce fanzine est dépublié et masqué aux visiteurs.",
+    "takenDownOwner": "Ce fanzine a été retiré par la modération et est masqué aux visiteurs."
+  },
+  "previousPage": "Page précédente",
+  "nextPage": "Page suivante",
+  "pageCount": "Page {current} sur {total}",
+  "zoomIn": "Zoom avant",
+  "zoomOut": "Zoom arrière",
+  "resetZoom": "Réinitialiser le zoom",
+  "hideControls": "Masquer les commandes",
+  "showControls": "Afficher les commandes",
+  "gestureHint": "Balayez pour tourner la page · Pincez ou touchez deux fois pour zoomer"
+}

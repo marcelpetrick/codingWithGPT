@@ -1,0 +1,131 @@
+{
+  "seo": {
+    "title": "Plantillas de fanzine A4 para imprimir (PDF gratis)",
+    "description": "Explora 9 plantillas de fanzine de 8 páginas editables en el navegador o descarga una plantilla en blanco en PDF A4 con guías de corte y doblez.",
+    "socialDescription": "Nueve plantillas de fanzine de 8 páginas listas para editar gratis y una plantilla en blanco en PDF A4 para imprimir y doblar.",
+    "imageAlt": "Plantillas de fanzine A4 plegable de ocho páginas en Fanzines"
+  },
+  "anchors": {
+    "content": "contenido",
+    "gallery": "plantillas-editables",
+    "printable": "plantilla-en-blanco"
+  },
+  "hero": {
+    "tag": "9 plantillas editables · PDF A4 en blanco · Gratis",
+    "title": "Plantillas de fanzine A4 para imprimir",
+    "lede": "Todas caben en una hoja A4 y traen el orden de páginas resuelto. Cambia fotos, textos y colores; el doblez no cambia.",
+    "primaryCta": "Ver las 9 plantillas",
+    "secondaryCta": "PDF A4 en blanco"
+  },
+  "filters": {
+    "label": "Filtrar plantillas por categoría",
+    "all": "Todas",
+    "photo": "Foto",
+    "text": "Texto",
+    "collage": "Collage",
+    "drawing": "Dibujo",
+    "utility": "Agenda",
+    "formatLabel": "Formato:",
+    "formatValue": "Mini · 8 páginas",
+    "empty": "No hay plantillas en esta categoría.",
+    "showAll": "Ver todas"
+  },
+  "featured": {
+    "eyebrow": "LA HOJA DE LA CASA",
+    "title": "El fanzine de la portada, para que lo cambies.",
+    "body": "Es el mismo que se dobla en la página de inicio. Ábrelo, cambia fotos y textos, y quédate con la estructura de 8 páginas lista para imprimir.",
+    "cta": "Usar esta plantilla"
+  },
+  "blankCard": {
+    "prompt": "Empezar sin plantilla",
+    "title": "Hoja en blanco",
+    "meta": "8 páginas",
+    "description": "Ocho páginas vacías sobre una hoja A4 horizontal. Ideal si prefieres armar tu propio ritmo desde cero."
+  },
+  "gallery": {
+    "eyebrow": "Plantillas editables",
+    "title": "Elige un punto\nde partida.",
+    "intro": "Cada plantilla rellena las 8 páginas con portada, interiores y papel a juego. Un clic la abre en el editor para que cambies textos, fotos, colores y fuentes.",
+    "previewTabsLabel": "Páginas de muestra de {template}",
+    "previewCover": "Portada + p. 1",
+    "previewInterior": "Páginas 2–3",
+    "previewBack": "P. 6 + contra",
+    "paperLabel": "Papel: {paper}",
+    "pagesCount": "8 páginas · A4",
+    "useTemplate": "Usar plantilla",
+    "useTemplateAria": "Usar plantilla {template} en el editor"
+  },
+  "items": {
+    "photo-zine": {
+      "description": "Portada con forma fotográfica, páginas en blanco y negro, pares con pies breves, foto en círculo con risografía y colofón verde bosque.",
+      "bestFor": "Fotoensayos, viajes, series analógicas"
+    },
+    "pocket-planner": {
+      "description": "Agenda diaria doblada en bolsillo: portada crema, bloques horarios suaves, top 3 numerado, listas de tareas y hojas de rayas y puntos.",
+      "bestFor": "Día a día, trabajo, estilo PocketMod"
+    },
+    "kids-zine": {
+      "description": "Portada ilustrada con marco, seis páginas de dibujo arriba con renglones abajo y retrato circular en contraportada sobre papel crema.",
+      "bestFor": "Cuentos, talleres escolares, actividades"
+    },
+    "mini-comic": {
+      "description": "Portada con semitono y secuencias de 3, 4 y 6 viñetas blancas sobre papel prensa para soltar tus dibujos o entintar a mano.",
+      "bestFor": "Minicómics, tiras cortas, guiones gráficos"
+    },
+    "poetry-essay": {
+      "description": "Tipografía editorial serif con márgenes amplios, páginas para versos, texto largo, cita y colofón sobre papel crema.",
+      "bestFor": "Poemas, crónicas, microensayos"
+    },
+    "collage-punk": {
+      "description": "Portada de alto contraste, recortes inclinados en blanco y negro y risografía, cita y hoja de puntos sobre papel kraft.",
+      "bestFor": "Fanzines musicales, recortes, fotocopia"
+    },
+    "recipe-zine": {
+      "description": "Portada terracota con medalla circular, platos en círculos fotográficos, fichas de ingredientes, pasos en terracota y contraportada verde.",
+      "bestFor": "Recetas familiares, cocina, cuadernos de bar"
+    },
+    "manifesto": {
+      "description": "Portada en negro tinta con tipografía Anton, puntos numerados, foto circular en risografía, doble página oscura y colofón en papel prensa.",
+      "bestFor": "Manifiestos, ensayos breves, declaraciones"
+    },
+    "field-notebook": {
+      "description": "Portada botánica, láminas de ejemplares, círculos en risografía verde, apuntes editoriales y página de puntos sobre papel con grano.",
+      "bestFor": "Herbarios, salidas de campo, apuntes de dibujo"
+    }
+  },
+  "printable": {
+    "eyebrow": "Para imprimir y hacer a mano",
+    "title": "Plantilla en blanco\nA4 lista para doblar.",
+    "intro": "¿Buscabas una plantilla de fanzine en Word o PDF para imprimir y dibujar a mano? Descarga esta hoja A4 horizontal con los 8 paneles numerados, la fila superior girada en su orientación correcta y las guías de doblez y corte.",
+    "note": "Imprime al 100 % en A4 horizontal (297 × 210 mm). El margen de seguridad de 5 mm protege tu diseño en cada página de tamaño A7 (unos 74 × 105 mm).",
+    "downloadCta": "Descargar plantilla A4 (PDF)",
+    "downloading": "Generando PDF…",
+    "downloadError": "No se pudo generar la plantilla en PDF. Inténtalo de nuevo.",
+    "openEditorCta": "O ábrela vacía en el editor",
+    "guideLink": "Ver la guía paso a paso de impresión y plegado",
+    "sheetLabel": "Plantilla A4 en blanco · 8 paneles",
+    "sheetAlt": "Pliego A4 en blanco con 8 paneles: arriba las páginas 6, 5, 4 y 3 al revés; abajo contraportada, portada, 1 y 2, con guías de doblez y línea central de corte.",
+    "sheetNote": "las líneas punteadas se doblan · la línea naranja central es el único corte",
+    "pdfFilename": "plantilla-fanzine-a4.pdf",
+    "pdfPanelHint": "↑ parte superior",
+    "steps": {
+      "print": {
+        "title": "Imprime al 100% en A4",
+        "text": "Desactiva «Ajustar a la página» para que los 8 paneles coincidan al milímetro al doblar."
+      },
+      "cut": {
+        "title": "Dibuja y corta la línea central",
+        "text": "La fila superior va boca abajo a propósito: sigue la flecha de cada panel y haz un solo corte central."
+      },
+      "fold": {
+        "title": "Dobla como un cuadernillo",
+        "text": "Pliega por las líneas punteadas, empuja hacia el centro y cierra la portada hacia afuera."
+      }
+    }
+  },
+  "cta": {
+    "title": "¿Prefieres empezar\ncon la hoja en blanco?",
+    "button": "Abrir el editor gratis",
+    "note": "Sin cuenta, sin marcas de agua y directo en tu navegador."
+  }
+}

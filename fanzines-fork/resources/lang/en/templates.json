@@ -1,0 +1,131 @@
+{
+  "seo": {
+    "title": "Free Printable A4 Zine Templates (8-Page PDF)",
+    "description": "Browse 9 editable 8-page zine starter templates in your browser or download a blank A4 folding template PDF with cut and fold guides.",
+    "socialDescription": "Nine editable 8-page zine starter templates plus a 1-click blank printable A4 folding template PDF.",
+    "imageAlt": "Foldable eight-page A4 zine templates in Fanzines"
+  },
+  "anchors": {
+    "content": "content",
+    "gallery": "starter-templates",
+    "printable": "blank-printable-template"
+  },
+  "hero": {
+    "tag": "9 editable starters · Blank A4 PDF · Free",
+    "title": "Printable A4 Zine Templates",
+    "lede": "Every template fits on a single A4 sheet with the page order already worked out. Swap photos, copy, and colors; the fold stays the same.",
+    "primaryCta": "Browse 9 templates",
+    "secondaryCta": "Blank A4 PDF"
+  },
+  "filters": {
+    "label": "Filter templates by category",
+    "all": "All",
+    "photo": "Photo",
+    "text": "Text",
+    "collage": "Collage",
+    "drawing": "Drawing",
+    "utility": "Planner",
+    "formatLabel": "Format:",
+    "formatValue": "Mini · 8 pages",
+    "empty": "No templates in this category yet.",
+    "showAll": "Show all"
+  },
+  "featured": {
+    "eyebrow": "THE HOUSE SHEET",
+    "title": "The homepage zine, ready for you to remix.",
+    "body": "The exact same zine that folds on the home page. Open it, swap in your own photos and words, and print all 8 pages on a single sheet.",
+    "cta": "Use this template"
+  },
+  "blankCard": {
+    "prompt": "Start without a template",
+    "title": "Blank sheet",
+    "meta": "8 pages",
+    "description": "Eight empty pages on a landscape A4 sheet. Start here if you'd rather build your own rhythm from scratch."
+  },
+  "gallery": {
+    "eyebrow": "Editable starters",
+    "title": "Pick a layout\nand make it yours.",
+    "intro": "Every starter fills all 8 pages with a cover, interior spreads and matching paper texture. One click opens it in the editor so you can swap text, photos, colors and fonts.",
+    "previewTabsLabel": "Sample pages for {template}",
+    "previewCover": "Cover + p. 1",
+    "previewInterior": "Pages 2–3",
+    "previewBack": "P. 6 + back",
+    "paperLabel": "Paper: {paper}",
+    "pagesCount": "8 pages · A4",
+    "useTemplate": "Use template",
+    "useTemplateAria": "Use {template} template in the editor"
+  },
+  "items": {
+    "photo-zine": {
+      "description": "Image-filled photo cover, B&W street captions, paired spreads, a circular risograph feature and a forest-green colophon on grained paper.",
+      "bestFor": "Photo essays, travel logs, 35mm series"
+    },
+    "pocket-planner": {
+      "description": "A PocketMod-style folded daily planner with a warm cream cover, tinted time blocks, filled top 3 badges, checklists, lined notes and dot grid.",
+      "bestFor": "Daily planning, lists, PocketMod fans"
+    },
+    "kids-zine": {
+      "description": "An illustrated framed cover, six draw-on-top and write-below story pages, and a circular author portrait on warm cream paper.",
+      "bestFor": "Kids' stories, classroom workshops, prompts"
+    },
+    "mini-comic": {
+      "description": "Halftone comic cover plus crisp white-filled 3-, 4- and 6-panel grids on newsprint paper so you can drop in artwork or ink by hand.",
+      "bestFor": "Mini-comics, 3-panel strips, storyboards"
+    },
+    "poetry-essay": {
+      "description": "Generous serif margins, verse pages, long-form title and body layouts, a pull quote and colophon on warm cream paper.",
+      "bestFor": "Poems, short essays, chapbooks"
+    },
+    "collage-punk": {
+      "description": "High-contrast photocopy cover, tilted B&W and risograph collage shapes, pull quote and dot grid set on textured kraft paper.",
+      "bestFor": "Music zines, DIY cut-and-paste, flyers"
+    },
+    "recipe-zine": {
+      "description": "Terracotta cover with a circular dish medallion, photo-filled recipe circles, structured ingredient cards, a terracotta step sheet and a forest-green back cover.",
+      "bestFor": "Family recipes, kitchen notes, food zines"
+    },
+    "manifesto": {
+      "description": "Bold ink-black Anton cover, numbered thesis pages, a circular risograph accent, a full dark statement page and a colophon on newsprint.",
+      "bestFor": "Manifestos, essays, bold statements"
+    },
+    "field-notebook": {
+      "description": "Botanical cover plate, specimen sheets, green risograph detail circles, editorial notes and a dot grid on warm grained paper.",
+      "bestFor": "Herbariums, nature walks, architectural sketches"
+    }
+  },
+  "printable": {
+    "eyebrow": "Print & draw by hand",
+    "title": "Blank A4 folding\ntemplate PDF.",
+    "intro": "Looking for a printable zine template instead of wrestling with margins in Word? Download this landscape A4 PDF with all 8 panels labeled, the top row already oriented upside down, and clear fold and cut guides.",
+    "note": "Print at 100% on landscape A4 (297 × 210 mm). The 5 mm safe margin protects your artwork on each folded A7 page (about 74 × 105 mm).",
+    "downloadCta": "Download blank A4 PDF",
+    "downloading": "Generating PDF…",
+    "downloadError": "Could not generate the blank template PDF. Please try again.",
+    "openEditorCta": "Or start blank in the editor",
+    "guideLink": "Read the step-by-step printing & folding guide",
+    "sheetLabel": "Blank A4 template · 8 panels",
+    "sheetAlt": "Blank A4 sheet with 8 panels: top row shows pages 6, 5, 4 and 3 upside down; bottom row shows back cover, front cover, 1 and 2, with fold lines and center cut line.",
+    "sheetNote": "dashed lines are folds · the orange center line is the only cut",
+    "pdfFilename": "fanzine-template-a4.pdf",
+    "pdfPanelHint": "↑ top of page",
+    "steps": {
+      "print": {
+        "title": "Print at 100% on A4",
+        "text": "Turn off “Fit to page” so all 8 panels line up cleanly when folded."
+      },
+      "cut": {
+        "title": "Draw and cut the center line",
+        "text": "The top row is upside down on purpose: follow each panel's arrow, then make one center slit."
+      },
+      "fold": {
+        "title": "Fold into a pocket booklet",
+        "text": "Crease along the dashed guides, push inward toward the center and close the cover."
+      }
+    }
+  },
+  "cta": {
+    "title": "Rather start from\na blank sheet?",
+    "button": "Open the free editor",
+    "note": "No account, no watermarks, straight in your browser."
+  }
+}

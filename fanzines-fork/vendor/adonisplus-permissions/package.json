@@ -1,0 +1,21 @@
+{
+  "name": "@adonisplus/permissions",
+  "version": "0.0.0-fork.1",
+  "description": "Local fork stub replacing the paid @adonisplus/permissions package. Implements only the API surface the fanzines app uses. See FORK.md.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./client": {
+      "types": "./client.d.ts",
+      "default": "./client.js"
+    },
+    "./types": {
+      "types": "./types.d.ts",
+      "default": "./types.js"
+    }
+  },
+  "license": "SEE-LICENSE-IN-REPO-ROOT"
+}

@@ -1,0 +1,75 @@
+{
+  "zines": {
+    "headTitle": "Moderación de fanzines | Fanzines",
+    "kicker": "Administración",
+    "title": "Fanzines publicados",
+    "searchPlaceholder": "Buscar por título o ID…",
+    "reasonPlaceholder": "Motivo (opcional)",
+    "empty": "No hay fanzines publicados con este filtro.",
+    "filters": {
+      "all": "Todos los estados",
+      "active": "Activos",
+      "takenDown": "Retirados",
+      "apply": "Filtrar"
+    },
+    "actions": {
+      "inspect": "Inspeccionar",
+      "takeDown": "Retirar",
+      "restore": "Restaurar a despublicado"
+    },
+    "flash": {
+      "takenDown": "Fanzine retirado",
+      "restored": "Fanzine restaurado a despublicado"
+    }
+  },
+  "search": "Buscar",
+  "clear": "Limpiar",
+  "view": "Ver",
+  "pagination": "Paginación",
+  "users": {
+    "title": "Usuarios",
+    "account": "Usuario",
+    "plan": "Plan",
+    "joined": "Registro",
+    "search": "Nombre o correo que empiece por…",
+    "view": "Ver fanzines de {email}",
+    "empty": "No se encontraron usuarios.",
+    "viewZines": "Ver fanzines"
+  },
+  "catalog": {
+    "title": "Todos los fanzines",
+    "zine": "Fanzine",
+    "status": "Estado",
+    "updated": "Actualizado",
+    "search": "Título o correo que empiece por…",
+    "view": "Ver {title}",
+    "empty": "No se encontraron fanzines.",
+    "preview": "Última versión guardada · Solo lectura",
+    "images": "Imágenes",
+    "size": "Tamaño total",
+    "atLeast": "Al menos {size}",
+    "storageNote": "Cada imagen se cuenta una sola vez entre la versión guardada y la publicada. El tamaño total incluye imágenes, documentos y vistas previas."
+  },
+  "pageMissing": "Esta página ya no está disponible.",
+  "lastPage": "Ir a la última página",
+  "overview": {
+    "title": "Resumen",
+    "byStatus": "Fanzines por estado",
+    "storageNote": "Los totales de imágenes incluyen las subidas pendientes. Las imágenes antiguas que comparten varios fanzines cuentan una vez por cuenta."
+  },
+  "guest": {
+    "title": "Actividad sin iniciar sesión · Últimos 7 días",
+    "updated": "Actualizado el {time} UTC",
+    "sessions": "Sesiones que abrieron el editor",
+    "edited": "Sesiones con una primera edición",
+    "imported": "Imágenes importadas",
+    "exports": "Exportaciones de .fanzine",
+    "medianImages": "Mediana de imágenes por exportación",
+    "medianSize": "Mediana del tamaño de exportación",
+    "note": "PostHog cuenta la actividad registrada en el editor sin iniciar sesión. Cada exportación cuenta por separado, incluso si es del mismo fanzine.",
+    "loading": "Cargando actividad…",
+    "unavailable": "La actividad sin iniciar sesión no está disponible en este momento.",
+    "retry": "Reintentar",
+    "unconfigured": "La consulta de actividad sin iniciar sesión en PostHog no está configurada."
+  }
+}

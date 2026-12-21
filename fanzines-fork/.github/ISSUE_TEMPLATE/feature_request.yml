@@ -1,0 +1,29 @@
+name: Feature request
+description: Suggest an improvement, new editor tool, or translation update
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: Have an idea to make Fanzines better? Tell us about it!
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem or need does this address?
+      description: Describe what you are trying to do and what is missing or frustrating today.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe how you envision this working.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Optional mockups, examples from other zine tools, or references.

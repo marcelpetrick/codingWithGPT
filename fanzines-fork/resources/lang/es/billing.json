@@ -1,0 +1,43 @@
+{
+  "plans": {
+    "free": "Gratis",
+    "pro": "Pro",
+    "proAnnual": "Pro Anual",
+    "proLifetime": "Pro de por vida"
+  },
+  "status": {
+    "renewsOn": "Se renueva el {date}",
+    "cancelsOn": "Finaliza el {date}"
+  },
+  "actions": {
+    "upgradeToPro": "Pasar a Pro",
+    "manageBilling": "Gestionar facturación",
+    "upgradeToLifetime": "Pasar a Pro de por vida (pago único de {price})",
+    "lifetimeShort": "Pasar a Pro de por vida",
+    "refreshStatus": "Actualizar estado"
+  },
+  "upgrade": {
+    "pending": "Pro de por vida pendiente de confirmación (pago único de {price})",
+    "pendingWithoutPrice": "Pro de por vida pendiente de confirmación",
+    "active": "Pro de por vida activo (pago único de {price})",
+    "activeWithoutPrice": "Pro de por vida activo",
+    "renewing": "Pro Anual se renueva por separado el {date}, incluso con Pro de por vida. Cancela la renovación en Polar para evitar otro cobro.",
+    "ending": "La renovación está desactivada. Pro Anual termina el {date}. No tienes que hacer nada.",
+    "wasRenewing": "Al iniciar la compra, la renovación de Pro Anual estaba prevista para el {date}. Pro de por vida no la cancela. Revísala en Polar y cancélala si sigue activa.",
+    "wasEnding": "Al iniciar la compra, la renovación estaba desactivada y Pro Anual terminaba el {date}. Si sigue desactivada, no tienes que hacer nada.",
+    "checkRenewal": "Pro de por vida no cancela Pro Anual. Revisa la renovación en Polar y cancélala si está activa."
+  },
+  "checkout": {
+    "activeTitle": "Te damos la bienvenida a Fanzines Pro",
+    "activeDescription": "Ya tienes 1 GB para imágenes y un lector público sin marca.",
+    "pendingTitle": "Pro pendiente de confirmación",
+    "pendingDescription": "Estamos verificando tu plan. Si aún no ves las ventajas de Pro, actualiza el estado."
+  },
+  "errors": {
+    "unavailable": "Los pagos no están disponibles en este momento. Inténtalo de nuevo en unos minutos.",
+    "alreadyLifetime": "Tu cuenta ya tiene acceso Pro de por vida.",
+    "priceChanged": "El precio cambió. Revisa el nuevo precio antes de continuar.",
+    "alreadyAnnual": "Ya tienes un plan Pro anual activo. Usa el portal de facturación para gestionarlo.",
+    "noBillingAccount": "Todavía no hay una cuenta de facturación asociada a tu perfil."
+  }
+}

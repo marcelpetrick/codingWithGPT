@@ -1,0 +1,75 @@
+{
+  "zines": {
+    "headTitle": "Zine moderation | Fanzines",
+    "kicker": "Administration",
+    "title": "Published fanzines",
+    "searchPlaceholder": "Search title or ID…",
+    "reasonPlaceholder": "Reason (optional)",
+    "empty": "No published fanzines match this filter.",
+    "filters": {
+      "all": "All statuses",
+      "active": "Active",
+      "takenDown": "Taken down",
+      "apply": "Filter"
+    },
+    "actions": {
+      "inspect": "Inspect",
+      "takeDown": "Take down",
+      "restore": "Restore to unpublished"
+    },
+    "flash": {
+      "takenDown": "Fanzine taken down",
+      "restored": "Fanzine restored to unpublished"
+    }
+  },
+  "search": "Search",
+  "clear": "Clear",
+  "view": "View",
+  "pagination": "Pagination",
+  "users": {
+    "title": "Users",
+    "account": "User",
+    "plan": "Plan",
+    "joined": "Joined",
+    "search": "Name or email starts with…",
+    "view": "View fanzines by {email}",
+    "empty": "No users found.",
+    "viewZines": "View fanzines"
+  },
+  "catalog": {
+    "title": "All fanzines",
+    "zine": "Fanzine",
+    "status": "Status",
+    "updated": "Updated",
+    "search": "Title or email starts with…",
+    "view": "View {title}",
+    "empty": "No fanzines found.",
+    "preview": "Latest saved version · Read only",
+    "images": "Images",
+    "size": "Total size",
+    "atLeast": "At least {size}",
+    "storageNote": "Each image counts once across saved and published versions. Total size includes images, documents and previews."
+  },
+  "pageMissing": "This page is no longer available.",
+  "lastPage": "Go to the last page",
+  "overview": {
+    "title": "Overview",
+    "byStatus": "Fanzines by status",
+    "storageNote": "Image totals include pending uploads. Older images shared across fanzines count once per account."
+  },
+  "guest": {
+    "title": "Guest activity · Last 7 days",
+    "updated": "Updated {time} UTC",
+    "sessions": "Sessions that opened the editor",
+    "edited": "Sessions with a first edit",
+    "imported": "Images imported",
+    "exports": ".fanzine exports",
+    "medianImages": "Median images per export",
+    "medianSize": "Median export size",
+    "note": "PostHog counts editor activity recorded while signed out. Each export counts separately, even for the same fanzine.",
+    "loading": "Loading guest activity…",
+    "unavailable": "Guest activity is temporarily unavailable.",
+    "retry": "Try again",
+    "unconfigured": "PostHog guest activity is not configured."
+  }
+}

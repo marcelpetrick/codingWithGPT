@@ -1,0 +1,9 @@
+{
+  "default": { "currency": "USD", "annual": 999, "once": 2999 },
+  "markets": [
+    { "countries": ["CO"], "currency": "COP", "annual": 1990000, "once": 5990000 },
+    { "countries": ["BR"], "currency": "BRL", "annual": 2490, "once": 7490 },
+    { "countries": ["ES", "FR"], "currency": "EUR", "annual": 999, "once": 2999 },
+    { "countries": ["JP"], "currency": "JPY", "annual": 1100, "once": 3300 }
+  ]
+}

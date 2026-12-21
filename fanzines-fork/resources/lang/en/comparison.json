@@ -1,0 +1,35 @@
+{
+  "seo": {
+    "title": "An Electric Zine Maker alternative for the browser",
+    "description": "Compare Electric Zine Maker’s desktop drawing tools with Fanzines for making an 8-page A4 zine in a browser, printing it and sharing it online."
+  },
+  "title": "Electric Zine Maker or Fanzines?",
+  "intro": "If you want to paint over a photo, smudge the ink and see what a glitch does to your cover, try Nathalie Lawhead’s Electric Zine Maker. Its playful brushes and offline desktop workspace are part of the appeal.",
+  "browser": "For a workshop on Chromebooks or a zine made on your phone, Fanzines is a free browser alternative. Open a template, lay out eight pages upright and print them on one A4 sheet.",
+  "caption": "From a blank page to a shared zine",
+  "devices": {
+    "label": "Where you work",
+    "electric": "Download the app for Windows or macOS and work offline.",
+    "fanzines": "Use a phone, Chromebook or computer without installing anything. For offline use, open the editor online first and wait for “Ready for offline editing”."
+  },
+  "art": {
+    "label": "Making a page",
+    "electric": "Paint, smudge, apply glitch effects and use fonts installed on your computer.",
+    "fanzines": "Arrange photos, text and shapes on a blank page or start with one of nine templates."
+  },
+  "print": {
+    "label": "Printing",
+    "electric": "Choose from several folding formats and print your finished layout.",
+    "fanzines": "Automatic 4 × 2 imposition on a 297 × 210 mm A4 PDF, with optional cut and fold guides. Print at 100% for accurate folds."
+  },
+  "sharing": {
+    "label": "Sharing",
+    "electric": "Use the saved PNGs with Jeremy Oduber’s separate HTML5 Reader to publish on itch.io.",
+    "fanzines": "Export an upright reading PDF or a ZIP of five PNG carousel slides. Sign in to share a reader link."
+  },
+  "cost": {
+    "label": "Cost and files",
+    "electric": "Pay what you want. Reopen the saved project folder in the app.",
+    "fanzines": "Open-source editor, free exports and portable .fanzine files. Pro adds cloud space and removes reader branding."
+  }
+}

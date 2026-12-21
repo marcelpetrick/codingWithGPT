@@ -1,0 +1,38 @@
+{
+  "ogBadge": "DIGITAL FANZINE · 8 PAGES",
+  "byAuthor": "by {author}",
+  "loading": "Loading fanzine…",
+  "madeWith": "Made with",
+  "report": "Report",
+  "pdfReady": "Print PDF downloaded",
+  "pdfFailed": "Could not generate the PDF",
+  "remixLoaded": "Loaded copy into editor",
+  "remixFailed": "Could not prepare remix",
+  "remixUnavailable": "Remix couldn’t open",
+  "remixRecovery": "Go back to the reader and choose “Download .fanzine” if available. Then open the file in the editor.",
+  "seo": {
+    "defaultDescription": "Read and print “{title}”, an 8-page mini fanzine made on fanzines.app."
+  },
+  "actions": {
+    "menu": "Print & more",
+    "printPdf": "Print PDF",
+    "exportingPdf": "Generating PDF…",
+    "foldGuide": "How to fold",
+    "downloadFanzine": "Download .fanzine",
+    "remix": "Remix",
+    "edit": "Edit"
+  },
+  "banner": {
+    "unpublishedOwner": "Owner preview: this fanzine is currently unpublished and hidden from visitors.",
+    "takenDownOwner": "This fanzine was taken down by moderation and is hidden from visitors."
+  },
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "pageCount": "Page {current} of {total}",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "resetZoom": "Reset zoom",
+  "hideControls": "Hide controls",
+  "showControls": "Show controls",
+  "gestureHint": "Swipe to turn pages · Pinch or double-tap to zoom"
+}

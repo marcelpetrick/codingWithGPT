@@ -1,0 +1,221 @@
+{
+  "seo": {
+    "title": "Crea tu fanzine digital online gratis en hoja A4",
+    "description": "Diseña un fanzine digital de 8 páginas online, gratis y sin registro. Exporta en PDF A4 para imprimir y doblar, PDF digital, carrusel o enlace compartible.",
+    "socialDescription": "Diseña un fanzine de 8 páginas en el navegador: imprime en hoja A4, exporta un PDF digital o carrusel, o compártelo con un enlace.",
+    "imageAlt": "Pliego A4 de un fanzine de 8 páginas con guías de doblez y corte sobre la mesa de corte de Fanzines"
+  },
+  "anchors": {
+    "content": "contenido",
+    "how": "como-se-dobla",
+    "print": "imprimir",
+    "faq": "preguntas"
+  },
+  "skip": "Saltar al contenido",
+  "nav": {
+    "label": "Secciones",
+    "how": "Cómo se dobla",
+    "print": "Imprimir",
+    "templates": "Plantillas",
+    "guide": "Guía",
+    "pro": "Pro",
+    "editor": "Abrir editor",
+    "menu": "Menú"
+  },
+  "hero": {
+    "eyebrow": "Gratis · Sin registro",
+    "title": "Una hoja A4.\nOcho páginas.\nTu fanzine.",
+    "body": "Añade fotos y texto en el navegador. Imprime tu fanzine o léelo en pantalla.",
+    "recovery": "Recupera tu borrador antes del",
+    "recoveryHelp": "Para recuperar un borrador antiguo, abre el editor en el navegador donde lo creaste.",
+    "example": "Ejemplo · Fanzine doblado",
+    "read": "Leer ejemplo",
+    "fold": "Cómo se dobla",
+    "printSheet": "Bajar PDF de ejemplo",
+    "tag": "Gratis · Sin registro · 1 hoja A4",
+    "cta": "Crear mi fanzine",
+    "printingSheet": "Generando PDF…"
+  },
+  "stage": {
+    "close": "Cerrar",
+    "previous": "Atrás",
+    "stepsLabel": "Pasos del plegado del fanzine",
+    "steps": {
+      "pliego": {
+        "label": "Pliego",
+        "title": "Imprime por una cara.",
+        "body": "Imprime el PDF en A4 horizontal al 100 %. La fila de arriba está al revés para que todas las páginas queden del derecho al doblar la hoja.",
+        "caption": "A4 · 297 × 210 mm · se imprime a una cara",
+        "cue": "Doblar la hoja"
+      },
+      "doblar": {
+        "label": "Doblar",
+        "title": "Marca ocho paneles.",
+        "body": "Dobla la hoja a lo largo con la impresión hacia fuera. Desdóblala, junta los lados cortos y dobla cada solapa hacia atrás por las guías azules.",
+        "ghostNote": "la mitad de arriba se dobla hacia atrás",
+        "cue": "Hacer el corte"
+      },
+      "cortar": {
+        "label": "Cortar",
+        "title": "Corta por la línea naranja.",
+        "body": "Desdobla la hoja. Corta solo la ranura central entre las dos guías azules interiores. Deja intactos los paneles de los extremos.",
+        "cue": "Formar el fanzine"
+      },
+      "leer": {
+        "label": "Leer",
+        "title": "Junta las páginas.",
+        "body": "Dobla de nuevo a lo largo con la impresión hacia fuera. Empuja los extremos hacia el centro hasta que se abra un rombo. Envuelve las páginas con la portada.",
+        "cue": "Leer ejemplo"
+      }
+    },
+    "reader": {
+      "prev": "Página anterior",
+      "next": "Página siguiente",
+      "cover": "Portada · página 1 de 8",
+      "spread23": "Páginas 2–3 de 8",
+      "spread45": "Páginas 4–5 de 8",
+      "spread67": "Páginas 6–7 de 8",
+      "back": "Contraportada · página 8 de 8",
+      "issue": "Número 0",
+      "expand": "Ampliar el lector",
+      "restore": "Restaurar el tamaño del lector",
+      "page": "Página {page} de 8",
+      "prevPage": "Página anterior",
+      "nextPage": "Página siguiente",
+      "hint": "Desliza o toca para pasar de página"
+    }
+  },
+  "houseZine": {
+    "p1PhotoAlt": "Puerta clásica iluminada por el sol",
+    "p1Title": "Un fanzine sobre hacer fanzines",
+    "p1Footer": "fanzines.app · nº 0 · gratis",
+    "p2Title": "Una hoja. Ocho páginas.",
+    "p2Body": "Un fanzine es una revista que haces tú. Este cabe en una hoja A4: se dobla tres veces, se corta una, y ya es un librito.",
+    "p2Spec": "297 × 210 mm",
+    "p3Title": "1. Elige una plantilla",
+    "p3Body": "O empieza con la hoja en blanco. Las plantillas ya traen resuelto el orden de las páginas.",
+    "p4PhotoAlt": "Puesto callejero iluminado de noche",
+    "p4Title": "2. Pon tus fotos y tu texto",
+    "p4Body": "Arrastra, escribe, mueve. Nada más.",
+    "p5Title": "3. El pliego lo armamos nosotros",
+    "p5Body": "Las páginas salen giradas y en su sitio, listas para imprimir a una cara.",
+    "p6Title": "4. Imprime, dobla, corta",
+    "p6StepA": "Dobla a lo largo.",
+    "p6StepB": "Dobla en cuatro.",
+    "p6StepC": "Corta el centro.",
+    "p7PhotoAlt": "Interior cálido de un bar nocturno",
+    "p7Title": "Déjalo en un bar.",
+    "p7Body": "Los fanzines se regalan, se cambian, se olvidan a propósito.",
+    "p8Title": "Haz el tuyo.",
+    "p8Body": "Una hoja A4, tres dobleces, un corte. Fotos: Roma.",
+    "pdfFilename": "fanzines-numero-0-a4.pdf",
+    "downloadError": "No se pudo generar el PDF de esta hoja. Inténtalo de nuevo."
+  },
+  "templates": {
+    "title": "Empieza por una plantilla.\nO por la hoja en blanco.",
+    "allLink": "Ver plantillas de fanzine A4",
+    "categories": {
+      "photo": "Foto",
+      "text": "Texto",
+      "editorial": "Editorial",
+      "collage": "Collage"
+    }
+  },
+  "how": {
+    "title": "Del navegador\na la mesa.",
+    "intro": "El editor acomoda las páginas en la hoja A4 automáticamente, incluida la fila superior al revés.",
+    "sheetLabel": "Pliego A4 · se imprime así",
+    "sheetAlt": "Pliego A4: arriba, las páginas 7, 6, 5 y 4 al revés; abajo, las páginas 8, 1, 2 y 3.",
+    "sheetNote": "la fila de arriba se imprime al revés · corta solo la línea central",
+    "steps": {
+      "design": {
+        "title": "Diseña cada panel",
+        "text": "Sube fotos, escribe y mueve, gira o escala cada pieza directamente sobre la página."
+      },
+      "download": {
+        "title": "Descarga el PDF",
+        "text": "Las ocho caras salen ordenadas en una hoja A4 horizontal, con guías de corte y doblez."
+      },
+      "print": {
+        "title": "Imprime, corta, dobla",
+        "text": "Sirve cualquier impresora A4. Imprime al 100%, corta la línea central y dobla la hoja como un cuadernillo."
+      }
+    }
+  },
+  "feature": {
+    "eyebrow": "El editor",
+    "title": "Pensado para una\nsola hoja A4.",
+    "intro": "Las ocho páginas a la vista, medidas en milímetros y una revisión del pliego antes de descargar.",
+    "shotAlt": "Editor de Fanzines: las ocho páginas en miniatura a la izquierda, la portada en el lienzo y los paneles de imagen y capas a la derecha",
+    "list": {
+      "guides": "Guías de corte y doblez",
+      "collage": "Fotos, textos y collage libre",
+      "pdf": "PDF en hoja A4 listo para imprimir y doblar",
+      "digitalPdf": "PDF digital en orden de lectura (páginas y dobles)",
+      "socialCarousel": "Exportación de carrusel social en imágenes PNG (ZIP)",
+      "fanzineFile": "Archivos editables .fanzine para guardar y reabrir sin cuenta",
+      "cloudDrafts": "Borradores en la nube opcionales con Google",
+      "shareLink": "Enlaces compartibles con lector digital interactivo",
+      "noAccount": "Gratis en el navegador, sin registro obligatorio"
+    }
+  },
+  "faq": {
+    "title": "Antes de\nempezar.",
+    "sticker": "8 dudas, 8 respuestas",
+    "guideLink": "Leer la guía completa de impresión y plegado",
+    "items": {
+      "need": {
+        "question": "¿Qué necesito?",
+        "answer": "Un navegador. La edición y las exportaciones se realizan en tu dispositivo. Para trabajar sin conexión, abre primero el editor con internet. Busca «Listo para editar sin conexión» en Archivo o Más opciones. Si el navegador borra los archivos, vuelve a abrir el editor con internet. Para imprimir necesitas papel A4, impresora y tijeras."
+      },
+      "formats": {
+        "question": "¿En qué formatos puedo exportar o compartir mi fanzine?",
+        "answer": "Puedes descargar un PDF en hoja A4 con guías de corte y doblez para imprimir, un PDF digital en orden de lectura (8 páginas o 5 dobles), un ZIP con 5 diapositivas PNG para carruseles en redes, o un archivo editable .fanzine. Con acceso opcional de Google también puedes publicar un enlace compartible para leerlo online."
+      },
+      "account": {
+        "question": "¿Tengo que crear una cuenta?",
+        "answer": "No. Abres el editor, diseñas y exportas gratis sin registrarte, y puedes guardar tu proyecto en un archivo .fanzine en tu dispositivo. Iniciar sesión con Google es opcional y solo hace falta para guardar borradores en la nube o publicar un enlace compartible de tu fanzine digital. Al guardar o compartir, esta pestaña conserva una copia temporal durante el acceso con Google, por un máximo de dos horas."
+      },
+      "save": {
+        "question": "¿Puedo guardar mi fanzine y seguir editándolo después?",
+        "answer": "Sí. Elige Guardar → Descargar .fanzine para abrir tu trabajo en cualquier dispositivo sin cuenta. Si empiezas un fanzine con la sesión iniciada y conexión a internet, el primer cambio guarda una copia privada en Mis fanzines. Para no subirlo a la nube, elige Trabajar solo con un archivo antes de editar. Si cierras o recargas esta pestaña, puedes perder los cambios sin guardar. Ya no se guardan borradores en el navegador. Durante los 30 días posteriores al cambio, abre el editor en el navegador original para recuperar un borrador anterior. El plazo es el mismo para todos. Cuando desaparezca el aviso de Inicio, ya no podrás recuperar borradores en la aplicación."
+      },
+      "blackAndWhite": {
+        "question": "¿Se puede imprimir en blanco y negro?",
+        "answer": "Sí. El PDF se imprime bien tanto en color como en blanco y negro."
+      },
+      "fold": {
+        "question": "¿Cómo se dobla?",
+        "answer": "Imprime el PDF A4 (297 × 210 mm) al 100 %. Sigue las guías de doblez, haz el corte central y cierra el librito. Cada página mide aproximadamente lo mismo que un A7 (74 × 105 mm)."
+      },
+      "origin": {
+        "question": "¿De dónde viene este doblez?",
+        "answer": "Es un doblez tradicional de una sola hoja que se usa en fanzines desde hace décadas. {pocketmod} lo llevó a la web hace años y {bookbinder} también lo incluye entre otros formatos. Para que las páginas queden en orden al doblar la hoja, la mitad debe colocarse al revés en el pliego (lo que en imprenta se llama imposición), y Fanzines lo hace automáticamente."
+      },
+      "plans": {
+        "question": "¿Qué es gratis y qué añade Fanzines Pro?",
+        "answer": "Puedes editar y exportar gratis, sin registro ni marcas de agua. Con cualquier cuenta puedes guardar tantos fanzines como quieras. La cuenta gratuita incluye 50 MB para imágenes. Pro Anual y Pro de por vida incluyen 1 GB y quitan la marca del lector.",
+        "link": "Ver precios para tu país"
+      }
+    }
+  },
+  "cta": {
+    "title": "Una hoja A4 y una impresora. No hace falta más.",
+    "lede": "Haces las ocho páginas en pantalla, bajas el PDF en hoja A4 para doblar en casa, o exportas un PDF digital, un carrusel o un enlace compartible. Luego lo dejas donde alguien lo encuentre.",
+    "button": "Hacer mi fanzine",
+    "note": "Gratis, en el navegador y sin crear cuenta.",
+    "photoAlt": "Puesto de flores nocturno en una calle de Roma"
+  },
+  "footer": {
+    "by": "Por Wilson Tovar",
+    "explore": "Explorar",
+    "project": "Proyecto",
+    "legal": "Legal",
+    "guide": "Cómo hacer un fanzine",
+    "pro": "Fanzines Pro",
+    "support": "Soporte",
+    "privacy": "Privacidad",
+    "terms": "Condiciones de uso",
+    "comparison": "Comparar con Electric Zine Maker"
+  }
+}

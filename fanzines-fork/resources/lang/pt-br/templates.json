@@ -1,0 +1,131 @@
+{
+  "seo": {
+    "title": "Molde de fanzine em PDF para imprimir e dobrar em A4",
+    "description": "Baixe o molde grátis em PDF com guias de corte e dobra ou personalize um dos 9 modelos de fanzine de 8 páginas no navegador.",
+    "socialDescription": "Nove modelos de fanzine de 8 páginas prontos para editar grátis e um molde A4 em branco em PDF para imprimir e dobrar.",
+    "imageAlt": "Modelos de fanzine A4 dobrável de oito páginas no Fanzines"
+  },
+  "anchors": {
+    "content": "conteudo",
+    "gallery": "modelos-editaveis",
+    "printable": "molde-em-branco"
+  },
+  "hero": {
+    "tag": "9 modelos editáveis · PDF A4 em branco · Grátis",
+    "title": "Molde de fanzine A4 para imprimir e dobrar",
+    "lede": "Todos cabem em uma folha A4 e já trazem a ordem das páginas resolvida. Troque fotos, textos e cores; a dobra continua igual.",
+    "primaryCta": "Ver os 9 modelos",
+    "secondaryCta": "PDF A4 em branco"
+  },
+  "filters": {
+    "label": "Filtrar modelos por categoria",
+    "all": "Todos",
+    "photo": "Foto",
+    "text": "Texto",
+    "collage": "Colagem",
+    "drawing": "Desenho",
+    "utility": "Agenda",
+    "formatLabel": "Formato:",
+    "formatValue": "Mini · 8 páginas",
+    "empty": "Nenhum modelo nesta categoria.",
+    "showAll": "Ver todos"
+  },
+  "featured": {
+    "eyebrow": "A FOLHA DA CASA",
+    "title": "O fanzine da capa, pronto para você mudar.",
+    "body": "É o mesmo que se dobra na página inicial. Abra, troque fotos e textos pelos seus e leve as 8 páginas prontas para imprimir.",
+    "cta": "Usar este modelo"
+  },
+  "blankCard": {
+    "prompt": "Começar sem modelo",
+    "title": "Folha em branco",
+    "meta": "8 páginas",
+    "description": "Oito páginas vazias em uma folha A4 horizontal. Ideal se preferir criar seu próprio ritmo do zero."
+  },
+  "gallery": {
+    "eyebrow": "Modelos editáveis",
+    "title": "Escolha uma base\ne deixe com a sua cara.",
+    "intro": "Cada modelo preenche as 8 páginas com capa, miolo e papel combinando. Um clique abre no editor para você trocar textos, fotos, cores e fontes.",
+    "previewTabsLabel": "Prévia das páginas de {template}",
+    "previewCover": "Capa + p. 1",
+    "previewInterior": "Páginas 2–3",
+    "previewBack": "P. 6 + contra",
+    "paperLabel": "Papel: {paper}",
+    "pagesCount": "8 páginas · A4",
+    "useTemplate": "Usar modelo",
+    "useTemplateAria": "Usar modelo {template} no editor"
+  },
+  "items": {
+    "photo-zine": {
+      "description": "Capa fotográfica preenchida, páginas em P&B com legendas, pares de fotos, destaque circular em risografia e colofão verde-floresta.",
+      "bestFor": "Ensaios fotográficos, viagens, séries analógicas"
+    },
+    "pocket-planner": {
+      "description": "Agenda diária de bolso estilo PocketMod: capa creme, blocos horários suaves, top 3 preenchido, listas de tarefas, pauta e pontilhado.",
+      "bestFor": "Rotina diária, listas, fãs de PocketMod"
+    },
+    "kids-zine": {
+      "description": "Capa ilustrada com moldura, seis páginas de desenho em cima com linhas embaixo e retrato circular na contracapa em papel creme.",
+      "bestFor": "Histórias ilustradas, oficinas, atividades escolares"
+    },
+    "mini-comic": {
+      "description": "Capa em meio-tom e grades brancas de 3, 4 e 6 quadros em papel jornal para soltar suas artes ou desenhar à mão.",
+      "bestFor": "Mini HQs, tirinhas, storyboards"
+    },
+    "poetry-essay": {
+      "description": "Tipografia editorial serif com margens generosas, páginas de versos, texto corrido, citação e colofão em papel creme.",
+      "bestFor": "Poemas, crônicas, pequenos ensaios"
+    },
+    "collage-punk": {
+      "description": "Capa em fotocópia de alto contraste, recortes inclinados em P&B e risografia, citação e grade de pontos sobre papel kraft.",
+      "bestFor": "Fanzines musicais, recorte e cola, DIY"
+    },
+    "recipe-zine": {
+      "description": "Capa terracota com medalhão circular, pratos em círculos fotográficos, fichas de ingredientes, página de passos terracota e contracapa verde.",
+      "bestFor": "Receitas de família, cozinha, zines gastronômicos"
+    },
+    "manifesto": {
+      "description": "Capa preto tinta em Anton, páginas com pontos numerados, foto circular em risografia, declaração em fundo escuro e colofão em papel jornal.",
+      "bestFor": "Manifestos, ensaios curtos, declarações"
+    },
+    "field-notebook": {
+      "description": "Capa botânica, pranchas de espécimes, círculos em risografia verde, anotações editoriais e grade de pontos sobre papel com grão.",
+      "bestFor": "Herbários, cadernos de natureza, esboços de campo"
+    }
+  },
+  "printable": {
+    "eyebrow": "Para imprimir e fazer à mão",
+    "title": "Molde A4 em branco\npronto para dobrar.",
+    "intro": "Procurando um molde de fanzine para imprimir sem brigar com margens no Word? Baixe este PDF A4 na horizontal com os 8 painéis numerados, a fileira de cima já virada na orientação certa e as guias de dobra e corte.",
+    "note": "Imprima em tamanho real no A4 horizontal (297 × 210 mm). A margem de segurança de 5 mm protege a arte em cada página A7 (cerca de 74 × 105 mm).",
+    "downloadCta": "Baixar molde A4 (PDF)",
+    "downloading": "Gerando PDF…",
+    "downloadError": "Não foi possível gerar o molde em PDF. Tente novamente.",
+    "openEditorCta": "Ou comece em branco no editor",
+    "guideLink": "Ler o guia passo a passo de impressão e dobra",
+    "sheetLabel": "Molde A4 em branco · 8 painéis",
+    "sheetAlt": "Folha A4 em branco com 8 painéis: em cima as páginas 6, 5, 4 e 3 de cabeça para baixo; embaixo contracapa, capa, 1 e 2, com guias de dobra e linha central de corte.",
+    "sheetNote": "as linhas tracejadas são dobras · a linha laranja central é o único corte",
+    "pdfFilename": "modelo-fanzine-a4.pdf",
+    "pdfPanelHint": "↑ topo da página",
+    "steps": {
+      "print": {
+        "title": "Imprima em 100% no A4",
+        "text": "Desative «Ajustar à página» para que os 8 painéis se alinhem certinho na hora de dobrar."
+      },
+      "cut": {
+        "title": "Desenhe e corte a linha central",
+        "text": "A fileira de cima fica de cabeça para baixo de propósito: siga a seta de cada painel e faça um único corte central."
+      },
+      "fold": {
+        "title": "Dobre como um livrinho",
+        "text": "Vinque nas linhas tracejadas, empurre para o centro e feche a capa para fora."
+      }
+    }
+  },
+  "cta": {
+    "title": "Prefere começar com\numa folha em branco?",
+    "button": "Abrir o editor grátis",
+    "note": "Sem conta, sem marca d'água e direto no navegador."
+  }
+}

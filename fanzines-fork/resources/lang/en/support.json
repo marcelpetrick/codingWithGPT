@@ -1,0 +1,112 @@
+{
+  "seo": {
+    "title": "Support & help",
+    "description": "Quick answers about printing, .fanzine backups, image storage and Fanzines Pro, plus a direct contact form.",
+    "socialDescription": "Troubleshooting for printing, .fanzine backups, cloud drafts, and Pro billing, or send us a direct support message.",
+    "imageAlt": "Fanzines support and help page"
+  },
+  "hero": {
+    "eyebrow": "Support · Fanzines",
+    "title": "Help &\nsupport.",
+    "lede": "Check quick answers for printing, .fanzine backups, image storage, and Pro first. Still stuck? Send a note below and we’ll reply by email."
+  },
+  "summary": {
+    "title": "How support works",
+    "items": {
+      "emailReply": "Replies arrive by email, usually within a few days.",
+      "noSecrets": "Never include passwords, card numbers, or private links you don’t want to share.",
+      "fallback": "You can also email us directly at {email} anytime."
+    }
+  },
+  "faq": {
+    "eyebrow": "Quick answers",
+    "title": "Before you write",
+    "lede": "The five topics creators ask about most when printing, saving, or managing an account.",
+    "items": {
+      "printing": {
+        "question": "Why don’t the pages line up when I print and fold?",
+        "answer": "In your print dialog, select Actual size (100%) and turn off “Fit to page” on landscape A4 paper. The top row prints upside down on purpose so all 8 pages sit in order after three folds and the center slit.",
+        "linkLabel": "Read the step-by-step printing & folding guide"
+      },
+      "backups": {
+        "question": "How do I keep an editable .fanzine backup without an account?",
+        "answer": "Choose Save → Download .fanzine (or use the review panel) to download a portable .fanzine file with all 8 pages, styles, and embedded images. Save one before clearing browser data, then reopen it on any device via File → Open .fanzine."
+      },
+      "cloudLimits": {
+        "question": "How many fanzines can I save and how is image storage counted?",
+        "answer": "Save as many fanzines as you like. Free includes 50 MB of image storage per account. Both Pro plans include 1 GB. Each distinct image counts once per new fanzine, including its published version. Copies use their own space. Older fanzines may still share an image. As each gets its own copy, your total can rise even if you haven’t added images. Check My fanzines for pending uploads and how much space deleting a fanzine would free.",
+        "linkLabel": "Open My fanzines"
+      },
+      "proBilling": {
+        "question": "How do I get invoices or cancel Fanzines Pro?",
+        "answer": "Payments, invoices, and renewals are handled by Polar.sh. Open “Manage billing” on the Pro page to download receipts or cancel auto-renewal before the next charge. If Pro ends, your existing zines and published links stay editable and online.",
+        "linkLabel": "Go to Fanzines Pro"
+      },
+      "accountDeletion": {
+        "question": "How do I delete my account or stored data?",
+        "answer": "Disconnecting Fanzines in Google settings only revokes sign-in access; it does not remove your cloud zines. To request account and data deletion, send a message below under Account & privacy or email {email}.",
+        "linkLabel": "Read the privacy policy"
+      }
+    }
+  },
+  "form": {
+    "eyebrow": "Direct contact",
+    "title": "Send us a message",
+    "lede": "Tell us what you were trying to do and what happened. Replies arrive by email.",
+    "replyNote": "We’ll reply by email to the address you enter.",
+    "signedInNote": "We prefilled your account email. You can change it if you prefer replies at another address.",
+    "fields": {
+      "topic": {
+        "label": "Topic",
+        "placeholder": "Choose a topic",
+        "options": {
+          "export": "Printing, PDF & exports",
+          "save": "Saving, .fanzine backups & cloud",
+          "billing": "Fanzines Pro & billing",
+          "bug": "Something isn’t working (bug)",
+          "idea": "Feedback or feature idea",
+          "other": "Account, privacy & other"
+        }
+      },
+      "email": {
+        "label": "Your email",
+        "hint": "Used only so we can reply to your message."
+      },
+      "name": {
+        "label": "Your name",
+        "optional": "optional"
+      },
+      "message": {
+        "label": "Message",
+        "hint": "Describe the issue or question (at least 10 characters). Don’t paste passwords or payment details."
+      }
+    },
+    "submit": "Send message",
+    "submitting": "Sending…",
+    "success": {
+      "title": "Message sent",
+      "body": "We’ve received your message and will reply by email as soon as we can.",
+      "sendAnother": "Send another message"
+    },
+    "unavailable": {
+      "title": "The contact form is unavailable right now",
+      "body": "We couldn’t deliver messages through the form at the moment. Email us directly so we can still help.",
+      "submitError": "Couldn’t reach our support inbox right now. You can send your message by email instead.",
+      "cta": "Email {email}"
+    }
+  },
+  "aside": {
+    "directTitle": "Prefer email?",
+    "directBody": "You can always write to {email}. If you’re reporting a bug, mentioning your browser and device helps us reproduce it.",
+    "tipsTitle": "Helpful details to share",
+    "tips": {
+      "device": "Your browser and device (for example, Safari on iPhone or Chrome on Windows).",
+      "steps": "What you were doing (exporting a PDF, cloud saving, printing, or Pro billing).",
+      "privacy": "Avoid pasting private draft content or unlisted links you prefer to keep private."
+    }
+  },
+  "acknowledgement": "A Fanzines support request was opened with this email address. You can reply to this email to add details. If you didn’t submit a request, you can ignore this email.",
+  "mailto": {
+    "subject": "Fanzines Support · {topic}"
+  }
+}

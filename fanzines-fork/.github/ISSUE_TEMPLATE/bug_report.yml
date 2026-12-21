@@ -1,0 +1,59 @@
+name: Bug report
+description: Report a bug in the website, zine editor, PDF export, or authentication
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report a bug! Please share enough detail so we can reproduce it.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can we trigger the issue?
+      placeholder: |
+        1. Go to '/editor'
+        2. Add an image or text element
+        3. Click '...'
+        4. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen instead?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: locale
+    attributes:
+      label: Language / Locale
+      options:
+        - Español (es)
+        - English (en)
+        - Français (fr)
+        - Português (pt-br)
+        - Not applicable
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser & OS
+      placeholder: e.g. Chrome 135 on macOS 15, Safari on iOS 18
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or error logs
+      description: Optional screenshots, console errors, or exported PDF examples.

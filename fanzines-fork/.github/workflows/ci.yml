@@ -1,0 +1,250 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  COOLIFY_APP_UUID: x3fjwzfnu1gglkr8tie0yteb
+
+jobs:
+  checks:
+    name: Checks
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          registry-url: https://plus.adonisjs.com/registry/
+          scope: '@adonisplus'
+
+      - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.ADONISJS_PLUS_TOKEN }}
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          node ace generate:key --force
+          node ace codegen
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit and functional tests
+        run: node ace test unit functional
+
+      - name: Build
+        run: npm run build
+
+  browser:
+    name: Browser (${{ matrix.shard }}/10)
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          registry-url: https://plus.adonisjs.com/registry/
+          scope: '@adonisplus'
+
+      - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.ADONISJS_PLUS_TOKEN }}
+
+      - name: Install Playwright Chromium
+        run: npx --no-install playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: |
+          cp .env.example .env
+          node ace generate:key --force
+          node ace codegen
+          node ace test browser --shard=${{ matrix.shard }}/10
+
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [checks, browser]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Trigger and wait for Coolify deployment
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          if [ -z "$COOLIFY_TOKEN" ]; then
+            echo "COOLIFY_TOKEN secret is not configured." >&2
+            exit 1
+          fi
+
+          git fetch --no-tags origin refs/heads/main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse FETCH_HEAD)" ]; then
+            echo "GitHub main moved during this build. Skipping deployment."
+            echo '{"skipped":"superseded"}' > deployment.json
+            exit 0
+          fi
+
+          curl -fsS --max-time 60 -X POST \
+            -H "Authorization: Bearer $COOLIFY_TOKEN" \
+            -o deployment.json \
+            "https://app.coolify.io/api/v1/deploy?uuid=$COOLIFY_APP_UUID"
+          uuid=$(jq -er '.deployments[0].deployment_uuid' deployment.json)
+          echo "Coolify deployment: $uuid"
+
+          for _ in $(seq 1 180); do
+            status=$(curl -fsS --max-time 30 --retry 3 --retry-delay 5 \
+              -H "Authorization: Bearer $COOLIFY_TOKEN" \
+              "https://app.coolify.io/api/v1/deployments/$uuid" | jq -er '.status')
+            echo "Coolify deployment status: $status"
+            case "$status" in
+              finished) exit 0 ;;
+              queued|in_progress) sleep 5 ;;
+              *) exit 1 ;;
+            esac
+          done
+          echo "Timed out waiting for Coolify deployment $uuid" >&2
+          exit 1
+
+      - uses: actions/upload-artifact@v7
+        if: always() && hashFiles('deployment.json') != ''
+        with:
+          name: deployment
+          path: deployment.json
+          retention-days: 14
+
+  preview:
+    name: Preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [checks, browser]
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+
+    steps:
+      - name: Trigger and wait for Coolify preview
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ -z "$COOLIFY_TOKEN" ]; then
+            echo "COOLIFY_TOKEN secret is not configured." >&2
+            exit 1
+          fi
+
+          payload=$(jq -n \
+            --argjson pr "$PR_NUMBER" \
+            --arg url "$PR_URL" \
+            --arg commit "$PR_SHA" \
+            '{pull_request_id: $pr, pull_request_html_url: $url, git_type: "github", commit: $commit, instant_deploy: true}')
+
+          curl -fsS --max-time 60 -X POST \
+            -H "Authorization: Bearer $COOLIFY_TOKEN" \
+            -H 'Content-Type: application/json' \
+            --data "$payload" \
+            -o preview.json \
+            "https://app.coolify.io/api/v1/applications/$COOLIFY_APP_UUID/previews"
+
+          preview_url=$(jq -r '.preview.domains // empty' preview.json)
+          if [ -n "$preview_url" ]; then
+            echo "Preview URL: $preview_url"
+            printf 'Preview URL: %s\n' "$preview_url" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          uuid=$(jq -r '.deployment_uuid // empty' preview.json)
+          if [ -z "$uuid" ]; then
+            jq -r '.message // "Preview deployment skipped."' preview.json
+            exit 0
+          fi
+          echo "Coolify preview deployment: $uuid"
+
+          for _ in $(seq 1 180); do
+            status=$(curl -fsS --max-time 30 --retry 3 --retry-delay 5 \
+              -H "Authorization: Bearer $COOLIFY_TOKEN" \
+              "https://app.coolify.io/api/v1/deployments/$uuid" | jq -er '.status')
+            echo "Coolify deployment status: $status"
+            case "$status" in
+              finished) exit 0 ;;
+              queued|in_progress) sleep 5 ;;
+              *) exit 1 ;;
+            esac
+          done
+          echo "Timed out waiting for Coolify preview deployment $uuid" >&2
+          exit 1
+
+      - uses: actions/upload-artifact@v7
+        if: always() && hashFiles('preview.json') != ''
+        with:
+          name: preview-deployment
+          path: preview.json
+          retention-days: 14
+
+  preview-cleanup:
+    name: Cleanup preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+
+    steps:
+      - name: Delete Coolify preview
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -z "$COOLIFY_TOKEN" ]; then
+            echo "COOLIFY_TOKEN secret is not configured." >&2
+            exit 1
+          fi
+
+          http_code=$(curl -sS --max-time 30 -o response.json -w '%{http_code}' -X DELETE \
+            -H "Authorization: Bearer $COOLIFY_TOKEN" \
+            "https://app.coolify.io/api/v1/applications/$COOLIFY_APP_UUID/previews/$PR_NUMBER")
+
+          if [ "$http_code" = "404" ] && jq -e '.message == "Preview not found."' response.json >/dev/null 2>&1; then
+            echo "No preview deployment found for PR #$PR_NUMBER."
+            exit 0
+          fi
+
+          if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
+            cat response.json >&2
+            echo "Failed to delete preview for PR #$PR_NUMBER (HTTP $http_code)." >&2
+            exit 1
+          fi
+          cat response.json

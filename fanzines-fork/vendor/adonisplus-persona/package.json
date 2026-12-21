@@ -1,0 +1,21 @@
+{
+  "name": "@adonisplus/persona",
+  "version": "0.0.0-fork.1",
+  "description": "Local fork stub replacing the paid @adonisplus/persona package. Implements only the API surface the fanzines app uses: social identity resolution and linking against the local social_identities table. See FORK.md.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./social": {
+      "types": "./social.d.ts",
+      "default": "./social.js"
+    },
+    "./persona_provider": {
+      "types": "./persona_provider.d.ts",
+      "default": "./persona_provider.js"
+    }
+  },
+  "license": "SEE-LICENSE-IN-REPO-ROOT"
+}

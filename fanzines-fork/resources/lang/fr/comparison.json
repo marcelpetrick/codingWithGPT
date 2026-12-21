@@ -1,0 +1,35 @@
+{
+  "seo": {
+    "title": "Une alternative à Electric Zine Maker dans le navigateur",
+    "description": "Comparez les outils de dessin d’Electric Zine Maker et la mise en page dans Fanzines pour créer, imprimer et partager un mini-zine de 8 pages sur une feuille A4."
+  },
+  "title": "Electric Zine Maker ou Fanzines ?",
+  "intro": "Pour peindre sur une photo, estomper l’encre et tester des effets glitch sur la couverture, essayez Electric Zine Maker de Nathalie Lawhead. Ses pinceaux originaux et la possibilité de créer hors ligne sur ordinateur font tout son charme.",
+  "browser": "Pour un atelier sur Chromebook ou un projet sur téléphone, Fanzines offre une alternative gratuite dans le navigateur. Choisissez un modèle, composez vos huit pages à l’endroit et imprimez le tout sur une feuille A4.",
+  "caption": "De la page blanche au partage",
+  "devices": {
+    "label": "Appareils",
+    "electric": "Téléchargez l’application pour Windows ou macOS et travaillez hors ligne.",
+    "fanzines": "Sur téléphone, Chromebook ou ordinateur, sans installation. Pour créer hors ligne, ouvrez l’éditeur en ligne et attendez la mention « Prêt pour la création hors ligne »."
+  },
+  "art": {
+    "label": "Création",
+    "electric": "Peignez, estompez, appliquez des effets glitch et utilisez les polices de votre ordinateur.",
+    "fanzines": "Disposez photos, textes et formes sur une page blanche ou choisissez parmi neuf modèles."
+  },
+  "print": {
+    "label": "Impression",
+    "electric": "Choisissez un format de pliage parmi plusieurs et imprimez votre création.",
+    "fanzines": "Imposition automatique en 4 × 2 sur un PDF A4 de 297 × 210 mm avec repères de coupe et de pliage en option. Imprimez à 100 % pour des plis précis."
+  },
+  "sharing": {
+    "label": "Partage",
+    "electric": "Pour publier sur itch.io, associez vos PNG au lecteur HTML5 de Jeremy Oduber, disponible séparément.",
+    "fanzines": "Exportez un PDF de lecture avec les pages à l’endroit ou un ZIP de cinq PNG pour un carrousel. Connectez-vous pour partager un lien de lecture."
+  },
+  "cost": {
+    "label": "Prix et fichiers",
+    "electric": "Prix libre. Rouvrez le dossier du projet dans l’application.",
+    "fanzines": "Éditeur libre, exports gratuits et fichiers .fanzine portables. Pro augmente le stockage en ligne et retire la marque du lecteur."
+  }
+}

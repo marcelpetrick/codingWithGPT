@@ -1,0 +1,20 @@
+# guest_editor_activity_7d.yaml
+name: guest_editor_activity_7d
+description: Fanzines admin overview. Rolling seven-day editor activity on fanzines.app while signed out. Counts sessions that open the editor, sessions with a first edit, imported images and editable file exports. A first edit is recorded once per editor opening. Medians describe exported .fanzine files.
+query: |-
+  SELECT
+      uniqExactIf(properties.$session_id, event = 'zine_editor_opened') AS editor_sessions,
+      uniqExactIf(properties.$session_id, event = 'zine_first_edit') AS editing_sessions,
+      coalesce(sumIf(toFloat(properties.imported_count), event = 'zine_images_uploaded'), 0) AS images_imported,
+      countIf(event = 'zine_file_exported') AS file_exports,
+      medianIf(toFloat(properties.asset_count), event = 'zine_file_exported') AS median_images,
+      medianIf(toFloat(properties.bytes), event = 'zine_file_exported') AS median_bytes
+  FROM events
+  WHERE timestamp >= now() - INTERVAL 7 DAY AND timestamp < now()
+      AND properties.$host = 'fanzines.app'
+      AND properties.surface = 'zine_editor'
+      AND toString(properties.signed_in) = 'false'
+      AND event IN ('zine_editor_opened', 'zine_first_edit', 'zine_images_uploaded', 'zine_file_exported')
+materialization:
+  enabled: false
+  schedule: 1hour

@@ -1,0 +1,22 @@
+{
+  "label": {
+    "frontCover": "Capa",
+    "backCover": "Contracapa",
+    "inner": "Página {n}"
+  },
+  "short": {
+    "frontCover": "Capa",
+    "backCover": "Contra"
+  },
+  "name": {
+    "frontCover": "capa",
+    "backCover": "contracapa",
+    "inner": "página {n}"
+  },
+  "place": {
+    "frontCover": "a capa",
+    "backCover": "a contracapa",
+    "inner": "a página {n}"
+  },
+  "abbr": "p. {n}"
+}

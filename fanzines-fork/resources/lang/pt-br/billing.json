@@ -1,0 +1,43 @@
+{
+  "plans": {
+    "free": "Grátis",
+    "pro": "Pro",
+    "proAnnual": "Pro Anual",
+    "proLifetime": "Pro Vitalício"
+  },
+  "status": {
+    "renewsOn": "Renova em {date}",
+    "cancelsOn": "Termina em {date}"
+  },
+  "actions": {
+    "upgradeToPro": "Mudar para Pro",
+    "manageBilling": "Gerenciar faturamento",
+    "upgradeToLifetime": "Mudar para Pro Vitalício (pagamento único de {price})",
+    "lifetimeShort": "Mudar para Vitalício",
+    "refreshStatus": "Atualizar status"
+  },
+  "upgrade": {
+    "pending": "Aguardando confirmação do Pro Vitalício (pagamento único de {price})",
+    "pendingWithoutPrice": "Aguardando confirmação do Pro Vitalício",
+    "active": "Pro Vitalício ativo (pagamento único de {price})",
+    "activeWithoutPrice": "Pro Vitalício ativo",
+    "renewing": "O Pro Anual será renovado separadamente em {date}, mesmo com o Pro Vitalício. Cancele a renovação no Polar para evitar outra cobrança.",
+    "ending": "A renovação está desativada. O Pro Anual termina em {date}. Não é preciso fazer nada.",
+    "wasRenewing": "No início da compra, a renovação do Pro Anual estava prevista para {date}. O Pro Vitalício não a cancela. Confira no Polar e cancele se ainda estiver ativa.",
+    "wasEnding": "No início da compra, a renovação estava desativada e o Pro Anual terminaria em {date}. Se continuar desativada, não é preciso fazer nada.",
+    "checkRenewal": "O Pro Vitalício não cancela o Pro Anual. Confira a renovação no Polar e cancele se estiver ativa."
+  },
+  "checkout": {
+    "activeTitle": "Boas-vindas ao Fanzines Pro",
+    "activeDescription": "Agora você tem 1 GB para imagens e um leitor público sem marca.",
+    "pendingTitle": "Pro aguardando confirmação",
+    "pendingDescription": "Estamos verificando seu plano. Se os benefícios Pro ainda não aparecerem, atualize o status."
+  },
+  "errors": {
+    "unavailable": "O faturamento está temporariamente indisponível. Tente novamente em instantes.",
+    "alreadyLifetime": "Sua conta já possui acesso Pro vitalício.",
+    "priceChanged": "O preço mudou. Confira o novo preço antes de continuar.",
+    "alreadyAnnual": "Você já tem um plano Pro anual ativo. Use o portal de faturamento para gerenciá-lo.",
+    "noBillingAccount": "Ainda não há uma conta de faturamento associada ao seu perfil."
+  }
+}

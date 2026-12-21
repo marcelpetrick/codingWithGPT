@@ -1,0 +1,60 @@
+{
+  "default": { "currency": "USD", "annual": 999, "once": 2999 },
+  "markets": [
+    {
+      "countries": [
+        "AR",
+        "BO",
+        "CL",
+        "CR",
+        "DO",
+        "EC",
+        "GT",
+        "HN",
+        "NI",
+        "PA",
+        "PE",
+        "PY",
+        "SV",
+        "UY",
+        "VE"
+      ],
+      "currency": "USD",
+      "annual": 399,
+      "once": 1199
+    },
+    { "countries": ["CO"], "currency": "COP", "annual": 1990000, "once": 5990000 },
+    { "countries": ["BR"], "currency": "BRL", "annual": 2490, "once": 7490 },
+    { "countries": ["MX"], "currency": "MXN", "annual": 9900, "once": 29900 },
+    { "countries": ["IN"], "currency": "INR", "annual": 39900, "once": 119900 },
+    { "countries": ["GB"], "currency": "GBP", "annual": 899, "once": 2499 },
+    {
+      "countries": [
+        "AT",
+        "BE",
+        "BG",
+        "CY",
+        "DE",
+        "EE",
+        "ES",
+        "FI",
+        "FR",
+        "GR",
+        "HR",
+        "IE",
+        "IT",
+        "LT",
+        "LU",
+        "LV",
+        "MT",
+        "NL",
+        "PT",
+        "SI",
+        "SK"
+      ],
+      "currency": "EUR",
+      "annual": 999,
+      "once": 2999
+    }
+  ]
+}

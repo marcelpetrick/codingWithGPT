@@ -1,0 +1,43 @@
+{
+  "plans": {
+    "free": "Free",
+    "pro": "Pro",
+    "proAnnual": "Pro Annual",
+    "proLifetime": "Pro Lifetime"
+  },
+  "status": {
+    "renewsOn": "Renews on {date}",
+    "cancelsOn": "Cancels on {date}"
+  },
+  "actions": {
+    "upgradeToPro": "Upgrade to Pro",
+    "manageBilling": "Manage billing",
+    "upgradeToLifetime": "Upgrade to Lifetime ({price} once)",
+    "lifetimeShort": "Switch to Lifetime",
+    "refreshStatus": "Refresh status"
+  },
+  "upgrade": {
+    "pending": "Awaiting confirmation of Pro Lifetime ({price} once)",
+    "pendingWithoutPrice": "Awaiting confirmation of Pro Lifetime",
+    "active": "Pro Lifetime is active ({price} once)",
+    "activeWithoutPrice": "Pro Lifetime is active",
+    "renewing": "Pro Annual renews separately on {date}, even with Lifetime. Cancel renewal in Polar to avoid another charge.",
+    "ending": "Annual renewal is off. Pro Annual ends on {date}. No action needed.",
+    "wasRenewing": "At checkout, Pro Annual was set to renew on {date}. Lifetime doesn’t cancel renewal. Check Polar and cancel if it’s still on.",
+    "wasEnding": "At checkout, renewal was off and Pro Annual was set to end on {date}. No action needed if renewal is still off.",
+    "checkRenewal": "Lifetime doesn’t cancel Pro Annual. Check renewal in Polar and cancel if it’s on."
+  },
+  "checkout": {
+    "activeTitle": "Welcome to Fanzines Pro",
+    "activeDescription": "You now have 1 GB of image storage and an unbranded public reader.",
+    "pendingTitle": "Waiting for Pro confirmation",
+    "pendingDescription": "We’re checking your plan. Refresh the status if your Pro benefits don’t appear."
+  },
+  "errors": {
+    "unavailable": "Billing is temporarily unavailable. Please try again in a moment.",
+    "alreadyLifetime": "Your account already has lifetime Pro access.",
+    "priceChanged": "The price changed. Review the updated price before continuing.",
+    "alreadyAnnual": "You already have an active annual Pro plan. Use the billing portal to manage it.",
+    "noBillingAccount": "No billing account was found for your profile yet."
+  }
+}

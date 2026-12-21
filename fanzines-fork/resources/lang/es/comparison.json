@@ -1,0 +1,35 @@
+{
+  "seo": {
+    "title": "Alternativa a Electric Zine Maker en el navegador",
+    "description": "Compara las herramientas de dibujo de Electric Zine Maker con Fanzines para crear un fanzine de 8 páginas en el navegador, imprimirlo en A4 y compartirlo."
+  },
+  "title": "¿Electric Zine Maker o Fanzines?",
+  "intro": "Si quieres pintar sobre una foto, difuminar la tinta y probar efectos glitch en la portada, prueba Electric Zine Maker, de Nathalie Lawhead. Sus pinceles y la libertad de trabajar sin conexión en el ordenador son parte de su encanto.",
+  "browser": "Para un taller con Chromebooks o para crear desde el móvil, Fanzines es una alternativa gratuita en el navegador. Elige una plantilla, diseña las ocho páginas al derecho e imprímelas en una hoja A4.",
+  "caption": "De la hoja en blanco al fanzine compartido",
+  "devices": {
+    "label": "Dónde trabajar",
+    "electric": "Descarga la aplicación para Windows o macOS y trabaja sin conexión.",
+    "fanzines": "Funciona en el móvil, Chromebook u ordenador sin instalar nada. Para usarlo sin conexión, abre el editor con internet y espera a que aparezca «Listo para editar sin conexión»."
+  },
+  "art": {
+    "label": "Diseño",
+    "electric": "Pinta, difumina, aplica efectos glitch y usa las fuentes de tu ordenador.",
+    "fanzines": "Combina fotos, texto y formas desde cero o elige una de las nueve plantillas."
+  },
+  "print": {
+    "label": "Impresión",
+    "electric": "Elige entre varios formatos de plegado e imprime tu diseño.",
+    "fanzines": "Imposición automática de 4 × 2 en un PDF A4 de 297 × 210 mm con guías opcionales de corte y doblez. Imprime al 100 % para que coincidan los pliegues."
+  },
+  "sharing": {
+    "label": "Cómo compartir",
+    "electric": "Usa los PNG guardados con el lector HTML5 de Jeremy Oduber, disponible por separado, para publicar en itch.io.",
+    "fanzines": "Exporta un PDF de lectura con las páginas al derecho o un ZIP de cinco PNG para un carrusel. Inicia sesión para compartir un enlace de lectura."
+  },
+  "cost": {
+    "label": "Precio y archivos",
+    "electric": "Paga lo que quieras. Puedes reabrir la carpeta del proyecto en la aplicación.",
+    "fanzines": "Editor de código abierto, exportaciones gratuitas y archivos .fanzine portátiles. Pro amplía el espacio en la nube y quita la marca del lector."
+  }
+}

@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Allow: /en
+Allow: /fr
+Allow: /pt-br
+Disallow: /health
+Disallow: /admin
+Disallow: /zines
+Disallow: /en/zines
+Disallow: /fr/zines
+Disallow: /pt-br/zines
+Content-Signal: search=yes, ai-input=yes
+
+Sitemap: https://fanzines.app/sitemap.xml

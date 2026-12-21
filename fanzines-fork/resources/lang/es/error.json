@@ -1,0 +1,16 @@
+{
+  "notFound": {
+    "tag": "Error 404 · página perdida",
+    "title": "Esta página\nno existe.",
+    "text": "Revisa la dirección, vuelve al inicio o abre el editor para empezar un fanzine.",
+    "headTitle": "Página no encontrada"
+  },
+  "generic": {
+    "tag": "Error {status}",
+    "title": "Algo salió\nmal.",
+    "text": "No pudimos cargar esta página. Inténtalo de nuevo en un momento, vuelve al inicio o empieza un fanzine.",
+    "headTitle": "Algo salió mal"
+  },
+  "create": "Crear un fanzine",
+  "home": "Volver al inicio"
+}

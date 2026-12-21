@@ -1,0 +1,786 @@
+{
+  "myFonts": {
+    "addFont": "Add font",
+    "more": "Show more fonts",
+    "longNotices": "Shorten the notices to 64,000 characters or fewer.",
+    "required": "Confirm packaging rights before uploading.",
+    "title": "My fonts",
+    "close": "Close",
+    "access": "Sign in and connect to the internet to use My fonts. You can keep editing with the built-in fonts.",
+    "limits": "Choose one or more static TTF or OTF files, up to 15 MB each. Free includes one family and 50 MB for images and fonts. Pro includes unlimited families within 1 GB.",
+    "choose": "Choose fonts",
+    "privacy": "Only the fonts you confirm and their notices go to your private library. A fanzine opened from a file stays in this tab.",
+    "notices": "License and copyright notices",
+    "permission": "I have permission to bundle this font in editable files and have included all required notices. Recipients can extract the font. Backup rights alone don’t allow sharing.",
+    "add": "Add to My fonts",
+    "busy": "Working…",
+    "empty": "No fonts yet. Choose a file to preview it here.",
+    "preview": "Preview",
+    "created": "Font added.",
+    "retry": "Retry failed uploads",
+    "throttled": "Too many uploads. Wait a minute and retry.",
+    "uploadFailed": "Upload failed. Check your connection and account, then retry.",
+    "summary": "Added {added} · Skipped {skipped} · Failed {failed}",
+    "repeated": "Skipped. This file is already selected.",
+    "duplicate": "This file is already in My fonts.",
+    "useSmaller": "Use this smaller file instead",
+    "conflict": "A different file already uses this family and style.",
+    "family": "Free includes one family. You can add other styles of that family.",
+    "storage": "There isn’t enough space for this font. Images and fonts share your storage.",
+    "invalid": "Choose a valid static TTF or OTF up to 15 MB.",
+    "failed": "Couldn’t load My fonts. Check your connection and account, then try again.",
+    "manage": "Manage fonts",
+    "upgrade": "Upgrade to Pro"
+  },
+  "brand": {
+    "title": "Zine editor",
+    "status": "A4 · 8 pages"
+  },
+  "steps": {
+    "label": "Steps to export",
+    "design": "Design",
+    "review": "Review",
+    "export": "Export",
+    "print": "Print and fold",
+    "digital": "Export PDF",
+    "social": "Export ZIP"
+  },
+  "topbar": {
+    "undo": "Undo",
+    "redo": "Redo",
+    "addText": "Text",
+    "addImage": "Image",
+    "addShape": "Shape",
+    "templates": "Templates",
+    "progress": "{filled} of {total} pages",
+    "progressLabel": "{filled} of {total} pages have content",
+    "guides": "Guides",
+    "review": "Review",
+    "backToDesign": "Back to editing",
+    "download": "Download PDF",
+    "downloadDigital": "Download digital PDF"
+  },
+  "canvas": {
+    "label": "Page",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "facing": "Next to {page}",
+    "frontCoverAlone": "The front cover stands alone",
+    "backCoverAlone": "The back cover stands alone",
+    "position": "{current} of {total}",
+    "viewLabel": "Canvas view",
+    "viewPage": "Page",
+    "viewSpread": "Spread",
+    "noSpread": "The covers have no facing page",
+    "editPage": "Edit {page}",
+    "editing": "editing",
+    "clickToEdit": "click to edit it",
+    "editText": "Edit the zine text",
+    "defaultText": "Type here"
+  },
+  "dock": {
+    "label": "Add elements"
+  },
+  "empty": {
+    "title": "Start your zine",
+    "drop": "Drag and drop photos here.",
+    "upTo": "Up to 8 photos, one per page.",
+    "choose": "Choose photos",
+    "useTemplate": "Use a template",
+    "templatePages": "8 pages",
+    "blank": "Start blank",
+    "openFile": "Open .fanzine"
+  },
+  "hints": {
+    "deleteKey": "Del",
+    "delete": "delete",
+    "deselect": "deselect",
+    "cancel": "cancel",
+    "finish": "finish"
+  },
+  "actions": {
+    "label": "Selection actions",
+    "fill": "Fill",
+    "fit": "Fit",
+    "fillPaperHint": "Cover the whole page, edge to edge",
+    "fitPaperHint": "Fit inside the 5 mm safe margin",
+    "edit": "Edit",
+    "done": "Done",
+    "forward": "Forward",
+    "backward": "Backward",
+    "delete": "Delete",
+    "deleteShort": "Delete",
+    "settings": "Settings",
+    "addText": "+ Text",
+    "addPhoto": "+ Photo",
+    "addShape": "+ Shape",
+    "layouts": "Page layouts"
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Options for the selected element",
+    "pageDescription": "Paper color and texture for the open page",
+    "layoutsDescription": "Page layouts to add to the open page"
+  },
+  "sidebar": {
+    "label": "Zine pages",
+    "title": "Pages",
+    "orderLabel": "Page order",
+    "reading": "Reading",
+    "sheet": "Sheet",
+    "addPhoto": "+ photo",
+    "addLayout": "+ layout",
+    "sheetCoverSymbol": "F",
+    "sheetBackSymbol": "B",
+    "sheetNoteTitle": "Top row is rotated",
+    "sheetNoteBody": "Pages 3–6 print upside down so they sit right-side up once you fold the A4 sheet.",
+    "editingPage": "Editing · {page}",
+    "sheetPosition": {
+      "topLeft": "Top row, left",
+      "topCenterLeft": "Top row, center-left",
+      "topCenterRight": "Top row, center-right",
+      "topRight": "Top row, right",
+      "bottomLeft": "Bottom row, left",
+      "bottomCenterLeft": "Bottom row, center-left",
+      "bottomCenterRight": "Bottom row, center-right",
+      "bottomRight": "Bottom row, right"
+    }
+  },
+  "drop": {
+    "onlyImages": "Only images can be added",
+    "fanzineTitle": "Drop to open fanzine",
+    "fanzineCardTitle": "Open .fanzine file",
+    "fanzineCardBody": "Open all 8 pages in this tab. The original file stays unchanged.",
+    "title": "{count, plural, one {Drop the photo} other {Drop the # photos}}",
+    "titleUnknown": "Drop your photos",
+    "ruleTitle": "One on each page",
+    "ruleUnknown": "Starts on {start} and fills pages in reading order.",
+    "ruleOne": "Will be placed on {start}.",
+    "ruleMany": "Starts on {start} and fills in order: {order}.",
+    "ruleOverflow": "They start on {start} and continue in order: {order}. {fit}; the rest won't be added.",
+    "fit": "{count, plural, one {Only 1 fits} other {Only # fit}}",
+    "hint": "{count, plural, one {Drop it on another thumbnail to put it on that page.} other {Drop them on another thumbnail to start from that page.}}"
+  },
+  "inspector": {
+    "tabsLabel": "Page panel",
+    "tabPage": "Page",
+    "tabLayouts": "Layouts",
+    "backToPage": "Back to {page}",
+    "editingText": "Editing text",
+    "empty": "Select a photo, text, or shape on the page to edit its options here.",
+    "image": "Image",
+    "text": "Text",
+    "filter": "Filter",
+    "filterLabel": "Image filter",
+    "filters": {
+      "none": "Original",
+      "bw": "B&W",
+      "high-contrast": "High contrast",
+      "halftone": "Halftone",
+      "risograph": "Risograph"
+    },
+    "risographInk": "Risograph ink",
+    "risographInkLabel": "Risograph ink color",
+    "risographColors": {
+      "red": "Riso red",
+      "blue": "Riso blue",
+      "orange": "Riso orange",
+      "green": "Riso green",
+      "black": "Riso black"
+    },
+    "fitToPage": "Fit to the page",
+    "font": "Font",
+    "bundledFonts": "In this file",
+    "fontCurated": "Font ({count} curated)",
+    "fontCategories": {
+      "display": "Display",
+      "serif": "Editorial serif",
+      "mono": "Typewriter & mono",
+      "handwritten": "Handwritten",
+      "sans": "Clean sans"
+    },
+    "size": "Size",
+    "decreaseSize": "Decrease size",
+    "increaseSize": "Increase size",
+    "style": "Style",
+    "styles": {
+      "normal": "Regular",
+      "bold": "Bold",
+      "italic": "Italic"
+    },
+    "align": "Alignment",
+    "alignLabel": "Text alignment",
+    "alignLeft": "Align left",
+    "alignCenter": "Center text",
+    "alignRight": "Align right",
+    "color": "Color",
+    "colorLabel": "Text color",
+    "colors": {
+      "black": "Black",
+      "white": "White",
+      "orange": "Orange",
+      "acid": "Acid yellow",
+      "blue": "Blue",
+      "custom": "Custom color",
+      "customSelected": "Custom color {hex}, selected"
+    },
+    "hex": "Hex code",
+    "fill": "Fill",
+    "fillLabel": "Shape fill",
+    "noFill": "No fill",
+    "fillWithImage": "Fill with image",
+    "replaceImage": "Replace image",
+    "removeImage": "Remove image",
+    "border": "Border",
+    "borderLabel": "Border color",
+    "noBorder": "No border",
+    "lineColorLabel": "Line color",
+    "patternColorLabel": "Pattern color",
+    "thickness": "Thickness",
+    "dotSize": "Dot size",
+    "length": "Length",
+    "spacing": "Spacing",
+    "paper": "Type",
+    "paperLabel": "Kind of paper",
+    "patterns": {
+      "lined": "Lined",
+      "dot-grid": "Dot grid",
+      "square-grid": "Graph paper"
+    },
+    "lineStyles": {
+      "solid": "Solid",
+      "dashed": "Dashed",
+      "dotted": "Dotted"
+    },
+    "opacity": "Opacity",
+    "rotation": "Rotation",
+    "measures": "Exact measurements",
+    "width": "Width",
+    "height": "Height",
+    "position": "Position on the page",
+    "horizontal": "Horizontal",
+    "horizontalLabel": "Align horizontally on the page",
+    "pageLeft": "Snap to the left of the page",
+    "pageCenter": "Center horizontally",
+    "pageRight": "Snap to the right of the page",
+    "vertical": "Vertical",
+    "verticalLabel": "Align vertically on the page",
+    "pageTop": "Snap to the top of the page",
+    "pageMiddle": "Center vertically",
+    "pageBottom": "Snap to the bottom of the page"
+  },
+  "shapes": {
+    "rect": "Rectangle",
+    "circle": "Circle",
+    "line": "Line",
+    "pattern": "Paper"
+  },
+  "page": {
+    "title": "Page background",
+    "color": "Color",
+    "colorLabel": "Page background color",
+    "texture": "Paper texture",
+    "textureLabel": "Page paper texture",
+    "applyToAll": "Apply to all pages",
+    "textures": {
+      "none": "Clean",
+      "paper-grain": "Grain",
+      "newsprint": "Newsprint",
+      "kraft": "Kraft"
+    },
+    "colors": {
+      "white": "White",
+      "cream": "Warm cream",
+      "newsprint": "Newsprint",
+      "kraft": "Kraft",
+      "acid": "Acid yellow",
+      "ink": "Ink black"
+    }
+  },
+  "layouts": {
+    "title": "Layouts",
+    "intro": "Click one to add it to {page}, or drag it onto any page.",
+    "introTouch": "Tap one to add it to {page}.",
+    "add": "Add {layout} to {page}",
+    "added": "Layout added",
+    "addedTo": "Added “{layout}” to {page}.",
+    "undo": "Undo",
+    "remove": "Remove “{layout}”",
+    "categoryFilterLabel": "Layout categories",
+    "categories": {
+      "covers": "Covers",
+      "visual": "Visual",
+      "editorial": "Text",
+      "structured": "Write",
+      "paper": "Paper"
+    },
+    "names": {
+      "cover-classic": "Classic cover",
+      "cover-issue": "Issue cover",
+      "cover-framed": "Framed cover",
+      "cover-notebook": "Notebook cover",
+      "cover-planner": "Planner cover",
+      "cover-photo": "Photo cover",
+      "cover-comic": "Comic cover",
+      "cover-poetry": "Poetry cover",
+      "cover-punk": "Punk cover",
+      "cover-recipe": "Recipe cover",
+      "cover-manifesto": "Manifesto cover",
+      "cover-herbarium": "Field notebook cover",
+      "photo-caption": "Photo & caption",
+      "photo-pair": "Two photos",
+      "photo-circle": "Circle photo",
+      "recipe-photo": "Dish photo",
+      "specimen-plate": "Specimen plate",
+      "field-spread": "Botanical circle",
+      "comic-4-panel": "4-panel grid",
+      "comic-3-strip": "3-panel strip",
+      "comic-6-panel": "6-panel grid",
+      "collage-mix": "Collage mix",
+      "title-body": "Title and text",
+      "pull-quote": "Quote",
+      "two-part": "Two sections",
+      "colophon": "Colophon",
+      "colophon-dark": "Dark colophon",
+      "statement-dark": "Dark statement",
+      "numbered-point": "Numbered point",
+      "poem-page": "Poem page",
+      "story-page": "Story page",
+      "story-back": "Story ending",
+      "checklist": "Checklist",
+      "daily-schedule": "Daily schedule",
+      "priorities-notes": "Top 3 and notes",
+      "tomorrow-back": "Tomorrow",
+      "recipe-card": "Recipe card",
+      "step-list": "Step list",
+      "lined": "Lined",
+      "dot-grid": "Dot grid"
+    },
+    "copy": {
+      "cover-classic": {
+        "title": "ZINE TITLE",
+        "subtitle": "A short subtitle goes here",
+        "byline": "BY YOUR NAME · {year}"
+      },
+      "cover-issue": {
+        "issue": "NO. 01",
+        "date": "{month}",
+        "title": "POCKET\nNOTES",
+        "deck": "Notes, drawings and\nshort pieces.",
+        "footer": "FREE COPY · PRINT & FOLD"
+      },
+      "cover-framed": {
+        "title": "MY STORY",
+        "by": "By"
+      },
+      "cover-notebook": {
+        "title": "NOTES",
+        "edition": "POCKET EDITION"
+      },
+      "cover-planner": {
+        "kicker": "POCKET PLANNER",
+        "title": "DAILY",
+        "date": "DATE",
+        "focus": "MAIN FOCUS"
+      },
+      "cover-photo": {
+        "title": "FIELD NOTES",
+        "caption": "PHOTO SERIES · 35MM",
+        "year": "{year}"
+      },
+      "cover-comic": {
+        "issue": "ISSUE #01 · POCKET COMIC",
+        "title": "KAPOW!",
+        "author": "STORY & ART BY YOU"
+      },
+      "cover-poetry": {
+        "title": "Quiet\nVerses",
+        "subtitle": "Short poems and small essays",
+        "author": "YOUR NAME · {year}"
+      },
+      "cover-punk": {
+        "kicker": "DIY ISSUE 01 · PHOTOCOPY",
+        "title": "CUT &\nPASTE",
+        "stamp": "PRINT · FOLD · SHARE"
+      },
+      "cover-recipe": {
+        "issue": "NO. 03",
+        "title": "Grandma's\nrecipes",
+        "footer": "so we never forget them"
+      },
+      "cover-manifesto": {
+        "title": "DON'T\nASK\nPERMIT",
+        "footer": "manifesto · one sheet"
+      },
+      "cover-herbarium": {
+        "title": "Pines",
+        "subtitle": "field notebook"
+      },
+      "photo-caption": {
+        "caption": "01 · Drop a photo onto the shape to swap it."
+      },
+      "photo-pair": {
+        "topCaption": "01 · Morning light",
+        "bottomCaption": "02 · Street detail"
+      },
+      "photo-circle": {
+        "folio": "03",
+        "title": "Drop photos\ninto shapes",
+        "body": "Drag any image onto a circle or rectangle and try risograph or halftone ink."
+      },
+      "recipe-photo": {
+        "folio": "01",
+        "title": "Sunday tomato pasta",
+        "note": "Drop a photo of the dish into the circle and write the memory behind it."
+      },
+      "specimen-plate": {
+        "title": "Mountain pine",
+        "meta": "PLATE 01 · COLLECTED IN AUTUMN"
+      },
+      "field-spread": {
+        "folio": "02",
+        "title": "Pressed needles",
+        "notes": "Sketch details, note the scent, or drop your own specimen photo into the circle."
+      },
+      "collage-mix": {
+        "headline": "NO RULES",
+        "note": "Tape scraps,\nnotes & ink."
+      },
+      "title-body": {
+        "title": "Chapter title",
+        "body": "Double-click to edit this text. You can resize the block, change the font, or move it anywhere on the page.\n\nAdd another paragraph or drop a photo next to it.",
+        "folio": "01"
+      },
+      "pull-quote": {
+        "quote": "Make things on\none sheet of paper\nand hand them to\nyour friends.",
+        "credit": "— WHO SAID IT"
+      },
+      "two-part": {
+        "firstTitle": "01 · First topic",
+        "firstBody": "Add your text for the top half of the page here.",
+        "secondTitle": "02 · Second topic",
+        "secondBody": "Use the bottom half for a second topic, notes, or a follow-up."
+      },
+      "colophon": {
+        "title": "THANKS FOR READING",
+        "credits": "Printed & folded on 1 A4 sheet\nEdition of 20 · Your city\n@yourhandle"
+      },
+      "colophon-dark": {
+        "folio": "08",
+        "title": "Make yours.",
+        "handle": "@yourhandle",
+        "credits": "One A4 sheet, three folds, one cut.\nEdition of 20 · Your city"
+      },
+      "statement-dark": {
+        "folio": "03",
+        "statement": "Print small.\nShare it\nby hand.",
+        "body": "A zine needs no publisher, no algorithm, and no permission."
+      },
+      "numbered-point": {
+        "number": "01",
+        "title": "Start with\nwhat you have",
+        "body": "One sheet of paper, one strong idea, and enough contrast to read under a streetlamp. Leave it at a café or trade it with a friend."
+      },
+      "poem-page": {
+        "title": "Small paper boat",
+        "stanza": "Fold a sheet in half,\nleave room for the wind,\nkeep the ink still wet.\n\nPass it down the street\nto someone who reads\nby the window light.",
+        "folio": "01"
+      },
+      "story-back": {
+        "title": "THE END",
+        "about": "ABOUT THE AUTHOR"
+      },
+      "checklist": {
+        "title": "TO DO"
+      },
+      "daily-schedule": {
+        "title": "TODAY",
+        "date": "___ / ___",
+        "morning": "MORNING",
+        "afternoon": "AFTERNOON",
+        "evening": "EVENING"
+      },
+      "priorities-notes": {
+        "title": "TOP 3",
+        "notes": "NOTES"
+      },
+      "tomorrow-back": {
+        "title": "TOMORROW",
+        "later": "LATER"
+      },
+      "recipe-card": {
+        "title": "Quick basil sauce",
+        "meta": "20 MIN · SERVES 4",
+        "ingredients": "INGREDIENTS",
+        "steps": "METHOD"
+      },
+      "step-list": {
+        "folio": "05",
+        "title": "Cook, fold,\nshare",
+        "step_a": "Simmer slowly on low heat.",
+        "step_b": "Taste and adjust with salt.",
+        "step_c": "Pass the recipe to a friend."
+      }
+    }
+  },
+  "starters": {
+    "title": "8-page starters",
+    "intro": "Fill all 8 pages at once with matching paper and layouts.",
+    "cardDescription": "Fill all 8 pages at once with matching paper and layouts: Photo zine, Planner, Mini-comic, and more.",
+    "exploreCount": "Explore {count} templates",
+    "apply": "Start with {template}",
+    "applied": "Starter applied: {template}",
+    "confirmBadge": "Replaces all 8 pages",
+    "confirmTitle": "Start a new fanzine with {template}?",
+    "confirmBody": "The starter opens as a separate project. Your cloud fanzines and reader links stay unchanged.",
+    "confirmStart": "Start new fanzine",
+    "discardStart": "Discard changes and start",
+    "items": {
+      "photo-zine": {
+        "name": "Photo zine",
+        "tagline": "Filled photo shapes, riso circle & dark back"
+      },
+      "pocket-planner": {
+        "name": "Pocket planner",
+        "tagline": "Schedule, top 3, checklists & grid"
+      },
+      "kids-zine": {
+        "name": "Storybook",
+        "tagline": "Illustrated cover, draw boxes & lines"
+      },
+      "mini-comic": {
+        "name": "Mini-comic",
+        "tagline": "Halftone cover & white panels on newsprint"
+      },
+      "poetry-essay": {
+        "name": "Poetry & essay",
+        "tagline": "Serif verses, prose & quiet margins"
+      },
+      "collage-punk": {
+        "name": "Collage punk",
+        "tagline": "Cut-out photo shapes & riso on kraft"
+      },
+      "recipe-zine": {
+        "name": "Recipe zine",
+        "tagline": "Terracotta cover, dish circles & recipe cards"
+      },
+      "manifesto": {
+        "name": "Manifesto",
+        "tagline": "Ink-black cover, bold points & riso photo"
+      },
+      "field-notebook": {
+        "name": "Field notebook",
+        "tagline": "Botanical plates, green riso & field notes"
+      }
+    }
+  },
+  "review": {
+    "label": "Review and export",
+    "heading": "Review before you download",
+    "format": "A4 landscape · 297 × 210 mm",
+    "readerFormat": "Folded preview · Download is one A4 sheet",
+    "viewLabel": "Print preview",
+    "viewSheet": "A4 sheet",
+    "viewReader": "After folding",
+    "title": "Review",
+    "filled": "{filled} of {total} pages have content",
+    "order": "Print order is correct",
+    "readingOrder": "Reading order is correct",
+    "formatLabel": "Export format",
+    "downloadPrint": "Download A4 PDF",
+    "shareLink": "Share a link",
+    "signInToShare": "Sign in to save and share",
+    "downloadZip": "Download ZIP (5 PNG)",
+    "printFormatTitle": "Print & fold (A4)",
+    "printFormatHelp": "One A4 PDF sheet to print, cut and fold.",
+    "options": "Print options",
+    "guides": "Cut and fold guides",
+    "guidesHelp": "Thin lines that show where to cut.",
+    "safeMargin": "5 mm safe margin",
+    "safeMarginHelp": "Keeps the printer from cropping your content.",
+    "digital": {
+      "previewHeading": "Preview · Digital PDF",
+      "title": "Digital PDF",
+      "help": "Read on screen in page order, as single pages or spreads.",
+      "layoutLabel": "Digital PDF layout",
+      "pages": "8 pages",
+      "spreads": "5 spreads",
+      "pagesHelp": "One page per screen, from front cover to back cover.",
+      "spreadsHelp": "Front cover, 3 facing spreads, and back cover."
+    },
+    "social": {
+      "title": "Social carousel (ZIP)",
+      "help": "5 PNG slides in a ZIP for social posts.",
+      "aspectLabel": "Slide ratio",
+      "portrait": "4:5",
+      "square": "1:1",
+      "story": "9:16",
+      "portraitHelp": "1080 × 1350 px · 5 PNG slides in ZIP",
+      "squareHelp": "1080 × 1080 px · 5 PNG slides in ZIP",
+      "storyHelp": "1080 × 1920 px · 5 PNG slides in ZIP",
+      "backdropLabel": "Backdrop",
+      "backdrops": {
+        "studio": "Dark",
+        "paper": "Paper",
+        "white": "White"
+      },
+      "previewHeading": "Preview · Social carousel (ZIP)",
+      "previewMeta": "Slide {current} of {total} · {width} × {height} px · {backdrop} backdrop",
+      "exactPreviewBadge": "Exact export preview · {aspect}",
+      "previewLabel": "Social carousel preview",
+      "previousSlide": "Previous slide",
+      "nextSlide": "Next slide",
+      "slidesLabel": "Carousel slides"
+    },
+    "sheetAlt": "Preview of the zine's A4 sheet",
+    "cut": "cut",
+    "reader": {
+      "label": "Folded zine reader preview",
+      "previousSpread": "Previous spread",
+      "nextSpread": "Next spread",
+      "spreadsLabel": "Reading spreads",
+      "spreadPages": "Pages {left}–{right}",
+      "position": "{current} of {total}",
+      "editBadge": "Edit",
+      "turnHint": "turn pages",
+      "clickHint": "Click any page to edit"
+    },
+    "blank": {
+      "badge": "All 8 pages are empty",
+      "title": "Download a blank file?",
+      "print": "You can print the blank A4 template and fill it in by hand.",
+      "digital": "The digital PDF will contain only blank pages.",
+      "social": "All 5 images in the ZIP will show empty pages.",
+      "cancel": "Cancel",
+      "downloaded": "Blank file downloaded"
+    }
+  },
+  "export": {
+    "retry": "Retry download",
+    "loadFailed": "The export tools couldn’t load. Check your connection and try again.",
+    "failed": "Couldn’t create the PDF. Try again or choose another format.",
+    "retryPreview": "Retry preview",
+    "noCover": "No cover preview. Couldn’t load {font}. Retry or choose another font in the editor.",
+    "fontFailed": "Couldn’t load {font}. Retry or choose another font in the editor.",
+    "socialFailed": "Couldn’t create the carousel ZIP. Try again or choose another format.",
+    "needHelp": "Still stuck? Get help"
+  },
+  "ready": {
+    "title": "Your zine\nis ready.",
+    "dialogTitle": "Your zine is ready",
+    "dialogDescription": "The PDF has been downloaded. Print it at actual size, cut it and fold it.",
+    "guideAlt": "Hand-drawn instructions for folding, cutting and opening the zine",
+    "sticker": "PDF downloaded",
+    "printTitle": "Print at actual size (100%)",
+    "printText": "Turn off “Fit to page”. If the sheet is scaled down, the pages won't line up when you fold.",
+    "stepFold": "Fold it lengthwise and cut only the red center line.",
+    "stepOpen": "Open it, push toward the center and fold it like a book.",
+    "downloadAgain": "Download again",
+    "back": "Back to the editor",
+    "close": "Close",
+    "digital": {
+      "title": "Ready to\nread & share.",
+      "dialogTitle": "Your digital PDF is ready",
+      "dialogDescription": "The digital PDF has been downloaded in reading order, ready to read and share on any screen.",
+      "sticker": "Digital PDF downloaded",
+      "pagesTitle": "8 single pages in reading order",
+      "pagesText": "Front cover, pages 1 to 6, and back cover — right-side up for phones, tablets, and computers.",
+      "spreadsTitle": "Cover, 3 spreads, and back cover",
+      "spreadsText": "5 pages in reading order with facing inner pages side by side — right-side up for tablets and wide screens."
+    },
+    "social": {
+      "title": "Ready to\npost & share.",
+      "dialogTitle": "Your carousel ZIP is ready",
+      "dialogDescription": "The ZIP archive with 5 PNG slides has been downloaded, ready to unzip and post as a carousel.",
+      "sticker": "ZIP downloaded",
+      "calloutTitle": "5 PNG slides · {width} × {height} px",
+      "calloutText": "Cover, 3 spreads, and back cover — unzip and select all 5 slides in order for Instagram or social posts."
+    }
+  },
+  "import": {
+    "unnamedFile": "Unnamed file",
+    "andMore": "{names} and {count} more",
+    "skipped": "{count, plural, one {1 file was skipped} other {# files were skipped}}",
+    "failedTitle": "{count, plural, one {Image not loaded} other {Some images did not load}}",
+    "failedText": "{skipped}: {files}.",
+    "overflowTitle": "Not all the images fit",
+    "overflowText": "{skipped} because there were no pages left.",
+    "largeTitle": "{count, plural, one {Large image} other {Large images}}",
+    "largeText": "{count, plural, one {The image is large; if the editor feels slow, try a smaller version.} other {# images are large; if the editor feels slow, try smaller versions.}}"
+  },
+  "file": {
+    "menu": "File",
+    "open": "Open .fanzine…",
+    "replacement": {
+      "action": "Replace from file",
+      "title": "Replace “{title}”?",
+      "body": "Use the pages, images, styles and print settings from “{filename}”. Your library title, reader link and sharing settings stay the same. Readers will see the current version until you publish an update.",
+      "confirm": "Replace contents",
+      "success": "Fanzine replaced",
+      "conflict": "Another tab saved changes. Review the newer cloud version before replacing it.",
+      "unknown": "We couldn’t confirm the replacement. It may still finish. Checking again retries only if the cloud version is unchanged.",
+      "check": "Check again",
+      "rejected": "Couldn’t replace the fanzine",
+      "image": "An image could not be uploaded. Cloud images must be 15 MiB or smaller.",
+      "failed": "The cloud fanzine could not be updated. Check your connection and try again.",
+      "separate": "You can open “{filename}” as a separate project in this tab."
+    },
+    "importCloud": "Import to My fanzines",
+    "stopWaiting": "Stop waiting",
+    "importUnavailable": "Couldn’t import to My fanzines",
+    "imageTooLarge": "Cloud images can be up to {size} MiB each. You can still edit this file in this tab.",
+    "imageDimensions": "An image exceeds the cloud limit of {edge} pixels per side or {megapixels} megapixels in total.",
+    "importThrottled": "Too many uploads or saves in a short time. Wait a moment and retry.",
+    "importTitle": "Import {name} to My fanzines?",
+    "importBody": "This creates a new private copy with autosave. Your original file and existing cloud fanzines stay unchanged.",
+    "discardImport": "Discard changes and import",
+    "importFailed": "Couldn’t confirm the import. Check your connection and retry to avoid creating another copy.",
+    "importChanged": "This copy has changed since import. Open it from My fanzines to see the latest edits.",
+    "save": "Save .fanzine",
+    "saveEditable": "Save editable .fanzine",
+    "help": "Help & feedback",
+    "exportSuccess": "Download started · Check your files",
+    "exportSuccessDescription": "Check your downloads for {filename}. Reopen it to keep editing.",
+    "importSuccess": "Opened {name}",
+    "importSuccessDescription": "Edits stay in this tab until you choose Save to cloud or Share. The original file stays unchanged.",
+    "confirmBadge": "Separate project",
+    "confirmTitle": "Open {name} in this tab?",
+    "confirmBody": "The file opens as a separate project. It stays in this tab until you choose Save to cloud or Share. Your original file and cloud fanzines stay unchanged.",
+    "confirmCancel": "Keep my zine",
+    "confirmOpen": "Open in this tab",
+    "discardOpen": "Discard changes and open",
+    "warnings": {
+      "title": "Opened with fallbacks",
+      "unknownFont": "Some fonts in this file aren't available here and were replaced with the default font.",
+      "generic": "Some unsupported styles in this file were replaced with default values."
+    },
+    "errors": {
+      "exportTitle": "Could not save .fanzine",
+      "fontLoading": "Wait for the font to load, then try again.",
+      "imagesLoading": "Wait for the images to load, then try again.",
+      "complexityLimit": "This file exceeds an archive limit. Try fewer images or less page content.",
+      "originalUnavailable": "An original image is missing or unreadable. Reconnect or replace the image and try again.",
+      "exportLimit": "Each image can be up to 30 MiB. The .fanzine file can be up to 100 MiB.",
+      "cannotReopen": "This copy couldn’t reopen. Check the text and page content, then try again.",
+      "exportFailed": "The editable file could not be generated. Check your images and try again.",
+      "importTitle": "Could not open .fanzine",
+      "tooLarge": "This file exceeds the maximum supported archive size.",
+      "unsupportedVersion": "This file was created with a newer version of Fanzines. Please reload the app to update.",
+      "unsupportedFormat": "This zine format or paper size is not supported yet.",
+      "fontsLocalOnly": "Open the file while signed in and choose Save to cloud to keep its bundled fonts.",
+      "invalidFont": "A bundled font is missing or could not be loaded. Try opening another copy.",
+      "invalidAsset": "One or more embedded images in this file are missing or corrupted.",
+      "corrupt": "This file is not a valid or intact .fanzine archive."
+    },
+    "leave": {
+      "title": "Leave the editor?",
+      "badge": "Unsaved changes",
+      "risk": "Closing or reloading this tab can lose your changes. Your browser may also close it to free memory.",
+      "stay": "Stay",
+      "discard": "Discard changes",
+      "confirm": "I have the file",
+      "again": "Download again",
+      "outdated": "The file doesn’t include your latest changes. Download a new copy."
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "zines": {
+    "headTitle": "Moderação de fanzines | Fanzines",
+    "kicker": "Administração",
+    "title": "Fanzines publicados",
+    "searchPlaceholder": "Buscar por título ou ID…",
+    "reasonPlaceholder": "Motivo (opcional)",
+    "empty": "Nenhum fanzine publicado corresponde a este filtro.",
+    "filters": {
+      "all": "Todos os status",
+      "active": "Ativos",
+      "takenDown": "Removidos",
+      "apply": "Filtrar"
+    },
+    "actions": {
+      "inspect": "Inspecionar",
+      "takeDown": "Remover",
+      "restore": "Restaurar para despublicado"
+    },
+    "flash": {
+      "takenDown": "Fanzine removido",
+      "restored": "Fanzine restaurado para despublicado"
+    }
+  },
+  "search": "Buscar",
+  "clear": "Limpar",
+  "view": "Ver",
+  "pagination": "Paginação",
+  "users": {
+    "title": "Usuários",
+    "account": "Usuário",
+    "plan": "Plano",
+    "joined": "Cadastro",
+    "search": "Início do nome ou e-mail…",
+    "view": "Ver fanzines de {email}",
+    "empty": "Nenhum usuário encontrado.",
+    "viewZines": "Ver fanzines"
+  },
+  "catalog": {
+    "title": "Todos os fanzines",
+    "zine": "Fanzine",
+    "status": "Status",
+    "updated": "Atualizado",
+    "search": "Início do título ou e-mail…",
+    "view": "Ver {title}",
+    "empty": "Nenhum fanzine encontrado.",
+    "preview": "Última versão salva · Somente leitura",
+    "images": "Imagens",
+    "size": "Tamanho total",
+    "atLeast": "Pelo menos {size}",
+    "storageNote": "Cada imagem conta uma só vez entre as versões salva e publicada. O tamanho total inclui imagens, documentos e prévias."
+  },
+  "pageMissing": "Esta página não está mais disponível.",
+  "lastPage": "Ir para a última página",
+  "overview": {
+    "title": "Visão geral",
+    "byStatus": "Fanzines por status",
+    "storageNote": "Os totais de imagens incluem os envios pendentes. Imagens antigas compartilhadas entre fanzines contam uma vez por conta."
+  },
+  "guest": {
+    "title": "Atividade sem login · Últimos 7 dias",
+    "updated": "Atualizado em {time} UTC",
+    "sessions": "Sessões que abriram o editor",
+    "edited": "Sessões com uma primeira edição",
+    "imported": "Imagens importadas",
+    "exports": "Exportações em .fanzine",
+    "medianImages": "Mediana de imagens por exportação",
+    "medianSize": "Tamanho mediano das exportações",
+    "note": "O PostHog contabiliza a atividade registrada no editor sem login. Cada exportação conta separadamente, mesmo para o mesmo fanzine.",
+    "loading": "Carregando atividade…",
+    "unavailable": "A atividade sem login está temporariamente indisponível.",
+    "retry": "Tentar novamente",
+    "unconfigured": "A consulta de atividade sem login no PostHog não está configurada."
+  }
+}

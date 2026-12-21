@@ -1,0 +1,35 @@
+{
+  "seo": {
+    "title": "Alternativa ao Electric Zine Maker no navegador",
+    "description": "Compare as ferramentas de desenho do Electric Zine Maker com o Fanzines para criar um fanzine de 8 páginas no navegador, imprimir em A4 e compartilhar."
+  },
+  "title": "Electric Zine Maker ou Fanzines?",
+  "intro": "Para pintar sobre uma foto, borrar a tinta e testar efeitos de glitch na capa, experimente o Electric Zine Maker, de Nathalie Lawhead. Os pincéis criativos e a liberdade de trabalhar offline no computador fazem parte do charme.",
+  "browser": "Para uma oficina com Chromebooks ou para criar pelo celular, o Fanzines é uma alternativa gratuita no navegador. Escolha um modelo, monte as oito páginas na posição de leitura e imprima tudo em uma folha A4.",
+  "caption": "Da página em branco ao compartilhamento",
+  "devices": {
+    "label": "Dispositivos",
+    "electric": "Baixe o aplicativo para Windows ou macOS e trabalhe offline.",
+    "fanzines": "Use no celular, Chromebook ou computador sem instalar nada. Para usar offline, abra o editor com internet e aguarde a mensagem “Pronto para editar offline”."
+  },
+  "art": {
+    "label": "Criação",
+    "electric": "Pinte, esfume, aplique efeitos de glitch e use as fontes instaladas no computador.",
+    "fanzines": "Combine fotos, textos e formas em uma página em branco ou escolha um dos nove modelos."
+  },
+  "print": {
+    "label": "Impressão",
+    "electric": "Escolha entre vários formatos de dobra e imprima o fanzine.",
+    "fanzines": "Imposição automática em 4 × 2 no PDF A4 de 297 × 210 mm, com guias opcionais de corte e dobra. Imprima em 100% para alinhar as dobras."
+  },
+  "sharing": {
+    "label": "Compartilhamento",
+    "electric": "Para publicar no itch.io, use os PNGs salvos com o leitor HTML5 de Jeremy Oduber, disponível à parte.",
+    "fanzines": "Exporte um PDF com as páginas na posição de leitura ou um ZIP com cinco PNGs para carrossel. Entre na conta para compartilhar um link de leitura."
+  },
+  "cost": {
+    "label": "Preço e arquivos",
+    "electric": "Pague quanto quiser. Reabra a pasta do projeto no aplicativo.",
+    "fanzines": "Editor de código aberto, exportações grátis e arquivos .fanzine portáteis. O Pro aumenta o espaço na nuvem e remove a marca do leitor."
+  }
+}

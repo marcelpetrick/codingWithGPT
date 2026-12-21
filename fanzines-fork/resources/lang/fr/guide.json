@@ -1,0 +1,149 @@
+{
+  "seo": {
+    "title": "Comment plier un mini-zine de 8 pages sur une feuille A4",
+    "description": "Avec Fanzines, créez un fanzine pliable de 8 pages. Suivez les schémas pour imprimer à 100 %, couper et plier une feuille A4 sans agrafes ni colle.",
+    "socialDescription": "Apprenez à créer un fanzine pliable de 8 pages sur une feuille A4 : imposition des pages, impression à 100 %, entaille centrale et pliage en accordéon.",
+    "imageAlt": "Guide illustré montrant comment couper et plier un fanzine de 8 pages à partir d'une seule feuille A4"
+  },
+  "anchors": {
+    "content": "contenu",
+    "what": "quest-ce-quun-fanzine-a4",
+    "imposition": "imposition-des-pages",
+    "design": "creer-un-fanzine-numerique",
+    "steps": "imprimer-couper-et-plier",
+    "paper": "papier-et-impression",
+    "faq": "questions-frequentes"
+  },
+  "hero": {
+    "eyebrow": "GUIDE PRATIQUE · 1 FEUILLE A4 · 8 PAGES",
+    "title": "Comment plier un mini-zine\nde 8 pages sur\nune feuille A4",
+    "lede": "Fanzines est un éditeur gratuit qui dispose huit pages sur une feuille A4 dans votre navigateur. Découvrez pourquoi la moitié des pages s’impriment à l’envers et comment une découpe et trois plis suffisent pour obtenir un mini-zine.",
+    "primaryCta": "Ouvrir l'éditeur gratuit",
+    "secondaryCta": "Voir les 9 modèles A4"
+  },
+  "summary": {
+    "title": "En un coup d'œil",
+    "items": {
+      "format": "Format : 1 feuille A4 paysage (297 × 210 mm) → livret A7 (74 × 105 mm).",
+      "materials": "Matériel : 1 feuille A4, une imprimante et des ciseaux ou un cutter.",
+      "binding": "Reliure : 3 plis et 1 seule entaille au centre. Sans agrafes ni colle.",
+      "time": "Temps : 10 minutes de mise en page et 2 minutes pour couper et plier."
+    }
+  },
+  "toc": {
+    "title": "Dans ce guide",
+    "ctaTitle": "Envie de passer directement à l'éditeur ?",
+    "ctaBody": "Fanzines place les 8 pages, retourne automatiquement la rangée du haut et exporte un PDF A4 avec repères de coupe et de pliage.",
+    "ctaLink": "Ouvrir l'éditeur"
+  },
+  "schema": {
+    "supplyPaper": "1 feuille de papier A4 (80 à 120 g/m²)",
+    "toolPrinter": "Imprimante A4 (couleur ou noir et blanc)",
+    "toolScissors": "Ciseaux ou cutter avec règle"
+  },
+  "sections": {
+    "what": {
+      "title": "Qu'est-ce qu'un fanzine pliable de 8 pages sur une feuille A4 ?",
+      "p1": "Un fanzine sur une feuille est une micro-édition indépendante imprimée au recto seul sur une feuille A4 paysage, puis transformée en livret de 8 pages (couverture, 6 pages intérieures et dos) grâce à trois plis et une seule entaille centrale.",
+      "p2": "En pliant une feuille A4 (297 × 210 mm) en huit volets, chaque page mesure 74,25 × 105 mm (format A7) : un format de poche facile à glisser dans un sac, à photocopier en petite série ou à distribuer sans frais de reliure."
+    },
+    "imposition": {
+      "title": "Imposition des pages : pourquoi la moitié est à l'envers",
+      "p1": "Avant le pliage, la planche A4 forme une grille de 4 colonnes sur 2 rangées. Pour que toutes les pages se lisent à l'endroit et dans le bon ordre une fois pliées, la rangée du haut doit être imprimée retournée à 180 degrés. En imprimerie, on appelle cela l'imposition.",
+      "p2": "La rangée du haut contient les pages 6, 5, 4 et 3 à l'envers ; celle du bas contient le dos, la couverture et les pages 1 et 2 à l'endroit. Dans Fanzines, vous composez chaque page à l'endroit et le PDF impose la planche automatiquement.",
+      "sheetLabel": "Feuille A4 paysage · schéma d'imposition des 8 pages",
+      "sheetAlt": "Schéma d'imposition A4 : en haut, pages 6, 5, 4 et 3 à l'envers ; en bas, dos, couverture, page 1 et page 2 à l'endroit ; ligne de coupe orange au centre.",
+      "sheetNote": "rangée du haut pivotée à 180° · coupez uniquement entre les deux colonnes centrales"
+    },
+    "design": {
+      "title": "Créer votre fanzine en ligne ou à la main",
+      "p1": "Deux approches simples aboutissent exactement à la même feuille A4 prête à plier :",
+      "digitalTitle": "Option A · Fanzine numérique dans le navigateur",
+      "digitalText": "Ouvrez l'éditeur gratuit, choisissez l'un des 9 modèles A4 ou une feuille vierge, ajoutez photos, textes et formes, vérifiez l'aperçu plié et exportez le PDF prêt à imprimer.",
+      "analogTitle": "Option B · Dessin ou collage à la main",
+      "analogText": "Téléchargez le gabarit A4 vierge sur la page des modèles, imprimez-le avec ses repères, dessinez ou collez vos images en gardant la rangée du haut à l'envers, puis photocopiez la feuille à plat.",
+      "editorLink": "Créer un fanzine dans l'éditeur",
+      "templatesLink": "Voir les modèles et le PDF vierge"
+    },
+    "steps": {
+      "title": "Étape par étape : imprimer, couper et plier le fanzine",
+      "intro": "Partez du PDF A4 prêt à imprimer de Fanzines, l’éditeur gratuit en ligne. Il vous suffit de papier et de ciseaux, sans agrafes ni colle.",
+      "diagramCaption": "Guide visuel de pliage et d'entaille centrale sur feuille A4",
+      "items": {
+        "print": {
+          "title": "Imprimez en A4 paysage à 100 % (taille réelle)",
+          "text": "Ouvrez le PDF exporté depuis Fanzines et choisissez papier A4, orientation paysage, recto seul et échelle 100 % ou « Taille réelle ». Désactivez « Ajuster à la page » : réduire la feuille décale les repères de pliage."
+        },
+        "foldLengthwise": {
+          "title": "Pliez la feuille en deux dans la longueur",
+          "text": "Face imprimée vers l'extérieur, rapprochez les deux grands bords pour former une bande longue. Marquez bien le pli avec l'ongle ou une règle, puis rouvrez la feuille."
+        },
+        "foldQuarters": {
+          "title": "Pliez en quatre dans la largeur",
+          "text": "Pliez la feuille en deux dans la largeur (petit bord contre petit bord), puis rabattez chaque volet extérieur vers le pli central en accordéon. En rouvrant, les 8 volets sont bien marqués."
+        },
+        "cutCenter": {
+          "title": "Faites une seule entaille au centre",
+          "text": "Repliez la feuille en deux dans la largeur et coupez le long du pli central depuis le dos plié jusqu'au premier croisement : uniquement la ligne orange entre les deux volets du milieu. Ne coupez pas jusqu'au bord extérieur."
+        },
+        "foldBooklet": {
+          "title": "Rapprochez les extrémités et refermez en livret",
+          "text": "Rouvrez la feuille, pliez-la dans la longueur face imprimée vers l'extérieur et poussez les deux extrémités l'une vers l'autre. L'entaille s'ouvre en losange ; rassemblez les pages et rabattez la couverture devant."
+        }
+      }
+    },
+    "paper": {
+      "title": "Conseils papier et imprimante",
+      "intro": "Un grammage adapté et deux réglages rapides garantissent un livret net et bien aligné.",
+      "items": {
+        "weight": {
+          "title": "Grammage conseillé : 80 à 120 g/m²",
+          "text": "Le papier bureau standard (80–90 g/m²) se plie à plat sans craquer. Le 100–120 g/m² donne plus de tenue tout en restant souple. Évitez les cartons au-delà de 150 g/m², qui résistent au pli et fissurent l'encre."
+        },
+        "scale": {
+          "title": "Vérifiez toujours l'échelle d'impression",
+          "text": "La plupart des lecteurs PDF (Chrome, Safari, Aperçu, Acrobat) activent « Ajuster » par défaut. Passer à « Taille réelle » ou « 100 % » garde les marges symétriques."
+        },
+        "bw": {
+          "title": "Noir et blanc, risographie ou photocopie",
+          "text": "Le format fonctionne parfaitement sur imprimante laser monochrome ou photocopieur. En noir et blanc, privilégiez un bon contraste et essayez un papier légèrement teinté."
+        },
+        "margins": {
+          "title": "Gardez une marge de sécurité",
+          "text": "La plupart des imprimantes domestiques laissent 4 à 6 mm non imprimables sur les bords. Gardez vos textes dans les repères de marge de l'éditeur pour éviter toute coupe."
+        }
+      }
+    },
+    "faq": {
+      "title": "Questions fréquentes",
+      "items": {
+        "paperSize": {
+          "question": "Peut-on utiliser du papier Letter à la place du A4 ?",
+          "answer": "Le pliage fonctionne aussi sur papier US Letter (8,5 × 11 pouces). Le PDF de Fanzines est au format A4. Sur papier Letter, ajustez le contenu à la zone imprimable, centrez-le et découpez le surplus de papier avant de plier. Pour conserver les dimensions exactes, imprimez en A4 à 100 %."
+        },
+        "scale": {
+          "question": "Pourquoi mes plis ne tombent-ils pas sur les repères ?",
+          "answer": "C'est presque toujours dû à l'option « Ajuster à la page » activée dans la fenêtre d'impression. Réimprimez en choisissant « Taille réelle » ou « 100 % »."
+        },
+        "blackAndWhite": {
+          "question": "Puis-je imprimer mon fanzine en noir et blanc ?",
+          "answer": "Oui. Les modèles comme le PDF exporté s'impriment proprement en noir et blanc, et vous pouvez photocopier la feuille dépliée pour tirer plusieurs exemplaires."
+        },
+        "photocopy": {
+          "question": "Comment tirer plusieurs exemplaires en imprimerie ?",
+          "answer": "Apportez le PDF A4 ou un original imprimé à plat et demandez des copies recto seul en A4 à 100 %. Chaque exemplaire se coupe et se plie en moins de deux minutes."
+        },
+        "noAccount": {
+          "question": "Faut-il créer un compte pour créer et télécharger un fanzine ?",
+          "answer": "Non. La création et l’impression sont gratuites. Gardez le PDF A4 pour l’impression. Pour reprendre votre travail, téléchargez le fichier .fanzine ou enregistrez dans le cloud avant de fermer l’onglet."
+        }
+      }
+    }
+  },
+  "closing": {
+    "title": "Prêt à assembler votre premier fanzine ?",
+    "lede": "Composez les huit pages dans votre navigateur ou partez d'un modèle A4 déjà ordonné.",
+    "primaryCta": "Ouvrir l'éditeur",
+    "secondaryCta": "Voir les modèles A4"
+  }
+}

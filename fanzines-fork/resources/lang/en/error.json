@@ -1,0 +1,16 @@
+{
+  "notFound": {
+    "tag": "Error 404 · lost page",
+    "title": "This page\ndoes not exist.",
+    "text": "Check the address, go back home, or open the editor to start a zine.",
+    "headTitle": "Page not found"
+  },
+  "generic": {
+    "tag": "Error {status}",
+    "title": "Something went\nwrong.",
+    "text": "We could not load this page. Try again in a moment, go back home or start a zine.",
+    "headTitle": "Something went wrong"
+  },
+  "create": "Make a zine",
+  "home": "Back to home"
+}

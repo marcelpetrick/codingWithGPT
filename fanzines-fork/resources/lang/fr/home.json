@@ -1,0 +1,221 @@
+{
+  "seo": {
+    "title": "Créer un mini-zine de 8 pages à plier sur une feuille A4",
+    "description": "Créez gratuitement un fanzine de 8 pages sans inscription. Imprimez le PDF A4 à plier ou partagez votre mini-zine en ligne avec un lien de lecture.",
+    "socialDescription": "Créez un fanzine de 8 pages en ligne sans inscription : exportez en PDF A4 à plier, PDF numérique, carrousel social ou lien partageable.",
+    "imageAlt": "Planche A4 d'un fanzine de 8 pages avec repères de pliage et de coupe sur le tapis de coupe Fanzines"
+  },
+  "anchors": {
+    "content": "contenu",
+    "how": "comment-le-plier",
+    "print": "imprimer",
+    "faq": "questions"
+  },
+  "skip": "Aller au contenu",
+  "nav": {
+    "label": "Sections",
+    "how": "Comment le plier",
+    "print": "Imprimer",
+    "templates": "Modèles",
+    "guide": "Guide",
+    "pro": "Pro",
+    "editor": "Ouvrir l'éditeur",
+    "menu": "Menu"
+  },
+  "hero": {
+    "eyebrow": "Gratuit · Sans inscription",
+    "title": "Une feuille A4.\nHuit pages.\nVotre fanzine.",
+    "body": "Ajoutez des photos et du texte dans votre navigateur. Imprimez votre fanzine ou lisez-le à l’écran.",
+    "recovery": "Récupérez votre brouillon avant le",
+    "recoveryHelp": "Pour retrouver un ancien brouillon, ouvrez l’éditeur dans le navigateur où vous l’avez créé.",
+    "example": "Exemple · Fanzine plié",
+    "read": "Lire l’exemple",
+    "fold": "Voir le pliage",
+    "printSheet": "Télécharger le PDF d’exemple",
+    "tag": "Gratuit · Sans inscription · 1 feuille A4",
+    "cta": "Créer mon fanzine",
+    "printingSheet": "Création du PDF…"
+  },
+  "stage": {
+    "close": "Fermer",
+    "previous": "Retour",
+    "stepsLabel": "Étapes de pliage du fanzine",
+    "steps": {
+      "pliego": {
+        "label": "Planche",
+        "title": "Imprimez au recto.",
+        "body": "Imprimez le PDF sur une feuille A4 en paysage à 100 %. La rangée du haut est à l’envers pour que toutes les pages soient à l’endroit après le pliage.",
+        "caption": "A4 · 297 × 210 mm · impression recto seul",
+        "cue": "Plier la feuille"
+      },
+      "doblar": {
+        "label": "Plier",
+        "title": "Marquez huit volets.",
+        "body": "Pliez en longueur, face imprimée vers l’extérieur. Dépliez, joignez les petits côtés et rabattez chaque volet vers l’arrière le long des repères bleus.",
+        "ghostNote": "la moitié du haut passe derrière",
+        "cue": "Découper"
+      },
+      "cortar": {
+        "label": "Couper",
+        "title": "Coupez sur le trait orange.",
+        "body": "Dépliez la feuille. Découpez uniquement la fente centrale entre les deux repères bleus intérieurs. Laissez les volets extérieurs intacts.",
+        "cue": "Former le livret"
+      },
+      "leer": {
+        "label": "Lire",
+        "title": "Rassemblez les pages.",
+        "body": "Repliez en longueur, face imprimée vers l’extérieur. Poussez les extrémités vers le centre pour ouvrir la fente en losange. Rabattez la couverture sur les pages.",
+        "cue": "Lire l’exemple"
+      }
+    },
+    "reader": {
+      "prev": "Double page précédente",
+      "next": "Double page suivante",
+      "cover": "Couverture · page 1 sur 8",
+      "spread23": "Pages 2–3 sur 8",
+      "spread45": "Pages 4–5 sur 8",
+      "spread67": "Pages 6–7 sur 8",
+      "back": "Dos · page 8 sur 8",
+      "issue": "Numéro 0",
+      "expand": "Agrandir le lecteur",
+      "restore": "Rétablir la taille du lecteur",
+      "page": "Page {page} sur 8",
+      "prevPage": "Page précédente",
+      "nextPage": "Page suivante",
+      "hint": "Balayez ou touchez pour tourner"
+    }
+  },
+  "houseZine": {
+    "p1PhotoAlt": "Porte classique baignée de soleil",
+    "p1Title": "Un fanzine pour faire des fanzines",
+    "p1Footer": "fanzines.app · n° 0 · gratuit",
+    "p2Title": "Une feuille. Huit pages.",
+    "p2Body": "Un fanzine est une revue que vous faites vous-même. Celui-ci tient sur une feuille A4 : trois plis, une entaille, et c'est un livret.",
+    "p2Spec": "297 × 210 mm",
+    "p3Title": "1. Choisissez un modèle",
+    "p3Body": "Ou partez d'une feuille blanche. L'ordre des pages est déjà réglé.",
+    "p4PhotoAlt": "Kiosque à fleurs éclairé de nuit",
+    "p4Title": "2. Posez vos photos et textes",
+    "p4Body": "Glissez, écrivez, ajustez. Rien de plus.",
+    "p5Title": "3. On assemble la planche",
+    "p5Body": "Les pages sortent orientées et ordonnées, prêtes pour l'impression recto seul.",
+    "p6Title": "4. Imprimez, pliez, coupez",
+    "p6StepA": "Pliez dans la longueur.",
+    "p6StepB": "Pliez en quatre.",
+    "p6StepC": "Coupez au centre.",
+    "p7PhotoAlt": "Intérieur chaleureux d'un bar le soir",
+    "p7Title": "Laissez-le au comptoir.",
+    "p7Body": "Les fanzines s'offrent, s'échangent et s'oublient volontairement.",
+    "p8Title": "Faites le vôtre.",
+    "p8Body": "Une feuille A4, trois plis, une coupe. Photos : Rome.",
+    "pdfFilename": "fanzines-numero-0-a4.pdf",
+    "downloadError": "Impossible de générer le PDF de cette feuille. Réessayez."
+  },
+  "templates": {
+    "title": "Commencez avec un modèle.\nOu par une feuille blanche.",
+    "allLink": "Voir les modèles de fanzine A4",
+    "categories": {
+      "photo": "Photo",
+      "text": "Texte",
+      "editorial": "Éditorial",
+      "collage": "Collage"
+    }
+  },
+  "how": {
+    "title": "Du navigateur\nà la table.",
+    "intro": "L'éditeur place automatiquement les pages sur la feuille A4, y compris la rangée du haut à l'envers.",
+    "sheetLabel": "Feuille A4 · elle s'imprime ainsi",
+    "sheetAlt": "Feuille A4 : en haut, les pages 7, 6, 5 et 4 à l'envers ; en bas, les pages 8, 1, 2 et 3.",
+    "sheetNote": "la rangée du haut s'imprime à l'envers · coupez seulement la ligne centrale",
+    "steps": {
+      "design": {
+        "title": "Composez chaque page",
+        "text": "Importez des photos, écrivez et déplacez, pivotez ou redimensionnez chaque élément directement sur la page."
+      },
+      "download": {
+        "title": "Téléchargez le PDF",
+        "text": "Les huit pages sortent dans le bon ordre sur une feuille A4 paysage, avec repères de coupe et de pliage."
+      },
+      "print": {
+        "title": "Imprimez, coupez, pliez",
+        "text": "N'importe quelle imprimante A4 convient. Imprimez à 100 %, coupez la ligne centrale et pliez en petit livret."
+      }
+    }
+  },
+  "feature": {
+    "eyebrow": "L'éditeur",
+    "title": "Pensé pour une\nseule feuille A4.",
+    "intro": "Les huit pages en un coup d'œil, des mesures en millimètres et une vue d'ensemble de la planche avant le téléchargement.",
+    "shotAlt": "L'éditeur Fanzines : les huit pages en miniatures à gauche, la couverture sur le plan de travail et les options de l'image sélectionnée à droite",
+    "list": {
+      "guides": "Repères de coupe et de pliage",
+      "collage": "Photos, texte et collage libre",
+      "pdf": "PDF A4 prêt à imprimer avec repères de coupe et de pliage",
+      "digitalPdf": "PDF numérique dans l'ordre de lecture (pages et doubles pages)",
+      "socialCarousel": "Export carrousel social en images PNG (ZIP)",
+      "fanzineFile": "Fichiers de projet .fanzine modifiables (enregistrer et rouvrir sans compte)",
+      "cloudDrafts": "Brouillons dans le cloud facultatifs avec Google",
+      "shareLink": "Liens partageables avec lecteur numérique interactif",
+      "noAccount": "Gratuit dans le navigateur, sans compte obligatoire"
+    }
+  },
+  "faq": {
+    "title": "Avant de\ncommencer.",
+    "sticker": "8 questions, 8 réponses",
+    "guideLink": "Lire le guide complet d'impression et de pliage",
+    "items": {
+      "need": {
+        "question": "De quoi ai-je besoin ?",
+        "answer": "Un navigateur suffit. La création et les exports se font sur votre appareil. Pour créer hors ligne, ouvrez d’abord l’éditeur en ligne. Vérifiez que la mention « Prêt pour la création hors ligne » apparaît dans Fichier ou Plus d’options. Si le navigateur efface les fichiers, rouvrez l’éditeur en ligne. Pour imprimer, prévoyez du papier A4, une imprimante et des ciseaux."
+      },
+      "formats": {
+        "question": "Dans quels formats puis-je exporter ou partager mon fanzine ?",
+        "answer": "Vous pouvez télécharger un PDF A4 prêt à imprimer avec repères de coupe et de pliage, un PDF numérique dans l'ordre de lecture (8 pages ou 5 doubles pages), un ZIP de 5 diapositives PNG pour carrousels sociaux, ou un fichier de projet .fanzine modifiable. Avec une connexion Google facultative, vous pouvez aussi publier un lien partageable pour le lire en ligne."
+      },
+      "account": {
+        "question": "Dois-je créer un compte ?",
+        "answer": "Non. Ouvrez l'éditeur, composez et exportez gratuitement sans inscription, et enregistrez votre projet dans un fichier .fanzine sur votre appareil. La connexion avec Google est facultative, uniquement pour garder des brouillons dans le cloud ou publier un lien de lecture partageable. Pour enregistrer ou partager, cet onglet conserve une copie temporaire pendant la connexion Google, pendant deux heures au maximum."
+      },
+      "save": {
+        "question": "Puis-je enregistrer mon fanzine pour le modifier plus tard ?",
+        "answer": "Oui. Choisissez Enregistrer → Télécharger .fanzine pour rouvrir votre travail sur n’importe quel appareil sans compte. Si vous commencez un fanzine en ligne avec votre compte, la première modification enregistre une copie privée dans Mes fanzines. Pour éviter l’envoi dans le cloud, choisissez Travailler uniquement dans un fichier avant de modifier le fanzine. Si vous fermez ou rechargez cet onglet, vous risquez de perdre les modifications non enregistrées. Le navigateur n’enregistre plus de brouillons. Pendant les 30 jours suivant ce changement, ouvrez l’éditeur dans le navigateur d’origine pour récupérer un ancien brouillon. La date limite est la même pour tous. Une fois l’avis retiré de l’accueil, vous ne pouvez plus récupérer de brouillons dans l’application."
+      },
+      "blackAndWhite": {
+        "question": "Puis-je l'imprimer en noir et blanc ?",
+        "answer": "Oui. Le PDF s'imprime proprement aussi bien en couleur qu'en noir et blanc."
+      },
+      "fold": {
+        "question": "Comment le plier ?",
+        "answer": "Imprimez le PDF A4 (297 × 210 mm) à 100 %. Marquez les plis, faites la découpe centrale et refermez le livret. Chaque page fait environ 74 × 105 mm, soit le format A7."
+      },
+      "origin": {
+        "question": "D'où vient ce pliage ?",
+        "answer": "C'est un pliage traditionnel sur une seule feuille utilisé par les créateurs de fanzines depuis des décennies. {pocketmod} l'a fait connaître sur le web il y a des années, et {bookbinder} le propose parmi d'autres formats. Pour que les pages se lisent dans l'ordre une fois pliées, la moitié doit être placée à l'envers sur la feuille (c'est l'imposition), ce que Fanzines gère automatiquement."
+      },
+      "plans": {
+        "question": "Que comprend la version gratuite et qu’apporte Fanzines Pro ?",
+        "answer": "La création et les exports sont gratuits, sans inscription ni filigrane. Tous les comptes permettent d’enregistrer autant de fanzines que vous voulez. Le compte gratuit inclut 50 Mo pour les images. Pro annuel et Pro à vie offrent 1 Go et retirent la marque du lecteur.",
+        "link": "Voir les tarifs pour votre pays"
+      }
+    }
+  },
+  "cta": {
+    "title": "Une feuille A4 et une imprimante. Rien de plus.",
+    "lede": "Composez les huit pages à l'écran, téléchargez le PDF A4 à plier chez vous, ou exportez un PDF numérique, un carrousel ou un lien partageable. Puis laissez-le là où quelqu'un le trouvera.",
+    "button": "Faire mon fanzine",
+    "note": "Gratuit, dans votre navigateur, sans compte.",
+    "photoAlt": "Kiosque à fleurs la nuit dans une rue de Rome"
+  },
+  "footer": {
+    "by": "Par Wilson Tovar",
+    "explore": "Explorer",
+    "project": "Projet",
+    "legal": "Mentions légales",
+    "guide": "Comment faire un fanzine",
+    "pro": "Fanzines Pro",
+    "support": "Aide et support",
+    "privacy": "Confidentialité",
+    "terms": "Conditions d'utilisation",
+    "comparison": "Comparer avec Electric Zine Maker"
+  }
+}

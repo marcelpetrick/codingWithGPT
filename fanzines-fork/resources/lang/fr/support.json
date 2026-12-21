@@ -1,0 +1,112 @@
+{
+  "seo": {
+    "title": "Aide et support",
+    "description": "Réponses sur l’impression, les sauvegardes .fanzine, le stockage des images et Fanzines Pro, avec un formulaire de contact.",
+    "socialDescription": "Dépannage sur l’impression, les fichiers .fanzine, le cloud et Fanzines Pro, ou envoyez-nous un message.",
+    "imageAlt": "Page d’aide et de support Fanzines"
+  },
+  "hero": {
+    "eyebrow": "Support · Fanzines",
+    "title": "Aide et\nsupport.",
+    "lede": "Consultez d’abord les réponses rapides sur l’impression, les sauvegardes .fanzine, le cloud et Pro. Besoin d’aide ? Écrivez-nous ci-dessous : nous répondons par e-mail."
+  },
+  "summary": {
+    "title": "Comment ça marche",
+    "items": {
+      "emailReply": "Les réponses arrivent par e-mail, généralement sous quelques jours.",
+      "noSecrets": "N’indiquez jamais de mot de passe, de numéro de carte ni de lien privé.",
+      "fallback": "Vous pouvez aussi nous écrire directement à {email}."
+    }
+  },
+  "faq": {
+    "eyebrow": "Réponses rapides",
+    "title": "Avant de nous écrire",
+    "lede": "Les cinq sujets les plus fréquents autour de l’impression, des sauvegardes et du compte.",
+    "items": {
+      "printing": {
+        "question": "Pourquoi les pages ne s’alignent-elles pas après impression et pliage ?",
+        "answer": "Dans la boîte d’impression, choisissez Taille réelle (100 %) et désactivez « Ajuster à la page » sur du papier A4 paysage. La rangée supérieure s’imprime volontairement à l’envers pour que les 8 pages soient dans l’ordre après trois plis et la fente centrale.",
+        "linkLabel": "Lire le guide pas à pas d’impression et de pliage"
+      },
+      "backups": {
+        "question": "Comment garder une sauvegarde .fanzine modifiable sans compte ?",
+        "answer": "Ouvrez Enregistrer → Télécharger .fanzine (ou le panneau de vérification) pour télécharger un fichier .fanzine avec vos 8 pages, styles et images intégrées. Faites-en une copie avant d’effacer les données du navigateur, puis rouvrez-le sur n’importe quel appareil via Fichier → Ouvrir .fanzine."
+      },
+      "cloudLimits": {
+        "question": "Combien de fanzines puis-je enregistrer et comment le stockage des images est-il calculé ?",
+        "answer": "Le nombre de fanzines est illimité. Le compte gratuit inclut 50 Mo pour les images et les deux offres Pro incluent 1 Go. Chaque image compte une seule fois par nouveau fanzine, version publiée comprise. Les copies occupent leur propre espace. D’anciens fanzines peuvent encore partager une image. Lorsque chacun en reçoit sa propre copie, le stockage utilisé peut augmenter même si vous n’ajoutez aucune image. Mes fanzines indique les envois en attente et l’espace que libérerait la suppression d’un fanzine.",
+        "linkLabel": "Ouvrir Mes fanzines"
+      },
+      "proBilling": {
+        "question": "Comment obtenir une facture ou annuler Fanzines Pro ?",
+        "answer": "Les paiements, factures et renouvellements sont gérés par Polar.sh. Ouvrez « Gérer la facturation » sur la page Pro pour télécharger un reçu ou arrêter le renouvellement avant le prochain prélèvement. Si Pro prend fin, vos fanzines et liens publiés restent actifs.",
+        "linkLabel": "Aller sur Fanzines Pro"
+      },
+      "accountDeletion": {
+        "question": "Comment demander la suppression de mon compte ou de mes données ?",
+        "answer": "Déconnecter Fanzines dans Google révoque uniquement la connexion et ne supprime pas vos fanzines en ligne. Pour supprimer votre compte et vos données, envoyez un message ci-dessous (sujet Compte et confidentialité) ou écrivez à {email}.",
+        "linkLabel": "Lire la politique de confidentialité"
+      }
+    }
+  },
+  "form": {
+    "eyebrow": "Contact direct",
+    "title": "Nous envoyer un message",
+    "lede": "Expliquez ce que vous essayiez de faire et ce qui s’est passé. Nous répondons par e-mail.",
+    "replyNote": "Nous vous répondrons par e-mail à l’adresse indiquée.",
+    "signedInNote": "Votre adresse de compte est préremplie. Vous pouvez la modifier si vous souhaitez recevoir la réponse ailleurs.",
+    "fields": {
+      "topic": {
+        "label": "Sujet",
+        "placeholder": "Choisir un sujet",
+        "options": {
+          "export": "Impression, PDF et export",
+          "save": "Enregistrement, .fanzine et cloud",
+          "billing": "Fanzines Pro et facturation",
+          "bug": "Quelque chose ne fonctionne pas (bug)",
+          "idea": "Suggestion ou retour",
+          "other": "Compte, confidentialité et autre"
+        }
+      },
+      "email": {
+        "label": "Votre e-mail",
+        "hint": "Utilisé uniquement pour répondre à votre demande."
+      },
+      "name": {
+        "label": "Votre nom",
+        "optional": "facultatif"
+      },
+      "message": {
+        "label": "Message",
+        "hint": "Décrivez le problème ou votre question (10 caractères minimum). N’indiquez ni mot de passe ni coordonnées bancaires."
+      }
+    },
+    "submit": "Envoyer le message",
+    "submitting": "Envoi…",
+    "success": {
+      "title": "Message envoyé",
+      "body": "Nous avons bien reçu votre message et nous vous répondrons par e-mail dès que possible.",
+      "sendAnother": "Envoyer un autre message"
+    },
+    "unavailable": {
+      "title": "Le formulaire est indisponible pour le moment",
+      "body": "L’envoi automatique ne fonctionne pas actuellement. Écrivez-nous directement par e-mail afin que nous puissions vous aider.",
+      "submitError": "Impossible de joindre le support pour le moment. Vous pouvez envoyer votre message directement par e-mail.",
+      "cta": "Écrire à {email}"
+    }
+  },
+  "aside": {
+    "directTitle": "Vous préférez l’e-mail ?",
+    "directBody": "Vous pouvez toujours écrire à {email}. Pour un bug, préciser votre navigateur et votre appareil aide beaucoup.",
+    "tipsTitle": "Informations utiles",
+    "tips": {
+      "device": "Votre navigateur et votre appareil (par exemple Safari sur iPhone ou Chrome sur Windows).",
+      "steps": "L’action en cours (export PDF, sauvegarde cloud, impression ou facturation Pro).",
+      "privacy": "Évitez de coller des brouillons privés ou des liens non répertoriés que vous souhaitez garder discrets."
+    }
+  },
+  "acknowledgement": "Une demande d’assistance Fanzines a été ouverte avec cette adresse e-mail. Vous pouvez répondre à cet e-mail pour ajouter des précisions. Si vous n’êtes pas à l’origine de la demande, vous pouvez ignorer ce message.",
+  "mailto": {
+    "subject": "Support Fanzines · {topic}"
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "seo": {
+    "title": "Fanzines Pro — Mais espaço na nuvem e leitor sem marca",
+    "description": "O editor e todas as exportações são grátis. O Fanzines Pro inclui 1 GB para imagens e um leitor público sem marca.",
+    "socialDescription": "Tenha 1 GB para imagens e um leitor sem marca e apoie o Fanzines, um projeto de código aberto.",
+    "imageAlt": "Planos do Fanzines Pro sobre a base de corte do fanzines.app"
+  },
+  "hero": {
+    "eyebrow": "FANZINES PRO",
+    "title": "Mais espaço para seus fanzines",
+    "lede": "Salve quantos fanzines quiser em qualquer plano. O Pro oferece mais espaço para imagens e remove a marca do leitor."
+  },
+  "statusBanner": {
+    "activeAnnual": "Você está no Fanzines Pro Anual",
+    "activeLifetime": "Você tem o Fanzines Pro Vitalício",
+    "activeLifetimeBody": "Obrigado por apoiar o Fanzines, um projeto de código aberto. Seu acesso a 1 GB para imagens e ao leitor público sem marca nunca expira.",
+    "activeManualBody": "Seus benefícios Pro estão ativos nesta conta.",
+    "lapsedTitle": "Seu passe Pro anterior terminou",
+    "lapsedBody": "Você pode continuar editando seus fanzines e seus links continuam ativos. Reative o Pro para voltar a ter 1 GB para imagens e um leitor sem marca."
+  },
+  "selected": "Selecionado",
+  "checkout": "Continuar para o pagamento",
+  "tiers": {
+    "free": {
+      "name": "Grátis",
+      "period": "para sempre",
+      "ctaGuest": "Abrir editor",
+      "ctaCurrent": "Seu plano atual"
+    },
+    "annual": {
+      "billingDetails": "Consulte o preço da sua assinatura em “Gerenciar faturamento”.",
+      "name": "Pro Anual",
+      "period": "por ano",
+      "ctaStart": "Escolher Pro Anual",
+      "ctaGuest": "Criar conta para o Pro Anual",
+      "ctaProcessing": "Abrindo checkout…"
+    },
+    "once": {
+      "name": "Pro Vitalício",
+      "period": "pagamento único",
+      "ctaStart": "Escolher Pro Vitalício",
+      "ctaGuest": "Criar conta para o Pro Vitalício",
+      "ctaProcessing": "Abrindo checkout…"
+    }
+  },
+  "comparison": {
+    "title": "Recursos",
+    "pro": "Ambos os planos Pro",
+    "zines": {
+      "label": "Fanzines na nuvem",
+      "free": "Sem limite",
+      "pro": "Sem limite"
+    },
+    "storage": {
+      "label": "Espaço para imagens",
+      "free": "50 MB",
+      "pro": "1 GB"
+    },
+    "reader": {
+      "label": "Leitor público",
+      "free": "Com marca",
+      "pro": "Sem marca"
+    },
+    "note": "Os dois planos Pro apoiam o desenvolvimento do Fanzines, um projeto de código aberto."
+  },
+  "promise": {
+    "eyebrow": "SEM APRISIONAMENTO",
+    "title": "Se o passe terminar, você nunca perde seu trabalho.",
+    "body": "Quando o Pro termina, você volta a ter 50 MB para imagens. Seus fanzines continuam editáveis e os links publicados ficam no ar.",
+    "points": {
+      "editable": {
+        "title": "Seus rascunhos continuam editáveis",
+        "body": "Nunca bloqueamos nem apagamos os fanzines que você já salvou na nuvem."
+      },
+      "online": {
+        "title": "Links públicos continuam no ar",
+        "body": "Quem tiver seu link compartilhado continua podendo ler e imprimir o fanzine."
+      },
+      "portable": {
+        "title": "Exportação .fanzine sempre aberta",
+        "body": "Baixe o arquivo-fonte editável de qualquer edição quando quiser."
+      }
+    }
+  },
+  "faq": {
+    "title": "Perguntas frequentes",
+    "supportPrompt": "Dúvidas antes de assinar o Pro?",
+    "supportLink": "Fale com o suporte",
+    "items": {
+      "freeEnough": {
+        "question": "O editor ou as exportações em PDF exigem Pro?",
+        "answer": "Não. O editor completo, os modelos, o PDF A4 pronto para imprimir, o PDF digital, o carrossel em PNG e os arquivos .fanzine são grátis para todos e sem marca d’água."
+      },
+      "afterCancel": {
+        "question": "O que acontece com meus fanzines se eu cancelar o Pro Anual?",
+        "answer": "Você mantém o Pro até o fim do período pago. Se estiver usando 50 MB ou mais, ainda poderá criar fanzines só com texto e salvar alterações que mantenham ou reduzam o espaço usado pelas imagens. Libere espaço em Meus fanzines para adicionar mais imagens."
+      },
+      "upgradeLifetime": {
+        "question": "Posso migrar do Pro Anual para o Vitalício?",
+        "answer": "Sim. A compra do Pro Vitalício não cancela a renovação do Pro Anual. Se ela ainda estiver ativa, use “Gerenciar faturamento” para cancelá-la antes da próxima cobrança."
+      },
+      "unbrandedReader": {
+        "question": "O que muda no leitor público sem marca?",
+        "answer": "Enquanto o Pro estiver ativo, suas páginas públicas /z/ ocultam a marca Fanzines no cabeçalho e o selo “Feito com fanzines.app” no rodapé, deixando o destaque só na sua publicação."
+      },
+      "openSource": {
+        "question": "Como funcionam os pagamentos?",
+        "answer": "Checkout, recibos e gerenciamento de cobrança são feitos pela Polar.sh. Você pode baixar faturas, atualizar seu cartão ou cancelar a renovação a qualquer momento em “Gerenciar faturamento”."
+      }
+    }
+  }
+}

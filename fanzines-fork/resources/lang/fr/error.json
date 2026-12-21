@@ -1,0 +1,16 @@
+{
+  "notFound": {
+    "tag": "Erreur 404 · page introuvable",
+    "title": "Cette page\nn'existe pas.",
+    "text": "Vérifiez l'adresse, retournez à l'accueil ou ouvrez l'éditeur pour commencer un fanzine.",
+    "headTitle": "Page introuvable"
+  },
+  "generic": {
+    "tag": "Erreur {status}",
+    "title": "Quelque chose\na mal tourné.",
+    "text": "Impossible de charger cette page. Réessayez dans un instant, retournez à l'accueil ou commencez un fanzine.",
+    "headTitle": "Une erreur est survenue"
+  },
+  "create": "Créer un fanzine",
+  "home": "Retour à l'accueil"
+}

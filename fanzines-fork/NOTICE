@@ -1,0 +1,17 @@
+fanzines-fork
+Copyright (c) the upstream Fanzines authors.
+
+This product includes software developed by Wilson Tovar and contributors
+(https://github.com/krthr/fanzines), licensed under the Apache License, Version 2.0.
+
+Changes by this fork ( Marcel Petrick, local use ):
+- Replaced the paid @adonisplus/persona and @adonisplus/permissions packages with
+  local stub packages under vendor/ (see FORK.md).
+- Removed the paid @adonisplus/flow tooling and its files.
+- Removed the private registry configuration (.npmrc) and the old package-lock.json.
+- Added FORK.md, NOTICE, and a README banner.
+
+All other files are unmodified upstream code at commit
+95a768600b2faa93cb1cb9eacc89543610a4da1b.
+
+The Apache License 2.0 text is in LICENSE.

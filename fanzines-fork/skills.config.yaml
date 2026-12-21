@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://skills.sh/schemas/config.json
+# Project skills CLI configuration (./skills.config.yaml)
+# Note: global-only keys (scope, telemetry, audit, git) belong in ~/.config/skills/config.yaml.
+
+# Install method: auto | symlink | copy
+mode: auto
+
+# Update skills-lock.json on install/remove: true | false
+lockfile: true
+
+# Manage .gitignore entries for project skills: auto | always | false
+# gitignore: auto
+
+# Strictness & discovery
+# fullDepth: false
+# includeInternal: false
+# exclude: []
+# duplicates: first   # first | error
+# symlinks: follow    # follow | reject
+
+# Target agent rules
+agents:
+   include: [antigravity, codex]
+#   exclude: []
+#   default: [claude-code]
+
+# Well-known discovery endpoints (default: 1MiB, max: 64MiB)
+# wellKnown:
+#   maxIndexSize: 1MiB

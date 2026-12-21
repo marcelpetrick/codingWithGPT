@@ -1,0 +1,112 @@
+{
+  "seo": {
+    "title": "Suporte e ajuda",
+    "description": "Respostas sobre impressão, backups .fanzine, espaço para imagens e Fanzines Pro, além de um formulário de contato.",
+    "socialDescription": "Tire dúvidas sobre impressão, arquivos .fanzine, rascunhos na nuvem ou Fanzines Pro, ou envie uma mensagem.",
+    "imageAlt": "Página de suporte e ajuda do Fanzines"
+  },
+  "hero": {
+    "eyebrow": "Suporte · Fanzines",
+    "title": "Ajuda e\nsuporte.",
+    "lede": "Confira primeiro as respostas rápidas sobre impressão, backups .fanzine, nuvem e Pro. Ainda precisa de ajuda? Envie uma mensagem abaixo e responderemos por e-mail."
+  },
+  "summary": {
+    "title": "Como funciona",
+    "items": {
+      "emailReply": "As respostas chegam por e-mail, normalmente em alguns dias.",
+      "noSecrets": "Nunca envie senhas, dados de cartão ou links privados que não queira compartilhar.",
+      "fallback": "Você também pode escrever diretamente para {email}."
+    }
+  },
+  "faq": {
+    "eyebrow": "Respostas rápidas",
+    "title": "Antes de escrever",
+    "lede": "Os cinco assuntos mais comuns sobre impressão, salvamento e gerenciamento da conta.",
+    "items": {
+      "printing": {
+        "question": "Por que as páginas não alinham ao imprimir e dobrar?",
+        "answer": "Na janela de impressão, escolha Tamanho real (100%) e desative “Ajustar à página” em papel A4 paisagem. A fileira superior sai de cabeça para baixo de propósito para que as 8 páginas fiquem na ordem certa após as três dobras e o corte central.",
+        "linkLabel": "Ler o guia passo a passo de impressão e dobra"
+      },
+      "backups": {
+        "question": "Como manter um backup editável .fanzine sem criar conta?",
+        "answer": "Use Salvar → Baixar .fanzine (ou o painel de revisão) para baixar um arquivo .fanzine com as 8 páginas, estilos e imagens incorporadas. Salve uma cópia antes de limpar os dados do navegador e reabra em qualquer dispositivo em Arquivo → Abrir .fanzine."
+      },
+      "cloudLimits": {
+        "question": "Quantos fanzines posso salvar e como o espaço para imagens é calculado?",
+        "answer": "Salve quantos fanzines quiser. A conta gratuita inclui 50 MB para imagens e os dois planos Pro incluem 1 GB. Cada imagem conta uma vez por novo fanzine, incluindo a versão publicada. As cópias ocupam seu próprio espaço. Fanzines antigos ainda podem compartilhar uma imagem. Quando cada um receber sua própria cópia, o espaço usado poderá aumentar mesmo sem adicionar imagens. Em Meus fanzines, confira os envios pendentes e quanto espaço você liberaria ao excluir um fanzine.",
+        "linkLabel": "Abrir Meus fanzines"
+      },
+      "proBilling": {
+        "question": "Como acesso faturas ou cancelo o Fanzines Pro?",
+        "answer": "Pagamentos, faturas e renovações são gerenciados pela Polar.sh. Abra “Gerenciar faturamento” na página do Pro para baixar recibos ou cancelar a renovação antes da próxima cobrança. Se o Pro encerrar, seus fanzines e links publicados continuam ativos.",
+        "linkLabel": "Ir para o Fanzines Pro"
+      },
+      "accountDeletion": {
+        "question": "Como solicito a exclusão da minha conta ou dos meus dados?",
+        "answer": "Desconectar o Fanzines no Google revoga apenas o acesso e não apaga seus fanzines na nuvem. Para excluir sua conta e os dados associados, envie uma mensagem abaixo em Conta e privacidade ou escreva para {email}.",
+        "linkLabel": "Ler a política de privacidade"
+      }
+    }
+  },
+  "form": {
+    "eyebrow": "Contato direto",
+    "title": "Envie uma mensagem",
+    "lede": "Conte o que você estava tentando fazer e o que aconteceu. Responderemos por e-mail.",
+    "replyNote": "Responderemos por e-mail para o endereço informado.",
+    "signedInNote": "Preenchemos seu e-mail da conta. Você pode alterá-lo se preferir receber a resposta em outro endereço.",
+    "fields": {
+      "topic": {
+        "label": "Assunto",
+        "placeholder": "Escolha um assunto",
+        "options": {
+          "export": "Impressão, PDF e exportação",
+          "save": "Salvamento, .fanzine e nuvem",
+          "billing": "Fanzines Pro e cobrança",
+          "bug": "Algo não está funcionando (erro)",
+          "idea": "Sugestão ou feedback",
+          "other": "Conta, privacidade e outros"
+        }
+      },
+      "email": {
+        "label": "Seu e-mail",
+        "hint": "Usado apenas para responder à sua mensagem."
+      },
+      "name": {
+        "label": "Seu nome",
+        "optional": "opcional"
+      },
+      "message": {
+        "label": "Mensagem",
+        "hint": "Descreva o problema ou dúvida (pelo menos 10 caracteres). Não cole senhas nem dados bancários."
+      }
+    },
+    "submit": "Enviar mensagem",
+    "submitting": "Enviando…",
+    "success": {
+      "title": "Mensagem enviada",
+      "body": "Recebemos sua mensagem e responderemos por e-mail assim que possível.",
+      "sendAnother": "Enviar outra mensagem"
+    },
+    "unavailable": {
+      "title": "O formulário não está disponível agora",
+      "body": "Não foi possível enviar pelo formulário no momento. Escreva diretamente por e-mail para que possamos ajudar.",
+      "submitError": "Não foi possível falar com o suporte agora. Você pode enviar sua mensagem diretamente por e-mail.",
+      "cta": "Escrever para {email}"
+    }
+  },
+  "aside": {
+    "directTitle": "Prefere enviar e-mail?",
+    "directBody": "Você sempre pode escrever para {email}. Ao relatar um erro, informar seu navegador e dispositivo ajuda bastante.",
+    "tipsTitle": "O que ajuda a incluir",
+    "tips": {
+      "device": "Navegador e dispositivo (por exemplo, Safari no iPhone ou Chrome no Windows).",
+      "steps": "O que você estava fazendo (exportar PDF, salvar na nuvem, imprimir ou cobrança do Pro).",
+      "privacy": "Evite colar conteúdo privado do rascunho ou links não listados que prefira manter reservados."
+    }
+  },
+  "acknowledgement": "Uma solicitação de suporte do Fanzines foi aberta com este endereço de e-mail. Você pode responder a este e-mail para adicionar detalhes. Se não fez a solicitação, ignore esta mensagem.",
+  "mailto": {
+    "subject": "Suporte Fanzines · {topic}"
+  }
+}

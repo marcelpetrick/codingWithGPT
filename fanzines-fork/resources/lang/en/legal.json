@@ -1,0 +1,188 @@
+{
+  "nav": {
+    "label": "Legal documents"
+  },
+  "toc": {
+    "title": "On this page"
+  },
+  "contact": {
+    "title": "Questions or data requests?",
+    "body": "Email us at {email}. Fanzines is an independent project created and maintained by {author} in Colombia."
+  },
+  "privacy": {
+    "seo": {
+      "title": "Privacy Policy",
+      "description": "How Fanzines handles editable files, cloud saves, published links, Google sign-in, analytics and Pro billing.",
+      "imageAlt": "Fanzines Privacy Policy"
+    },
+    "tag": "Updated · December 20, 2026",
+    "title": "Privacy\npolicy.",
+    "lede": "You can make and export a zine without an account. Here’s what stays on your device, what we store when you save online and what readers can see.",
+    "summaryTitle": "At a glance",
+    "summary": {
+      "local": "Editing and exports run in your browser. Cloud saving uploads your draft and images.",
+      "account": "Authorized administrators can view cloud drafts. Anyone with a published link can read and print the shared copy.",
+      "noSelling": "We don’t sell your data. We use Google for sign-in and Polar for Pro payments."
+    },
+    "sections": {
+      "controller": {
+        "title": "Who is responsible",
+        "p1": "Fanzines (fanzines.app) is an independent project operated by {author} from Colombia. For any privacy question or personal-data request, email {email}.",
+        "p2": "This policy covers the editor, accounts, cloud storage, publishing and Pro billing. See also our {terms}."
+      },
+      "editor": {
+        "title": "Editable files and cloud saves",
+        "p1": "Download .fanzine keeps an editable file on your device. Save to cloud keeps a private copy in your account. New projects started online while signed in save on the first edit unless you choose file-only work. Closing, reloading or losing the tab can erase unsaved changes. Automatic browser drafts have ended. For 30 days from that release, you can recover a read-only copy in the original browser. Anyone using that profile as a guest can open its guest draft. An account draft requires verification of the same account. At the shared deadline, the notice on Home disappears and in-app recovery ends. This deadline does not apply to previous published versions.",
+        "p2": "When you save to the cloud, we store the title, text, layout, images and cover under your account so you can reopen the zine. Cloud drafts can autosave as you edit. Saving alone does not publish your work. To investigate issues with saved zines, authorized administrators can view account details and the latest saved version of your zine, including unpublished text and images."
+      },
+      "publishing": {
+        "title": "Who can see a shared zine",
+        "p1": "Publishing creates an unlisted link to a copy of your zine. Anyone with the link can open and forward it without signing in. We ask search engines not to index it. Messaging and social apps may show the title, description, author name and preview image.",
+        "p2": "Readers see later edits only when you update the publication. Unpublishing disables the link and permanently removes the published version and its previews. We keep your editable cloud fanzine, address and sharing settings so you can publish your current saved pages at the same link. Private copies retained under the previous rules stay private. We cannot recall downloaded copies or previews saved by others."
+      },
+      "account": {
+        "title": "Account data (optional Google sign-in)",
+        "p1": "We use your Google profile to create and recognize your account.",
+        "items": {
+          "identity": "Your verified email address, name or nickname, profile picture URL, and unique Google account identifier.",
+          "noPassword": "We never ask for or store passwords on Fanzines.",
+          "scopes": "We only request basic sign-in profile scopes; we never request access to your Google Drive, Gmail, contacts, or calendar."
+        }
+      },
+      "cookies": {
+        "title": "Cookies and browser storage",
+        "p1": "We use cookies for sign-in, security, preferences and analytics.",
+        "items": {
+          "session": "adonis-session: an HTTP-only session cookie (expires after 2 hours of inactivity) to keep you signed in.",
+          "xsrf": "XSRF-TOKEN: a technical cookie used to protect forms and requests against CSRF.",
+          "lastLogin": "last_login_method: a 90-day cookie that remembers you signed in with Google so we can highlight that option on your next visit.",
+          "posthog": "When analytics are enabled, PostHog sets a cookie whose name follows the pattern ph_*_posthog to recognize this browser across visits. The cookie expires 365 days after it was last set.",
+          "googleAnalytics": "When Google Analytics is enabled, it sets first-party cookies such as _ga and _ga_* to distinguish browsers and maintain session state. These cookies can last up to 2 years."
+        },
+        "p2": "Local storage records the active account ID or guest status to detect account changes across tabs. PostHog also saves analytics identifiers in local storage when enabled. You can clear site data in your browser. The offline cache holds anonymous public pages, the editor, fonts and starter images. It excludes account data, cloud fanzines and their images. If a guest chooses Save to cloud or Share, IndexedDB holds a snapshot of the pages and images for Google sign-in. Only its random key goes into tab session storage. Recovery lasts up to two hours from creation. Later edits stay out of the snapshot. We remove it after a successful save, restoration following cancellation, or expiry on access or cleanup."
+      },
+      "services": {
+        "title": "Analytics, errors, and third-party services",
+        "p1": "We use these services to run Fanzines, manage payments and diagnose problems.",
+        "items": {
+          "posthog": "When enabled, PostHog receives page views, device and browser details, and events such as exports, cloud saves, publishing, sign-ins and checkout. Errors, logs and traces help us fix problems. PostHog stores identifiers in a cookie and local storage to recognize this browser across visits. It creates an analytics profile even if you use Fanzines as a guest. If you sign in, PostHog can link your earlier activity in this browser to your account using an internal account ID.",
+          "posthogReplay": "PostHog can record page changes, clicks and scrolling so we can replay sessions to diagnose problems. We mask page text and form entries and exclude images and the drawing canvas from replays. PostHog keeps session recordings for 30 days. In the public editor, we also use heatmaps of clicks and pointer movements to see which areas people use most.",
+          "posthogSupport": "If you submit the support form on /support, we also send PostHog Support your message, chosen topic, language, email address, optional name, and your internal account ID if signed in so we can track and reply by email.",
+          "google": "Google verifies your identity when you choose “Continue with Google”.",
+          "fonts": "Your browser may request fonts from Google Fonts when displaying templates or zines.",
+          "polar": "For Pro checkout, we send Polar your account ID, email, name if available, language, plan, price and currency. When regional pricing is enabled, we use Cloudflare’s estimate of your country to set the price and send your IP address to Polar when available to prefill the billing country. Polar handles payments and invoices. We store customer, order or subscription IDs, billing events, plan status and renewal or end dates to manage access.",
+          "googleAnalytics": "When enabled, Google Analytics 4 receives page views, approximate location, referrer, device and browser details, and basic engagement metrics such as scrolling, outbound link clicks and file downloads to help us understand site traffic. We do not send custom user IDs or internal search queries to Google Analytics."
+        },
+        "p2": "We never sell, rent, or share your personal data with advertisers or data brokers."
+      },
+      "retention": {
+        "title": "Data retention and security",
+        "p1": "We keep your profile while your account is active. You can delete a cloud zine and its link from your library. Each cloud fanzine keeps its own copy of an image. Deleting one fanzine leaves the others intact. Unused images may remain until a separate cleanup runs. We may keep a record of moderation decisions and retain billing records where required by law. Authorized moderators can review publications and associated account details.",
+        "p2": "We apply reasonable technical safeguards to protect account records, including HTTPS encryption in transit, HTTP-only session cookies, OAuth state validation, and requiring verified email addresses."
+      },
+      "rights": {
+        "title": "Your data rights",
+        "p1": "Under Colombian personal data protection law (Law 1581 of 2012 / Habeas Data) and applicable international privacy standards, you may exercise these rights at any time:",
+        "items": {
+          "access": "Access, update, or correct the personal information associated with your account.",
+          "deletion": "Email {email} to request account or data deletion or to withdraw consent where applicable.",
+          "revoke": "Disconnect Fanzines in your Google security settings. This does not delete your Fanzines account or cloud drafts."
+        },
+        "p2": "You can also ask how we use your data or request proof of authorization. If your request remains unresolved, you can file a complaint with Colombia’s Superintendencia de Industria y Comercio."
+      },
+      "children": {
+        "title": "Children's privacy",
+        "p1": "The editor works without an account, while creating an account is intended for people who meet the minimum legal age for digital consent in their country (at least 13). If you believe a child created an account without required consent, email {email} and we will delete it."
+      },
+      "changes": {
+        "title": "Changes and contact",
+        "p1": "When we make material changes to this policy, we update the date above.",
+        "p2": "Questions or deletion requests? Write to {email}."
+      }
+    }
+  },
+  "terms": {
+    "seo": {
+      "title": "Terms of Use",
+      "description": "Terms for creating, saving and sharing zines, reader permissions, Pro billing and cancellation.",
+      "imageAlt": "Fanzines Terms of Use"
+    },
+    "tag": "Updated · December 20, 2026",
+    "title": "Terms\nof use.",
+    "lede": "Use Fanzines to design, print and share zines. These terms explain your rights, what publishing allows readers to do and how the optional Pro plans work.",
+    "summaryTitle": "At a glance",
+    "summary": {
+      "yours": "You keep the rights to your original work.",
+      "free": "The editor and exports are free. Pro adds cloud storage and removes reader branding.",
+      "sharing": "Anyone with a published link can read and print the zine."
+    },
+    "sections": {
+      "about": {
+        "title": "About Fanzines and acceptance",
+        "p1": "Fanzines (fanzines.app) is an independent web application created and maintained by {author} in Colombia. By browsing the site, using the editor, or signing in, you agree to these terms of use.",
+        "p2": "How we handle personal data and cookies is explained in our {privacy}, which forms part of these terms."
+      },
+      "service": {
+        "title": "Using the service and accounts",
+        "p1": "You can use templates, edit and export without an account. To save online, publish or buy Pro, sign in with Google using a verified email address.",
+        "p2": "You are responsible for keeping your Google account secure and for any activity carried out under your Fanzines session."
+      },
+      "plans": {
+        "title": "Plans, payments and cancellation",
+        "p1": "All plans allow any number of cloud fanzines. Free includes 50 MB of image storage per account. Pro Annual and Pro Lifetime each include 1 GB and an unbranded reader. Polar handles payment at the price shown at checkout.",
+        "items": {
+          "annual": "Pro Annual renews automatically each year. Open “Manage billing” to view invoices or cancel renewal in Polar before the next charge. Access continues through the paid period.",
+          "lifetime": "Pro Lifetime is a one-time purchase. If Pro Annual is set to renew, buying Lifetime won’t stop it. Cancel renewal separately in Polar to avoid another charge."
+        },
+        "p2": "When Pro ends, your fanzines stay editable and published links stay online. Reader branding returns. At or above the Free allowance, you can still save new and existing fanzines as long as image storage use does not increase."
+      },
+      "content": {
+        "title": "Your content and ownership",
+        "p1": "You decide what to save and share.",
+        "items": {
+          "ownership": "You keep your copyright. Third-party materials, including fonts, remain subject to their own licenses.",
+          "hosting": "When you save or publish, you allow Fanzines to store, copy and display your work as needed to provide those features, including link previews.",
+          "responsibility": "You are solely responsible for ensuring you have the rights or permissions to use any images, text, or third-party material included in your zines."
+        }
+      },
+      "publishing": {
+        "title": "Publishing and remixing",
+        "p1": "Anyone with the unlisted link can read, print, save a PDF and forward the link. If you enable download and remix, you also allow readers to download the editable .fanzine file and adapt it in the editor.",
+        "p2": "Check permissions before sharing or republishing someone else’s work. Unpublishing permanently removes the published version. Readers can keep copies they already downloaded."
+      },
+      "conduct": {
+        "title": "Acceptable use",
+        "p1": "Please use Fanzines lawfully and in good faith. In particular, you agree not to:",
+        "items": {
+          "lawful": "Use the service for unlawful purposes or to infringe the copyright, privacy, or other rights of third parties.",
+          "security": "Attempt unauthorized access to servers, databases, or other accounts, or overload, scrape maliciously, or disrupt the site."
+        },
+        "p2": "Use the report link in the reader to flag abuse or rights violations. We may review publications, disable links, block republication or suspend accounts that violate these terms."
+      },
+      "ip": {
+        "title": "Open source and site property",
+        "p1": "The source code for the Nuxt version of the Fanzines editor is available on {repo} under the terms of the repository.",
+        "p2": "The Fanzines name, visual identity, editorial photography, and site copy belong to {author}, except where expressly licensed otherwise."
+      },
+      "availability": {
+        "title": "Availability and backups",
+        "p1": "We cannot guarantee uninterrupted or error-free access to the editor, cloud storage or published links.",
+        "p2": "Check that cloud saves have finished before closing the tab. Keep a .fanzine backup for editing and a PDF for printing."
+      },
+      "liability": {
+        "title": "Limitation of liability",
+        "p1": "To the fullest extent permitted by applicable law, {author} is not liable for indirect, incidental, or consequential damages, loss of unsaved changes, or printing or cutting issues caused by your printer or paper settings."
+      },
+      "changes": {
+        "title": "Changes and closing your account",
+        "p1": "We may update features, revise these terms, or discontinue the service at any time. Continuing to use Fanzines after an update means you accept the revised terms.",
+        "p2": "You may stop using Fanzines at any time or request deletion of your account by emailing {email}."
+      },
+      "law": {
+        "title": "Governing law and contact",
+        "p1": "These terms are governed by the laws of the Republic of Colombia, without prejudice to any mandatory consumer protection laws that apply in your country of residence.",
+        "p2": "If you have questions about these terms, write to {email}."
+      }
+    }
+  }
+}

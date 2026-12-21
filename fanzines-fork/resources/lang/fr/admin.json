@@ -1,0 +1,75 @@
+{
+  "zines": {
+    "headTitle": "Modération des fanzines | Fanzines",
+    "kicker": "Administration",
+    "title": "Fanzines publiés",
+    "searchPlaceholder": "Rechercher par titre ou ID…",
+    "reasonPlaceholder": "Motif (optionnel)",
+    "empty": "Aucun fanzine publié ne correspond à ce filtre.",
+    "filters": {
+      "all": "Tous les statuts",
+      "active": "Actifs",
+      "takenDown": "Retirés",
+      "apply": "Filtrer"
+    },
+    "actions": {
+      "inspect": "Inspecter",
+      "takeDown": "Retirer",
+      "restore": "Restaurer en dépublié"
+    },
+    "flash": {
+      "takenDown": "Fanzine retiré",
+      "restored": "Fanzine restauré en dépublié"
+    }
+  },
+  "search": "Rechercher",
+  "clear": "Effacer",
+  "view": "Voir",
+  "pagination": "Pagination",
+  "users": {
+    "title": "Utilisateurs",
+    "account": "Utilisateur",
+    "plan": "Offre",
+    "joined": "Inscription",
+    "search": "Début du nom ou de l’e-mail…",
+    "view": "Voir les fanzines de {email}",
+    "empty": "Aucun utilisateur trouvé.",
+    "viewZines": "Voir les fanzines"
+  },
+  "catalog": {
+    "title": "Tous les fanzines",
+    "zine": "Fanzine",
+    "status": "Statut",
+    "updated": "Mise à jour",
+    "search": "Début du titre ou de l’e-mail…",
+    "view": "Voir {title}",
+    "empty": "Aucun fanzine trouvé.",
+    "preview": "Dernière version enregistrée · Lecture seule",
+    "images": "Images",
+    "size": "Taille totale",
+    "atLeast": "Au moins {size}",
+    "storageNote": "Chaque image compte une seule fois pour les versions enregistrée et publiée. La taille totale inclut les images, les documents et les aperçus."
+  },
+  "pageMissing": "Cette page n’est plus disponible.",
+  "lastPage": "Aller à la dernière page",
+  "overview": {
+    "title": "Vue d’ensemble",
+    "byStatus": "Fanzines par statut",
+    "storageNote": "Les totaux des images incluent les envois en attente. Les anciennes images partagées entre plusieurs fanzines comptent une seule fois par compte."
+  },
+  "guest": {
+    "title": "Activité sans connexion · 7 derniers jours",
+    "updated": "Mise à jour le {time} UTC",
+    "sessions": "Sessions avec ouverture de l’éditeur",
+    "edited": "Sessions avec une première modification",
+    "imported": "Images importées",
+    "exports": "Exports au format .fanzine",
+    "medianImages": "Nombre médian d’images par export",
+    "medianSize": "Taille médiane des exports",
+    "note": "PostHog comptabilise l’activité enregistrée dans l’éditeur sans connexion à un compte. Chaque export compte, même pour un même fanzine.",
+    "loading": "Chargement de l’activité…",
+    "unavailable": "L’activité sans connexion est temporairement indisponible.",
+    "retry": "Réessayer",
+    "unconfigured": "La consultation de l’activité sans connexion dans PostHog n’est pas configurée."
+  }
+}

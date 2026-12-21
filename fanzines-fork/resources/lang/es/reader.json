@@ -1,0 +1,38 @@
+{
+  "ogBadge": "FANZINE DIGITAL · 8 PÁGINAS",
+  "byAuthor": "por {author}",
+  "loading": "Cargando fanzine…",
+  "madeWith": "Hecho con",
+  "report": "Reportar",
+  "pdfReady": "PDF para imprimir descargado",
+  "pdfFailed": "No se pudo generar el PDF",
+  "remixLoaded": "Copia cargada en el editor",
+  "remixFailed": "No se pudo preparar la copia",
+  "remixUnavailable": "No se pudo abrir la remezcla",
+  "remixRecovery": "Vuelve al lector y elige «Descargar .fanzine» si está disponible. Después, abre el archivo en el editor.",
+  "seo": {
+    "defaultDescription": "Lee e imprime “{title}”, un mini fanzine de 8 páginas hecho en fanzines.app."
+  },
+  "actions": {
+    "menu": "Imprimir y más",
+    "printPdf": "Imprimir PDF",
+    "exportingPdf": "Generando PDF…",
+    "foldGuide": "Cómo doblar",
+    "downloadFanzine": "Descargar .fanzine",
+    "remix": "Remezclar",
+    "edit": "Editar"
+  },
+  "banner": {
+    "unpublishedOwner": "Vista previa del autor: este fanzine está despublicado y oculto para visitantes.",
+    "takenDownOwner": "Este fanzine fue retirado por moderación y está oculto para visitantes."
+  },
+  "previousPage": "Página anterior",
+  "nextPage": "Página siguiente",
+  "pageCount": "Página {current} de {total}",
+  "zoomIn": "Acercar",
+  "zoomOut": "Alejar",
+  "resetZoom": "Restablecer zoom",
+  "hideControls": "Ocultar controles",
+  "showControls": "Mostrar controles",
+  "gestureHint": "Desliza para pasar de página · Pellizca o toca dos veces para ampliar"
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "scripts": [
+    {
+      "name": "Setup",
+      "command": "cp .env.example .env\nnpm install\nnpm run skills:sync\nnode ace generate:key\nnode ace migration:run\nnode ace db:seed",
+      "icon": "configure",
+      "runOnWorktreeCreate": true,
+      "async": false
+    },
+    {
+      "name": "Start dev server",
+      "command": "npm run dev"
+    }
+  ]
+}

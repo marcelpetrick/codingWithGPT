@@ -1,0 +1,16 @@
+.git
+.gitignore
+node_modules
+build
+tmp
+storage
+public/assets
+.env
+.env.*
+*.log
+.DS_Store
+Dockerfile
+docker-compose.yaml
+docker-compose.yml
+compose.yaml
+compose.yml

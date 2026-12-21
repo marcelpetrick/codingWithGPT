@@ -1,0 +1,608 @@
+/* Editor and reader shell and control styles. */
+
+:root {
+  --ed-focus: var(--mc-ink);
+  --ed-accent-text: #b54708;
+}
+
+.ed-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-width: 320px;
+  overflow: hidden;
+  background: var(--mc-bg);
+  color: var(--mc-ink);
+  font-family: var(--mc-font-ui);
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+/* Light panel surfaces (inspector, drawer, dialogs). */
+.ed-light {
+  --ed-focus: var(--mc-ink);
+  background: var(--mc-bg);
+  color: var(--mc-ink);
+}
+
+.ed-shell button,
+.ed-light button {
+  cursor: pointer;
+}
+
+.ed-shell button:disabled,
+.ed-light button:disabled {
+  cursor: default;
+}
+
+.ed-shell :focus-visible,
+.ed-light :focus-visible {
+  outline: 2px solid var(--ed-focus);
+  outline-offset: 2px;
+}
+
+.ed-display {
+  margin: 0;
+  color: var(--mc-ink);
+  font-family: var(--mc-font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 22px;
+}
+
+/* Top bar and brand: shared with the SSR fallback in pages/editor.vue. */
+
+.ed-topbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 56px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--mc-line);
+  background: var(--mc-bg);
+  color: var(--mc-ink);
+}
+
+.ed-brand {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.ed-brand-mark {
+  display: grid;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 4px;
+  color: var(--mc-ink);
+  line-height: 0;
+  transition:
+    background 160ms ease,
+    color 160ms ease;
+}
+
+.ed-brand-mark:hover {
+  background: var(--mc-surface);
+  color: var(--mc-accent);
+}
+
+.ed-brand-mark:focus-visible {
+  outline: 2px solid var(--mc-ink);
+  outline-offset: 2px;
+}
+
+.ed-brand-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.ed-brand-text {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.ed-brand-name {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mc-ink);
+  font-family: var(--mc-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ed-brand-status {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mc-muted);
+  font-family: var(--mc-font-mono);
+  font-size: 11.5px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1359.98px) {
+  .ed-brand-status {
+    display: none;
+  }
+}
+
+@media (max-width: 1279.98px) {
+  .ed-topbar {
+    gap: 12px;
+    padding: 0 14px;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .ed-topbar {
+    height: 54px;
+    padding: 0 12px;
+  }
+
+  .ed-brand-name {
+    line-height: 19px;
+  }
+}
+
+/* Buttons */
+
+.ed-btn-primary {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--mc-accent);
+  color: var(--mc-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease;
+}
+
+.ed-btn-primary:hover:not(:disabled) {
+  background: var(--mc-accent-on-mat);
+}
+
+.ed-btn-primary:disabled {
+  opacity: 0.55;
+}
+
+/* Still works, just not asking for attention yet. */
+.ed-btn-primary.is-quiet:not(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--mc-accent) 45%, var(--mc-bg));
+}
+
+.ed-btn-primary .iconify {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.ed-btn-primary.is-tall {
+  height: 42px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+
+.ed-btn-primary.is-small {
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.ed-btn-primary.is-small .iconify {
+  width: 15px;
+  height: 15px;
+}
+
+.ed-btn-outline {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--mc-line);
+  border-radius: 4px;
+  background: var(--mc-bg);
+  color: var(--mc-ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    color 160ms ease;
+}
+
+.ed-btn-outline:hover {
+  border-color: var(--mc-ink);
+  background: var(--mc-surface);
+}
+
+.ed-btn-outline .iconify {
+  width: 15px;
+  height: 15px;
+}
+
+/* Bordered action inside panels: icon + label. */
+.ed-btn-line {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 10px;
+  border: 1px solid var(--mc-line);
+  border-radius: 4px;
+  background: var(--mc-bg);
+  color: var(--mc-ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    color 160ms ease;
+}
+
+.ed-btn-line:hover:not(:disabled) {
+  border-color: var(--mc-ink);
+  background: var(--mc-surface);
+}
+
+.ed-btn-line .iconify {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.ed-btn-line.is-danger {
+  border-color: rgb(232 97 47 / 35%);
+  color: var(--mc-accent-hover);
+}
+
+.ed-btn-line.is-danger:hover:not(:disabled) {
+  border-color: var(--mc-accent);
+  background: var(--mc-accent);
+  color: #ffffff;
+}
+
+/* Segmented switch */
+
+.ed-segment {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--mc-line);
+  border-radius: 6px;
+  background: var(--mc-surface);
+}
+
+.ed-segment-item {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--mc-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.ed-segment-item .iconify {
+  width: 14px;
+  height: 14px;
+}
+
+.ed-segment-item:hover:not(:disabled):not(.is-active) {
+  color: var(--mc-ink);
+}
+
+.ed-segment-item.is-active {
+  background: var(--mc-bg);
+  color: var(--mc-ink);
+  box-shadow: 0 1px 2px rgb(21 23 22 / 8%);
+}
+
+.ed-segment-item:disabled {
+  opacity: 0.45;
+}
+
+/* Segmented choice group inside light inspector and review panels (ink-filled active pill). */
+
+.ed-choice {
+  display: grid;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--mc-line);
+  border-radius: 6px;
+  background: var(--mc-surface);
+}
+
+.ed-choice-item {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--mc-ink);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background 160ms ease,
+    color 160ms ease;
+}
+
+.ed-choice-item:hover:not(:disabled, .is-active) {
+  background: rgb(21 23 22 / 6%);
+}
+
+.ed-choice-item.is-active {
+  background: var(--mc-ink);
+  color: var(--mc-bg);
+}
+
+.ed-choice-item:disabled {
+  opacity: 0.4;
+}
+
+/* Radio options are labels around sr-only inputs: the label shows the focus ring. */
+.ed-choice-item:has(:focus-visible) {
+  z-index: 1;
+  outline: 2px solid var(--ed-focus);
+  outline-offset: 2px;
+}
+
+/* Toggle */
+
+.ed-toggle {
+  --toggle-off: rgb(21 23 22 / 14%);
+  --toggle-off-knob: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: left;
+}
+
+.ed-light .ed-toggle {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+.ed-toggle-track {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--toggle-off);
+  transition: background 160ms ease;
+}
+
+.ed-toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--toggle-off-knob);
+  box-shadow: 0 1px 2px rgb(21 23 22 / 22%);
+  transition: transform 160ms ease;
+}
+
+.ed-toggle[aria-checked='true'] .ed-toggle-track {
+  background: var(--mc-accent);
+}
+
+.ed-toggle[aria-checked='true'] .ed-toggle-knob {
+  background: #ffffff;
+  transform: translateX(16px);
+}
+
+/* Range slider: crisp 4px track, circular ink-ringed knob. */
+
+.ed-range {
+  --fill: 50%;
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+.ed-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--mc-ink) var(--fill), var(--mc-line) var(--fill));
+}
+
+.ed-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--mc-ink) var(--fill), var(--mc-line) var(--fill));
+}
+
+.ed-range::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 2px solid var(--mc-ink);
+  border-radius: 50%;
+  background: var(--mc-bg);
+  box-shadow: 0 1px 2px rgb(21 23 22 / 14%);
+  appearance: none;
+}
+
+.ed-range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--mc-ink);
+  border-radius: 50%;
+  background: var(--mc-bg);
+  box-shadow: 0 1px 2px rgb(21 23 22 / 14%);
+}
+
+/* Field: muted label on the left, value on the right, in a crisp input box. */
+
+.ed-field {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--mc-line);
+  border-radius: 4px;
+  background: var(--mc-bg);
+  color: var(--mc-ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: border-color 160ms ease;
+}
+
+.ed-field:focus-within {
+  border-color: var(--mc-ink);
+}
+
+.ed-field-label {
+  flex: none;
+  color: var(--mc-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ed-field-value {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.ed-field input,
+.ed-field select {
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: 500;
+  text-align: right;
+}
+
+.ed-field select {
+  cursor: pointer;
+  appearance: none;
+  text-align-last: right;
+}
+
+/* Type the value or step it with the arrow keys; the box stays as clean as a label. */
+.ed-field input[type='number'] {
+  appearance: textfield;
+}
+
+.ed-field input[type='number']::-webkit-inner-spin-button,
+.ed-field input[type='number']::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+/* Keyboard hint */
+
+.ed-key {
+  padding: 2px 6px;
+  border: 1px solid var(--mc-mat-line);
+  border-radius: 4px;
+  background: rgb(19 43 37 / 48%);
+  color: var(--mc-mat-text);
+  font-family: var(--mc-font-mono);
+  font-size: 11px;
+  line-height: 14px;
+}
+
+/* Loading spinner shared across editor export buttons */
+
+.ed-spinning {
+  animation: ed-spin 900ms linear infinite;
+}
+
+@keyframes ed-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Thin scrollbars inside the panels */
+
+.ed-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(21 23 22 / 22%) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-shell *,
+  .ed-light * {
+    transition-duration: 0ms !important;
+  }
+}
