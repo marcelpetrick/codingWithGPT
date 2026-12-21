@@ -188,8 +188,9 @@ Then open http://localhost:3333/en/editor, add the eight images, export the PDF.
 
 ## Resume here (2026-12-21)
 
-State: fork built and verified in `fanzines-fork/`. Committed in this monorepo, not pushed
-(the owner has not asked for a push).
+State: fork built and verified in `fanzines-fork/`. Committed (`0e23541`, `31df395`) and
+pushed to origin/master on 2026-12-21. Pages build green. Dev server runs from the fork
+folder (detached, log `/tmp/fanzines-server.log`).
 
 Check commands:
 
