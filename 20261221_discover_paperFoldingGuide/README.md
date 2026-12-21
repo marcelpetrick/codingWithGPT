@@ -138,3 +138,76 @@ by Wilson Tovar (krthr). It matches every detail: images rotated onto an A4 shee
 printing, fold three times, cut with scissors, 8-page booklet. The tool is live at
 https://fanzines.app/. The blog posts are gone from krthr.co but archived on the Wayback Machine.
 The code is open source under Apache-2.0 at github.com/krthr/fanzines.
+
+## Local fork (option B, built 2026-12-21)
+
+The owner asked for a locally runnable version, marked as a fork. It lives in `fanzines-fork/`
+in this monorepo. We are not the author and not affiliated.
+
+Provenance: upstream github.com/krthr/fanzines at commit `95a768600b2faa93cb1cb9eacc89543610a4da1b`
+(2026-12-21), Apache-2.0. The nested `.git` was removed; `fanzines-fork/FORK.md` records the
+change list, `fanzines-fork/NOTICE` carries the attribution, and `fanzines-fork/README.md`
+carries a banner.
+
+Paywall removal (the reason the fork exists):
+- `@adonisplus/persona` and `@adonisplus/permissions` are replaced by local stub packages in
+  `fanzines-fork/vendor/`, wired with `file:` dependencies. No token, no private registry.
+- `@adonisplus/flow` (paid review tooling) and its files are deleted.
+- `@adonisjs/bodyparser` 11.1.1 and `@adonisjs/http-server` 9.4.1 are pinned exactly: the
+  regenerated lock resolved newer patches, and those answer 400 instead of 422 for a duplicated
+  multipart field, which fails two upstream font-upload tests.
+
+Verification on this box (Node v24.20.0, 2026-12-21):
+
+| Check | Result |
+| --- | --- |
+| `tsc --noEmit` + `vue-tsc` | clean |
+| functional suite (`node ace test functional`) | 702/702 passed |
+| unit suite (`node ace test unit`) | 210/210 passed |
+| browser suite, social auth spec | 11/11 passed |
+| browser suite, full | 829/831 in one run; both timeouts pass alone (load flakes) |
+| server smoke test | /health, /en, /en/editor, /templates all 200 |
+
+Photo privacy: the guest editor flow stays on this machine. Images become object URLs in the
+browser, Konva renders the canvas, jsPDF builds the PDF locally. No photo reaches any server.
+Analytics and telemetry are off by default. The browser still loads Google Fonts stylesheets
+(upstream behaviour; fonts hold no photos). `fanzines-fork/FORK.md` holds the full posture.
+
+Run it:
+
+```bash
+cd fanzines-fork
+npm install
+cp .env.example .env
+node ace generate:key
+node ace migration:run
+npm run dev
+```
+
+Then open http://localhost:3333/en/editor, add the eight images, export the PDF.
+
+## Resume here (2026-12-21)
+
+State: fork built and verified in `fanzines-fork/`. Committed in this monorepo, not pushed
+(the owner has not asked for a push).
+
+Check commands:
+
+```bash
+cd fanzines-fork
+node ace test functional     # expect 702/702
+node ace test unit           # expect 210/210
+node ace test browser        # expect 831; two load flakes pass when their file runs alone
+npm run typecheck            # expect clean
+npm run dev                  # http://localhost:3333/en/editor
+```
+
+Restart after a machine change: `npm install` (rebuilds better-sqlite3), then the check
+commands above. If Playwright reports a missing browser revision: `npx playwright install
+chromium`.
+
+Upstream sync (later): clone github.com/krthr/fanzines at a newer commit, diff against
+`95a768600b2faa93cb1cb9eacc89543610a4da1b`, re-apply the change list in
+`fanzines-fork/FORK.md`, re-run the checks, and update the provenance line there.
+
+Open: none for local use. Push is the owner's call.
