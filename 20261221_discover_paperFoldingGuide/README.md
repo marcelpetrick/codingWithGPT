@@ -87,6 +87,49 @@ Two practical limits (not license limits):
 - The site footer links to `github.com/krthr/fanzines.app`, which does not exist; the real
   repo name is `fanzines` (no suffix).
 
+## How fanzines.app works (from the source, github.com/krthr/fanzines)
+
+- **Editor**: Vue 3 + Konva canvas in the browser. You place 8 panels: front cover, pages 1–6,
+  back cover. Everything renders client-side; photos are loaded as object URLs in the tab.
+- **Imposition**: `inertia/utils/zine_layout.ts` maps each page to a slot in a 4×2 grid on one
+  landscape A4 sheet (297 × 210 mm). The top row gets `rotation: 180` (see `IMPOSITION_SLOTS`).
+  This is the whole trick: after printing double-sided, folding and cutting the center crease
+  yields the 8-page booklet in order.
+- **Export**: jsPDF, 300 DPI PDF with cut and fold guides. Also digital PDF and a social
+  carousel ZIP export.
+- **Backend**: AdonisJS 7 + SQLite (`better-sqlite3`) for accounts and saved zines. Google OAuth
+  is optional. Photos for accounts go through AdonisJS Drive: local filesystem (`DRIVE_DISK=fs`)
+  or Cloudflare R2 (`r2`). Analytics is PostHog and is off when the token env vars are empty.
+
+## Running it locally (owner's privacy goal: photos stay on his machine)
+
+The code is Apache-2.0, so reuse is allowed. One paywall stands in the way:
+
+1. `npm install` needs an **AdonisJS Plus** registry token for two runtime packages
+   (`@adonisplus/persona`, `@adonisplus/permissions`; plus `@adonisplus/flow` as a dev tool).
+   The Dockerfile marks the token `required=true`. Plus is a paid personal subscription
+   (~$228/year per the pricing data on plus.adonisjs.com).
+2. Without the token, `npm ci` fails. There is no anonymous registry access.
+
+Options, ranked:
+
+| Option | Cost | Effort | Privacy |
+|--------|------|--------|---------|
+| A. Buy AdonisJS Plus, run his app as-is | ~$228/year | low | full, self-hosted |
+| B. Fork and strip the @adonisplus packages | free | medium-high | full, self-hosted |
+| C. Use the hosted fanzines.app | free (Pro optional) | none | trust the author's claim that images stay in-browser |
+| D. Use a free alternative (pdfimpose, AGPL-3.0; Bookbinder JS, MPL-2.0) | free | low | full, but they rearrange an existing PDF, not photos-first |
+
+On option B: GitHub code search shows only 5 files importing `@adonisplus/persona` and 9
+importing `@adonisplus/permissions`. The editor and PDF export do not need accounts. Stripping
+the auth layer is feasible but touches routes, middleware and Vue components.
+
+Local-run privacy settings (any option that self-hosts):
+- `DRIVE_DISK=fs` keeps uploaded photos on his disk (`./storage`).
+- Leave all `POSTHOG_*` and `OTEL_*` vars empty to disable analytics and telemetry.
+- `GOOGLE_CLIENT_ID=placeholder` disables sign-in; the editor works without an account.
+- `MAIL_MAILER=json` keeps "sent" mail local.
+
 ## Verdict
 
 **Found.** The article the owner remembered is the 2026-11-19 HN post
