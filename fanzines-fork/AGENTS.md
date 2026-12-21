@@ -49,4 +49,4 @@ Use the five default triage labels. See [Triage labels](docs/agents/triage-label
 
 ### Domain docs
 
-Fanzines uses a single context with `GLOSSARY.md` and `docs/adr/` at the repository root. See [Domain docs](docs/agents/domain.md).
+Fanzines uses a single context with `docs/GLOSSARY.md` and `docs/adr/`. See [Domain docs](docs/agents/domain.md).

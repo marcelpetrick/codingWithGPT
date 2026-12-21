@@ -1,5 +1,13 @@
 # Fanzines
 
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![Node >=24](https://img.shields.io/badge/node-%3E%3D24-brightgreen)](package.json)
+[![Upstream 95a7686](https://img.shields.io/badge/upstream-95a7686-lightgrey)](FORK.md)
+[![TypeScript 6.0.3 pinned](https://img.shields.io/badge/typescript-6.0.3-3178c6)](package.json)
+[![Vue 3.5.48](https://img.shields.io/badge/vue-3.5.48-42b883)](package.json)
+[![Tests 912 passing (2026-12-21)](https://img.shields.io/badge/tests-912%20passing-2ea44f)](FORK.md)
+[![Photos stay local](https://img.shields.io/badge/photos-local%20only-success)](FORK.md)
+
 > **LOCAL FORK — not the author, not affiliated.** This is a local, offline copy of
 > [github.com/krthr/fanzines](https://github.com/krthr/fanzines) (Apache-2.0, upstream commit
 > `95a7686`) by Wilson Tovar. We removed the paid AdonisPlus registry dependency with local stub
@@ -363,7 +371,7 @@ Changing disks does not copy files. Keep the original upload volume for rollback
 
 ## Automated Flow reviews
 
-The [Flow review workflow](.github/workflows/flow-review.yml) reviews each ready, same-repository PR to `main` by an owner, member or collaborator when it opens, reopens, becomes ready or receives a push. A new push cancels the previous run. The repository's Actions policy must allow `pull_request_target` for this workflow and the triggering actor. Forks and drafts skip review.
+The `Flow review workflow` (upstream only; removed from this fork) reviews each ready, same-repository PR to `main` by an owner, member or collaborator when it opens, reopens, becomes ready or receives a push. A new push cancels the previous run. The repository's Actions policy must allow `pull_request_target` for this workflow and the triggering actor. Forks and drafts skip review.
 
 OpenCode uses `opencode/deepseek-v4.1-flash-free` for all automated reviews, including the Ponytail lens and thread rechecks. [OpenCode offers this model for a limited time](https://opencode.ai/docs/console/models/). The workflow has no paid fallback. If the free endpoint becomes unavailable, the review fails without publishing.
 
@@ -371,9 +379,9 @@ To associate reviews with an OpenCode workspace, save a [Models only service acc
 
 OpenCode runs `flow-code-review` on opening, reopening or marking a PR ready. On later pushes, `flow-code-re-review` reviews changes since the last successful publication. The bot stores the full head, base and workflow commit IDs in its summary. A missing or incompatible summary, a change to the base or workflow revision, a different merge base or rewritten history triggers a full review. Failed publication leaves the previous starting point intact.
 
-All three jobs check out the trusted commit that supplied the workflow (`github.workflow_sha`), keeping the scripts and [review rules](.flow/review.yml) in sync. The reviewer gets plain PR source, translations and patches, plus the trusted glossary, package manifest and deployment context. It has no shell access and can write only its JSON report. Local Codex settings stay unchanged.
+All three jobs check out the trusted commit that supplied the workflow (`github.workflow_sha`), keeping the scripts and review rules (upstream only) in sync. The reviewer gets plain PR source, translations and patches, plus the trusted glossary, package manifest and deployment context. It has no shell access and can write only its JSON report. Local Codex settings stay unchanged.
 
-The [Ponytail lens](.flow/ponytail-review.md) runs `ponytail-review` independently on the application code, scripts and tests in the same review. It traces callers and checks correctness, safety, behavior under load, test gaps, performance and unnecessary complexity. CI restores only this extra skill from the trusted [skills lockfile](skills-lock.json).
+The Ponytail lens (upstream only) runs `ponytail-review` independently on the application code, scripts and tests in the same review. It traces callers and checks correctness, safety, behavior under load, test gaps, performance and unnecessary complexity. CI restores only this extra skill from the trusted [skills lockfile](skills-lock.json).
 
 Ponytail needs a coverage entry for each assigned file, including deletions. Flow combines duplicate findings into one comment and credits each lens. The combined review uses the existing severity rules, ten-finding limit, HTML report and thread resolution process.
 
@@ -426,9 +434,9 @@ Schedule a maintenance window **before merging** the release containing `1797817
 
 ## Contributing
 
-Contributions — including translations, bug fixes, editor improvements, tests, and documentation — are welcome! Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for development guidelines, testing instructions, and PR conventions.
+Contributions — including translations, bug fixes, editor improvements, tests, and documentation — are welcome! Read [`CONTRIBUTING.md`](docs/CONTRIBUTING.md) for development guidelines, testing instructions, and PR conventions.
 
-Please also review our [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) and [`SECURITY.md`](SECURITY.md).
+Please also review our [`CODE_OF_CONDUCT.md`](docs/CODE_OF_CONDUCT.md) and [`SECURITY.md`](docs/SECURITY.md).
 
 ## Credits
 

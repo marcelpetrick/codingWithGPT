@@ -1,7 +1,7 @@
 # Domain docs
 
 Fanzines has a single domain context. Before exploring the code, read
-`GLOSSARY.md` at the repository root and any relevant architecture decision
+`docs/GLOSSARY.md` and any relevant architecture decision
 records in `docs/adr/`.
 
 If either is absent, continue silently. The `domain-modeling` skill creates
