@@ -41,9 +41,9 @@ export interface PermissionsRegistry<TGroups extends PermissionsGroups> {
   createAccessFor(user: any): Promise<AccessContract>
 }
 
-export function withRoles(options: RolesMixinOptions): <T extends AnyConstructor>(
-  Base: T
-) => T & (new (...args: any[]) => RolesMembers)
+export function withRoles(
+  options: RolesMixinOptions
+): <T extends AnyConstructor>(Base: T) => T & (new (...args: any[]) => RolesMembers)
 
 export function withPermissions(): <T extends AnyConstructor>(
   Base: T

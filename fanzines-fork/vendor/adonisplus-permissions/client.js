@@ -9,7 +9,9 @@
  */
 export function hasAccess(granted, required, match) {
   const grantedList = Array.isArray(granted) ? granted.map((entry) => String(entry)) : []
-  const requiredList = Array.isArray(required) ? required.map((entry) => String(entry)) : [String(required)]
+  const requiredList = Array.isArray(required)
+    ? required.map((entry) => String(entry))
+    : [String(required)]
   if (requiredList.length === 0) return true
   return match === 'all'
     ? requiredList.every((key) => grantedList.includes(key))

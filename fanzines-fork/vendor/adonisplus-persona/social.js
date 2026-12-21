@@ -47,8 +47,7 @@ export function withSocialIdentity() {
           return { status: 'login', user }
         }
 
-        const email =
-          socialUser && socialUser.email ? String(socialUser.email).toLowerCase() : null
+        const email = socialUser && socialUser.email ? String(socialUser.email).toLowerCase() : null
         if (email) {
           const emailUser = await this.findBy('email', email)
           if (emailUser) return { status: 'link_required' }

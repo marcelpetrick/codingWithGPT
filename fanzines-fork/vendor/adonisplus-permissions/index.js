@@ -76,10 +76,7 @@ export function withRoles(options) {
           roleId = role.id
         } else {
           const name = typeof role === 'string' ? role : role && role.name
-          const rows = await rawRows(
-            `SELECT id FROM ${rolesTable()} WHERE name = ?`,
-            [name]
-          )
+          const rows = await rawRows(`SELECT id FROM ${rolesTable()} WHERE name = ?`, [name])
           if (rows.length === 0) {
             throw new Error(`permissions fork stub: unknown role "${name}"`)
           }
@@ -90,10 +87,10 @@ export function withRoles(options) {
           [this.id, roleId]
         )
         if (existing.length > 0) return
-        await db.rawQuery(
-          `INSERT INTO ${pivotTable} (user_id, role_id) VALUES (?, ?)`,
-          [this.id, roleId]
-        )
+        await db.rawQuery(`INSERT INTO ${pivotTable} (user_id, role_id) VALUES (?, ?)`, [
+          this.id,
+          roleId,
+        ])
       }
     }
   }
