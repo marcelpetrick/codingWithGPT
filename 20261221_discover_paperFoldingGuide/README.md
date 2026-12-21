@@ -70,6 +70,23 @@
   - Bookbinder JS — "Single Sheet Zine - 8 per side" fold algorithm.
   - `pdftk` cat with `south` rotations — the command-line equivalent.
 
+## Tool license and reuse
+
+**Yes, the source is public: [github.com/krthr/fanzines](https://github.com/krthr/fanzines).**
+License: **Apache-2.0** (verified in the repo, checked 2026-12-21; last push same day).
+Language: TypeScript. Stack: AdonisJS 7 backend + Vue 3/Konva/jsPDF frontend.
+
+Reuse rules under Apache-2.0:
+1. You may use, modify, redistribute and sell derived works. No copyleft.
+2. Keep the copyright and license notices; add a NOTICE file for changes you make.
+3. The license includes an express patent grant from the author.
+
+Two practical limits (not license limits):
+- The repo depends on `@adonisplus/*` packages from the AdonisJS Plus registry; running it
+  needs a paid/registered token in `~/.npmrc`.
+- The site footer links to `github.com/krthr/fanzines.app`, which does not exist; the real
+  repo name is `fanzines` (no suffix).
+
 ## Verdict
 
 **Found.** The article the owner remembered is the 2026-11-19 HN post
@@ -77,3 +94,4 @@
 by Wilson Tovar (krthr). It matches every detail: images rotated onto an A4 sheet, double-sided
 printing, fold three times, cut with scissors, 8-page booklet. The tool is live at
 https://fanzines.app/. The blog posts are gone from krthr.co but archived on the Wayback Machine.
+The code is open source under Apache-2.0 at github.com/krthr/fanzines.
