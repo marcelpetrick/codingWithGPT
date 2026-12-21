@@ -186,11 +186,20 @@ npm run dev
 
 Then open http://localhost:3333/en/editor, add the eight images, export the PDF.
 
-## Resume here (2026-12-21)
+## Resume here (2026-12-21, after the maintenance cycle)
 
-State: fork built and verified in `fanzines-fork/`. Committed (`0e23541`, `31df395`) and
-pushed to origin/master on 2026-12-21. Pages build green. Dev server runs from the fork
-folder (detached, log `/tmp/fanzines-server.log`).
+State: fork built, verified, and maintained in `fanzines-fork/`. The maintenance cycle
+(`/repositoryMaintenanceLikeUpdateDocufixesBaselineUpdate`, owner waivers: no mutation
+tests, no Docker, no coverage push) finished with remote SHA `4cc60a4` on origin/master:
+Pages build and CodeQL green, open Dependabot alerts 0 (the glob override cleared all
+four). Dev server runs from the fork folder (detached, log `/tmp/fanzines-server.log`).
+
+What the cycle changed:
+- All 88 manifest entries pinned to exact versions, most moved to registry latest.
+  Held below latest: typescript 6.0.3, bodyparser 11.1.1, http-server 9.4.1 (see
+  `fanzines-fork/docs/maintenance-deferrals.md`).
+- `overrides: { glob: 15.0.9 }` clears four medium Dependabot alerts.
+- Root docs moved to `fanzines-fork/docs/`; dead links fixed; README badge row added.
 
 Check commands:
 
@@ -198,8 +207,10 @@ Check commands:
 cd fanzines-fork
 node ace test functional     # expect 702/702
 node ace test unit           # expect 210/210
-node ace test browser        # expect 831; two load flakes pass when their file runs alone
+node ace test browser        # expect 831/831 (2026-12-21 detached run); flakes appear under load
 npm run typecheck            # expect clean
+npm run lint                 # expect clean
+npm run build                # expect clean
 npm run dev                  # http://localhost:3333/en/editor
 ```
 
@@ -211,4 +222,6 @@ Upstream sync (later): clone github.com/krthr/fanzines at a newer commit, diff a
 `95a768600b2faa93cb1cb9eacc89543610a4da1b`, re-apply the change list in
 `fanzines-fork/FORK.md`, re-run the checks, and update the provenance line there.
 
-Open: none for local use. Push is the owner's call.
+Open owner decisions (all recorded in `fanzines-fork/docs/maintenance-deferrals.md`):
+release/tag strategy for a folder inside the monorepo (DEF-008), Dependabot config
+(DEF-009), Google Fonts external stylesheet removal (DEF-010). None blocks local use.
