@@ -38,8 +38,14 @@ Claude annual modelUsage total - sum(dailyModelTokens)
 ```
 
 That amount is called out explicitly and is not invented or distributed over
-May, June, or early July. May and June are shown with stripes rather than zero
-bars, and July/August are described as partial reporting periods.
+months. Months from the first session (`firstSessionDate`, or January if it is
+not in the selected year) up to the first retained day are shown with stripes
+rather than zero bars. For 2026 these are May and June. The text below the
+charts states the range of the daily data.
+
+`modelUsage` has no dates, so the Claude total cannot be limited to one year.
+If `dailyModelTokens` contains other years, the script prints a warning and the
+report names those years.
 
 ### Codex annual and monthly totals
 

@@ -7,6 +7,8 @@ import sys
 from pathlib import Path
 
 
+if len(sys.argv) != 3:
+    raise SystemExit(f"Usage: {sys.argv[0]} OVERVIEW_JSON OUTPUT_HTML")
 source = Path(sys.argv[1])
 destination = Path(sys.argv[2])
 data = json.loads(source.read_text(encoding="utf-8"))
@@ -34,7 +36,7 @@ def compact(number):
 
 
 tools = data["by_tool"]
-maximum = max(token_total(row) for row in tools)
+maximum = max((token_total(row) for row in tools), default=0) or 1
 chart_width = 760
 bar_height = 54
 gap = 52

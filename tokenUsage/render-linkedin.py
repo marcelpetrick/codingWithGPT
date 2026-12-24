@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """Create a social-ready usage report from retained Claude and Codex totals."""
 
-import html
 import json
-import math
 import sqlite3
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 
+if len(sys.argv) != 5:
+    raise SystemExit(f"Usage: {sys.argv[0]} STATS_CACHE_JSON CODEX_SQLITE YEAR OUTPUT_HTML")
 claude_stats = Path(sys.argv[1])
 codex_state = Path(sys.argv[2])
 year = int(sys.argv[3])
 destination = Path(sys.argv[4])
+for source in (claude_stats, codex_state):
+    if not source.is_file():
+        raise SystemExit(f"Source file not found: {source}")
 
 stats = json.loads(claude_stats.read_text(encoding="utf-8"))
 claude_total = sum(
@@ -25,9 +28,11 @@ claude_total = sum(
 )
 claude_daily = {month: 0 for month in range(1, 13)}
 daily_dates = []
+other_years = set()
 for day in stats.get("dailyModelTokens", []):
     parsed = datetime.fromisoformat(day["date"])
     if parsed.year != year:
+        other_years.add(parsed.year)
         continue
     daily_dates.append(parsed)
     claude_daily[parsed.month] += sum(day.get("tokensByModel", {}).values())
@@ -60,6 +65,28 @@ attributed_claude = sum(claude_daily.values())
 unallocated_claude = max(0, claude_total - attributed_claude)
 first_daily = min(daily_dates).strftime("%b %-d") if daily_dates else "n/a"
 last_daily = max(daily_dates).strftime("%b %-d") if daily_dates else "n/a"
+
+# Months between the first session and the first retained day have no daily data.
+first_session = str(stats.get("firstSessionDate") or "")[:7]
+missing_months = []
+if daily_dates and unallocated_claude:
+    first_month = int(first_session[5:]) if first_session.startswith(f"{year}-") else 1
+    missing_months = list(range(first_month, min(daily_dates).month))
+
+notes = []
+if missing_months:
+    names = [datetime(year, month, 1).strftime("%B") for month in missing_months]
+    span = names[0] if len(names) == 1 else f"{names[0]}–{names[-1]}"
+    notes.append(f"The striped {span} region marks months without retained daily data.")
+if daily_dates:
+    notes.append(f"Daily data covers only {first_daily} through {last_daily}.")
+else:
+    notes.append(f"No daily data is retained for {year}.")
+if other_years:
+    # modelUsage has no dates, so the total cannot be limited to one year.
+    years = ", ".join(str(value) for value in sorted(other_years))
+    notes.append(f"The Claude total also includes usage from {years}.")
+    print(f"Warning: the Claude total also includes usage from {years}", file=sys.stderr)
 
 
 def compact(value):
@@ -109,7 +136,7 @@ claude_chart = month_chart(
     "#ff8066",
     "claudeGradient",
     max(max(claude_daily.values()), 1),
-    unavailable=(5, 6),
+    unavailable=missing_months,
 )
 codex_chart = month_chart(
     codex_monthly,
@@ -139,7 +166,7 @@ footer{{display:flex;justify-content:space-between;align-items:flex-end;color:#7
 <section class="panel"><div class="panel-head"><div><h2>Claude Code · attributable monthly usage</h2><p>Daily aggregates retained from {first_daily} through {last_daily}</p></div><span class="badge claude">CLAUDE</span></div>{claude_chart}</section>
 <section class="panel"><div class="panel-head"><div><h2>Codex · tokens by thread creation month</h2><p>Internal thread totals, grouped by the month each thread began</p></div><span class="badge codex">CODEX</span></div>{codex_chart}</section>
 <section class="panel"><div class="panel-head"><div><h2>{year} retained total</h2><p>Provider comparison on a shared linear scale</p></div></div><div class="year"><div class="year-label"><i style="background:var(--claude)"></i>Claude Code</div><div class="track"><div class="fill claude" style="width:{claude_width:.1f}px"></div></div><div class="year-value">{compact(claude_total)}</div></div><div class="year"><div class="year-label"><i style="background:var(--codex)"></i>Codex</div><div class="track"><div class="fill codex" style="width:{codex_width:.1f}px"></div></div><div class="year-value">{compact(codex_total)}</div></div></section>
-<div class="callout"><b>↗</b><div><strong>{compact(unallocated_claude)} Claude tokens are retained in the annual total but cannot be assigned precisely by month.</strong><br>The striped May–June region marks missing historical transcript detail; July and August are partial reporting periods.</div></div></div>
+<div class="callout"><b>↗</b><div><strong>{compact(unallocated_claude)} Claude tokens are retained in the annual total but cannot be assigned precisely by month.</strong><br>{" ".join(notes)}</div></div></div>
 <footer><div><strong>Local data · no prompts uploaded</strong>Claude stats cache + Codex thread database</div><div style="text-align:right">Snapshot {snapshot}<br>Raw tokens include cached context</div></footer></main></body></html>"""
 
 destination.parent.mkdir(parents=True, exist_ok=True)

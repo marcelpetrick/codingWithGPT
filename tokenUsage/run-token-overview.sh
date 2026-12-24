@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+readonly SCRIPT_DIR
 readonly TOOL_DIR="${SCRIPT_DIR}/.tools/tokenuse"
 readonly RESULTS_DIR="${SCRIPT_DIR}/results"
 readonly TIMINGS_FILE="${RESULTS_DIR}/timings.tsv"
@@ -45,9 +46,9 @@ run_timed() {
 if [[ ! -x "$TOKENUSE_BIN" ]]; then
   readonly base_url="https://github.com/russmckendrick/tokenuse/releases/latest/download"
   start_ns="$(now_ns)"
-  curl --fail --location --silent --show-error \
+  curl --fail --location --silent --show-error --connect-timeout 20 --max-time 600 \
     "${base_url}/${asset}" --output "${TOOL_DIR}/${asset}"
-  curl --fail --location --silent --show-error \
+  curl --fail --location --silent --show-error --connect-timeout 20 --max-time 60 \
     "${base_url}/${asset}.sha256" --output "${TOOL_DIR}/${asset}.sha256"
   (
     cd "$TOOL_DIR"

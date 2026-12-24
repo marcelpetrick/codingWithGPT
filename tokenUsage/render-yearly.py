@@ -9,6 +9,8 @@ import sys
 from pathlib import Path
 
 
+if len(sys.argv) != 4:
+    raise SystemExit(f"Usage: {sys.argv[0]} ARCHIVE_DB YEAR OUTPUT_DIR")
 archive = Path(sys.argv[1])
 year = int(sys.argv[2])
 output_dir = Path(sys.argv[3])

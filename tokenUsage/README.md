@@ -45,8 +45,7 @@ Both totals include cached context. They are not an invoice. [agent.md](agent.md
 ## Known limits
 
 - The script downloads the latest Token Use release, not a pinned version.
-- `render-linkedin.py` does not filter the Claude Code total by year. It adds everything in the stats cache.
-- `render-linkedin.py` always marks May and June as "missing" for Claude Code, and the text below the charts is fixed. Both are correct only for the 2026 data.
+- `render-linkedin.py` cannot filter the Claude Code total by year, because the totals in the stats cache have no dates. If the daily data contains other years, the script prints a warning and the poster says so.
 
 Token Forest was the first choice, but its official builds support only Windows and macOS. Token Use reads the same logs and runs on Linux.
 [idea.md](idea.md) holds the original research notes.
