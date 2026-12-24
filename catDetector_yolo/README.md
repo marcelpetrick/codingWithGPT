@@ -27,9 +27,9 @@ python3 catDetector_yolo_simplified.py testdata/mojo 15
 | 1 | Folder with `.jpg` or `.gif` images |
 | 2 | Frame number limit: only files with a lower number are checked (`15` means `frame00` to `frame14`) |
 
-File names must be a number, with optional letters in front, for example `frame07.gif`. The script stops at the first cat. Exit code `0` means cat, `1` means no cat.
+File names must be a number, with optional letters in front, for example `frame07.gif`. The script stops at the first cat. Exit code `0` means cat, `1` means no cat, `2` means error (for example a missing package, a wrong folder or no frames).
 
-`bash call-detect_cats.sh` runs the command above and prints the result as text.
+`bash call-detect_cats.sh` runs the command above and prints the result as text. It returns the same exit code.
 
 ## Check animations from the web
 
@@ -45,7 +45,6 @@ This first version downloads three `.gifv` files from Tumblr. It shows each fram
 
 ## Known limits
 
-- The download script has hard-coded URLs and does not check the HTTP status.
+- The download script has hard-coded URLs.
 - The download script needs a desktop session for the OpenCV window.
-- A crash of the folder script also gives exit code `1`. The shell script then reports "Cat is not detected."
 - There is no requirements file, and the package versions are not pinned.

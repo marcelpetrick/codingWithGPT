@@ -16,12 +16,14 @@
 import os # missing, added myself
 import cv2
 import requests
+import sys
 import tempfile
-from yolov5 import YOLOv5
+import traceback
 
 # Download the webp-image from Tumblr
 def download_image(url, filepath):
-    response = requests.get(url)
+    response = requests.get(url, timeout=30)
+    response.raise_for_status()
     with open(filepath, 'wb') as file:
         file.write(response.content)
 
@@ -53,9 +55,9 @@ import time
 
 def detect_cat(images, yolo):
     for image in images:
-        # Display the image for 2 seconds
+        # Display the image for 500 ms
         cv2.imshow('Image', image)
-        cv2.waitKey(500)  # Display for 2000 milliseconds (2 seconds)
+        cv2.waitKey(500)  # Display for 500 milliseconds
 
         results = yolo.predict(image)
         print("results.names:", results.names)
@@ -76,6 +78,9 @@ def detect_cat(images, yolo):
 
 
 def main():
+    # Imported here, so that a missing package is reported as an error (exit code 2)
+    from yolov5 import YOLOv5
+
     # Set the URL of the webp-image on Tumblr
     #url = 'https://your-tumblr-url.com/your-image.webp' # from prompt
     urlList = ['https://64.media.tumblr.com/f2642e16b4e35e03fb78974bf4682014/87afdb1757d216d5-02/s500x750/4351c8582650e748af424110c25ac9a316f74443.gifv', # mine - but gifv, ugh
@@ -87,11 +92,18 @@ def main():
     for url in urlList:
         # Download the image
         with tempfile.NamedTemporaryFile(suffix='.gifv', delete=False) as tmp_gifv:
+            pass
+
+        try:
             download_image(url, tmp_gifv.name)
 
-        # Convert the GIFV to images
-        images = gifv_to_images(tmp_gifv.name)
-        os.unlink(tmp_gifv.name)
+            # Convert the GIFV to images
+            images = gifv_to_images(tmp_gifv.name)
+        finally:
+            os.unlink(tmp_gifv.name)
+
+        if not images:
+            raise RuntimeError(f"No frames could be read from {url}")
 
         # Initialize YOLOv5 model
         yolo = YOLOv5('yolov5s.pt')
@@ -106,4 +118,8 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except Exception:
+        traceback.print_exc()
+        sys.exit(2)

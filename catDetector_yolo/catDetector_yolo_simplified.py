@@ -4,7 +4,7 @@
 import os
 import glob
 import sys
-from yolov5 import YOLOv5
+import traceback
 
 def detect_cat(images, yolo):
     """
@@ -114,6 +114,11 @@ def detect_cats(path_to_check, frames_to_process):
     """
     # step `prepare`: find all jpg images in the folder and put them up to the given number into a list
     images = get_image_paths(path_to_check, frames_to_process)
+    if not images:
+        raise ValueError(f"no .jpg or .gif frames below number {frames_to_process} in '{path_to_check}'")
+
+    # Imported here, so that a missing package is reported as an error (exit code 2)
+    from yolov5 import YOLOv5
 
     # Initialize YOLOv5 model
     yolo = YOLOv5('yolov5s.pt')
@@ -132,10 +137,23 @@ def detect_cats(path_to_check, frames_to_process):
 import time
 # taken from the caller-stub
 if __name__ == "__main__":
+    usage = "Usage: python3 catDetector_yolo_simplified.py <folder> <frame-number-limit>"
+    if len(sys.argv) == 2 and sys.argv[1] in ("-h", "--help"):
+        print(usage)
+        sys.exit(0)
+    if len(sys.argv) != 3:
+        print(usage, file=sys.stderr)
+        sys.exit(2)
+
     startTime = time.time()
-    path_to_check = sys.argv[1]
-    frames_to_process = int(sys.argv[2])
-    result = detect_cats(path_to_check, frames_to_process)
+    try:
+        path_to_check = sys.argv[1]
+        frames_to_process = int(sys.argv[2])
+        result = detect_cats(path_to_check, frames_to_process)
+    except Exception:
+        # exit code 1 means "no cat", so an error needs its own code
+        traceback.print_exc()
+        sys.exit(2)
     endTime = time.time()
     print("Cat detection took: ", endTime - startTime, " seconds")
     sys.exit(0 if result else 1)

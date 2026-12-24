@@ -13,9 +13,13 @@ echo "Return Value: $is_cat_detected"
 # this is just an example, you might want to use it differently
 if [ $is_cat_detected -eq 0 ]; then
     echo "Cat is detected."
-else
+elif [ $is_cat_detected -eq 1 ]; then
     echo "Cat is not detected."
+else
+    echo "Error: the detection did not run." >&2
 fi
+
+exit $is_cat_detected
 
 
 # example: directly manipulated
