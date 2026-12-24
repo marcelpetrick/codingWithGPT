@@ -6,11 +6,12 @@ def add_double_spaces(file_path):
         lines = file.readlines()
 
     updated_lines = []
+    ending = '\n'
     for line in lines:
         stripped_line = line.rstrip()
         if not stripped_line.endswith('  '):
             stripped_line += '  '
-        ending = line[len(line.rstrip('\r\n')):] or '\n'
+        ending = line[len(line.rstrip('\r\n')):] or ending  # last line: use the previous ending
         updated_lines.append(stripped_line + ending)
 
     with open(file_path, 'w', encoding='utf-8', newline='') as file:
