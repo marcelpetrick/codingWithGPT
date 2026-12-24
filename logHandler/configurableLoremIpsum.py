@@ -1,10 +1,12 @@
 # Write me a python program, which generates output for stdout. It should be called "configurableLoremIpsum".
-# Start-able with "python configurableLoremIpsum.py --rate==10 --line==1024" and then print out 1024 characters every
-# 10 seconds. Until interrupted. if no parameters are given, then it should print out the help page.
+# Start-able with "python configurableLoremIpsum.py --rate=10 --line=1024" and then print out 1024 characters every
+# 10 milliseconds. Until interrupted. Without parameters it uses the defaults (100 ms, 1024 characters).
 #
 # Write program with class and sphinx documentation and comments. also take care of pep8.
 
 import argparse
+import os
+import sys
 import time
 
 class ConfigurableLoremIpsum:
@@ -47,11 +49,17 @@ def main():
 
     args = parser.parse_args()
 
-    if args.rate is None or args.line is None:
-        parser.print_help()
-    else:
-        lorem_generator = ConfigurableLoremIpsum(args.rate, args.line)
+    if args.rate < 0 or args.line < 0:
+        parser.error("--rate and --line must not be negative")
+
+    lorem_generator = ConfigurableLoremIpsum(args.rate, args.line)
+    try:
         lorem_generator.output_text()
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except BrokenPipeError:
+        # The reader has gone. Stop the final flush from failing again.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
 
 if __name__ == "__main__":
     main()

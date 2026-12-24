@@ -4,7 +4,7 @@ A Python script that writes the piped output of a program into timestamped log f
 
 ## Usage
 
-You need Python 3 only. The script writes into the current directory, so start it in an empty log directory. Replace the paths below with your own.
+You need Python 3 only. The script writes into the current directory. Replace the paths below with your own.
 
 ```bash
 ./your_program 2>&1 | python /path/to/logHandler.py --max_size=10 --max_files=2
@@ -13,9 +13,11 @@ You need Python 3 only. The script writes into the current directory, so start i
 | Argument | Default | Meaning |
 |---|---|---|
 | `--max_size` | 10 | size limit of one file, in MiB |
-| `--max_files` | 2 | number of `*.log` files to keep |
+| `--max_files` | 2 | number of timestamped log files to keep |
 
-File names have the form `YYYYMMDD-HHMMSS.log`. If the file exists, the script appends to it.
+File names have the form `YYYYMMDD-HHMMSS.log`. If the file exists and is not full, the script appends to it. If it is full, the new name gets a counter, for example `YYYYMMDD-HHMMSS_0001.log`.
+
+The script deletes only files with these names. Other `*.log` files stay.
 
 ## Test input
 
@@ -25,12 +27,10 @@ File names have the form `YYYYMMDD-HHMMSS.log`. If the file exists, the script a
 python configurableLoremIpsum.py --rate=10 --line=1024 | python logHandler.py --max_size=1 --max_files=3
 ```
 
-This command runs in the project directory, so read the first limit below.
+Run the unit tests with `python -m unittest` in this directory.
 
 ## Known limits
 
-- **The script deletes any `*.log` file in the current directory**, also files that it did not create. It removes files in name order until `--max_files` remain. Timestamp names sort before `fake_data.log`, so the committed file stays and uses one of the `--max_files` places.
-- A file can grow past the limit. The script checks the size before a write and counts new text in characters, not bytes.
+- The script also deletes timestamped files from earlier runs in the same directory.
+- A file can grow past the limit by one line. The script checks the size before a write.
 - The input does not appear on the terminal.
-- Ctrl+C ends the script with a traceback.
-- There are no unit tests.

@@ -10,6 +10,10 @@ import os
 import time
 import argparse
 import glob
+import re
+
+# Cleanup only deletes files with the names that FileHandler creates.
+LOG_NAME = re.compile(r"\d{8}-\d{6}(_\d{4})?\.log")
 
 class FileHandler:
     """
@@ -29,11 +33,21 @@ class FileHandler:
     def get_file_name(self):
         """
         Generates a file name based on the current date and time.
+        If the newest file of this second is full, a counter is added: YYYYMMDD-HHMMSS_0001.log.
 
         Returns:
             str: Generated file name.
         """
-        return time.strftime("%Y%m%d-%H%M%S") + ".log"
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        same_second = sorted(name for name in glob.glob(f"{stamp}*.log") if LOG_NAME.fullmatch(name))
+        if not same_second:
+            return f"{stamp}.log"
+        newest = same_second[-1]
+        if os.path.getsize(newest) <= self.max_size:
+            return newest
+        # Count up from the newest file, so that the new name also sorts last.
+        counter = int(newest[len(stamp) + 1:-len(".log")] or 0) + 1
+        return f"{stamp}_{counter:04d}.log"
 
     def write(self, output):
         """
@@ -44,10 +58,12 @@ class FileHandler:
         """
         if not self.current_file or self.current_file_size > self.max_size:
             self.open_new_file()
+        if not self.current_file:
+            return  # open_new_file() has already reported why
         try:
             self.current_file.write(output)
             self.current_file.flush()
-            self.current_file_size += len(output)
+            self.current_file_size += len(output.encode('utf-8'))
         except IOError as e:
             print(f"Error writing to file: {e}", file=sys.stderr)
 
@@ -57,9 +73,10 @@ class FileHandler:
         """
         if self.current_file:
             self.current_file.close()
+            self.current_file = None
         file_name = self.get_file_name()
         try:
-            self.current_file = open(file_name, 'a')
+            self.current_file = open(file_name, 'a', encoding='utf-8')
             self.current_file_size = os.path.getsize(file_name)
             print(f"Started new file: {file_name}")
         except IOError as e:
@@ -92,9 +109,10 @@ class OutputFileManager:
 
     def cleanup_old_files(self):
         """
-        Deletes old log files based on the content of the current directory until only the specified number of files are left.
+        Deletes the oldest timestamped log files in the current directory until only the specified number is left.
+        Other files are not counted and not deleted.
         """
-        log_files = sorted(glob.glob("*.log"))
+        log_files = sorted(name for name in glob.glob("*.log") if LOG_NAME.fullmatch(name))
         while len(log_files) > self.max_files:
             try:
                 os.remove(log_files.pop(0))
@@ -109,14 +127,21 @@ def main():
     parser.add_argument("--max_size", type=int, default=10, help="Maximum log size in MiBytes")
     parser.add_argument("--max_files", type=int, default=2, help="Maximum number of remaining files")
     args = parser.parse_args()
+    if args.max_size < 1 or args.max_files < 1:
+        parser.error("--max_size and --max_files must be at least 1")
     print(f"Maximum log size: {args.max_size} MiBytes")
     print(f"Maximum number of remaining files: {args.max_files}")
     manager = OutputFileManager(args.max_size, args.max_files)
-    while True:
-        line = sys.stdin.readline()
-        if not line:
-            break
-        manager.write_output(line)
+    # A program can print bytes that are not UTF-8. Replace them instead of stopping.
+    sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+    try:
+        while True:
+            line = sys.stdin.readline()
+            if not line:
+                break
+            manager.write_output(line)
+    except KeyboardInterrupt:
+        sys.exit(130)
 
 if __name__ == "__main__":
     main()
@@ -124,14 +149,7 @@ if __name__ == "__main__":
 # working state!
 # usage:
 #
-# (.venv) [mpetrick@marcel-precision3551 logHandler]$ python configurableLoremIpsum.py --rate=10 --line=1024 | python logHandler.py --max_size=1 --max_files=3
-# Maximum log size: 1 MiBytes
-# Maximum number of remaining files: 3
-# Started new file: 20230821-162423.log
-# Started new file: 20230821-162433.log
-# Started new file: 20230821-162443.log
-# Started new file: 20230821-162454.log
-# ^CTraceback (most recent call last):
-
+#   python configurableLoremIpsum.py --rate=10 --line=1024 | python logHandler.py --max_size=1 --max_files=3
+#
 # usual call be like:
 # (./your_program 2>&1) | python logHandler.py --max_size=10 --max_files=2
