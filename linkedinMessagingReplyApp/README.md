@@ -116,7 +116,7 @@ only a normal paste. You check the thread name yourself, because the extension's
 
 ## Setup
 
-Manjaro/Arch (the target system). Debian/Ubuntu: `sudo scripts/install_system_deps.sh` installs the same.
+Manjaro/Arch (the target system). Debian/Ubuntu: `sudo scripts/install_system_deps.sh` installs the system packages. It does not install `uv` or `xdg-desktop-portal`. Install them yourself.
 
 1. Install the system packages:
 
