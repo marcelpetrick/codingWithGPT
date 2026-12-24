@@ -1,8 +1,6 @@
 import pygame
 import random
-
-# Initialize Pygame
-pygame.init()
+import sys
 
 # Define colors
 white = (255, 255, 255)
@@ -16,13 +14,13 @@ blue = (50, 153, 213)
 dis_width = 800
 dis_height = 600
 
-# Create the display
-dis = pygame.display.set_mode((dis_width, dis_height))
-pygame.display.set_caption('Snake Game for my children')
+# The display, created in main()
+dis = None
 
 # Set the snake block size and speed
 snake_block = 20
-snake_speed = 5 # todo. 5 instead of 10 makes the snake initially slower, but this is reset wrongly, there should be static initial values as vars, not numbers
+start_speed = 5  # steps per second; 5 instead of 10 makes the snake slower
+snake_speed = start_speed
 
 # Rainbow color palette
 rainbow_colors = [
@@ -63,6 +61,10 @@ def gameLoop():
     game_over = False
     game_close = False
 
+    # Every new game starts slow and with new fruits
+    snake_speed = start_speed
+    fruits.clear()
+
     # Starting position of the snake
     x1 = dis_width / 2
     y1 = dis_height / 2
@@ -90,6 +92,9 @@ def gameLoop():
             pygame.display.update()
 
             for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    game_over = True
+                    game_close = False
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_q:
                         game_over = True
@@ -119,23 +124,16 @@ def gameLoop():
                     pause = True
                     while pause:
                         for event in pygame.event.get():
+                            if event.type == pygame.QUIT:
+                                game_over = True
+                                pause = False
                             if event.type == pygame.KEYDOWN:
                                 if event.key == pygame.K_RETURN:
                                     pause = False
 
-        # Check for boundary collision
-        if x1 >= dis_width:
-            x1 = 0
-        elif x1 < 0:
-            x1 = dis_width
-        if y1 >= dis_height:
-            y1 = 0
-        elif y1 < 0:
-            y1 = dis_height
-
-        # Move the snake
-        x1 += x1_change
-        y1 += y1_change
+        # Move the snake; at an edge it comes back on the opposite side
+        x1 = (x1 + x1_change) % dis_width
+        y1 = (y1 + y1_change) % dis_height
         dis.fill(blue)
 
         snake_Head = []
@@ -167,12 +165,20 @@ def gameLoop():
             if snake_head == fruit['pos']:
                 fruits.remove(fruit)  # Remove the eaten fruit
                 Length_of_snake += 1  # Increase the length of the snake
-                snake_speed = 10 # Reset the snake speed
+                snake_speed = start_speed  # Reset the snake speed
 
         pygame.time.Clock().tick(snake_speed)
 
     pygame.quit()
-    quit()
+    sys.exit()
+
+def main():
+    global dis
+    pygame.init()
+    dis = pygame.display.set_mode((dis_width, dis_height))
+    pygame.display.set_caption('Snake Game for my children')
+    gameLoop()
 
 # Start the game
-gameLoop()
+if __name__ == '__main__':
+    main()

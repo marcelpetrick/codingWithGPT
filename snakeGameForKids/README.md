@@ -33,15 +33,13 @@ Edit these values in `snakeGameForKids.py`:
 
 - `dis_width`, `dis_height`: window size (800 x 600).
 - `snake_block`: size of one block (20).
-- `snake_speed`: start speed (5 steps per second).
+- `start_speed`: start speed (5 steps per second).
 - `rainbow_colors`, `fruit_colors`: colours.
 
 ## Known limits
 
-- The first fruit sets the speed to 10, not back to the start value of 5.
-- "Play again" keeps the speed and the fruits of the last game.
-- The window close button does not work during a pause or on the "You Lost!" screen.
 - A fruit can appear on the snake.
+- A pygame build without the font module crashes at "You Lost!". This happened with a source build of pygame 2.6.1 on Python 3.14.
 
 ## Future improvements
 
