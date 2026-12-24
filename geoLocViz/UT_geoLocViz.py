@@ -15,7 +15,7 @@ class TestGeoCache(unittest.TestCase):
         gc = GeoCache()
         gc.cache = {"NewLocation": [3.0, 4.0]}
         gc.save_cache()
-        write_call = call('geocache.json', 'w')
+        write_call = call('geocache.json', 'w', encoding='utf-8')
         mock_file.assert_has_calls([write_call], any_order=True)
         mock_json_dump.assert_called_once_with(gc.cache, mock_file(), indent=4)
 
@@ -27,14 +27,16 @@ class TestGeoCache(unittest.TestCase):
         self.assertEqual((lat, lon), (5.0, 6.0))
         mock_geolocator.assert_not_called()
 
+    @patch('geoLocViz.GeoCache.save_cache')
     @patch('geoLocViz.Photon')
-    def test_get_location_coordinates_cache_miss(self, mock_geolocator):
+    def test_get_location_coordinates_cache_miss(self, mock_geolocator, mock_save):
         mock_geolocator.return_value.geocode.return_value = type('Location', (object,), {'latitude': 7.0, 'longitude': 8.0})
         gc = GeoCache()
         gc.cache = {}
         lat, lon = gc.get_location_coordinates("NewLocation")
         self.assertEqual((lat, lon), (7.0, 8.0))
         self.assertTrue("NewLocation" in gc.cache)
+        mock_save.assert_called_once()
 
     @patch('geoLocViz.Photon')
     def test_get_location_coordinates_invalid_location(self, mock_geolocator):

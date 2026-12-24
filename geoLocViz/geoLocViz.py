@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from geopy.exc import GeocoderTimedOut
+from geopy.exc import GeopyError
 from geopy.geocoders import Photon
 import matplotlib.pyplot as plt
 from mpl_toolkits.basemap import Basemap
@@ -34,15 +34,18 @@ class GeoCache:
             dict: The loaded cache.
         """
         if Path(self.cache_file).is_file():
-            with open(self.cache_file, 'r') as file:
-                return json.load(file)
+            with open(self.cache_file, 'r', encoding='utf-8') as file:
+                try:
+                    return json.load(file)
+                except json.JSONDecodeError as e:
+                    sys.exit(f"Cache file {self.cache_file} is not valid JSON: {e}")
         return {}
 
     def save_cache(self):
         """
         Save the updated cache to the file.
         """
-        with open(self.cache_file, 'w') as file:
+        with open(self.cache_file, 'w', encoding='utf-8') as file:
             json.dump(self.cache, file, indent=4)
 
     def get_location_coordinates(self, location_name):
@@ -61,7 +64,7 @@ class GeoCache:
             return self.cache[location_name]
 
         print(f"Cache miss for {location_name}")
-        geolocator = Photon(user_agent="measurements")
+        geolocator = Photon(user_agent="measurements", timeout=10)
         try:
             location = geolocator.geocode(location_name)
             if location:
@@ -70,7 +73,8 @@ class GeoCache:
                 return self.cache[location_name]
             else:
                 return (None, None)
-        except GeocoderTimedOut:
+        except GeopyError as e:
+            print(f"Lookup failed for {location_name}: {e}")
             return (None, None)
 
     def plot_locations_on_map(self, locations):
@@ -92,8 +96,9 @@ class GeoCache:
             print("No valid locations to plot.")
             return
 
-        lat_margin = max(lats) - min(lats)
-        lon_margin = max(lons) - min(lons)
+        # A single place has no extent, so use one degree around it
+        lat_margin = (max(lats) - min(lats)) or 1.0
+        lon_margin = (max(lons) - min(lons)) or 1.0
         margin_ratio = 1.0
 
         fig = plt.figure(figsize=(10, 5))
@@ -125,7 +130,7 @@ def parse_location_file(file_path):
         list: A list of parsed locations.
     """
     locations = []
-    with open(file_path, 'r') as file:
+    with open(file_path, 'r', encoding='utf-8') as file:
         for line in file:
             # Remove the date and leading characters (first 10 characters)
             location_with_extra = line[10:].strip()
@@ -145,9 +150,15 @@ def main(file_path=None):
     Args:
         file_path (str): Optional path to a file containing dates and locations.
     """
-    geo_cache = GeoCache()
+    if not file_path:
+        sys.exit("Usage: python geoLocViz.py <location_file>")
 
-    locations = parse_location_file(file_path) if file_path else []
+    try:
+        locations = parse_location_file(file_path)
+    except (OSError, UnicodeDecodeError) as e:
+        sys.exit(f"Cannot read {file_path}: {e}")
+
+    geo_cache = GeoCache()
     geo_cache.plot_locations_on_map(locations)
     geo_cache.save_cache()
 

@@ -36,9 +36,7 @@ python UT_geoLocViz.py
 ## Known limits
 
 - Each run overwrites `map.png`. A run in this directory replaces the picture above.
-- Without a file argument, the script plots nothing.
-- The script skips a place that Photon does not find. Of the request errors, it handles only a timeout.
-- The unit tests overwrite `geocache.json` in the current directory with test data. Make a copy before you run them.
+- The script skips a place that Photon does not find or cannot look up.
 
 ## Author
 
