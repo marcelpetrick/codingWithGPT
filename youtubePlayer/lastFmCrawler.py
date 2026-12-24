@@ -187,32 +187,3 @@ if __name__ == "__main__":
         print("no tracks found, lovedSongs.txt not changed")
         sys.exit(1)
     writeToFile(sortedCollection)
-
-
-
-#-----
-
-# different lib, which should be better than requests by sending the header info in the correct order. no progress, still getting 406 Not Acceptable
-def httpxTest():
-    import httpx
-
-    HEADERS = {
-        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 13_3_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.0.0 Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-        "Accept-Language": "de,en-US;q=0.7,en;q=0.3",
-        "Accept-Encoding": "gzip, deflate, br",
-        "Connection": "keep-alive",
-        "Upgrade-Insecure-Requests": "0",
-        "Sec-Fetch-Dest": "document",
-        "Sec-Fetch-Mode": "navigate",
-        "Sec-Fetch-Site": "none",
-        "Sec-Fetch-User": "?1",
-        "Cache-Control": "max-age=0",
-        "DNT": "1",
-    }
-    print("before")
-    myURL = "https://www.last.fm/user/aaabbbccc/loved?page=1"
-    #myURL = "https://oxylabs.io/blog/httpx-vs-requests-vs-aiohttp"
-    print("before GET")
-    response = httpx.get(myURL, headers=HEADERS)
-    print("response: ", response.text)

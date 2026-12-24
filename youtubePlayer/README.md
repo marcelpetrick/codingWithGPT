@@ -8,6 +8,8 @@ A small PyQt5 music player. Type a song title and press Play. It takes the first
 
 You need Python 3.11 or later. `requirements.txt` holds `moviepy` at 1.0.3, because the code imports `moviepy.editor`, which 2.x removed.
 
+For full YouTube support, `yt-dlp` also needs a JavaScript runtime. Install [Deno](https://deno.land) and make sure that `deno` is on your `PATH`. `requirements.txt` installs the matching `yt-dlp-ejs` package through `yt-dlp[default]`.
+
 ```bash
 pip install -r requirements.txt
 python miniPlayerExample.py
