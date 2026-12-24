@@ -1,3 +1,2 @@
-Pillow
-fpdf
-pytest
+Pillow==13.0.0
+fpdf==1.7.2
