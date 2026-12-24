@@ -11,7 +11,7 @@ Python scripts that use YOLOv5 to tell if a cat is in an animation or in a folde
 - Also `opencv-python` and `requests` for the download script
 
 ```bash
-pip install yolov5 opencv-python requests
+pip install -r requirements.txt
 ```
 
 The weights file `yolov5s.pt` is in this directory. Run all commands from this directory, because the scripts use relative paths.
@@ -47,4 +47,3 @@ This first version downloads three `.gifv` files from Tumblr. It shows each fram
 
 - The download script has hard-coded URLs.
 - The download script needs a desktop session for the OpenCV window.
-- There is no requirements file, and the package versions are not pinned.
