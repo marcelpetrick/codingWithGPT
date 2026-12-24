@@ -62,7 +62,7 @@ ApplicationWindow {
                 Item {
                     Text {
                         anchors.centerIn: parent
-                        text: "1111"
+                        text: "1"
                         font.pixelSize: 24
                     }
                 }
@@ -73,7 +73,7 @@ ApplicationWindow {
                 Item {
                     Text {
                         anchors.centerIn: parent
-                        text: "2222"
+                        text: "2"
                         font.pixelSize: 24
                     }
                 }
@@ -84,7 +84,7 @@ ApplicationWindow {
                 Item {
                     Text {
                         anchors.centerIn: parent
-                        text: "3333"
+                        text: "3"
                         font.pixelSize: 24
                     }
                 }

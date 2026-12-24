@@ -17,7 +17,3 @@ The file imports `QtQuick 2.15` and `QtQuick.Controls 2.15`.
 - A window of 640 x 480 pixels with the title "Sidebar Example".
 - A dark sidebar, 25% of the window width, with the three buttons.
 - A `StackView` that replaces the current view on each click.
-
-## Known limits
-
-- The views show `1111`, `2222` and `3333`, not `1`, `2` and `3` as the description asks.
