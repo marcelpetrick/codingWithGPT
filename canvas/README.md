@@ -21,7 +21,6 @@ The code comments name a Django app as the intended backend. To use a different 
 ## Known limits
 
 - This directory has no backend. **Save** works only if you serve the page with your own endpoint.
-- The code does not catch network errors. If the request cannot be sent, no message appears.
 - The request has no CSRF token. The header line is only a comment.
 - The page handles mouse events only, not touch events.
 - The line width is fixed at 2 pixels. The page has no undo or clear button.

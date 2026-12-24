@@ -54,20 +54,25 @@
 
         async function saveDrawing() {
             const imageData = canvas.toDataURL('image/png');
-            // Replace the following URL with the endpoint in your Django app
-            const response = await fetch('/save-drawing/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    // Add CSRF token header if you're using Django CSRF middleware
-                    // 'X-CSRFToken': csrfToken,
-                },
-                body: JSON.stringify({ image_data: imageData }),
-            });
+            try {
+                // Replace the following URL with the endpoint in your Django app
+                const response = await fetch('/save-drawing/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        // Add CSRF token header if you're using Django CSRF middleware
+                        // 'X-CSRFToken': csrfToken,
+                    },
+                    body: JSON.stringify({ image_data: imageData }),
+                });
 
-            if (response.ok) {
-                alert('Drawing saved successfully');
-            } else {
+                if (response.ok) {
+                    alert('Drawing saved successfully');
+                } else {
+                    alert('Error saving drawing');
+                }
+            } catch (error) {
+                console.error(error);
                 alert('Error saving drawing');
             }
         }
