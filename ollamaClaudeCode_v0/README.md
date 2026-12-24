@@ -2,6 +2,24 @@
 
 Use Claude Code against the local network Ollama server without touching your regular Claude Code setup.
 
+## Quick overview
+
+This is the first round (2026-05): which local model can drive Claude Code on a 12 GB GPU?
+The answer was `qwen3.5:9b-ctx80k`. For the newest results, see the later rounds, for example
+[`ollamaClaudeCode_v4_tielCoder`](../ollamaClaudeCode_v4_tielCoder/README.md).
+
+- **Use it:** add the aliases from [Setup](#setup--keep-both-modes-working), then run `claude-ol`.
+- **Benchmark all models on the server:** run `./benchmark.sh`. It needs `curl`, `jq` and `bc`.
+  Edit `SERVER`, `TIMEOUT` and `PROMPT` at the top of the script. The `--timeout` argument in its
+  usage comment is not implemented.
+
+| File | Content |
+|---|---|
+| [`LOCAL_OLLAMA_BACKEND.md`](LOCAL_OLLAMA_BACKEND.md) | The same setup with Ollama on your own machine |
+| [`OLLAMA_PULL.md`](OLLAMA_PULL.md) | Pull models onto the remote server, test tool use |
+| [`debugging.md`](debugging.md) | Why requests hung: the server ran on the CPU only |
+| [`LOCAL_OLLAMA_SERVER.md`](LOCAL_OLLAMA_SERVER.md) | First model list of the server |
+
 ## Server info
 
 | | |
@@ -27,6 +45,11 @@ API response blocks. Tested results:
 **Use qwen3.5 or mistral-nemo.** Tool-use compatibility is a training-level
 property that cannot be fixed by changing context windows or quantization.
 
+This is the failure with `qwen2.5-coder:7b-ctx32k`. The model prints the `Write` call as JSON text,
+and no file is written:
+
+<img src="failingOutput.png" alt="Terminal with Claude Code and qwen2.5-coder:7b-ctx32k: the answer is a raw JSON Write call instead of a tool call" width="700">
+
 ---
 
 ## Context window analysis — qwen3.5:9b
@@ -45,6 +68,8 @@ the model fits in VRAM. ctx96k crosses the line and pays a 33% speed penalty.
 
 KV cache grows at ~0.045 GB per 1k tokens. GPU usable VRAM: ~12.22 GB.
 `qwen3.5:9b-ctx80k` is the recommended variant — maximum context with no penalty.
+
+![Terminal table of context size, VRAM and speed for qwen3.5:9b, with ctx80k marked as the sweet spot](qwen3.59b_ctx80k.png)
 
 ---
 
@@ -184,7 +209,8 @@ Reload:
 source ~/.zshrc
 ```
 
-You now have three commands:
+You now have these commands. The alias for `claude-ol-local` is in
+[`LOCAL_OLLAMA_BACKEND.md`](LOCAL_OLLAMA_BACKEND.md):
 
 | Command | Backend | Model |
 |---|---|---|
@@ -219,12 +245,8 @@ curl http://192.168.100.37:11434/api/version
 curl http://192.168.100.37:11434/api/tags | jq '.models[].name'
 
 # Check GPU usage
-curl http://192.168.100.37:11434/api/ps | python3 -c \
-  'import json,sys
-for m in json.load(sys.stdin)["models"]:
-    total = round(m["size"]/1e9, 1)
-    vram  = round(m["size_vram"]/1e9, 1)
-    print(f"{m[\"name\"]:30s}  {vram}/{total} GB in VRAM")'
+curl -s http://192.168.100.37:11434/api/ps | \
+  jq -r '.models[] | "\(.name)  \(.size_vram/1e9)/\(.size/1e9) GB in VRAM"'
 ```
 
 ## How it works
@@ -238,3 +260,10 @@ Claude Code connects to any Anthropic-compatible API. Ollama exposes one at
 
 Your normal `claude` command is untouched because it reads the real
 `ANTHROPIC_API_KEY` from the environment as usual.
+
+## Known limit
+
+These aliases set only the main model. Subagents and background calls ask for other model names and fail
+with HTTP 404. Set `ANTHROPIC_DEFAULT_HAIKU_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL` and
+`ANTHROPIC_DEFAULT_OPUS_MODEL` to the same local tag. Details:
+[`shell_aliases.md` of v3](../ollamaClaudeCode_v3_qwen3.8/shell_aliases.md).
