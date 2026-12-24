@@ -1,5 +1,37 @@
 # v4 — Tiel-Coder on the Ollama server, and the field re-measured (0.33.3, then 0.35.1)
 
+## Quick overview
+
+This project measures which local LLM works best with Claude Code on one shared Ollama server.
+It holds the benchmark harness, the raw results and the verdicts. Rounds v6 and v7 use the same harness.
+
+**Requirements:** Bash, Python 3, `curl`, `pytest`, the `claude` CLI, and an Ollama server with the model tags.
+The Qt/C++, LVGL, QML and Rust tasks also need their own toolchains.
+
+Run these commands in this directory:
+
+```shell
+./s15-refresh.sh --dry-run                       # print the plan, touch nothing
+ARM=smoke MODELS_OVERRIDE="<tag>" RUNS=1 ./s15-refresh.sh   # one small pass for one model
+./cc-session.sh --fixture hard --runs 3 <tag>    # only the Claude Code sessions
+python3 refresh-compare.py --arm pi1118          # score the saved results of one arm
+python3 make-dashboard.py                        # regenerate dashboard.html
+```
+
+| variable of `s15-refresh.sh` | default | meaning |
+|---|---|---|
+| `S15_HOST`, `S15_PORT` | `192.168.100.67`, `11434` | the Ollama server |
+| `ARM` | `rb1102` | the label of the result files. Use a new label for each new state |
+| `MODELS_OVERRIDE` | the list in the script | the tags to measure, separated by spaces |
+| `S15_TASKS` | `hard qtcpp gitlab` | the session tasks. Also available: `lvgl shell qml rsexpr rspool rsini` |
+| `RUNS`, `SESSION_TIMEOUT` | `3`, `600` | the rounds, and the limit of one session in seconds |
+| `SKIP_PREPARE` | `0` | set `1` to pull no models. The default list pulls two large models |
+
+**Limits:** Most scripts have the server address as a default. The session transcripts (`results/cc-*/`) and the
+logs are not in git. The newest results are in [v7](../ollamaClaudeCode_v7_qwen4_35b_a3b/README.md) (December 2026).
+
+## Scope and documents
+
 Measured on **`192.168.100.67`**, Ollama 0.33.3 from 2026-09-17 to 10-05 and **0.35.1 since 10-05**, ≈35.56 GB
 usable VRAM, server idle before every stage, one model resident at a time. **Verdict revised 2026-10-08 (round
 closed)**; the 2026-09-25 and 2026-09-21 verdicts are kept below as history.
@@ -22,7 +54,9 @@ closed)**; the 2026-09-25 and 2026-09-21 verdicts are kept below as history.
 
 ## Current state (2026-11-18)
 
-This section is the current answer. The verdicts below it are history.
+This section is the answer of 2026-11-18. The verdicts below it are history. Round v7 added Qwen4 and new tasks
+in December: [v7b](../ollamaClaudeCode_v7_qwen4_35b_a3b/ROUND_2026-12-07b.md) and
+[v7c, Rust](../ollamaClaudeCode_v7_qwen4_35b_a3b/plan.md). KAT stays the default there.
 
 | question | answer | source |
 |---|---|---|
