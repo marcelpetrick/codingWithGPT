@@ -1,41 +1,26 @@
 # Annual Progress Calculator
 
-This Python script calculates the progress of the current year in percentage. It takes into account leap years and provides the functionality to calculate the year's progress for the current date, a specified date, or run unit tests.
+A Python script that prints how much of the year has passed, in percent. It takes leap years into account.
 
-![](logo.png)
-
-## Features
-
-- Calculate the current year's progress as a percentage.
-- Option to calculate the progress for any specified date.
-- Includes unit tests to ensure accuracy, especially for leap years.
-- Command-line interface for ease of use.
-
-## Requirements
-
-- Python 3.x
+<img src="logo.png" alt="Logo: a tree with multicolored leaves and a sun, inside a ring of numbers" width="240">
 
 ## Usage
 
-To use the script, you have several options:
-
-1. **Current Year Progress**: Simply run the script without any arguments to get the progress of the current year.
+You need Python 3. The script uses only the standard library.
 
 ```bash
-python annualProgress.py
+python annualProgress.py               # today
+python annualProgress.py -date 31.12.  # a date in the current year, format DD.MM.
+python annualProgress.py -tests        # run the built-in unit tests
 ```
 
-2. **Specific Date Progress**: To get the progress for a specific date, use the `-date` option followed by the date in `DD.MM.` format.
+The output is one percentage with one decimal.
 
-```bash
-python annualProgress.py -date 31.12.
-```
+## Known limits
 
-3. **Run Unit Tests**: To run the unit tests, use the `-tests` option.
-```bash
-python annualProgress.py -tests
-```
-   
+- `-date` always uses the current year. `29.02.` fails in a year that is not a leap year.
+- Only full days that have passed count. 1 January gives `0.0%`.
+- A wrong date format stops the script with a Python traceback.
 
 ## Development
 
