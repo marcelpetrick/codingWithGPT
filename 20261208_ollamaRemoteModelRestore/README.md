@@ -52,7 +52,7 @@ Result: 6/6 PASS, at about 130 tok/s. The needle prompt was read at about 4,600 
   1. `yes | head` ended the job with exit 141 (SIGPIPE) under the runner's `pipefail`. Use `awk` to make filler.
   2. A 175 KB `jq --arg` ended the job with exit 126 ("Argument list too long", the 128 KB limit for one argument).
      Use `--rawfile` and send the body with `curl --data-binary @file`.
-- **Never evict a colleague's model.** The jobs fail if another model is loaded. They do not unload it.
+- **Never evict a colleague's model.** The check job fails if another model is loaded. It does not unload it.
 - **Idempotent and safe.** The restore job skips what exists, never deletes, and fails on an empty or missing reply.
 - **Protect what others depend on.** A disk cleanup must have a "never remove" list.
 
