@@ -21,12 +21,11 @@ python3 cutePrinter.py
 2. Select a printer. The default entry is "None".
 3. Click "Print Now".
 
+"Print Now" does nothing if there is no text or no printer selected. The script writes a temporary PNG file only while it prints. If `lpstat` fails, the window opens with the "None" entry only.
+
 ## Known limits
 
-- The script writes `temp.jpg` to the current directory on each text change. It overwrites an existing file with that name.
-- "Print Now" before you type any text sends a missing or old `temp.jpg` to `lp`.
-- If you delete all text, the last QR code stays on screen and can still be printed.
-- The script reads the printer list only at startup. If `lpstat -e` fails, the window does not open.
+- The script reads the printer list only at startup.
 
 ## Author
 
