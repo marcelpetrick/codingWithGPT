@@ -17,7 +17,7 @@ The tool changes nothing in these cases:
 - The path does not exist or is not a directory.
 - The directory has no PNG files.
 - The directory has more than 100 PNG files.
-- A target name belongs to a file that is not part of the rename set.
+- A target name belongs to a file or directory that is not part of the rename set.
 
 ## Tests
 
@@ -32,4 +32,5 @@ python3 -m pytest
 
 - The tool renames files in place. It has no dry run and no undo.
 - It does not search subdirectories.
-- The rollback after a file system error is partial. Some files can keep new names or temporary `.tmp_screenshot_renamer_*` names.
+- After a file system error, the tool restores the old names. If the restore also fails, the error message lists the affected files.
+- A killed or interrupted run can leave temporary `.tmp_screenshot_renamer_*` names.

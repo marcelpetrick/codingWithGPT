@@ -1,5 +1,5 @@
-# main.py
 #!/usr/bin/env python3
+# main.py
 """
 Screenshot renamer tool.
 
@@ -21,7 +21,7 @@ import sys
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List, Sequence
+from typing import List, Sequence, Tuple
 
 
 class ScreenshotRenamerError(Exception):
@@ -84,7 +84,7 @@ def build_rename_plan(files: Sequence[Path]) -> List[RenamePlanEntry]:
         )
 
     directory = files[0].parent
-    existing_names = {p.name for p in directory.iterdir() if p.is_file()}
+    existing_names = {p.name for p in directory.iterdir()}
     target_names = [f"img{i:02d}.png" for i in range(n)]
     source_names = {p.name for p in files}
 
@@ -113,11 +113,13 @@ def execute_rename_plan(plan: Sequence[RenamePlanEntry]) -> None:
     Phase 1: src -> tmp
     Phase 2: tmp -> dst
 
-    Best-effort rollback is attempted if a filesystem error occurs.
+    If a filesystem error occurs, the finished renames are undone in reverse order.
+    The rollback is best effort.
 
     :param plan: Rename plan entries.
     :raises ScreenshotRenamerError: if a filesystem error occurs.
     """
+    done: List[Tuple[Path, Path]] = []
     try:
         # Sanity check: no temp file collisions.
         for entry in plan:
@@ -129,22 +131,28 @@ def execute_rename_plan(plan: Sequence[RenamePlanEntry]) -> None:
         # Phase 1: move sources to temporary names.
         for entry in plan:
             os.rename(entry.src, entry.tmp)
+            done.append((entry.src, entry.tmp))
 
         # Phase 2: move temporary files to final destinations.
         for entry in plan:
             os.rename(entry.tmp, entry.dst)
+            done.append((entry.tmp, entry.dst))
 
     except OSError as exc:
-        # Best-effort rollback.
-        for entry in plan:
-            if entry.tmp.exists() and not entry.src.exists():
-                try:
-                    os.rename(entry.tmp, entry.src)
-                except OSError:
-                    # Rollback failed; nothing more we can do.
-                    pass
+        # Undo newest first: a target name can be the source name of another file.
+        stuck: List[str] = []
+        for old, new in reversed(done):
+            try:
+                if old.exists():
+                    raise OSError(f"refusing to overwrite {old}")
+                os.rename(new, old)
+            except OSError:
+                stuck.append(f"{new.name} (was {old.name})")
 
-        raise ScreenshotRenamerError(f"File system error during rename: {exc}") from exc
+        message = f"File system error during rename: {exc}"
+        if stuck:
+            message += f"; rollback failed for: {', '.join(stuck)}"
+        raise ScreenshotRenamerError(message) from exc
 
 
 def rename_screenshots(directory: Path) -> None:
@@ -195,7 +203,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         rename_screenshots(directory)
-    except ScreenshotRenamerError as exc:
+    except (ScreenshotRenamerError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 

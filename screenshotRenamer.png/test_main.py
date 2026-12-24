@@ -4,6 +4,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from main import (
     ScreenshotRenamerError,
@@ -74,6 +75,29 @@ class ScreenshotRenamerTests(unittest.TestCase):
         self.assertTrue((self.tmpdir / "shot1.png").exists())
         self.assertTrue((self.tmpdir / "shot2.png").exists())
         self.assertTrue((self.tmpdir / "img00.png").exists())
+
+    def test_rollback_after_failure_in_second_phase(self) -> None:
+        base = time.time()
+        # "img01.png" is both a source and the target of the second file.
+        names = ["img01.png", "b.png", "c.png"]
+        for i, name in enumerate(names):
+            path = self._create_png(name, base + i)
+            path.write_text(name)
+            os.utime(path, (base + i, base + i))
+
+        real_rename = os.rename
+
+        def failing_rename(src, dst) -> None:
+            if Path(dst).name == "img02.png":
+                raise OSError("simulated")
+            real_rename(src, dst)
+
+        with mock.patch("main.os.rename", failing_rename):
+            with self.assertRaises(ScreenshotRenamerError):
+                rename_screenshots(self.tmpdir)
+
+        contents = {p.name: p.read_text() for p in self.tmpdir.iterdir()}
+        self.assertEqual(contents, {name: name for name in names})
 
     def test_find_pngs_invalid_directory(self) -> None:
         bogus = self.tmpdir / "does_not_exist"
