@@ -3,6 +3,7 @@
 # replacements for "similar" addresses and names. Something like Levenstein-distance as metric, etc.
 # But .. this needs time which I don't have.
 
+import re
 import sys
 import difflib
 from collections import defaultdict
@@ -18,11 +19,14 @@ def process_input(input_data):
     """
     data = []
     for line in input_data:
-        parts = line.strip().split()
-        count = int(parts[0])
-        name = ' '.join(parts[1:-1])
-        email = parts[-1].strip('<>')
-        data.append((count, name, email))
+        if not line.strip():
+            continue
+        match = re.match(r'\s*(\d+)\s+(.*?)\s*<([^<>]*)>\s*$', line)
+        if not match:
+            print(f'skipped line: {line.strip()}', file=sys.stderr)
+            continue
+        count, name, email = match.groups()
+        data.append((int(count), name, email))
 
     email_map = defaultdict(list)
     for count, name, email in data:
@@ -44,18 +48,18 @@ def generate_mailmap(email_map):
     for email, entries in email_map.items():
         entries.sort(reverse=True)  # Sort by count
         most_common_name = entries[0][1]
-        print(f'"{most_common_name}" <{email}>')
+        print(f'"{most_common_name}" <{email}>', file=sys.stderr)
 
         for _, name in entries:
             if name != most_common_name:
                 similarity = difflib.SequenceMatcher(None, name, most_common_name).ratio()
-                print(f'similarity: {similarity}')
+                print(f'similarity: {similarity}', file=sys.stderr)
                 # If names are similar but not identical, create a mapping
                 if similarity > 0.5: # and similarity < 1.0:
                     mailmap_entries.append(f"{most_common_name} <{email}> {name} <{email}>")
-                    print("very similar")
+                    print("very similar", file=sys.stderr)
                 else:
-                    print("no mapping")
+                    print("no mapping", file=sys.stderr)
 
     return "\n".join(mailmap_entries)
 
@@ -66,5 +70,8 @@ if __name__ == "__main__":
     """
     input_data = [line for line in sys.stdin]
     processed_data = process_input(input_data)
+    if not processed_data:
+        sys.exit("No input. Pipe the output of 'git shortlog -sne HEAD' into this script.")
     mailmap = generate_mailmap(processed_data)
-    print(mailmap)
+    if mailmap:
+        print(mailmap)

@@ -20,11 +20,11 @@ For each e-mail address, the name with the most commits is the proper name. Anot
 Jane Doe <jane@example.com> jane doe <jane@example.com>
 ```
 
+The entries go to stdout. Progress lines (names, similarity values, verdicts) go to stderr. Check the entries before you add them to `.mailmap`.
+
 There are no arguments. To change the threshold, edit `similarity > 0.5` in `generate_mailmap`.
 
 ## Known limits
 
-- The output is not a clean `.mailmap`. Progress lines (names, similarity values, verdicts) go to stdout before the entries. Copy the entries by hand.
 - The script groups by exact e-mail address. It never merges two different addresses of one person.
 - A name with a similarity of 0.5 or lower gets no entry.
-- An empty input line stops the script with an error.
