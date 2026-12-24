@@ -28,7 +28,7 @@ Use `keep=1` to keep the clone and inspect the fixes. Without it, the script del
 | `jobs` | CPU count | Maximum parallel processes |
 | `chunk_size` | `250` | Files for each parallel process |
 
-The exit code is 0 for success, 2 for bad arguments or missing tools, and 1 for timeouts and other errors. Typos that `codespell` cannot fix are not an error.
+The exit code is 0 for success, 2 for bad arguments or missing tools, and 1 for timeouts and other errors. An invalid `codespell=` command gives exit code 1. Typos that `codespell` cannot fix are not an error.
 
 If the command has no target, the script gives the tracked files to parallel `codespell` processes. If it has a target, such as `codespell -w src`, the script starts one process.
 
