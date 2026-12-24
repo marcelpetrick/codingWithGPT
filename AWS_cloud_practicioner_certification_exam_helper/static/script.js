@@ -14,6 +14,9 @@ function loadRandomQuestion() {
         .catch(error => console.error('Error:', error));
 }
 
+// True from a submit until the next question shows, so one question counts once
+let answerPending = false;
+
 // Display a question and its options
 function displayQuestionOnPage(question) {
     console.log("Displaying question");
@@ -21,6 +24,7 @@ function displayQuestionOnPage(question) {
 
     const optionsDiv = document.getElementById('options');
     optionsDiv.innerHTML = '';
+    answerPending = false;
 
     question.options.forEach((option, index) => {
         const optionButton = createOptionButton(option, question);
@@ -44,7 +48,8 @@ function displayFeedback(data, selectedOptionButton) {
 
     const options = document.getElementsByClassName('option');
     Array.from(options).forEach(option => {
-        if (option.textContent === data.correct_answer) {
+        // Option texts start with their letter, for example "C. ..."
+        if (option.textContent.startsWith(`${data.correct_answer}.`)) {
             option.classList.add('correct');
         }
     });
@@ -69,20 +74,32 @@ function updateScoreStatistics(isCorrect) {
 
 // Submit an answer and process the response
 function submitAnswer(selectedOption, question) {
+    if (answerPending) {
+        return;
+    }
+    answerPending = true;
     console.log("Answer submitted:", selectedOption);
     fetch('/submit_answer', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({answer: selectedOption, questionText: question.text})
     })
-    .then(response => response.json())
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`Submit failed: ${response.status}`);
+        }
+        return response.json();
+    })
     .then(data => {
         const selectedOptionButton = findButtonByText(selectedOption);
         displayFeedback(data, selectedOptionButton);
         updateScoreStatistics(data.is_correct);
         setTimeout(loadRandomQuestion, 3000);
     })
-    .catch(error => console.error('Error:', error));
+    .catch(error => {
+        answerPending = false;
+        console.error('Error:', error);
+    });
 }
 
 // Find a button by its text content

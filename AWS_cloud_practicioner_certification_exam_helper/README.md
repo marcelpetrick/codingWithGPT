@@ -6,7 +6,7 @@ A small Flask web quiz to practice for the AWS Cloud Practitioner certification.
 
 ## Usage
 
-You need Python 3. Run these commands in this directory, because the app reads `questions.md` from the current directory.
+You need Python 3. Run these commands in this directory.
 
 ```bash
 python -m venv venv
@@ -15,7 +15,7 @@ python -m pip install -r requirements.txt
 flask run
 ```
 
-Open `http://127.0.0.1:5000`. Click an answer, or press A, S, D or F for the first to fourth answer. The next question appears after 3 seconds.
+Open `http://127.0.0.1:5000`. Click an answer, or press A, S, D or F for the first to fourth answer. If your answer is wrong, the correct button gets a green border. Your own choice has a violet border. The next question appears after 3 seconds.
 
 ## Questions
 
@@ -34,8 +34,6 @@ Open `http://127.0.0.1:5000`. Click an answer, or press A, S, D or F for the fir
 
 ## Known limits
 
-- The page does not mark the correct answer button. It only says "correct" or "incorrect" and shows the explanation.
-- A second click or key press during the 3 second pause counts again in the score.
 - The score is lost when you reload the page.
 - Questions are random and can repeat.
 

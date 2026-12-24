@@ -1,4 +1,5 @@
 from flask import Flask, render_template, jsonify, request
+import os
 import random
 import re
 
@@ -17,7 +18,7 @@ def parse_questions_from_markdown(file_path):
     Returns:
         list: A list of dictionaries, each containing a question, options, answer, and explanation.
     """
-    with open(file_path, 'r') as file:
+    with open(file_path, 'r', encoding='utf-8') as file:
         content = file.read()
 
     question_blocks = content.split('\n\n')
@@ -47,7 +48,8 @@ def parse_questions_from_markdown(file_path):
 
     return parsed_questions
 
-questions = parse_questions_from_markdown('questions.md')
+questions = parse_questions_from_markdown(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), 'questions.md'))
 
 
 @app.route('/')
@@ -81,18 +83,20 @@ def submit_answer_and_get_feedback():
     Returns:
         json: JSON object containing the correctness of the answer and explanation.
     """
-    data = request.json
-    submitted_answer = data['answer']
-    question_text = data['questionText']
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        data = {}
+    submitted_answer = data.get('answer')
+    question_text = data.get('questionText')
+
+    if not isinstance(submitted_answer, str) or not submitted_answer.strip():
+        return jsonify(error='Missing answer'), 400
 
     question = next((q for q in questions if q['text'] == question_text), None)
+    if not question:
+        return jsonify(error='Question not found'), 404
 
-    if question:
-        submitted_answer_char = submitted_answer.strip()[0].upper()
-        is_correct = submitted_answer_char == question['answer']
-        explanation = question['explanation']
-        result = {'is_correct': is_correct, 'explanation': explanation}
-    else:
-        result = {'error': 'Question not found'}
-
-    return jsonify(result)
+    submitted_answer_char = submitted_answer.strip()[0].upper()
+    return jsonify(is_correct=submitted_answer_char == question['answer'],
+                   correct_answer=question['answer'],
+                   explanation=question['explanation'])
