@@ -1,51 +1,34 @@
 # codeOxygenator
 
-`codeOxygenator` is a powerful automation tool designed to streamline the documentation process of coding projects. By leveraging the capabilities of GPT-4, this tool analyzes your source code and automatically decorates it with Doxygen comments. It focuses on enriching classes, methods, and public interfaces with insightful, accurate, and helpful documentation comments, saving developers countless hours of manual work.
+`codeOxygenator` sends source files to the OpenAI API and writes them back with Doxygen comments. It saves the manual work of documenting classes, methods and public interfaces.
 
-## Features
+**Warning:** The script overwrites files in place, without a backup. Commit or copy your files first.
 
-- **Automated Documentation**: Automatically adds Doxygen comments to your code, covering classes, methods, and public interfaces.
-- **GPT-4 Integration**: Utilizes the latest GPT-4 model to ensure high-quality documentation that understands the context of your code.
-- **Supports Multiple Languages**: Initially supports `C++` and `Python` files, with plans to extend support for more programming languages.
-- **Flexible and Easy to Use**: Simply run the script with your desired directory and file types, and watch as your code is documented.
+## Usage
 
-## Getting Started
+Requirements:
 
-### Prerequisites
-
-Before you begin, ensure you have the following installed:
-- Python 3.x
-- Requests library for Python (`pip install requests`)
-- An active OpenAI API key set in your environment variables as `OPENAI_API_KEY`.
-
-### Installation
-
-Clone this repository to your local machine to get started with `codeOxygenator`:
+- Python 3
+- `requests` (`pip install -r requirements.txt`)
+- An OpenAI API key in the environment variable `OPENAI_API_KEY`
 
 ```bash
-git clone https://github.com/your-repository/codeOxygenator.git
-cd codeOxygenator
+python3 /path/to/codeOxygenator/codeOxygenator.py --path=<source-directory> --type=cpp,h
 ```
 
-### Usage
+| Argument | Meaning |
+|---|---|
+| `--path` | Directory to search, including subdirectories |
+| `--type` | File extensions, separated by commas, for example `cpp,h` or `py` |
 
-To start using **codeOxygenator**, navigate to the cloned directory and run:
+`codeOxygenator.py` finds the files. The `AutoDecorator` class in `autoDecorator.py` sends each file to the API. The model (`gpt-4-0125-preview`) and the prompt are constants in `autoDecorator.py`.
 
-```bash
-python codeOxygenator.py --path=<path-to-your-code-directory> --type=<comma-separated-file-extensions>
-```
-For example, to document C++ and Header files in the test/ directory, run:
+## Known limits
 
-```bash
-python codeOxygenator.py --path=test/ --type=cpp,h
-```
-
-### How It Works
-
-**codeOxygenator** consists of two main components:
-
-* File Finder Script: Scans the specified directory for files with the given extensions and prepares them for decoration.
-* AutoDecorator Class: Sends the content of each file to the GPT-4 API and decorates them with Doxygen comments based on the model's suggestions.
+- `autoDecorator.py` has test code at module level. It runs at each start, also with `--help`. If the current directory contains `autoDecorator.py`, that file is sent to the API and overwritten. In other directories, the script only prints a "does not exist" error. Remove the last lines of `autoDecorator.py` to stop this.
+- For the same reason, each start needs the API key.
+- The content of your files goes to `api.openai.com`.
+- The reply replaces the file without any check. It is limited to 4096 tokens, so a long file can be cut off.
 
 ## License
 
