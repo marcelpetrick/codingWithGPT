@@ -1,13 +1,13 @@
 [project]
 name = "mrreview"
-version = "0.5.0"
+version = "0.5.2"
 description = "Evidence-based GitLab merge request review and collaboration analytics with a local LLM."
 readme = "README.md"
 license = "GPL-3.0-or-later"
 authors = [{ name = "Marcel Petrick" }]
 requires-python = ">=3.14"
 dependencies = [
-    "regex==2026.11.25",
+    "regex==2026.12.23",
     "tzdata==2026.6",
 ]
 
@@ -20,14 +20,14 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "black==26.10.1",
-    "mutmut==3.8.1",
-    "mypy==2.4.1",
-    "playwright==1.65.2",
+    "black==26.12.0",
+    "mutmut==3.10.0",
+    "mypy==2.5.0",
+    "playwright==1.66.1",
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
-    "ruff==0.17.6",
-    "types-regex==2026.11.19.20261122",
+    "ruff==0.17.8",
+    "types-regex==2026.12.23.20261224",
 ]
 
 [tool.black]
