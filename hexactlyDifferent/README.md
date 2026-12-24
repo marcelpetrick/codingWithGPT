@@ -1,8 +1,12 @@
-## hex file compariser (based on unified memory layout) - `hexactlyDifferent.py`
-
-* requirements collection: see `functional_requirements.md`
+# hexactlyDifferent: compare Intel HEX files by memory content
 
 Deterministic, address-based comparison tool for **ILITEK touch controller firmware** provided as **Intel HEX** files. The tool normalizes both inputs into unified, random-access memory layouts (gap-filled), writes those layouts to text dumps, and then performs a byte-wise diff over the unified address range.
+
+```bash
+python3 hexactlyDifferent.py old.hex new.hex
+```
+
+The full requirements are in [`functional_requirements.md`](functional_requirements.md).
 
 ## Purpose
 
@@ -24,13 +28,7 @@ Key properties:
 
 ## Installation
 
-No installation required.
-
-```bash
-chmod +x hexactlyDifferent.py
-```
-
-Or run directly:
+No installation required. Start the script with `python3`. It has no shebang line, so `./hexactlyDifferent.py` does not work.
 
 ```bash
 python3 hexactlyDifferent.py --help
@@ -50,7 +48,12 @@ Common options:
 * `--max-size <bytes>`: max unified range size in bytes (default: `1048576`)
 * `--suppressErased`: treat `FF <-> 00` diffs as “erased-marker noise” for exit code decision (details below)
 
+Each run writes two dump files next to the inputs and replaces existing files with the same name.
+
 ## tl;dr: diff check example
+
+The firmware files in `testFiles/` are not in the repository. Use your own files.
+
 ```
   python3 hexactlyDifferent.py testFiles/expo_ili.hex testFiles/2025-11-12_14-14-07_ili2315.hex -v --suppressErased
 INFO: A: records=4008, bytes_mapped=64004, data_range=0x00000000-0x0001F43F
@@ -228,4 +231,4 @@ This project is licensed under the **GNU General Public License v3.0 (GPLv3)**.
 
 ## Contact
 
-For issues, questions, or contributions: `mail@marcelpetrick.`
+For issues, questions, or contributions: `mail@marcelpetrick.it`
