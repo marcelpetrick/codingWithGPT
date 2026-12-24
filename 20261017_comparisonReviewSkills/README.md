@@ -2,6 +2,22 @@
 
 Living document for this task. Started 2026-10-17.
 
+## Quick overview
+
+This project runs two AI code-review skills on the same branches and compares cost, real findings and
+false findings. It answers one question: which skill should be the default for branch reviews?
+
+- **Read:** [`report.pdf`](report.pdf) (2 pages), [`comparison.html`](comparison.html) (broad),
+  [`results/verification.md`](results/verification.md) (each AlliumAssault finding, checked by hand).
+- **Run one review:** `./run_review.sh gource RB 1` (fixture, arm, repetition). The script skips a
+  run that has a finished transcript in `runs/`. Then run `python3 extract.py` to write
+  `results/metrics.json`. All commands are in "Resume here".
+- **Requirements:** Bash, Git, Python 3 (standard library only), the `claude` CLI with both skills
+  installed, and the source repositories in `~/repos`. Set `WORK` to change the clone directory.
+- **Limits:** the source repository paths are fixed in `run_review.sh`. `hr-doccontrol` is internal, so
+  only its owner can repeat those runs. Each run uses paid tokens and starts the CLI with
+  `--dangerously-skip-permissions`.
+
 ## Verdict (final, 16 runs on 4 fixtures)
 
 **By the rule fixed beforehand, `/reviewBranch` stays the default:** cost is a tie (medians $0.86
