@@ -19,7 +19,7 @@ Each run sends real requests and uses your quota.
 
 Known limits:
 
-- The `.desktop` launcher starts V1 from a hard-coded absolute path. Edit `Exec` and `Path` before you use it on another machine.
+- The `.desktop` launcher starts V1 from its own directory. Keep it there, or make a symlink to it. A copy in a different directory does not work.
 - The V2 command names are fixed in the script. A missing command counts as a failed check.
 
 ## Purpose of V1
@@ -60,7 +60,7 @@ If Zsh cannot find `dcodex-dmo`, the script tries `codex-dmo`.
 V2 prints the selected models and the shared prompt before it starts the requests.
 Each success line shows the harness name and elapsed time.
 Failure prints the exit code or timeout, and the CLI output.
-For the two Claude harnesses, the CLI output is left out when tokenUsage2 is found.
+When tokenUsage2 is found, Claude failures show only the plain text lines and the final result message. If there are none, V2 shows the full output.
 The script returns exit status 1 if any harness fails and waits for all four results.
 Use `--timeout SECONDS` to change the 120-second limit for each harness.
 

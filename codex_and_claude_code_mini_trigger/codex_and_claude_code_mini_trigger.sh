@@ -90,7 +90,8 @@ run_with_optional_timeout() {
 
 extract_json_usage() {
   label="$1"
-  output_file="$2"
+  # Do not reuse output_file: run_tool would then delete the wrong file.
+  usage_file="$2"
 
   if ! command -v jq >/dev/null 2>&1; then
     printf '%s\n' "${label} token usage: jq not found; raw output shown above."
@@ -106,7 +107,7 @@ extract_json_usage() {
     ]
     | unique
     | .[]
-  ' "$output_file" 2>/dev/null)
+  ' "$usage_file" 2>/dev/null)
 
   if [ -n "$usage_summary" ]; then
     printf '%s\n' "${label} reported usage/statistics:"
@@ -278,6 +279,16 @@ case "$CLAUDE_SESSION_PERSISTENCE" in
     ;;
 esac
 
+wait_for_enter() {
+  printf '\n%s' "Press Enter to close..."
+  read -r _unused_input || true
+}
+
+# A trap also covers the early exits, for example a missing command.
+if [ "$WAIT_ON_EXIT" -eq 1 ]; then
+  trap wait_for_enter EXIT
+fi
+
 # Option parsing is finished, so the positional parameters are free to reuse
 # as the optional-argument list for the Claude Code invocation below.
 if [ "$CLAUDE_SESSION_PERSISTENCE" -eq 0 ]; then
@@ -328,11 +339,6 @@ else
   status=$?
   fail "Codex check failed with exit code ${status}"
   overall_status=1
-fi
-
-if [ "$WAIT_ON_EXIT" -eq 1 ]; then
-  printf '\n%s' "Press Enter to close..."
-  read _unused_input || true
 fi
 
 exit "$overall_status"

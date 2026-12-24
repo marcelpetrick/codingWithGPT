@@ -68,10 +68,28 @@ def run(harness, arguments, timeout, quota_importer=None):
         print(f"{harness}: {elapsed:.2f}s{quota_status}", flush=True)
         return True
 
-    detail = output.strip() if quota_importer is None else ""
+    detail = output.strip() if quota_importer is None else stream_messages(output)
     print(f"{harness}: failed after {elapsed:.2f}s ({error})" + (f"\n{detail}" if detail else ""),
           file=sys.stderr, flush=True)
     return False
+
+
+def stream_messages(output):
+    """Reduce stream-json output to plain text lines and the final result message.
+
+    Return the full output if it has neither.
+    """
+    messages = []
+    for line in output.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            event = None
+        if not isinstance(event, dict):
+            messages.append(line)
+        elif event.get("type") == "result":
+            messages.append(str(event.get("result") or event.get("errors") or event.get("subtype")))
+    return "\n".join(messages).strip() or output.strip()
 
 
 def quota_events(output):
@@ -101,7 +119,7 @@ def main():
         parser.error("--timeout must be a finite positive number")
 
     root = Path(__file__).resolve().parent
-    sibling = root.parents[1] / "tokenUsage2" / ".venv" / "bin" / "tokenusage2"
+    sibling = root.parent.parent / "tokenUsage2" / ".venv" / "bin" / "tokenusage2"
     quota_importer = args.tokenusage2 or shutil.which("tokenusage2") or shutil.which(sibling)
     os.chdir(root)
     claude_model = os.environ.get("CLAUDE_TRIGGER_MODEL", "claude-haiku-5-5")
