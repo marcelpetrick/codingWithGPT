@@ -9,6 +9,10 @@ Survey every agent instruction file under a directory of repositories — every
    repositories rather than by what you believe you always do.
 3. What the canonical `AGENTS.md` would be if it were written down.
 
+<img src="media/01-headline-numbers.png" width="800" alt="Report header with six figures: 120 repositories scanned, 25 of 64 active repositories instructed, 20 of 64 with an AGENTS.md, 38 first-party files, 1,156 directives, 51,912 tokens">
+
+<img src="media/03-topic-frequency.png" width="800" alt="Bar chart of topics by number of scopes: Verify before claiming success leads with 18 of 30, then Conventional Commits with 17 of 30">
+
 The rationale, the design and the deterministic-versus-LLM argument are in
 [Vision.md](Vision.md).
 
@@ -54,9 +58,13 @@ measured by hand — so the collection survives the report growing a section
 instead of silently cropping the wrong thing. Sections too far down the page to
 fit one capture are re-rendered with everything above them removed, so every
 image is a real 2× screenshot. Needs chromium (or Chrome) and Pillow.
+`media/` currently holds eight of the nine images: `08-topic-frequency-dark.png`
+is missing.
 
-Standard library only. No install step, no virtualenv, nothing to fetch. Three
-files land in `out/`:
+## Output
+
+`run.py` uses the standard library only. No install step, no virtualenv, nothing
+to fetch. Three files land in `out/`:
 
 | File | What it is |
 |---|---|
