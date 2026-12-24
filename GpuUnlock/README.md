@@ -1,5 +1,7 @@
 # GPU unlock: review
 
+This is a written review of a third-party GPU unlock project, to decide if a laptop GPU should use it. This directory has no code to run. For the check commands and the resume steps, see [GPU_UNLOCK_CHECK.md](GPU_UNLOCK_CHECK.md).
+
 Checked on 2026-11-09. Upstream: [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock), commit `7eb51bccae0a0b7e599e084d971170e9a1e82d0c`.
 
 ## Verdict
