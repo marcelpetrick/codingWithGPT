@@ -8,7 +8,9 @@ FizzBuzz in [`program.py`](program.py), fed to the interpreter on stdin:
 make && ./bin/pygolf < program.py     # 101 lines, byte-identical to CPython
 ```
 
-![](screenshot.png)
+You need `gcc` and `make` on Linux. The test script also needs `bash` and `python3`.
+
+![File manager with the byte sizes of pygolf_v8.c to pygolf_v13.c, and a terminal that shows the complete 959-byte source of v13](screenshot.png)
 
 The challenge came from a screenshot
 ([`input_python1024running.png`](input_python1024running.png)) of
@@ -19,6 +21,8 @@ written in Python. He is a Principal Applied Scientist at Microsoft; his post
 [Hacker News](https://news.ycombinator.com/item?id=49591876), 315 points) and
 his source at [AZHenley/python1024](https://github.com/AZHenley/python1024)
 are the prior art here.
+
+<img src="input_python1024running.png" width="480" alt="Terminal: wc reports 1024 bytes for python1024.c, gcc-16 compiles it, and a.out prints FizzBuzz from fizzbuzz.py">
 
 Nothing in this repository is copied from it. Only the screenshot above was
 known while writing this - the post and the source were read afterwards, to
