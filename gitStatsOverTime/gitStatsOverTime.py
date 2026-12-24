@@ -1,16 +1,15 @@
+#!/usr/bin/env python3
 # Below is an example Python script (gitStatsOverTime.py) that:
 #
 #     Takes the path to a Git repository as a command-line argument.
 #     Uses the Git command line (with --use-mailmap) to gather commit history.
-#     Extracts the date (with day resolution) and committer’s name for each commit.
-#     Converts each committer’s name to an acronym: first letter of first name + last letter of last name.
+#     Extracts the date (with day resolution) and author’s name for each commit.
+#     Converts each author’s name to an acronym: first letter of first name + first letter of last name.
 #     Tally commits per day per acronym.
 #     Prints the chronological stats in the requested format.
 #
 #     Note: This script relies on git being installed and on your PATH.
 #     If a .mailmap file exists in the repository, using --use-mailmap will unify names/emails accordingly.
-
-# !/usr/bin/env python3
 
 import sys
 import subprocess
@@ -39,7 +38,7 @@ def get_acronym(name: str) -> str:
 
 
 def usage_and_exit():
-    print(f"Usage: {sys.argv[0]} /path/to/repo [--month] [--bars]")
+    print(f"Usage: {sys.argv[0]} /path/to/repo [--month] [--bars]", file=sys.stderr)
     sys.exit(1)
 
 
@@ -99,7 +98,7 @@ def main():
             text=True
         )
     except subprocess.CalledProcessError as e:
-        print("Error calling git:", e)
+        print("Error calling git:", e, file=sys.stderr)
         sys.exit(1)
 
     # Process each commit line
