@@ -11,4 +11,4 @@
 | CWG-09 | PyQt5 5.15.12 | It crashes in `QApplication` on Python 3.13 and 3.14 on the development machine. Six projects stay at 5.15.11. | Test the next PyQt5 or PyQt5-Qt5 release. |
 | CWG-10 | Pillow `ImageMath` advisory | It affects Pillow up to 13.0.0 and has no patched release. No Python file here uses `ImageMath`. | Update all Pillow pins when a patched release is available. |
 
-Closed on 2026-12-24: CWG-01, CWG-02, CWG-03 and CWG-05. The updates and exact pins are in place.
+Closed on 2026-12-24: CWG-01, CWG-02, CWG-03 and CWG-05. The updates and exact pins are in place. Three lines without an exact version stay in `llm_swebench_benchmark`, which is a frozen benchmark.

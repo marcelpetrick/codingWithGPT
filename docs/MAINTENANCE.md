@@ -20,7 +20,7 @@ each check. Put the newest result first and add one line to the log at the end.
 | `youtubePlayer` | moviepy 1.0.3 | The code imports `moviepy.editor`, which 2.x removed. |
 | `azureDevOpsTools` | azure-devops 7.1.0b4 | The code needs an API module that no stable release has. |
 
-Three projects now use `pygame-ce`, because `pygame` 2.6.1 has no wheel for Python 3.14.
+Four projects now use `pygame-ce`, because `pygame` 2.6.1 has no wheel for Python 3.14.
 
 ### Local verification
 
