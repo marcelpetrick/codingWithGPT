@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# io-speedtest-pretty.sh — test disk write/read speed using dd or fio.
-# Usage: ./io-speedtest-pretty.sh [dd|fio] [filename]
-# Env: SIZE_GB=10 (default 10 GB)
+# speedtest.sh — test disk write/read speed using dd or fio.
+# Usage: bash speedtest.sh [dd|fio] [filename]
+# Env: SIZE_GB=1 (test size in GB, default 1)
 
 set -euo pipefail
 METHOD="${1:-dd}"
@@ -37,16 +37,16 @@ echo
 dd_write() {
   banner "WRITE TEST (dd)"
   status "Writing ${SIZE_GB}G of data to $FILE..."
-  dd if=/dev/zero of="$FILE" bs=1G count="$SIZE_GB" oflag=direct status=progress conv=fdatasync 2>&1 | tee dd_write.log
-  speed=$(grep -Eo '[0-9.]+ [MG]B/s' dd_write.log | tail -1 || true)
+  LC_ALL=C dd if=/dev/zero of="$FILE" bs=1G count="$SIZE_GB" oflag=direct status=progress conv=fdatasync 2>&1 | tee dd_write.log
+  speed=$(grep -Eo '[0-9.]+ [kMGT]?B/s' dd_write.log | tail -1 || true)
   success "Write completed — speed: ${speed:-unknown}"
 }
 
 dd_read() {
   banner "READ TEST (dd)"
   status "Reading ${SIZE_GB}G from $FILE..."
-  dd if="$FILE" of=/dev/null bs=1G iflag=direct status=progress 2>&1 | tee dd_read.log
-  speed=$(grep -Eo '[0-9.]+ [MG]B/s' dd_read.log | tail -1 || true)
+  LC_ALL=C dd if="$FILE" of=/dev/null bs=1G iflag=direct status=progress 2>&1 | tee dd_read.log
+  speed=$(grep -Eo '[0-9.]+ [kMGT]?B/s' dd_read.log | tail -1 || true)
   success "Read completed — speed: ${speed:-unknown}"
 }
 
@@ -85,8 +85,13 @@ case "$METHOD" in
 esac
 
 banner "SUMMARY"
-if [ -f dd_write.log ]; then grep -Eo '[0-9.]+ [MG]B/s' dd_write.log | tail -1 | awk '{print "Write speed:", $0}'; fi
-if [ -f dd_read.log ]; then grep -Eo '[0-9.]+ [MG]B/s' dd_read.log | tail -1 | awk '{print "Read speed:", $0}'; fi
+if [ "$METHOD" = dd ]; then
+  grep -Eo '[0-9.]+ [kMGT]?B/s' dd_write.log | tail -1 | awk '{print "Write speed:", $0}' || true
+  grep -Eo '[0-9.]+ [kMGT]?B/s' dd_read.log | tail -1 | awk '{print "Read speed:", $0}' || true
+else
+  grep -E '^ *WRITE: bw=' fio_write.log | sed -E 's/^ *WRITE: bw=([^,]+),.*/Write speed: \1/' || true
+  grep -E '^ *READ: bw=' fio_read.log | sed -E 's/^ *READ: bw=([^,]+),.*/Read speed: \1/' || true
+fi
 
 echo
 success "Test complete! File kept at $FILE — delete when done."
