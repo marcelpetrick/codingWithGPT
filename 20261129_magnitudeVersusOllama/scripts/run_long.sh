@@ -11,7 +11,7 @@
 # Idempotent: re-running resumes; existing rows are skipped; downloads skip installed models.
 # Exit:   2 when a pair stops (engine unreachable or load failed) or the disk is too full.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 2
 
 pair() {  # pair MAG_ARM MAG_MODEL OLL_ARM OLL_MODEL
   local cells reps rc
@@ -40,8 +40,8 @@ ollama pull gemma4:e4b-it-qat >/dev/null 2>&1 || { echo "STOP: ollama pull faile
 magnitude catalog pull "$E4B" >/dev/null 2>&1
 for _ in $(seq 1 360); do
   st=$(magnitude models status "$E4B" 2>&1)
-  echo "$st" | grep -q 'Installation *Installed' && break
-  echo "$st" | grep -q -i 'failed' && { echo "STOP: Magnitude download failed"; exit 2; }
+  grep -q 'Installation *Installed' <<<"$st" && break
+  grep -q -i 'failed' <<<"$st" && { echo "STOP: Magnitude download failed"; exit 2; }
   sleep 10
 done
 pair magnitude-gemma-e4b "$E4B" ollama-gemma-e4b gemma4:e4b-it-qat

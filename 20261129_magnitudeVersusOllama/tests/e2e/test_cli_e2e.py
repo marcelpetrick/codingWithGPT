@@ -164,6 +164,12 @@ def test_cli_errors(fake: FakeEngine, tmp_path: Path) -> None:
     assert not (root / "results" / "laptop_magnitude-t.jsonl").exists()
 
 
+def test_cli_missing_arms_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli.main(["--root", str(tmp_path), "report"]) == 1
+    assert cli.main(["--root", str(tmp_path), "run", "--arm", "x", "--cells", "A:4096"]) == 1
+    assert capsys.readouterr().err.count("arms.json") == 2
+
+
 def test_cli_failed_rows_exit_1(fake: FakeEngine, tmp_path: Path) -> None:
     root = make_root(tmp_path, fake.url)
     fake.mode = "thinking"

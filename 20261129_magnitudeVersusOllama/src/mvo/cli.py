@@ -115,7 +115,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     root: Path = args.root
     if args.command == "report":
-        md, page = write_reports(root)
+        try:
+            md, page = write_reports(root)
+        except (OSError, ValueError) as error:
+            print(f"error: {error}", file=sys.stderr)
+            return 1
         print(f"wrote {md} and {page}")
         return 0
     if args.command == "exclude":
@@ -138,7 +142,7 @@ def main(argv: list[str] | None = None) -> int:
     except EngineError as error:
         print(f"STOP: warm-up failed (model did not load or answer): {error}", file=sys.stderr)
         return 2
-    except ValueError as error:
+    except (OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     print(f"done, {failed} failed rows")

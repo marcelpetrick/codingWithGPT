@@ -4,14 +4,16 @@
 
 from __future__ import annotations
 
+import http.client
 import json
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
 from fake_engine import FakeEngine
 
-from mvo.client import Engine, EngineError, EngineUnreachable, Timing, stream_chat, unload_ollama
+from mvo.client import Engine, EngineError, EngineUnreachable, Timing, _events, stream_chat, unload_ollama
 from mvo.runner import EXCLUSIONS, Arm, done_keys, load_exclusions, run_arm, warm_up
 from mvo.workloads import build
 
@@ -57,6 +59,30 @@ def test_thinking_is_counted(fake: FakeEngine, index: int) -> None:
 def test_unreachable() -> None:
     with pytest.raises(EngineUnreachable):
         stream_chat(Engine("x", "ollama", "http://127.0.0.1:9", "m"), MSG, 1, 1, timeout_s=2)
+
+
+def broken_stream(error: Exception) -> Iterator[bytes]:
+    yield b'{"message": {"content": "a"}}\n'
+    raise error
+
+
+@pytest.mark.parametrize(
+    "error,expected,message",
+    [
+        (TimeoutError("timed out"), EngineError, "timeout in the stream"),
+        (ConnectionResetError("reset"), EngineUnreachable, "connection lost"),
+        (http.client.IncompleteRead(b""), EngineUnreachable, "connection lost"),
+    ],
+)
+def test_broken_stream(error: Exception, expected: type[EngineError], message: str) -> None:
+    with pytest.raises(EngineError, match=message) as info:
+        list(_events("ollama", broken_stream(error)))
+    assert info.type is expected
+
+
+def test_bad_line_in_stream() -> None:
+    with pytest.raises(EngineError, match="bad line"):
+        list(_events("ollama", iter([b"not json\n"])))
 
 
 def test_unload(fake: FakeEngine) -> None:

@@ -12,6 +12,7 @@ The verdict uses the client-side numbers only. Engine counters are kept as extra
 
 from __future__ import annotations
 
+import http.client
 import json
 import time
 import urllib.error
@@ -130,18 +131,28 @@ def build_request(
 
 
 def _events(protocol: str, lines: Iterator[bytes]) -> Iterator[dict[str, Any]]:
-    """Yield the JSON objects of the stream. SSE lines start with ``data:``."""
-    for raw in lines:
-        line = raw.decode("utf-8").strip()
-        if not line:
-            continue
-        if protocol == "openai":
-            if not line.startswith("data:"):
+    """Yield the JSON objects of the stream. SSE lines start with ``data:``.
+
+    A timeout or a bad line is an EngineError (a failed row). A lost connection is EngineUnreachable.
+    """
+    try:
+        for raw in lines:
+            line = raw.decode("utf-8").strip()
+            if not line:
                 continue
-            line = line[5:].strip()
-            if line == "[DONE]":
-                return
-        yield json.loads(line)
+            if protocol == "openai":
+                if not line.startswith("data:"):
+                    continue
+                line = line[5:].strip()
+                if line == "[DONE]":
+                    return
+            yield json.loads(line)
+    except TimeoutError as error:
+        raise EngineError(f"timeout in the stream: {error}") from error
+    except (OSError, http.client.HTTPException) as error:
+        raise EngineUnreachable(f"connection lost in the stream: {error}") from error
+    except ValueError as error:
+        raise EngineError(f"bad line in the stream: {error}") from error
 
 
 def stream_chat(

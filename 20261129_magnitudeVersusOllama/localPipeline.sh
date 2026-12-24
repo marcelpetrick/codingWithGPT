@@ -10,7 +10,7 @@
 # Needs:  uv, Python 3.14. It needs no GPU and no engine: the tests use a fake HTTP engine.
 # Exit:   0 all green; 1 a stage failed (the summary names it).
 set -uo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit 1
 
 VENV=.venv
 PY="$VENV/bin/python"
@@ -49,7 +49,7 @@ license_headers() {
 cli_smoke() {
   local tmp
   tmp=$(mktemp -d)
-  cp arms.json "$tmp/" && cp -r results "$tmp/" &&
+  cp arms.json "$tmp/" && cp -R results "$tmp/" &&
     "$VENV/bin/mvo" --version &&
     "$VENV/bin/mvo" --root "$tmp" report &&
     grep -q '## Verdict' "$tmp/report.md" &&

@@ -256,6 +256,7 @@ Cells per model: `A:4096,A:16384,B:1024,B:8192` with n = 5, and `C:4096` with n 
 | 2026-10-29 16:22 | Claude Code smoke test via `/inference/anthropic` | Passed: one Write tool call, 2 turns, 25 s. |
 | 2026-12-14 | Dependency maintenance 0.3.5 | Updated Ruff and mypy. All 47 tests and the local pipeline passed. |
 | 2026-12-14 | CI repair 0.3.6 | The fake engines use equal clock steps in the end-to-end test. All 47 local tests passed. |
+| 2026-12-24 | Defect repair 0.3.7 | A timeout in the stream is a failed row. A lost connection stops the run. A missing `arms.json` gives an error message. |
 
 ## Resume here
 

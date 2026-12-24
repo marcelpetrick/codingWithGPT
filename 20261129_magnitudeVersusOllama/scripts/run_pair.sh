@@ -9,14 +9,15 @@
 # Steps:  unload Ollama -> load the Magnitude model -> mvo run -> stop it ->
 #         mvo run for Ollama -> unload Ollama -> mvo report.
 # Idempotent: mvo run skips rows that exist, so a re-run resumes.
-# Exit:   0 done; 1 rows failed; 2 an engine stopped the run (unreachable or load failed).
+# Exit:   0 done; 1 rows failed or wrong arguments; 2 an engine stopped the run (unreachable or load failed).
 set -uo pipefail
-cd "$(dirname "$0")/.."
-[ $# -eq 7 ] || { sed -n 4,6p "$0"; exit 1; }
+[ $# -eq 7 ] || { sed -n 6,8p "$0" >&2; exit 1; }
+cd "$(dirname "$0")/.." || exit 1
 site=$1 cells=$2 reps=$3 mag_arm=$4 mag_model=$5 oll_arm=$6 oll_model=$7
 MVO=.venv/bin/mvo
 rc=0
 
+ready() { grep -q 'Runtime *Ready' <<<"$(magnitude models status "$mag_model")"; }
 vram() { nvidia-smi --query-gpu=memory.used --format=csv,noheader; }
 unload_ollama() {
   curl -s -m 60 http://127.0.0.1:11434/api/generate -d "{\"model\":\"$oll_model\",\"keep_alive\":0}" >/dev/null
@@ -27,10 +28,10 @@ unload_ollama
 echo "== $(date -Is) load Magnitude $mag_model"
 magnitude models load "$mag_model" >/dev/null || exit 2
 for _ in $(seq 1 120); do
-  magnitude models status "$mag_model" | grep -q 'Runtime *Ready' && break
+  ready && break
   sleep 5
 done
-magnitude models status "$mag_model" | grep -q 'Runtime *Ready' || { echo "Magnitude did not load"; exit 2; }
+ready || { echo "Magnitude did not load"; exit 2; }
 echo "== $(date -Is) Magnitude ready; VRAM $(vram)"
 $MVO run --site "$site" --arm "$mag_arm" --cells "$cells" --reps "$reps" || rc=$?
 [ "$rc" -eq 2 ] && exit 2
