@@ -4,6 +4,43 @@ Released 2026-09-20 by the Qwen team ([blog](https://qwen.ai/blog?id=qwen-image-
 [GitHub](https://github.com/QwenLM/Qwen-Image-2.1),
 [HF](https://huggingface.co/Qwen/Qwen-Image-2.1)).
 
+## Quick overview
+
+This project tests the image model Qwen-Image-2.1 on a laptop GPU with 8 GB VRAM. It holds the ComfyUI
+workflow, the scripts, the pictures and the measurements.
+
+**Verdict: yes, it runs.** The int8 build makes a 1024×1024 picture in about 4 minutes (30 steps).
+2048×2048 fits in memory, but it is not usable here. The licence permits non-commercial use only.
+
+<img src="images/02-hull-typography.png" width="400" alt="Generated picture: a worn white spacecraft hull with the stencilled text QWEN IMAGE 2.1 and MODULE 07 / EVA ACCESS"> <img src="images/04-mission-poster.png" width="400" alt="Generated picture: a retro rocket poster with the title ORBITAL SURVEY, the label EXPEDITION 47 and three captions">
+
+You need ComfyUI v0.37.0, an NVIDIA GPU with `nvidia-smi`, `curl`, Python 3 and
+[three weight files](#files-downloaded-1425-gb-into-the-comfyui-checkout) (14.25 GB).
+
+```bash
+./serve.sh                                  # start ComfyUI on 127.0.0.1:8188
+./run_showcase.py --outdir /tmp/qwen        # render all prompts in prompts.json
+```
+
+| Option of `run_showcase.py` | Default | Meaning |
+|---|---|---|
+| `--prompts FILE` | `prompts.json` | Prompt set, for example `prompts_bavaria.json` |
+| `--only NAME` | all | Render one prompt |
+| `--steps`, `--resolution`, `--cfg` | 30, 1024, 3.5 | Sampler settings |
+| `--outdir DIR` | `images/` | Target for the pictures and `timings.json` |
+| `--timeout SECONDS` | 3600 | Maximum wait for each picture |
+
+`stamp.py IMAGE --out FILE --title TEXT [--timings FILE]` writes the render setup into a corner of a picture.
+It needs Pillow.
+
+Known limits of the scripts:
+
+- `serve.sh`, `run_showcase.py` and `stamp.py` contain the fixed path `/home/mpetrick/repos/ComfyUI`. Change it for your computer.
+- Each run of `run_showcase.py` overwrites `timings.json` in the target directory, also with `--only`. Use `--outdir` to keep the recorded measurements in `images/`.
+
+[MODEL_AND_RUNTIME.md](MODEL_AND_RUNTIME.md) has the full measurement report.
+[refs/README.md](refs/README.md) explains how to add reference pictures.
+
 ## Task
 
 Find out whether Qwen-Image-2.1 is worth running on **this** machine, and if so, how.
