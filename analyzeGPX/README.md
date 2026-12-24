@@ -1,58 +1,28 @@
-# README.md
+# GPX Distance Analyzer
 
-## GPX Distance Analyzer
+A command-line script that computes the length of a GPX track. It adds the geodesic (WGS-84) distances between the track points.
 
-A concise CLI tool to compute accurate 2‑D distance from GPX tracks using WGS‑84 geodesic math.
-
----
-
-## Features
-
-* **Accurate** – geodesic distance via `geopy`
-* **Simple** – pass your `.gpx` as a positional argument
-* **Ready to extend** – add outlier pruning or 3‑D support
-
----
-
-## Installation
+## Usage
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-```
-
----
-
-## Usage
-
-```bash
 python analyzeGPX.py COURSE_371589292.gpx
 ```
 
-Example output:
+`COURSE_371589292.gpx` is a local file that git ignores. Use the path of your own `.gpx` file.
 
-```
-Total distance: 4.97 km
-```
+The script prints one line, `Total distance: <km> km`, with two decimals.
 
----
+<img src="result.png" alt="Terminal that runs analyzeGPX.py on a course file and prints: Total distance: 5.42 km" width="800">
 
-## Input
+## Known limits
 
-* Standard `.gpx` files with `<trk>/<trkseg>/<trkpt>`
-* Multi‑segment tracks supported
-
----
-
-## Screenshot
-
-![](result.png)
-
----
+- The script reads only track points (`trk`, `trkseg`, `trkpt`). It ignores routes and waypoints.
+- The distance is 2-D. Elevation does not count.
+- The script also counts the gap between two segments or two tracks as distance.
 
 ## License
 
 GPLv3 (c) 2025 [mail@marcelpetrick.it](mailto:mail@marcelpetrick.it)
-
-Contributions welcome!
