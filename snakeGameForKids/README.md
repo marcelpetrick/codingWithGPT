@@ -8,7 +8,7 @@ The screenshot shows a multicolour snake. The current code draws a pink snake. T
 
 ## Run
 
-Use Python 3 (written for 3.11) with Pygame.
+Use Python 3.11 or later with pygame-ce, the maintained Pygame fork.
 
 ```bash
 cd snakeGameForKids
@@ -39,7 +39,7 @@ Edit these values in `snakeGameForKids.py`:
 ## Known limits
 
 - A fruit can appear on the snake.
-- A pygame build without the font module crashes at "You Lost!". This happened with a source build of pygame 2.6.1 on Python 3.14.
+- The original `pygame` 2.6.1 has no wheel for Python 3.14. A source build without the font module crashes at "You Lost!". Use `pygame-ce`.
 
 ## Future improvements
 
