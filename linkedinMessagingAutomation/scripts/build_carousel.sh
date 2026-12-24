@@ -8,7 +8,7 @@
 # Output:  carousel/<name>.pdf          one 1080x1350 page per slide (upload this to LinkedIn)
 #          carousel/preview/<name>-N.png 540 px wide previews (to check the phone view)
 # Needs:   chromium, pdfinfo, pdffonts, pdftoppm (poppler). Network for Google Fonts.
-# Exit:    0 ok; 1 missing tool; 2 page size wrong or a web font missing (fallback font used).
+# Exit:    0 ok; 1 missing tool or HTML file; 2 page size wrong or a web font missing (fallback font used).
 set -euo pipefail
 cd "$(dirname "$0")/../carousel"
 
@@ -17,7 +17,13 @@ for tool in chromium pdfinfo pdffonts pdftoppm; do
 done
 
 names=("$@")
-[ ${#names[@]} -eq 0 ] && names=($(ls *.html | sed 's/\.html$//'))
+if [ ${#names[@]} -eq 0 ]; then
+  for file in *.html; do names+=("${file%.html}"); done
+fi
+# Check all names first: chromium prints an error page to PDF for a missing file.
+for n in "${names[@]}"; do
+  [ -f "$n.html" ] || { echo "missing file: carousel/$n.html" >&2; exit 1; }
+done
 mkdir -p preview
 
 for n in "${names[@]}"; do
@@ -31,7 +37,7 @@ for n in "${names[@]}"; do
   [[ "$size" =~ ^810x101[23] ]] || { echo "$n: page size $size, want ~810x1012.5 pt" >&2; exit 2; }
   [ "$pages" = "$slides" ] || { echo "$n: $pages pages but $slides slides (overflow?)" >&2; exit 2; }
   for f in BarlowCondensed IBMPlexSans IBMPlexMono; do
-    pdffonts "$n.pdf" | grep -q "$f" || { echo "$n: font $f not embedded (fallback used)" >&2; exit 2; }
+    pdffonts "$n.pdf" | grep "$f" >/dev/null || { echo "$n: font $f not embedded (fallback used)" >&2; exit 2; }
   done
   rm -f preview/"$n"-*.png
   pdftoppm -png -scale-to-x 540 -scale-to-y -1 "$n.pdf" preview/"$n"

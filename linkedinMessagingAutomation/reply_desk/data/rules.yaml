@@ -4,7 +4,7 @@
 #
 # when:    kind (message|invitation), category, keywords, sender_title, language, has_profile
 # action:  decline | reply | draft_only | ignore
-# prompt:  prompt file under prompts/ (added in phase 3)
+# prompt:  prompt file under prompts/. Phase 3 will add these files; no code reads them yet.
 # examples: list of {incoming, reply} few-shot pairs; grow them from the UI ("save as rule example")
 
 - id: decline_commercial
