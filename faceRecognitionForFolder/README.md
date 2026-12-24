@@ -17,22 +17,20 @@ This script copies all photos that show your face from a folder into a separate 
    python3 -m pip install -r requirements.txt
    ```
 
-3. Edit the constants at the top of `main.py`.
-4. Run the script:
+3. Run the script:
 
    ```bash
-   python3 main.py
+   python3 main.py path/to/me.jpg path/to/photos [path/to/output]
    ```
 
-| Constant | Meaning |
+Without an output folder, the copies go to `meFiltered` in the photo folder.
+
+| Constant in `main.py` | Meaning |
 | --- | --- |
-| `REFERENCE_IMAGE_PATH` | cropped, frontal photo of your face |
-| `IMAGES_FOLDER` | folder with the photos to scan |
-| `OUTPUT_FOLDER` | folder for the copies of the matches |
 | `TOLERANCE` | match threshold, default `0.5`; a lower value is stricter |
 | `CORES` | number of parallel processes, default `12` |
 
-The script prints the result for each photo, a progress bar, and the number of matches and errors.
+The script prints the result for each photo, a progress bar, and the number of matches and errors. The exit code is not 0 if an input is missing, no face or photo is found, or a photo fails.
 
 ## Proof of concept
 
@@ -40,8 +38,6 @@ The script prints the result for each photo, a progress bar, and the number of m
 
 ## Known limits
 
-- The three paths are hard-coded to the author's machine. You must change them.
 - The script scans only `.jpg`, `.jpeg` and `.png` files. It does not scan subfolders.
 - It uses only the first face that it finds in the reference photo.
-- The parent of `OUTPUT_FOLDER` must exist.
 - A copy overwrites a file with the same name in the output folder.
