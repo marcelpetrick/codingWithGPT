@@ -1,50 +1,37 @@
-# QR Code Generator and Printer
+# cutePrinter: QR code generator and printer
 
-## Description
+A small PyQt5 window that turns typed text into a QR code and sends it to a printer. You type, see the code, and print it with one click.
 
-This application provides a simple GUI to generate QR codes from text input and print them using available printers on the network. It is developed using PyQt5 for the GUI and the `qrcode` library for generating QR codes. The application is designed to work on Linux environments and supports printing through the system's available printers.
+<img src="cutePrinter.png" width="500" alt="cutePrinter window with a text field, the QR code of that text, a printer drop-down and a Print Now button">
 
-### Functionality
+## Usage
 
-- Generate QR codes in real-time as you type.
-- Display the generated QR code within the application window.
-- List all available network printers in a dropdown menu.
-- Print the displayed QR code to the selected printer.
-
-![](cutePrinter.png)
-
-## Setup
-
-### Requirements
+Requirements:
 
 - Python 3
-- PyQt5
-- qrcode[pil]
-- A Linux environment with access to network printers
-
-### Installation
-
-1. Clone this repository or download the source code.
-2. Navigate to the project directory.
-3. Install the required Python libraries:
+- Linux with CUPS: the script calls `lpstat` and `lp`
+- PyQt5 and `qrcode[pil]` from `requirements.txt`
 
 ```bash
 pip install -r requirements.txt
-```
-
-### How to Run
-
-- Execute the application:
-```bash
 python3 cutePrinter.py
 ```
 
-1. Enter the text you wish to generate a QR code for in the text input field.
-1. Select a printer from the dropdown menu labeled "None" by default.
-1. Click the "Print Now" button to send the QR code to the selected printer.
+1. Type the text. The QR code updates while you type.
+2. Select a printer. The default entry is "None".
+3. Click "Print Now".
 
-### Author
+## Known limits
+
+- The script writes `temp.jpg` to the current directory on each text change. It overwrites an existing file with that name.
+- "Print Now" before you type any text sends a missing or old `temp.jpg` to `lp`.
+- If you delete all text, the last QR code stays on screen and can still be printed.
+- The script reads the printer list only at startup. If `lpstat -e` fails, the window does not open.
+
+## Author
+
 Marcel Petrick - mail@marcelpetrick.it
 
-### License
-This project is licensed under the GNU General Public License v3.0
+## License
+
+This project is licensed under the GNU General Public License v3.0.
