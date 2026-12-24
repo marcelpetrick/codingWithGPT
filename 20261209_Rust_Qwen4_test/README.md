@@ -57,7 +57,7 @@ The build needs Rust 1.100.1, which `rust-toolchain.toml` pins.
 | j, k, Up, Down | move the selection |
 | PageUp, PageDown | page the process table |
 | g, G | first or last row |
-| mouse wheel | move the selection |
+| mouse wheel | move the selection, only if the terminal sends the wheel as arrow keys (alternate scroll) |
 | m | cycle the sort: CPU, MEM, PID, NAME |
 | t | toggle the process tree |
 | / | search process names; Enter keeps, Esc clears |
@@ -87,6 +87,8 @@ accent = "#50c8ff"         # optional overrides by name
 ```
 
 ## Development
+
+The quality gate also needs `cargo-llvm-cov`, `cargo-audit` and `python3`. Install them first.
 
 `./localPipeline.sh` runs the full quality gate: fmt, clippy (deny warnings),
 coverage (lines ≥ 99%, functions ≥ 95%, branches ≥ 85%), license headers, CLI
