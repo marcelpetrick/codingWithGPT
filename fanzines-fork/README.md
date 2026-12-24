@@ -250,7 +250,7 @@ The SDK keeps automatic surveys disabled. Capturing survey events through the SD
 | `node ace test --suites=unit` | Run fast unit tests (editor math, shapes, layouts, i18n parity) |
 | `node ace test --suites=functional` | Run backend functional tests |
 | `node ace test --suites=browser` | Run Playwright end-to-end browser tests |
-| `npm run lint` | Run ESLint across backend, Vue, and Flow AST rules |
+| `npm run lint` | Run ESLint across backend and Vue |
 | `npm run format` | Format files with Prettier |
 | `npm run typecheck` | Type-check backend (`tsc`) and frontend (`vue-tsc`) |
 | `node ace migration:run` | Run pending Lucid database migrations |
