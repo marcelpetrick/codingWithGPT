@@ -38,7 +38,9 @@ The script chooses **one license per package name**, in this order:
 ## Output
 
 The report shows the number of components, a bar chart per license, percentages and the ambiguous entries.
-[distribution.md](distribution.md) is a recorded report for 840 components.
+[distribution.md](distribution.md) is a recorded report for 840 components. An older version made it, which shows `GPL-3.0-or-later` as `GPL-3.0-`.
+
+Run the unit test with `python3 -m unittest`.
 
 ## Exit codes
 
@@ -46,11 +48,10 @@ The report shows the number of components, a bar chart per license, percentages 
 | ---- | ------- |
 | `0` | No ambiguous entries |
 | `1` | Ambiguous or problematic entries found |
-| `2` | File error (missing or unreadable) |
+| `2` | File error (missing, unreadable or without package entries) |
 
 ## Known limits
 
-- The script also splits at the `or` in `-or-later`. For example, `GPL-3.0-or-later` appears as `GPL-3.0-`.
 - The preference order also applies to `&` expressions, where all the licenses apply. Do not use the result as a legal check.
 - A single `LICENSE` line with several non-preferred licenses is not reported as ambiguous.
 - The directory contains no sample manifest.

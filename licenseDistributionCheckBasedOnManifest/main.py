@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""! @file license_manifest_summary.py
+"""! @file main.py
 @brief Summarize license usage from a Yocto-like *.license.manifest file.
 
 Parses component blocks like:
@@ -20,8 +20,8 @@ If none of the preferred licenses are found, it picks the first parsed license t
 Ambiguous/unparseable entries are reported.
 
 Usage:
-  ./license_manifest_summary.py path/to/file.manifest
-  ./license_manifest_summary.py path/to/file.manifest --width 110
+  python3 main.py path/to/file.manifest
+  python3 main.py path/to/file.manifest --width 110
 """
 
 from __future__ import annotations
@@ -70,7 +70,8 @@ class Resolution:
 
 _RE_KEYVAL = re.compile(r"^\s*([A-Z][A-Z0-9 _-]*?)\s*:\s*(.*?)\s*$")
 _RE_SPLIT_LICENSES = re.compile(
-    r"\s*(?:&|\||,|\+|/|\bAND\b|\bOR\b)\s*", re.IGNORECASE
+    # AND and OR only as separate words: "-or-later" is part of a license ID
+    r"\s*(?:&|\||,|\+|/|(?<![\w.-])(?:AND|OR)(?![\w.-]))\s*", re.IGNORECASE
 )
 
 
@@ -373,6 +374,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 2
 
     entries = parse_manifest(text)
+    if all(e.name == "<UNKNOWN>" for e in entries):
+        print(f"❌ No package entries found: {args.manifest}", file=sys.stderr)
+        return 2
 
     # Treat PACKAGE NAME as "component". If a component repeats (common), merge:
     # - Prefer first non-empty version/recipe/license_raw encountered for reporting.
