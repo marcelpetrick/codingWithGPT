@@ -16,11 +16,15 @@ A full path to the executable also works. Each run prints its number and the `To
 Run #1: Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 12ms
 ```
 
-The loop stops when the `failed` or `blacklisted` count is more than 0. Press Ctrl+C to stop it yourself.
+The loop stops, prints the full test output and exits with code 1 when one of these happens:
+
+- The `failed`, `skipped` or `blacklisted` count is more than 0.
+- The test exits with a non-zero status.
+- The output has no `Totals:` line, for example after a crash.
+
+Press Ctrl+C to stop it yourself.
 
 ## Known limits
 
-- **Skipped tests do not stop the loop.** The script reads the wrong `awk` field for the skipped count.
-- **A crash does not stop the loop.** Without a `Totals:` line, the script prints only `Run #N:` and continues. Its "No 'Totals:' line found" message never appears.
-- The script shows only the `Totals:` line. It discards all other test output, including the failure details.
-- A path with spaces does not work, because the script does not quote the executable.
+- A test with a permanent `QSKIP` stops the loop at the first run.
+- A test that hangs also hangs the loop. There is no timeout.
