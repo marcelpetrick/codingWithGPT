@@ -9,7 +9,7 @@
 #   all       all three, in that order (default)
 #
 # Options:
-#   -n, --dry-run      print every command instead of running it
+#   -n, --dry-run      print every command instead of running it, write no files
 #   -y, --yes          do not ask before destructive steps
 #       --user-cache   additionally purge the disposable parts of ~/.cache
 #       --keep N       package cache versions to keep per package (default 1)
@@ -28,8 +28,8 @@
 set -euo pipefail
 
 # ---- config ----
-KEEP_VERSIONS=1          # package cache versions to retain (rollback safety net)
-MIN_FREE_GIB=6           # refuse to start an upgrade below this much free on /
+KEEP_VERSIONS=1          # package cache versions to retain, newest first (2 = rollback possible)
+MIN_FREE_GIB=6           # ask (or refuse without a terminal) below this much free on /
 SNAP_RETAIN=2            # snap revisions to keep from here on
 JOURNAL_MAX="100M"       # cap the systemd journal at this size
 
@@ -166,7 +166,8 @@ while [ $# -gt 0 ]; do
     -n|--dry-run)   DRY_RUN=1 ;;
     -y|--yes)       ASSUME_YES=1 ;;
     --user-cache)   CLEAN_USER_CACHE=1 ;;
-    --keep)         shift; KEEP_VERSIONS="${1:-1}" ;;
+    --keep)         [ $# -ge 2 ] || err "--keep expects a number"
+                    shift; KEEP_VERSIONS="$1" ;;
     -h|--help)      usage ;;
     *)              err "unknown argument: $1 (try --help)" ;;
   esac
@@ -178,7 +179,8 @@ case "$KEEP_VERSIONS" in
 esac
 
 STATE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/systemCleaner"
-mkdir -p "$STATE_DIR"
+[ "$DRY_RUN" -eq 1 ] || mkdir -p "$STATE_DIR"
+DISKS_BEFORE="$(df -h / /home)"
 
 # =============================================================================
 # PREPARE
@@ -190,14 +192,14 @@ do_prepare() {
 "Recording the starting point so the numbers at the end mean something. \
 / holds the system and the package cache; /home holds your data and the \
 per-user caches. Only / matters for whether the upgrade fits."
-  { date -Is; df -h / /home; } > "$STATE_DIR/disk-before.txt"
+  [ "$DRY_RUN" -eq 1 ] || { date -Is; echo "$DISKS_BEFORE"; } > "$STATE_DIR/disk-before.txt"
   show_disks
   step_end
 
   step_start "Trim the package cache" \
 "pacman never deletes a package it downloaded, so /var/cache/pacman/pkg keeps \
-growing forever. Keeping $KEEP_VERSIONS older version per package preserves your ability to \
-downgrade a broken update, and everything older than that is dead weight. \
+growing forever. The newest $KEEP_VERSIONS version(s) of each package stay in the cache, \
+everything older is removed. \
 This runs BEFORE the upgrade because the upgrade downloads into this same \
 directory, on the same partition."
   detail "cache is currently $(du -sh /var/cache/pacman/pkg 2>/dev/null | cut -f1) across $(find /var/cache/pacman/pkg -maxdepth 1 -name '*.pkg.tar*' 2>/dev/null | wc -l) files"
@@ -211,6 +213,11 @@ directory, on the same partition."
   fi
   step_end
 
+  check_room
+}
+
+# Runs before every upgrade: at the end of 'prepare', or first in 'upgrade' alone.
+check_room() {
   step_start "Check there is room to upgrade" \
 "A pacman transaction that runs out of disk halfway through leaves the system \
 in a half-upgraded state, which is exactly the situation this script exists to \
@@ -295,10 +302,15 @@ do_clean() {
 
   step_start "Trim the package cache again" \
 "The upgrade just refilled /var/cache/pacman/pkg with everything it downloaded, \
-and the versions it replaced are now stale. Same rule as before: keep \
-$KEEP_VERSIONS version per package as a rollback path, drop the rest."
-  run sudo paccache -rk"$KEEP_VERSIONS"
-  run sudo paccache -ruk0
+and the versions it replaced are now stale. Same rule as before: keep the \
+newest $KEEP_VERSIONS version(s) per package, drop the rest. With 1, only the installed \
+version stays; a rollback from the cache needs --keep 2."
+  if confirm "Trim the package cache to $KEEP_VERSIONS version(s) per package?"; then
+    run sudo paccache -rk"$KEEP_VERSIONS"
+    run sudo paccache -ruk0
+  else
+    warn "skipped - package cache left as it is"
+  fi
   step_end
 
   if [ -d "$HOME/.cache/yay" ]; then
@@ -306,18 +318,23 @@ $KEEP_VERSIONS version per package as a rollback path, drop the rest."
     step_start "Clear AUR build trees" \
 "~/.cache/yay holds the cloned sources and compiled artefacts of every AUR \
 package built. All of it is re-clonable from upstream on the next build, so \
-none of it is worth keeping. Note this lives on /home, not /."
+none of it is worth keeping. Note this lives on /home, not /." \
+    "$HOME"
     detail "currently $(du -sh "$HOME/.cache/yay" 2>/dev/null | cut -f1)"
-    run rm -rf "${HOME:?}/.cache/yay/"*
+    if confirm "Delete the AUR build trees in $HOME/.cache/yay?"; then
+      run rm -rf "${HOME:?}/.cache/yay/"*
+    else
+      warn "skipped - AUR build trees kept"
+    fi
     step_end
   fi
 
   step_start "Review orphaned packages" \
 "Orphans are packages that were pulled in as a dependency of something that has \
 since been removed or rebuilt against a newer library. Nothing on the system \
-requires them any more. They are listed rather than deleted, because a package \
-you installed intentionally can look like an orphan if it was never marked as \
-explicitly installed."
+requires them any more. They are listed before anything is removed, because a \
+package you installed intentionally can look like an orphan if it was never \
+marked as explicitly installed. pacman asks once more before it removes them."
   local orphans
   orphans="$(pacman -Qtdq 2>/dev/null || true)"
   if [ -n "$orphans" ]; then
@@ -331,7 +348,7 @@ explicitly installed."
       # -Rns: remove the packages, their now-unneeded dependencies, and their
       # config files. Word splitting on the newline-separated list is intended.
       # shellcheck disable=SC2046
-      run sudo pacman -Rns $(echo "$orphans" | tr '\n' ' ')
+      run sudo pacman -Rns $(echo "$orphans" | tr '\n' ' ') || warn "pacman removed nothing - orphans kept"
     else
       warn "skipped - orphans kept"
     fi
@@ -369,10 +386,14 @@ below are pure waste."
     if [ -n "$disabled" ]; then
       detail "disabled revisions to remove:"
       echo "$disabled" | indent
-      while read -r name rev; do
-        [ -n "$name" ] || continue
-        run sudo snap remove "$name" --revision="$rev"
-      done <<< "$disabled"
+      if confirm "Remove these disabled snap revisions?"; then
+        while read -r name rev; do
+          [ -n "$name" ] || continue
+          run sudo snap remove "$name" --revision="$rev"
+        done <<< "$disabled"
+      else
+        warn "skipped - disabled snap revisions kept"
+      fi
     else
       success "no disabled snap revisions"
     fi
@@ -383,7 +404,11 @@ below are pure waste."
     step_start "Remove unused flatpak runtimes" \
 "Runtimes and SDK extensions that no installed application references any more. \
 Flatpak does not collect these on its own."
-    run flatpak uninstall --unused -y
+    if confirm "Remove all unused flatpak runtimes?"; then
+      run flatpak uninstall --unused -y
+    else
+      warn "skipped - unused flatpak runtimes kept"
+    fi
     step_end
   fi
 
@@ -392,7 +417,11 @@ Flatpak does not collect these on its own."
 $JOURNAL_MAX keeps enough history to debug a recent problem without letting the \
 journal quietly eat the root partition."
   detail "currently: $(journalctl --disk-usage 2>/dev/null | sed 's/^Archived and active journals take up //')"
-  run sudo journalctl --vacuum-size="$JOURNAL_MAX"
+  if confirm "Delete journal files above $JOURNAL_MAX?"; then
+    run sudo journalctl --vacuum-size="$JOURNAL_MAX"
+  else
+    warn "skipped - journal left as it is"
+  fi
   step_end
 
   if [ "$CLEAN_USER_CACHE" -eq 1 ]; then
@@ -451,7 +480,8 @@ commands are used instead of rm, so the tools keep a consistent index." \
 for test automation, downloaded OS images. Deleting them breaks nothing \
 permanently, but it can mean hours of re-downloading. Judge them yourself." \
     "$HOME"
-  du -sh "$HOME"/.cache/* 2>/dev/null | sort -rh | head -10 | indent
+  # du fails on unreadable directories; with pipefail that would end the script.
+  { du -sh "$HOME"/.cache/* 2>/dev/null || true; } | sort -rh | head -10 | indent
   step_end
 }
 
@@ -473,7 +503,7 @@ show_disks
 
 case "$MODE" in
   prepare) do_prepare ;;
-  upgrade) do_upgrade ;;
+  upgrade) check_room; do_upgrade ;;
   clean)   do_clean ;;
   all)     do_prepare; do_upgrade; do_clean ;;
 esac
@@ -494,16 +524,13 @@ printf '  %-44s %8s  %-22s %s\n' "TOTAL" "$(duration "$TOTAL_ELAPSED")" "$(delta
 
 echo
 echo "  Partitions before:"
-if [ -f "$STATE_DIR/disk-before.txt" ]; then
-  sed '1d;s/^/     /' "$STATE_DIR/disk-before.txt"
-else
-  echo "     (not recorded - 'prepare' did not run in this invocation)"
-fi
+printf '%s\n' "$DISKS_BEFORE" | sed 's/^/     /'
 echo
 echo "  Partitions after:"
-{ date -Is; df -h / /home; } > "$STATE_DIR/disk-after.txt"
+[ "$DRY_RUN" -eq 1 ] || { date -Is; df -h / /home; } > "$STATE_DIR/disk-after.txt"
 show_disks
 
 echo
-detail "finished: $(date '+%Y-%m-%d %H:%M:%S')  (log of measurements in $STATE_DIR)"
+detail "finished: $(date '+%Y-%m-%d %H:%M:%S')"
+[ "$DRY_RUN" -eq 1 ] || detail "partition sizes saved in $STATE_DIR"
 success "all done"

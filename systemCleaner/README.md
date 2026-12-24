@@ -47,27 +47,21 @@ Constants at the top of `cleaner.sh`: `KEEP_VERSIONS=1`, `MIN_FREE_GIB=6`, `SNAP
 ## Safety
 
 * `set -euo pipefail`, shellcheck-clean, refuses to run as root.
-* The script asks before three actions: the package cache trim in `prepare`,
-  the removal of orphaned packages, and `pacdiff`. `--yes` skips these questions.
-* These `clean` actions run **without a question**: the second cache trim, the
-  removal of the AUR build trees in `~/.cache/yay`, the removal of disabled snap
-  revisions, `flatpak uninstall --unused`, the journal vacuum, and the
-  `--user-cache` deletions.
+* The script asks before each step that deletes something, and before `pacdiff`.
+  `--yes` skips these questions. Without a terminal and without `--yes`, the
+  script skips these steps.
+* `--user-cache` is the only exception. The option itself is the permission, and
+  the script does not ask again.
 * `--yes` deliberately does **not** bypass the free-space check. That one is a
   safety gate, not a convenience prompt, and an unattended run must not be able
   to talk itself into upgrading onto a full disk.
 * Orphaned packages are listed before removal. A package you installed
   deliberately can look like an orphan if it was never marked explicitly
-  installed. With `--yes`, the script removes all of them.
+  installed. With `--yes`, the script gives all of them to `pacman -Rns`, and
+  only the question of `pacman` itself remains.
 * The package cache keeps one version per package by default. After the second
   trim, this is the newest version only. To keep the previous version for a
   rollback with `pacman -U`, use `--keep 2`.
-
-## Known limits
-
-* The free-space check runs only in `prepare` and `all`, not in `upgrade` alone.
-* `--dry-run` changes no packages, but it writes `disk-before.txt` (in `prepare`
-  and `all`) and `disk-after.txt` to `~/.cache/systemCleaner`.
 
 ## ~/.cache
 
