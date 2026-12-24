@@ -15,16 +15,16 @@ def generate_mermaid_syntax(repo_path):
     for tag in tags:
         commit = tag.commit
         for branch in repo.branches:
-            if commit in branch.commit.iter_parents():
+            if repo.is_ancestor(commit, branch.commit):  # includes a tag on the branch tip
                 branches_with_tags[branch].append(tag)
 
     # Start mermaid diagram
     mermaid_syntax = "graph TD\n"
 
     # Add nodes and edges for branches with tags
-    for branch, tags in branches_with_tags.items():
+    for branch, branch_tags in branches_with_tags.items():
         mermaid_syntax += f"    subgraph {branch.name}\n"
-        for tag in tags:
+        for tag in branch_tags:
             mermaid_syntax += f"        {tag.name}({tag.name}) --> |{branch.name}| {tag.commit.hexsha[:7]}\n"
         mermaid_syntax += "    end\n"
 
@@ -44,17 +44,18 @@ def generate_mermaid_syntax(repo_path):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        print("Usage: python script.py <path_to_git_repo>")
+        print(f"Usage: {sys.argv[0]} <path_to_git_repo>", file=sys.stderr)
         sys.exit(1)
 
     repo_path = sys.argv[1]
 
     if not os.path.isdir(repo_path):
-        print("Error: The specified path is not a directory")
+        print("Error: The specified path is not a directory", file=sys.stderr)
         sys.exit(1)
 
     try:
         mermaid_syntax = generate_mermaid_syntax(repo_path)
         print(mermaid_syntax)
     except git.exc.InvalidGitRepositoryError:
-        print("Error: The specified path is not a valid Git repository")
+        print("Error: The specified path is not a valid Git repository", file=sys.stderr)
+        sys.exit(1)
