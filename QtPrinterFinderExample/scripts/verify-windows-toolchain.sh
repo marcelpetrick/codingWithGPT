@@ -94,8 +94,14 @@ cmake --build "$build_dir"
 "$repo_root/scripts/deploy-windows.sh" "$build_dir" "$deploy_dir"
 
 if command -v wine >/dev/null 2>&1; then
-    wine "$deploy_dir/QtPrinterFinderExample.exe" --help >/dev/null 2>&1 || true
-    printf 'ok: wine smoke command completed; GUI launch may still require a display\n'
+    # The app is a GUI without a --help option: still running at the timeout (124) means it started.
+    status=0
+    timeout 20 wine "$deploy_dir/QtPrinterFinderExample.exe" >/dev/null 2>&1 || status=$?
+    if [[ "$status" -eq 0 || "$status" -eq 124 ]]; then
+        printf 'ok: the app starts under wine\n'
+    else
+        printf 'warn: wine smoke test failed with exit code %s; check the display and the bundled DLLs\n' "$status" >&2
+    fi
 fi
 
 printf 'ok: Windows build and deployment bundle prepared at %s\n' "$deploy_dir"

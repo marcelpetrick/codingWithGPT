@@ -40,7 +40,7 @@ Qt can reliably print to configured system queues. On Windows, `QPrinterInfo` re
 
 ## Build
 
-From the repository root:
+From this directory:
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release

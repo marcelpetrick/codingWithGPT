@@ -75,7 +75,7 @@ From this repository:
 ./scripts/verify-windows-toolchain.sh
 ```
 
-The script checks the compiler, Qt prefix, configures CMake, builds the `.exe`, creates a deployment folder, and optionally runs a Wine smoke command.
+The script checks the compiler, Qt prefix, configures CMake, builds the `.exe`, creates a deployment folder, and starts the app for up to 20 seconds under Wine if Wine is installed.
 
 ## 5. Manual Build
 
@@ -122,27 +122,7 @@ Run on Windows:
 QtPrinterFinderExample.exe
 ```
 
-## 7. Current Host Status
-
-When last checked on this host:
-
-- Present: `cmake`, `ninja`, `wine`
-- Missing: MinGW-w64 compiler commands
-- Missing: Windows-target Qt 5 prefix
-
-So the next required actions are:
-
-```sh
-sudo pacman -S --needed base-devel git cmake ninja mingw-w64-gcc mingw-w64-crt mingw-w64-headers wine
-```
-
-Then install/build MXE Qt and rerun:
-
-```sh
-./scripts/verify-windows-toolchain.sh
-```
-
-## 8. Free Disk Space
+## 7. Free Disk Space
 
 The MXE checkout and build tree can become large. On this host `/opt/mxe` was about `1.5G` after the first setup attempt.
 

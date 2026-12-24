@@ -13,13 +13,7 @@ Run the verifier from the project root:
 ./scripts/verify-windows-toolchain.sh
 ```
 
-Current host verification result:
-
-- Present: `cmake`, `ninja`, `wine`
-- Missing: `x86_64-w64-mingw32-gcc`, `x86_64-w64-mingw32-g++`, `x86_64-w64-mingw32-windres`
-- Missing: Windows-target Qt 5 MinGW prefix (`WINDOWS_QT_PREFIX` or `MXE_PREFIX`)
-
-On this Manjaro/Arch-like host, the MinGW compiler can be installed with:
+On Manjaro/Arch, the MinGW compiler can be installed with:
 
 ```bash
 sudo pacman -S --needed mingw-w64-gcc mingw-w64-crt mingw-w64-headers

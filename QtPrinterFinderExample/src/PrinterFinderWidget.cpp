@@ -210,7 +210,7 @@ void parseMdnsPacket(const QByteArray &packet, std::map<QString, MdnsService> &s
             service.protocol = name.contains(QStringLiteral("_ipps._tcp"), Qt::CaseInsensitive)
                 ? QStringLiteral("ipps")
                 : QStringLiteral("ipp");
-        } else if (type == 33) { // SRV
+        } else if (type == 33 && dataLength >= 6) { // SRV
             MdnsService &service = services[name];
             service.instance = name;
             dataOffset += 4; // priority, weight
@@ -227,10 +227,15 @@ void parseMdnsPacket(const QByteArray &packet, std::map<QString, MdnsService> &s
     }
 }
 
+QRegularExpression printerServiceSuffix()
+{
+    return QRegularExpression(QStringLiteral("\\._ipps?\\._tcp\\.local\\.?$"),
+                              QRegularExpression::CaseInsensitiveOption);
+}
+
 QString instanceDisplayName(QString instance)
 {
-    instance.remove(QRegularExpression(QStringLiteral("\\._ipps?\\._tcp\\.local\\.?$"),
-                                       QRegularExpression::CaseInsensitiveOption));
+    instance.remove(printerServiceSuffix());
     return instance;
 }
 
@@ -548,7 +553,8 @@ QVector<PrinterRecord> PrinterFinderWidget::discoverMdnsPrinters()
 
     for (const auto &entry : services) {
         const MdnsService &service = entry.second;
-        if (service.instance.isEmpty()) {
+        // The shared port 5353 also receives answers for services that are not printers.
+        if (!service.instance.contains(printerServiceSuffix())) {
             continue;
         }
 
@@ -615,6 +621,10 @@ QVector<PrinterRecord> PrinterFinderWidget::discoverCupsPrinters()
 QString PrinterFinderWidget::runCommand(const QString &program, const QStringList &arguments)
 {
     QProcess process;
+    // The lpstat output is parsed, so it must not be translated.
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    environment.insert(QStringLiteral("LC_ALL"), QStringLiteral("C"));
+    process.setProcessEnvironment(environment);
     process.start(program, arguments);
     if (!process.waitForStarted(1000)) {
         return QString();
