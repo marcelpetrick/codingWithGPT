@@ -1,51 +1,45 @@
-## What is CRaST?
-CRaST (Completely Random Speed Test) is a Python tool for automated internet speed testing. It downloads a specified file at regular intervals and logs the download speed.
+# CRaST: Completely Random Speed Test
 
-## Key Features
-- Automatic download of a pre-defined file at 10-second intervals.
-- Real-time logging of download speed in Mbps.
-- Timestamped output for tracking performance over time.
+A Python script that downloads the same file again and again and prints the download speed. Use it to watch how your internet speed changes over time.
 
-## Getting Started
+## Usage
 
-### Prerequisites
-- Python 3.11 or later
-- `requests` Python library
+Requires Python 3.11 or later and `requests`.
 
-### Installation
-1. Ensure Python 3.11 or later is installed on your system.
-2. Install the `requests` library:
 ```bash
 pip install -r requirements.txt
-```
-Or install from the Poetry lockfile:
-```bash
-pip install poetry
-poetry install
-```
-   
-### Configuration
-- Modify the url variable in the script to point to the desired file for download speed testing.
-- The default file is a 7.7 MB ISO from archive.org.
-
-### Running the Tool
-- Open a terminal or command prompt.
-- Navigate to the directory containing the script.
-- Run the script:
-```bash
 python CRaST.py
 ```
 
-### Output
+To use the Poetry lockfile instead:
+
 ```bash
-(venv) [mpetrick@marcel-precision3551 CRaST]$ python CRaST.py 
+pip install poetry
+poetry install
+poetry run python CRaST.py
+```
+
+The script runs until you press Ctrl+C. It waits 10 seconds after each download.
+
+To test with a different file, edit `url` in `main()`. The default is a 7.7 MB ISO file from archive.org.
+
+## Example output
+
+```text
 02:07:58 | File Size: 7.69 MB | Time: 4.75 s | Speed: 12.95 Mbps
 02:08:11 | File Size: 7.69 MB | Time: 3.27 s | Speed: 18.81 Mbps
 02:08:38 | File Size: 7.69 MB | Time: 17.63 s | Speed: 3.49 Mbps
 02:09:16 | File Size: 7.69 MB | Time: 27.25 s | Speed: 2.26 Mbps
 02:09:40 | File Size: 7.69 MB | Time: 14.50 s | Speed: 4.24 Mbps
-..
 ```
 
+## Known limits
+
+- The script prints to the console only. It does not write a log file.
+- The timestamp has the time (`HH:MM:SS`) but no date.
+- The request has no timeout. A stalled server can block the script.
+- The script holds the whole file in memory.
+
 ## Author
+
 Marcel Petrick - mail@marcelpetrick.it
