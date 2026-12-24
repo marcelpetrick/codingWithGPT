@@ -33,7 +33,7 @@ The script calls `/v1/images/generations` first. If that fails, it calls `/api/g
 Run this on the machine that has the GPU. The first run downloads the model to `~/.cache/huggingface/`.
 
 ```bash
-pip install diffusers transformers accelerate torch sentencepiece protobuf
+pip install -r requirements-diffusers.txt
 python generate_image_diffusers.py "cyberpunk cityscape" --steps 4 --size 1024x1024 --seed 42
 ```
 
