@@ -58,6 +58,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import string
 import sys
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
@@ -143,7 +144,7 @@ def _parse_record(line: str, file_path: str, line_no: int) -> Tuple[int, int, in
 
     Validation performed:
       - leading ':' required
-      - even number of hex characters
+      - only hex characters after the ':', and an even number of them
       - byte count matches data length
       - checksum verified (sum of all bytes including checksum == 0 mod 256)
 
@@ -164,6 +165,10 @@ def _parse_record(line: str, file_path: str, line_no: int) -> Tuple[int, int, in
         raise IntelHexParseError("Record too short.", file_path, line_no)
     if len(payload) % 2 != 0:
         raise IntelHexParseError("Record has odd number of hex characters.", file_path, line_no)
+
+    # int() and bytes.fromhex() also accept signs and spaces, so check the characters first.
+    if any(c not in string.hexdigits for c in payload):
+        raise IntelHexParseError("Record contains non-hex characters.", file_path, line_no)
 
     byte_count = _hex_to_int(payload[0:2], file_path, line_no)
     address16 = _hex_to_int(payload[2:6], file_path, line_no)
@@ -663,7 +668,7 @@ def main(argv: List[str]) -> int:
       - 0: identical or treated-as-identical due to --suppressErased
       - 1: meaningful differences reported
       - 2: CLI usage error
-      - 3: parse/validation/range errors
+      - 3: parse/validation/range errors, or a file that cannot be read or written
 
     @param argv CLI arguments (excluding program name).
     @return Process exit code (int).
@@ -823,7 +828,8 @@ def main(argv: List[str]) -> int:
     except ValueError as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return EXIT_PARSE_OR_RANGE_ERROR
-    except RuntimeError as e:
+    except (RuntimeError, OSError) as e:
+        # An unreadable input or unwritable dump must not exit with 1 ("differences found").
         print(f"ERROR: {e}", file=sys.stderr)
         return EXIT_PARSE_OR_RANGE_ERROR
 

@@ -200,7 +200,7 @@ SUPPRESSED_ERASED: differences detected but all are FF<->00 only (suppressed_byt
 * `0`: identical after normalization, or treated as identical due to `--suppressErased`
 * `1`: meaningful differences reported
 * `2`: CLI usage error (invalid arguments/options)
-* `3`: parsing/validation error, or unified range exceeds `--max-size`
+* `3`: parsing/validation error, unified range exceeds `--max-size`, or a file cannot be read or written
 
 ## Testing
 
@@ -208,7 +208,7 @@ SUPPRESSED_ERASED: differences detected but all are FF<->00 only (suppressed_byt
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -U pip
-python -m pip install pytest==9.2.0 coverage==7.18.0 pytest-cov==7.1.0
+python -m pip install --group test
 ```
 
 Invoke with:

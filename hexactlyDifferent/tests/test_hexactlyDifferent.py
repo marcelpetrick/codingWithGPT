@@ -190,3 +190,32 @@ def test_overlap_last_write_wins_and_warns_in_verbose(tmp_path: Path) -> None:
     assert proc.stdout.strip() == "IDENTICAL"
     # With -v, overlap should warn on stderr
     assert "WARN: overlap" in proc.stderr
+
+
+def test_unreadable_input_exits_3_not_1(tmp_path: Path) -> None:
+    # Exit code 1 means "differences found", so a file error must not use it.
+    a = tmp_path / "a.hex"
+    b = tmp_path / "b.hex"
+    a.mkdir()
+    _write_hex(b, [":01000000AA55", ":00000001FF"])
+
+    proc = _run(str(a), str(b), cwd=tmp_path)
+
+    assert proc.returncode == 3
+    assert "ERROR:" in proc.stderr
+    assert "Traceback" not in proc.stderr
+
+
+def test_non_hex_characters_exit_3(tmp_path: Path) -> None:
+    # int() accepts "+1" and bytes.fromhex() accepts spaces; a strict parser must not.
+    b = tmp_path / "b.hex"
+    _write_hex(b, [":01000000AA55", ":00000001FF"])
+
+    for bad in (":+1000000AA55", ":02000000AA  54"):
+        a = tmp_path / "a.hex"
+        _write_hex(a, [bad, ":00000001FF"])
+
+        proc = _run(str(a), str(b), cwd=tmp_path)
+
+        assert proc.returncode == 3
+        assert "a.hex:1:" in proc.stderr
