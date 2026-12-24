@@ -1,36 +1,38 @@
 # LinkedIn Learning Evaluator
 
-This Python script reads a file (default is `learningHistory.txt`), parses course titles and run times, normalizes the times to minutes, and prints a list of tuples with the title and time along with the sum of all times in minutes.
-
-## Features
-
-- Extracts course titles and durations from a text file
-- Normalizes durations to minutes
-- Prints a list of course titles with their durations
-- Calculates and displays the total duration of all courses
+This script reads a copy of your LinkedIn Learning history and adds up the run time of all courses.
+It prints each course title with its minutes, then the total.
 
 ## Usage
 
-1. Ensure you have Python installed on your machine.
-2. Save the script as `linkedin_learning_evaluator.py`.
-3. Prepare your input data file (default name is `inputData.txt`).
-4. Run the script from the command line:
+You need Python 3. The script uses only the standard library.
 
 ```bash
-python linkedin_learning_evaluator.py
+python3 linkedinLearningEvaluator.py                # reads learningHistory.txt
+python3 linkedinLearningEvaluator.py myHistory.txt  # reads another file
 ```
-Optionally, you can specify a different input file:
 
-```bash
-python linkedin_learning_evaluator.py myFile.txt
+The script looks for a `Course:` line with the run time on the next line (`1h 6m`, `27m` or `2h`):
+
+```text
+Course: Difficult Situations: Solutions for Managers
+1h 6m
 ```
+
+## Recorded result
+
+[accumulation.txt](accumulation.txt) is the recorded output for [learningHistory.txt](learningHistory.txt): 200 courses, **9009 minutes** in total.
+
+## Known limits
+
+- The script silently skips a course if the next line is not a run time. `learningHistory.txt` has 201 `Course:` lines, and 200 of them count.
+- Titles stay as they are in the input, including HTML entities such as `&amp;#39;`.
+- The default file name is relative to the current directory.
 
 ## License
 
-This project is licensed under the GNU General Public License v3.0. See the LICENSE file for details.
+This project is licensed under the GNU General Public License v3.0. See the [LICENSE](../LICENSE) file for details.
 
 ## Author
 
 Marcel Petrick - mail@marcelpetrick.it
-
-Feel free to adjust the content as per your needs. If you have any other requests or need further modifications, let me know!
