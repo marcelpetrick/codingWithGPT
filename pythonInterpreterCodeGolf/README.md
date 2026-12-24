@@ -87,7 +87,7 @@ The subsets differ, so the byte counts are not a clean head-to-head:
 |---|---|---|
 | `while ... else` / `for ... else` | yes | no |
 | Recursive calls | yes | yes (verified) |
-| `range(a, b, c)` | `range(y)` only | full |
+| `range(a, b, c)` | `range(y)` only | positive step only |
 | Parentheses in expressions | no | yes |
 | `/` and `//` | no | yes |
 | `!=` | no | yes |
@@ -101,6 +101,7 @@ A note on recursion, since it is the one place the two designs meet: a function
 here may call itself, and
 
 ```python
+n = 3
 def count():
     print(n)
     n = n - 1
@@ -108,6 +109,7 @@ def count():
         count()
     else:
         print("liftoff")
+count()
 ```
 
 prints `3 2 1 liftoff` - but CPython *rejects* that program with
@@ -219,7 +221,7 @@ interpreter design itself is not from them.
 ## The language
 
 Supported: `def f():` and `f()` (no arguments, no return value) - `for v in
-range(a[,b[,c]]):` - `while cond:` - `if cond:` / `else:` - `print(expr)` and
+range(a[,b[,c]]):` (positive step only from v5 on) - `while cond:` - `if cond:` / `else:` - `print(expr)` and
 `print("literal")` - `v = expr` - integers, `+ - * / // %`, `== != < <= > >=`,
 parentheses, leading `-` - `#` comments, blank lines, arbitrary nesting.
 
