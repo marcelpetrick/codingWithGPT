@@ -51,7 +51,7 @@ The scripts load and unload models on the server. Do not run them while other pe
 ./ollamaFarm.sh -H <host>             # live monitor
 ```
 
-`benchmark.sh` also takes `--port`, `--profile "S L"`, `--cold-timeout`, `--warm-timeout` and `--outdir`. Separate several models with commas. Without `--models`, it tests every model on the server, except vision, embedding and image models.
+`benchmark.sh` also takes `--port`, `--profile "S L"`, `--cold-timeout`, `--warm-timeout` and `--outdir`. Separate several models with commas. Without `--models`, it tests every model on the server, except those with a name that matches `embedding`, `-vl:` or `flux`.
 
 | Script | Purpose | What to set |
 |---|---|---|
