@@ -45,6 +45,16 @@ class TestImageProcessor(unittest.TestCase):
         convert_to_png(self.sample_jpg, dest_path)
         self.assertTrue(os.path.isfile(dest_path))
 
+    def test_convert_applies_orientation(self):
+        src_path = os.path.join(self.input_dir, 'rotated.jpg')
+        exif = Image.Exif()
+        exif[0x0112] = 6  # orientation: rotate by 90 degrees
+        Image.new('RGB', (20, 10)).save(src_path, 'JPEG', exif=exif)
+        dest_path = os.path.join(self.input_dir, 'rotated.png')
+        convert_to_png(src_path, dest_path)
+        with Image.open(dest_path) as img:
+            self.assertEqual(img.size, (10, 20))
+
     def test_copy_png(self):
         dest_path = os.path.join(self.output_dir, 'copied.png')
         create_output_folder(self.output_dir)
@@ -55,6 +65,8 @@ class TestImageProcessor(unittest.TestCase):
         process_images(input_dir=self.input_dir, output_dir=self.output_dir)
         converted_file = os.path.join(self.output_dir, 'test.png')
         self.assertTrue(os.path.isfile(converted_file))
+        # test.jpg has the same base name and must not overwrite test.png
+        self.assertTrue(os.path.isfile(os.path.join(self.output_dir, 'test_jpg.png')))
 
 if __name__ == '__main__':
     unittest.main()

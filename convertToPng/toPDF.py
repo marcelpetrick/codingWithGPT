@@ -1,4 +1,5 @@
 import os
+import sys
 import time
 from PIL import Image
 
@@ -22,10 +23,10 @@ def resize_and_pad_image(image: Image.Image, size=(1080, 1080), background=(255,
 
     if img_ratio > target_ratio:
         new_width = size[0]
-        new_height = round(size[0] / img_ratio)
+        new_height = max(1, round(size[0] / img_ratio))
     else:
         new_height = size[1]
-        new_width = round(size[1] * img_ratio)
+        new_width = max(1, round(size[1] * img_ratio))
 
     resized_image = image.resize((new_width, new_height), Image.LANCZOS)
 
@@ -34,7 +35,9 @@ def resize_and_pad_image(image: Image.Image, size=(1080, 1080), background=(255,
         (size[0] - new_width) // 2,
         (size[1] - new_height) // 2
     )
-    new_image.paste(resized_image, paste_position)
+    # Use the alpha channel as mask, so transparent areas show the background
+    mask = resized_image if resized_image.mode == "RGBA" else None
+    new_image.paste(resized_image, paste_position, mask)
 
     return new_image
 
@@ -42,16 +45,16 @@ def create_pdf_from_pngs(directory: str, output_pdf: str):
     png_files = get_sorted_png_files(directory)
 
     if not png_files:
-        print("No PNG files found in the directory.")
-        return
+        print("No PNG files found in the directory.", file=sys.stderr)
+        return False
 
     images = []
 
     for file_name in png_files:
         file_path = os.path.join(directory, file_name)
         with Image.open(file_path) as img:
-            img_rgb = img.convert("RGB")
-            processed_img = resize_and_pad_image(img_rgb, TARGET_SIZE, BACKGROUND_COLOR)
+            img_rgba = img.convert("RGBA")
+            processed_img = resize_and_pad_image(img_rgba, TARGET_SIZE, BACKGROUND_COLOR)
             images.append(processed_img)
 
     images[0].save(
@@ -63,6 +66,7 @@ def create_pdf_from_pngs(directory: str, output_pdf: str):
     )
 
     print(f"PDF created successfully: {output_pdf}")
+    return True
 
 def generate_output_filename(prefix="result", extension="pdf") -> str:
     timestamp = time.strftime("%Y%m%d_%H%M%S")
@@ -70,4 +74,5 @@ def generate_output_filename(prefix="result", extension="pdf") -> str:
 
 if __name__ == "__main__":
     output_pdf_name = generate_output_filename()
-    create_pdf_from_pngs(".", output_pdf_name)
+    if not create_pdf_from_pngs(".", output_pdf_name):
+        sys.exit(1)
