@@ -12,24 +12,24 @@ authors = [{ name = "Marcel Petrick", email = "mail@marcelpetrick.it" }]
 dynamic = ["version"]
 dependencies = [
     "dbus-fast==5.2.0",
-    "httpx==0.28.1",
+    "httpx==0.29.0",
     "Pillow==13.0.0",
-    "PyGObject==3.58.1",
-    "PySide6-Essentials==6.12.0",
-    "PyYAML==6.0.3",
+    "PyGObject==3.58.2",
+    "PySide6-Essentials==6.12.1",
+    "PyYAML==6.0.5",
 ]
 
 [project.optional-dependencies]
 dev = [
     "build==1.6.1",
-    "mypy==2.4.1",
-    "playwright==1.64.1",
+    "mypy==2.5.0",
+    "playwright==1.66.1",
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
     "pytest-qt==4.5.0",
-    "ruff==0.17.3",
+    "ruff==0.17.8",
     "pygobject-stubs==2.20.0",
-    "types-PyYAML==6.0.12.20261030",
+    "types-PyYAML==6.0.12.20261223",
 ]
 
 [project.scripts]
