@@ -70,7 +70,8 @@ def probe(path: Path | str) -> VideoInfo:
     try:
         data = json.loads(result.stdout)
         stream = data["streams"][0]
-        duration = float(data["format"]["duration"])
+        # A recording that was not closed cleanly has no duration (0.0 = unknown).
+        duration = float(data["format"].get("duration", 0.0))
     except (json.JSONDecodeError, KeyError, IndexError, ValueError) as exc:
         raise InvalidVideoError(f"{path} has no readable video stream") from exc
 
@@ -106,8 +107,12 @@ def iter_sampled_frames(
     frame_bytes = width * height * 3
     cmd = [
         "ffmpeg",
+        "-nostdin",
         "-i", str(path),
-        "-vf", f"fps=1/{interval_s}",
+        # The default rounding ("near") returns the frame half an interval
+        # after the reported timestamp; "up" returns the frame at it. "up" needs
+        # a first frame at 0, but the video can start later than the audio.
+        "-vf", f"setpts=PTS-STARTPTS,fps=1/{interval_s}:round=up",
         "-f", "rawvideo",
         "-pix_fmt", "rgb24",
         "-loglevel", "error",
@@ -166,6 +171,7 @@ def extract_audio(video_path: Path | str, out_wav: Path | str, sample_rate: int 
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
         "ffmpeg",
+        "-nostdin",
         "-y",
         "-i", str(video_path),
         "-vn",

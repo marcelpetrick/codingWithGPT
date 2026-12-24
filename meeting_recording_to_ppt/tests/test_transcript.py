@@ -7,9 +7,8 @@ from slide_extractor.transcript import (
 )
 
 # These cover the pure, dependency-free parts of transcript.py (timestamp
-# formatting, file writers). transcribe() itself needs faster-whisper plus
-# ffmpeg audio extraction and is exercised end-to-end via localPipeline.sh
-# instead, not here.
+# formatting, file writers). transcribe() itself needs faster-whisper, model
+# weights and ffmpeg audio extraction, and has no automated test.
 
 
 def test_is_available_returns_a_bool():

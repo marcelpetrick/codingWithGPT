@@ -425,6 +425,7 @@ main() {
 
     parse_arguments "$@"
     prepare_report_directory
+    cd "${ROOT_DIR}" || exit 1
 
     if check_prerequisites; then
         PREREQS_OK=1

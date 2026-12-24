@@ -58,6 +58,18 @@ def test_corrupt_video_file_returns_error_not_a_traceback(tmp_path):
     assert exit_code == 1
 
 
+def test_overwrite_keeps_previous_slides_when_the_video_is_unreadable(tmp_path):
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    previous = out_dir / "slide_0001_t000000.0s.png"
+    previous.write_bytes(b"slide from an earlier run")
+    garbage = tmp_path / "garbage.mkv"
+    garbage.write_bytes(b"this is not a real video file, just some bytes")
+
+    assert main([str(garbage), "-o", str(out_dir), "--overwrite"]) == 1
+    assert previous.exists()
+
+
 def test_overwrite_clears_stale_slides_from_a_previous_run(synthetic_slide_recording, tmp_path):
     out_dir = tmp_path / "out"
     common_args = [

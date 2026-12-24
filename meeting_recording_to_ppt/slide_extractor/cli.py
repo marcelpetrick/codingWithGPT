@@ -187,15 +187,17 @@ def run(config: Config) -> int:
         logger.error("Video file not found: %s", config.video)
         return 1
 
-    _prepare_output_dir(config.output, config.overwrite)
-    debug_dir = config.output / "debug"
-    if config.debug:
-        debug_dir.mkdir(exist_ok=True)
-
+    # Probe first: --overwrite must not delete the previous slides when the
+    # video turns out to be unreadable or ffmpeg is missing.
     info = video_io.probe(config.video)
     logger.info(
         "Probed video: %dx%d, %.1fs, ~%.2f fps", info.width, info.height, info.duration_s, info.fps
     )
+
+    _prepare_output_dir(config.output, config.overwrite)
+    debug_dir = config.output / "debug"
+    if config.debug:
+        debug_dir.mkdir(exist_ok=True)
 
     detector = SlideChangeDetector(
         ssim_threshold=config.ssim_threshold, min_sharpness=config.min_sharpness
@@ -212,6 +214,9 @@ def run(config: Config) -> int:
         config.video, config.interval, info.width, info.height
     ):
         scanned += 1
+        if scanned % 100 == 0:
+            logger.info("...scanned %d frames so far", scanned)
+
         mask = detect.green_mask(frame)
         bbox = detect.find_screen_share_box(mask, min_frac=config.min_box_frac)
         if bbox is None:
@@ -244,9 +249,6 @@ def run(config: Config) -> int:
         Image.fromarray(crop).save(config.output / filename)
         manifest.append({"index": slide_index, "timestamp_s": timestamp, "file": filename})
         logger.info("Saved %s (t=%.1fs)", filename, timestamp)
-
-        if scanned % 100 == 0:
-            logger.info("...scanned %d frames so far", scanned)
 
     (config.output / "manifest.json").write_text(
         json.dumps(manifest, indent=2), encoding="utf-8"

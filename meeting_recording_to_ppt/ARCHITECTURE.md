@@ -108,9 +108,9 @@ sequenceDiagram
 
     User->>cli: python -m slide_extractor video.mkv -o out/
     cli->>cli: parse_args() — validates ranges, exits 2 on bad input
-    cli->>cli: _prepare_output_dir() — clears stale outputs if --overwrite
     cli->>vio: probe(video)
     vio-->>cli: VideoInfo(width, height, duration, fps)
+    cli->>cli: _prepare_output_dir() — clears stale outputs if --overwrite
     loop for each sampled frame
         cli->>vio: iter_sampled_frames(...)
         vio-->>cli: (timestamp, frame)
