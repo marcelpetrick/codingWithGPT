@@ -1,17 +1,52 @@
-# What is this?
-One of the ideas on my crazy-list was a web-scraper, which screenshots the commit-graph for each year I was active on Github. Then combines them into a GIF.  
-I never dedicated time to investigate this. 
+# GitHub yearly contribution GIF
 
-Used the opportunity. Asked first which ways to use to render/get the images? One of the suggestions was the Selenium-framework. I had some experience with automation (see #autoit), but not with Selenium. First try to use the connector for Firefox did not work out due to technical reasons. Decided then to ask for code for Edge. This worked. Additional prompts and some correction led to a function which generates all urls, takes all images in a loop, then combines them. Wow.  
+This script takes a screenshot of the GitHub contribution graph for each year from 2015 to 2023.
+It then combines the screenshots into one looped GIF, so you can see all years in sequence.
 
-Time invested: 110 min.
+![Animated GitHub contribution graphs of the profile marcelpetrick, one frame per year from 2023 back to 2015](looped_gif.gif)
 
-Without help I would have done more research, reading and trial&error. Definitely not below 4h.  But the structure of the code would have been better. I did not want to alter the results from the prompts so much, so I had to use some awkward calls. But it works.
+## Usage
 
-## Result (GIF - press play button)
-![](looped_gif.gif)
+Requirements:
 
-## Resulting call
+- Windows with Microsoft Edge.
+- `msedgedriver.exe` that matches your Edge version, in the current directory.
+- `pip install pillow selenium`. There is no `requirements.txt`.
+
+Run the script from this directory:
+
+```sh
+python githubYearlyOutputScraper.py
+```
+
+The results are `output/commit_graph<year>.png` and `looped_gif.gif`. A run overwrites them.
+
+To change the settings, edit `githubYearlyOutputScraper.py`:
+
+| Setting | Place |
+| --- | --- |
+| `username`, `start_year`, `end_year` | `urlCreator()` |
+| Frame time (500 ms) | `imageCombiner()` |
+
+## Known limits
+
+- The script uses the deprecated `executable_path` and `options.headless`. A current Selenium version can reject them.
+- The script finds the graph with the CSS selector `div.js-yearly-contributions`. A GitHub layout change breaks it.
+- It waits a fixed 2 seconds for each page.
+- The `output/` path is relative and the directory must exist.
+- The GIF includes every PNG in `output/`, sorted by name from last to first.
+
+## How it was made
+
+The idea was on my list: screenshot the contribution graph for each active year, then make a GIF.
+I used a chat assistant and asked for ways to render the images. One suggestion was Selenium, which was new to me.
+The Firefox driver did not work on this machine, so I asked for Edge code.
+More prompts and some corrections gave the working script.
+
+Time invested: 110 min. Without help it was definitely not below 4 h.
+The code structure would have been better, but I did not want to change the generated code much.
+
+## Recorded run
 
 ```
 C:\Users\mpetrick\AppData\Local\Microsoft\WindowsApps\python3.11.exe C:\mpetrick\repos\codingWithGPT\githubYearlyOutputScraper\githubYearlyOutputScraper.py 
