@@ -1,40 +1,47 @@
 # Face Recognition Filter for your own face
 
-This tool filters a folder of images, copying all photos containing your face (based on a reference photo) to a separate output folder. It is optimized for speed using all CPU cores.  
-Set up input and output folders directly in the `main.py` and provide a cropped image of your face (frontal).
+This script copies all photos that show your face from a folder into a separate output folder. It saves you the manual search through a large photo collection. It compares each photo with one reference photo and works offline.
 
-## Quickstart
+## Usage
 
-1. **Clone or copy the script to your project folder.**
-2. **Create and activate a Python virtual environment:**
+1. Create and activate a virtual environment:
 
    ```bash
    python3 -m venv .venv
    source .venv/bin/activate
    ```
-3. **Install dependencies:**
+
+2. Install the dependencies:
 
    ```bash
    python3 -m pip install -r requirements.txt
    ```
-4. **Edit script paths for your reference image and input/output folders.**
-5. **Run the script:**
+
+3. Edit the constants at the top of `main.py`.
+4. Run the script:
 
    ```bash
    python3 main.py
    ```
 
-## How it Works
+| Constant | Meaning |
+| --- | --- |
+| `REFERENCE_IMAGE_PATH` | cropped, frontal photo of your face |
+| `IMAGES_FOLDER` | folder with the photos to scan |
+| `OUTPUT_FOLDER` | folder for the copies of the matches |
+| `TOLERANCE` | match threshold, default `0.5`; a lower value is stricter |
+| `CORES` | number of parallel processes, default `12` |
 
-* You provide a clear reference image of your face.
-* The script scans all images in a folder using face recognition technology.
-* Any photo where your face is detected (within a set tolerance) is copied to an output folder.
-* Uses all CPU cores for fast parallel processing, even on large collections.
+The script prints the result for each photo, a progress bar, and the number of matches and errors.
 
-## Proof of Concept
+## Proof of concept
 
-![Proof of concept screenshot](20250526_imageFilteringForMe_OrtusClub.png)
+![Desktop during a run: editor, file manager with matched photos, and a terminal progress bar at 388 of 526 images](20250526_imageFilteringForMe_OrtusClub.png)
 
----
+## Known limits
 
-**Fast, simple, and works offline.**
+- The three paths are hard-coded to the author's machine. You must change them.
+- The script scans only `.jpg`, `.jpeg` and `.png` files. It does not scan subfolders.
+- It uses only the first face that it finds in the reference photo.
+- The parent of `OUTPUT_FOLDER` must exist.
+- A copy overwrites a file with the same name in the output folder.
