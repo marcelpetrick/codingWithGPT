@@ -298,7 +298,7 @@ Recorded because the corrections changed the recommendation:
 
 ## Reproducing
 
-You need `bash`, `curl` and `python3`. `pull-queue.sh` also needs `jq`. `cc-session.sh` also needs `claude`
+You need `bash`, `curl` and `python3`. `pull-queue.sh` and `head2head.sh` also need `jq`. `cc-session.sh` also needs `claude`
 and `pytest` on `PATH`, and it runs `claude` with `bypassPermissions`. `head2head.sh` calls a script in
 [`../ollamaClaudeCode_v1`](../ollamaClaudeCode_v1/README.md), so keep that directory next to this one.
 
@@ -314,6 +314,8 @@ HOST=192.168.100.67 ./pull-queue.sh                          # pulls the MODELS 
 `.67` is **shared**. `idle.sh` unloads only tags this project owns and waits out anything
 else rather than evicting it — `qwen3.6:*` is deliberately treated as foreign, because no
 tag-name test can tell a colleague's `claude-ol2` session from our control run.
+
+**Warning:** `head2head.sh` calls a v1 script that unloads every resident model, also foreign ones.
 
 **Check before you run it now:** `idle.sh` still counts `ornith:*` as owned and unloads it. Another workflow
 on the box uses that model today.
