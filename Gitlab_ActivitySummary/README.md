@@ -98,8 +98,8 @@ Example (excerpt, `--format llm-md`):
 ## 2026-01-09 (UTC)
 Window: 2026-01-09T00:00:00Z — 2026-01-10T00:00:00Z
 
-- 09:14:32Z | MergeRequest | opened | group/project | Add caching to API | https://…
-- 11:02:10Z | Issue        | commented | group/project | Flaky test on CI | https://…
+- 09:14:32Z | MergeRequest | opened | - | Add caching to API |
+- 11:02:10Z | Issue        | commented | - | Flaky test on CI |
 
 Count: 2
 ```
@@ -131,7 +131,7 @@ The full options are in [README_deep_project_inspection.md](README_deep_project_
 
 ## Known limits
 
-* The screenshot shows `-` instead of the project path and no URL. The text example shows both.
+* `main.py` reads the project path and the URL only from the event. It does not fetch the project. So the output usually shows `-` and no URL.
 * If the server rejects the `after` filter, `main.py` stops at the first event older than `--start`. It then expects the newest events first.
 * With `--resume`, the report contains only the projects of the resumed run. The `--output` file contains all projects.
 
