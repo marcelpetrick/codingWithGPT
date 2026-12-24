@@ -10,7 +10,11 @@
     <script>
         document.getElementById('filePicker').addEventListener('change', function(e) {
             // Get the file name
-            let fileName = e.target.files[0].name;
+            const file = e.target.files[0];
+            if (!file) {
+                return; // nothing selected, keep the current text
+            }
+            let fileName = file.name;
 
             // Set the file name into the text field
             document.getElementById('caption').value = fileName;
