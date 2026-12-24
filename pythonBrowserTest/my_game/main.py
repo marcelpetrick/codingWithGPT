@@ -1,3 +1,4 @@
+import asyncio
 import pygame
 import sys
 import random
@@ -27,7 +28,7 @@ class Game:
         self.fruit = Fruit()
         self.score = 0
 
-    def run(self):
+    async def run(self):
         """Main loop to run the game, handling events, updating game state, and rendering."""
         while True:
             self.handle_events()
@@ -35,6 +36,7 @@ class Game:
             self.render()
             pygame.display.flip()
             self.clock.tick(FPS)
+            await asyncio.sleep(0)  # give control to the browser (pygbag)
 
     def handle_events(self):
         """Handle user input and game events."""
@@ -148,8 +150,8 @@ class Fruit:
 if __name__ == "__main__":
     try:
         game = Game()
-        game.run()
+        asyncio.run(game.run())
     except Exception as e:
         print(f"An error occurred: {e}")
         pygame.quit()
-        sys.exit()
+        sys.exit(1)

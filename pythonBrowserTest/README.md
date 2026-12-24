@@ -29,7 +29,6 @@ pygbag my_game
 ## Known limits
 
 - `index.htm` loads `pyodide.js` from a third-party demo site (`ryanking13.github.io`). The page stops working if that file goes away.
-- `my_game/main.py` has a blocking main loop without `asyncio`.
 
 ## Author
 
