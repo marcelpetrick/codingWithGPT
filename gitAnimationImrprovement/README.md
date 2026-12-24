@@ -1,5 +1,19 @@
 # Farm logo animation
 
+## Quick overview
+
+This project turns a 0.4-second farm logo clip into a three-second looping GIF with a walking sheep and blooming flowers.
+`animate.py` rebuilds all results from the MP4 and a saved sprite sheet:
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python animate.py
+```
+
+You need Python 3.11 or later and `ffmpeg`. The script overwrites the files in `output/`.
+The input file name is fixed in `animate.py`.
+
 ## Task
 
 Turn the supplied MP4 into a cute, three-second looping GIF. A sheep should walk
@@ -60,13 +74,7 @@ animation reproducible without generating new artwork.
 
 ## Rebuild
 
-Requires Python 3.11 or later, FFmpeg, and FFprobe on the system path.
-
-```sh
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python animate.py
-```
+Use the commands in the [Quick overview](#quick-overview). The script calls `ffmpeg`, not FFprobe.
 
 The script resolves paths relative to itself and rebuilds the GIFs, MP4, reference
 frames, transparent sheep sheet, and preview. Animation timing and flower/sheep
