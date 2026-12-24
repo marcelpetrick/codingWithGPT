@@ -4,6 +4,8 @@
 The only path to the server was a GitLab CI runner in the office network. A draft "test only" merge request
 started a pipeline, and the pipeline did the work. The merge request was never merged.
 
+This directory holds the report and a reusable CI file. To restore your own model, go to [The template](#the-template).
+
 ## The situation
 
 - A colleague's workflow tool calls one model on the shared Ollama server. Its Ollama node showed a red
@@ -57,9 +59,17 @@ Result: 6/6 PASS, at about 130 tok/s. The needle prompt was read at about 4,600 
 ## The template
 
 [`restore-ollama-model.gitlab-ci.yml`](restore-ollama-model.gitlab-ci.yml) is a cleaned version of the two jobs.
+It needs a GitLab runner that can reach the Ollama server, and a job image with `curl`, `jq` and `awk`.
+
 To use it:
 
 1. Set `OLLAMA_HOST`, `MODEL_BASE`, `MODEL_TAG`, `MODEL_PARAMS` and `RESTORE_BRANCH`.
 2. Add the file to the project's CI file on a new branch. Adjust `stage` to an existing stage.
 3. Open a draft merge request from that branch. Read both job logs.
 4. Close the merge request without a merge.
+
+Limits:
+
+- Write `MODEL_BASE` and `MODEL_TAG` with the tag (`name:tag`). The jobs compare the exact name in `/api/tags`.
+- The answer checks are simple text matches. For example, check 2 passes if the answer contains "4" and "rain".
+- Check 5 needs a context of about 75k tokens. A model with a smaller context fails it.
