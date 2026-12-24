@@ -9,7 +9,7 @@ How to trigger Claude Code non-interactively from shell scripts, and a file-watc
 Requirements:
 
 - `bash`, `git`, `python3` and the `claude` CLI.
-- A reachable Ollama server that has the model. Edit `ANTHROPIC_BASE_URL` and `MODEL` in `watcher.sh`.
+- A reachable Ollama server that has the model. Set `WATCHER_BASE_URL` and `WATCHER_MODEL`, or use the defaults in `watcher.sh`.
 - Optional: `jq`. Without it, the report has no token or cost statistics.
 
 Run it from this directory. The committed `tasks.md` already contains URLs, and the watcher starts on them at once.
@@ -17,18 +17,18 @@ Run it from this directory. The committed `tasks.md` already contains URLs, and 
 ```bash
 ./watcher.sh
 POLL_INTERVAL=30 ./watcher.sh   # default: 10 seconds
+WATCHER_BASE_URL=http://localhost:11434 WATCHER_MODEL=my-model ./watcher.sh
 ```
 
 Example results: [Cullendula](review_Cullendula.md), [Gitlab_Hitparade](review_Gitlab_Hitparade.md), [cotli_bot](review_cotli_bot.md).
 
 ## Known limits
 
-- The model, the server address and `--max-turns 40` are fixed in `watcher.sh`.
+- `--max-turns 40` is fixed in `watcher.sh`.
 - The watcher disallows the `Agent` tool, so a review uses no subagents.
 - All other tool calls are approved automatically, while the agent reads code from the queued repository. Queue only repositories that you trust, or use a sandbox.
 - The watcher removes a URL before the review starts. It does not retry a failed review.
-- The removal also deletes every other line that contains the same URL text.
-- A new review overwrites an old report for a repository with the same name. If the agent writes no new report, the old one counts as the result.
+- A new review overwrites an old report for a repository with the same name.
 - A run changes files that git tracks. It removes URLs from `tasks.md`, and it can overwrite the example reports.
 
 ---
@@ -105,12 +105,12 @@ The watcher uses a local **Ollama** instance as the Claude API backend, running 
 
 ```bash
 ANTHROPIC_AUTH_TOKEN=ollama \
-ANTHROPIC_BASE_URL=http://192.168.100.37:11434 \
+ANTHROPIC_BASE_URL=http://localhost:11434 \
 ANTHROPIC_API_KEY="" \
 claude --model qwen3.5:9b-ctx80k --dangerously-skip-permissions
 ```
 
-Because shell aliases are not available inside scripts, `watcher.sh` sets these environment variables directly via `export`.
+Because shell aliases are not available inside scripts, `watcher.sh` sets these environment variables directly via `export`. It ignores an `ANTHROPIC_BASE_URL` from the calling shell; use `WATCHER_BASE_URL`.
 
 ### Usage
 

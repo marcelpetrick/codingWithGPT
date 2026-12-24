@@ -4,12 +4,14 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TASKS_FILE="$SCRIPT_DIR/tasks.md"
 LOG_FILE="$SCRIPT_DIR/watcher.log"
-MODEL="qwen3.5:9b-ctx80k"
+MODEL="${WATCHER_MODEL:-qwen3.5:9b-ctx80k}"
 POLL_INTERVAL="${POLL_INTERVAL:-10}"
 
-# Ollama backend settings (mirrors the claude-ol alias)
+# Ollama backend settings (mirrors the claude-ol alias).
+# WATCHER_BASE_URL and not ANTHROPIC_BASE_URL: a value from the calling shell
+# must not send the reviews to a different server by accident.
 export ANTHROPIC_AUTH_TOKEN=ollama
-export ANTHROPIC_BASE_URL=http://192.168.100.37:11434
+export ANTHROPIC_BASE_URL="${WATCHER_BASE_URL:-http://192.168.100.37:11434}"
 export ANTHROPIC_API_KEY=""
 # Force all claude instances (including any subagents) to use the Ollama model
 export ANTHROPIC_MODEL="$MODEL"
@@ -117,7 +119,8 @@ for raw in sys.stdin:
                   + "  cost=" + c(BOLD, "$" + format(cost, ".4f")))
             print(sep + "\n", flush=True)
 
-    except json.JSONDecodeError:
+    except Exception:
+        # Not JSON, or an unexpected shape. A crash here would break the pipe to claude.
         print(raw, flush=True)
 '
 }
@@ -140,8 +143,9 @@ process_repo() {
 
     local work_dir="$SCRIPT_DIR/workdir/${timestamp}_${repo_name}"
     local output_file="$SCRIPT_DIR/review_${repo_name}.md"
-    local tmp_stream
+    local tmp_stream start_marker
     tmp_stream=$(mktemp)
+    start_marker=$(mktemp)  # a report older than this file is from a previous run
 
     mkdir -p "$work_dir"
 
@@ -232,12 +236,16 @@ Do not interact. Do not add extra text. Execute steps and terminate.
         stats_summary="wall=${wall_secs}s | turns=${turns} | tokens in=${in_tok} out=${out_tok} | cost=\$${cost_usd}"
     else
         in_tok="?"; out_tok="?"; cost_usd="?"; turns="?"
-        stats_summary="wall=${wall_secs}s | tokens unavailable (Ollama did not report usage)"
+        stats_summary="wall=${wall_secs}s | tokens unavailable (no usage reported, or jq is missing)"
     fi
     log "  $stats_summary"
 
     # Always clean up workdir — don't rely on the model doing it
     cleanup_workdir "$work_dir"
+
+    local report_is_new=0
+    if [[ "$output_file" -nt "$start_marker" ]]; then report_is_new=1; fi
+    rm -f "$start_marker"
 
     if [[ $exit_code -ne 0 ]]; then
         log "ERROR: claude exited $exit_code for $repo_url"
@@ -245,7 +253,7 @@ Do not interact. Do not add extra text. Execute steps and terminate.
     fi
 
     # Verify the report was actually written (model may have narrated without acting)
-    if [[ -f "$output_file" ]]; then
+    if [[ $report_is_new -eq 1 ]]; then
         # Inject stats as line 2 — python handles special chars that break sed
         python3 -c "
 import sys
@@ -255,26 +263,32 @@ open(sys.argv[1], 'w').writelines(lines)
 " "$output_file" "$stats_summary"
         log "DONE: $output_file"
     else
-        log "ERROR: claude exited 0 but no report was written for $repo_url — model likely narrated without calling tools"
+        log "ERROR: claude exited 0 but no new report was written for $repo_url — model likely narrated without calling tools"
     fi
 }
 
 main() {
+    # Check first: without claude, the loop would empty the queue and review nothing.
+    local tool
+    for tool in claude git python3; do
+        command -v "$tool" >/dev/null 2>&1 || { log "ERROR: $tool not found in PATH"; exit 1; }
+    done
+
     log "Watcher started (model=$MODEL, poll=${POLL_INTERVAL}s, tasks=$TASKS_FILE)"
 
     trap 'log "Watcher stopped."; exit 0' INT TERM
 
     while true; do
         if [[ -f "$TASKS_FILE" ]]; then
-            local repo_url
-            repo_url=$(grep -m1 '^[^#[:space:]]' "$TASKS_FILE" 2>/dev/null || true)
+            local task line_no repo_url
+            task=$(grep -n -m1 '^[^#[:space:]]' "$TASKS_FILE" 2>/dev/null || true)  # "LINE:URL"
+            line_no=${task%%:*}
+            repo_url=${task#*:}
+            repo_url=${repo_url%%[[:space:]]*}  # drop trailing spaces and CR
 
             if [[ -n "$repo_url" ]]; then
-                # Remove that line atomically (grep -F = fixed string, not regex)
-                local tmp
-                tmp=$(mktemp)
-                grep -Fv "$repo_url" "$TASKS_FILE" > "$tmp" || true
-                mv "$tmp" "$TASKS_FILE"
+                # Remove only that line; other lines can contain the same URL text
+                sed -i "${line_no}d" "$TASKS_FILE"
 
                 process_repo "$repo_url"
             fi
