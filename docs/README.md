@@ -11,7 +11,8 @@ Most reports show the state on their date only. Check that state again before yo
 | File | Date | Subject |
 | --- | --- | --- |
 | [MAINTENANCE.md](MAINTENANCE.md) | from 2026-12-10 | Security and dependency state, cleanup, log |
-| [maintenance-deferrals.md](maintenance-deferrals.md) | 2026-12-14 | Deferred updates and checks, with recheck conditions |
+| [review_20261224.md](review_20261224.md) | 2026-12-24 | Independent review of the code fixes of that day |
+| [maintenance-deferrals.md](maintenance-deferrals.md) | 2026-12-24 | Deferred updates and checks, with recheck conditions |
 | [GITHUB_SECURITY_REVIEW.md](GITHUB_SECURITY_REVIEW.md) | 2026-11-02 | GitHub security alerts across the owner's repositories |
 | [REPOSITORY_OPEN_ITEMS.md](REPOSITORY_OPEN_ITEMS.md) | 2026-10-27 | Open alerts, pull requests and issues of this repository |
 | [PR_31_WORK.md](PR_31_WORK.md) | 2026-10 | Work record for the security fix in pull request 31 |

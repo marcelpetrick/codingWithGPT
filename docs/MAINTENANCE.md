@@ -3,7 +3,40 @@
 This file records the security and dependency state of the codingWithGPT repository. Update it after
 each check. Put the newest result first and add one line to the log at the end.
 
-## Current verdict (2026-12-14)
+## Current verdict (2026-12-24)
+
+- **No fixable vulnerability.** GitHub shows 5 open Dependabot alerts. All are one Pillow advisory about `ImageMath`. No patched Pillow release exists, and no Python file in this repository uses `ImageMath`. New Pillow pins can add more alerts of the same type.
+- `npm audit` and `cargo audit` find nothing.
+- **Python pins are complete.** 141 requirement lines have an exact version. Only 3 lines in `llm_swebench_benchmark`, a frozen benchmark, do not.
+- Every project directory has a current README, and the root README has an index.
+- An [independent review](review_20261224.md) of the code changes found 20 defects. All are fixed.
+
+### Versions held back
+
+| Project | Pin | Reason |
+| --- | --- | --- |
+| Six PyQt5 projects | PyQt5 5.15.11 | 5.15.12 with Qt 5.15.19 crashes in `QApplication` on Python 3.13 and 3.14. |
+| `geoLocViz` | matplotlib 3.10.9 | basemap 2.0.0 needs matplotlib below 3.11 and Python below 3.14. |
+| `youtubePlayer` | moviepy 1.0.3 | The code imports `moviepy.editor`, which 2.x removed. |
+| `azureDevOpsTools` | azure-devops 7.1.0b4 | The code needs an API module that no stable release has. |
+
+Three projects now use `pygame-ce`, because `pygame` 2.6.1 has no wheel for Python 3.14.
+
+### Local verification
+
+| Project | Result |
+| --- | --- |
+| LinkedIn Reply Assistant | Full pipeline with end-to-end and Docker stages passed. |
+| MR Review Analytics | Full pipeline passed with 291 tests, 99.14% coverage and mutation score 0.861. |
+| rstop | Full pipeline and cargo audit passed after the lockfile update. |
+| Magnitude, Reply Desk, Recreate 101, Boldemort, slide extractor | Full local pipelines passed. |
+| Jump n Run, hex comparison, swear stats, MR resolver, geoLocViz | Test suites passed with the new pins. |
+| `minimalLvglProject` | Built and started with a dummy display. |
+| Face filter | dlib built on Python 3.14, and the encoder ran. |
+
+Not run: tools that need a live account, a private server, special hardware or model inference. This includes the GitLab and Azure tools on a real server, real LinkedIn or Garmin logins, YOLOv5, Whisper, Vosk and diffusers.
+
+## Prior verdict (2026-12-14)
 
 - GitHub reported **0 open, 75 fixed, and 0 dismissed** Dependabot alerts. No dependency pull requests or related open issues were found.
 - Updated package or image dependencies in 21 projects. Updated actions in the Kolibri, Recreate 101, Magnitude, and Reply Desk workflows.
@@ -12,7 +45,7 @@ each check. Put the newest result first and add one line to the log at the end.
 - The local documentation check found no missing relative paths across 556 Markdown files. Mermaid rendered all 27 diagrams.
 - See [maintenance deferrals](maintenance-deferrals.md) for the remaining dependency work and verification limits.
 
-### Local verification
+### Local verification of 2026-12-14
 
 | Project | Result |
 | --- | --- |
@@ -241,3 +274,4 @@ Run these commands from the repository root.
 | 2026-12-10 | Read-only check: alerts, settings, Python, npm, Cargo, Actions, Docker | 0 vulnerabilities; no `dependabot.yml`; 32 Python pins and 6 npm packages behind; 4 actions and 3 images behind |
 | 2026-12-10 | Cleanup of rebuildable output, environments and caches | 4.9 GB freed; repository 7.5 GB → 2.5 GB |
 | 2026-12-14 | Alert, dependency, and document maintenance | 0 open alerts. Updated dependencies in 21 projects and verified the affected local checks. |
+| 2026-12-24 | README round, code fixes, exact pins and updates in all active projects, independent review | 5 alerts without a patch (Pillow `ImageMath`); 20 review findings fixed |
