@@ -12,6 +12,8 @@ I use this to prep the date headings in my daily success journal.
 python3 markdownDayGenerator.py [--month YYYYMM] [--tests]
 ```
 
+You need Python 3. The script uses only the standard library. Without an argument, it prints the dates of the current month.
+
 ### Parameters
 
 * `--month YYYYMM`
