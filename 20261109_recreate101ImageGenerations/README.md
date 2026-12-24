@@ -5,6 +5,32 @@
 
 Recreate an image repeatedly and watch the changes accumulate. Each generation uses only the previous image. The skill keeps the original, full-resolution PNG frames, a GIF, and a lineage record.
 
+<img src="pilot-niklaus-wirth/evolution.gif" width="320" alt="Animation: a photo of Niklaus Wirth changes step by step over 101 recreations with the Codex image tool">
+
+## Quick overview
+
+The experiment answers one question: how fast does an image model lose an image when it copies its own copy again and again?
+
+Try the workflow without an image model, a network or cost. The mock changes one pixel in each frame:
+
+```sh
+node recreate-101/scripts/recreate.mjs run --input examples/niklaus-wirth.jpg --iterations 3 --provider mock --budget-usd 0
+```
+
+Start a real local chain. It needs a running ComfyUI server with the FLUX.2 [klein] files from [COMFYUI_PATH.md](COMFYUI_PATH.md):
+
+```sh
+node recreate-101/scripts/host.mjs init --input examples/niklaus-wirth.jpg --iterations 10 --provider comfyui-flux2-klein-4b-distilled
+COMMIT_CHECKPOINTS=0 node recreate-101/scripts/comfy-chain.mjs RUN_DIR
+```
+
+`init` prints the new `RUN_DIR`. Both commands create the run directory next to the input file, unless you add `--output-dir DIR`. The requirements are in [Setup](#setup).
+
+Known limits:
+
+- `comfy-chain.mjs` and `codex-chain.sh` make a git commit at each tenth frame. Set `COMMIT_CHECKPOINTS=0` to prevent this.
+- `codex-chain.sh` writes a checkpoint table to this README by default, but this README has no checkpoint markers, so the step fails. Set `CHAIN_README` to a README of the new run that has the lines `<!-- checkpoints:start -->` and `<!-- checkpoints:end -->`. The script replaces all text between them.
+
 ## Status and results
 
 The experiment was stopped by the owner on 2026-11-11 at about 09:26. 19 of 23 runs are complete: 3 on Codex (301 frames) and 16 on ComfyUI (1647 frames over all ComfyUI runs). The Corgi img2img run stopped at 47 frames. Three img2img runs (Christmas market, Dwayne Johnson, Mona Lisa) did not start. The overview below shows each run's state.
@@ -247,13 +273,11 @@ Codex writes the readings to `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` (`ra
 
 ## Niklaus Wirth experiment
 
-![Sequential recreations of Niklaus Wirth](pilot-niklaus-wirth/evolution.gif)
-
-The current animation uses the Codex image tool. The experiment targets 101 generations. The original photograph is by Tyomitch. See [the source and license notes](examples/README.md). The source and generated PNGs are in [the pilot directory](pilot-niklaus-wirth/). The GIF is a color-quantized viewing copy.
+The animation at the top of this page shows this run. It uses the Codex image tool and has 101 generations. The original photograph is by Tyomitch. See [the source and license notes](examples/README.md). The source and the kept AVIF frames are in [the pilot directory](pilot-niklaus-wirth/). The GIF is a color-quantized viewing copy.
 
 ## ComfyUI local path
 
-![Ten local recreations of Niklaus Wirth with FLUX.2 klein 4B](pilot-comfyui-niklaus-wirth/evolution.gif)
+![Animation: 100 local recreations of the Niklaus Wirth photo with FLUX.2 klein 4B](pilot-comfyui-niklaus-wirth/evolution.gif)
 
 A second, fully local chain uses ComfyUI on the workstation GPU (RTX A2000, 8 GB). The model is FLUX.2 [klein] 4B distilled (Apache 2.0), with the same fixed prompt and only the previous frame as input. A generation takes about 15 s. The colours and the contrast grow with each generation. See [COMFYUI_PATH.md](COMFYUI_PATH.md) and [the run directory](pilot-comfyui-niklaus-wirth/). The driver is `recreate-101/scripts/comfy-chain.mjs`.
 
