@@ -2,7 +2,7 @@ import sys
 import os
 
 def add_double_spaces(file_path):
-    with open(file_path, 'r') as file:
+    with open(file_path, 'r', encoding='utf-8', newline='') as file:
         lines = file.readlines()
 
     updated_lines = []
@@ -10,14 +10,15 @@ def add_double_spaces(file_path):
         stripped_line = line.rstrip()
         if not stripped_line.endswith('  '):
             stripped_line += '  '
-        updated_lines.append(stripped_line + '\n')
+        ending = line[len(line.rstrip('\r\n')):] or '\n'
+        updated_lines.append(stripped_line + ending)
 
-    with open(file_path, 'w') as file:
+    with open(file_path, 'w', encoding='utf-8', newline='') as file:
         file.writelines(updated_lines)
 
 if __name__ == '__main__':
     if len(sys.argv) != 2:
-        print("Usage: python script.py <path_to_markdown_file>")
+        print("Usage: python fixMarkdownLineEnding.py <path_to_markdown_file>")
         sys.exit(1)
 
     file_path = sys.argv[1]
@@ -25,5 +26,9 @@ if __name__ == '__main__':
         print(f"Error: File '{file_path}' does not exist.")
         sys.exit(1)
 
-    add_double_spaces(file_path)
+    try:
+        add_double_spaces(file_path)
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"Error: Cannot process '{file_path}': {e}")
+        sys.exit(1)
     print(f"Double spaces added to the end of each line in '{file_path}' if needed.")

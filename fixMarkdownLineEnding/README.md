@@ -23,4 +23,4 @@ python3 fixMarkdownLineEnding.py /tmp/testPoem.md
 
 - The script removes all trailing whitespace from each line, then adds exactly two spaces. A second run gives the same result.
 - It does this on every line, including blank lines, headings and code blocks.
-- The usage message names `script.py`, not `fixMarkdownLineEnding.py`.
+- It reads and writes UTF-8 and keeps the line endings (LF or CRLF). A file that is not UTF-8 stays unchanged, and the exit code is 1.
