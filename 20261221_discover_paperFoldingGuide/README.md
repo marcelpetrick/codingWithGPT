@@ -1,5 +1,17 @@
 # Task: find the Hacker News article about a fold-and-cut paper album tool
 
+## Quick overview
+
+- This is a research log. It has no code of its own.
+- **Result:** the tool is [fanzines.app](https://fanzines.app/). It puts 8 pages on one A4 sheet,
+  which you print, fold and cut into a booklet.
+- **Runnable version:** a local fork without the paid packages is in
+  [`../fanzines-fork`](../fanzines-fork/README.md), at the repository root. It needs Node 24 or newer.
+- **Run it:** see [Local fork](#local-fork-option-b-built-2026-12-21). Start the `cd fanzines-fork`
+  commands from the repository root, not from this directory.
+
+## Task
+
 **Goal.** Find the HN article (tutorial/guide) for a tool that:
 - prints pictures/images rotated onto A4 paper,
 - prints double-sided,
