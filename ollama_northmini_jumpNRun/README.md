@@ -1,162 +1,60 @@
 # Ollama Northmini Jump n Run
 
-A 2D side-scrolling platformer browser game inspired by classic platformers like Super Mario Land.
+A prototype of a 2D side-scrolling platformer for the browser, written in plain JavaScript on a canvas.
+It is an experiment in autonomous game development from one prompt, [vision.md](vision.md).
 
-## Game Overview
+**Status: not a complete game.** The page shows a coloured rectangle that you can move over a brown ground strip.
+Most of the game rules exist as classes, but the main loop does not connect them (see [Known limits](#known-limits)).
 
-Navigate through challenging levels as you collect coins, avoid enemies, and reach the end of each stage. The game features smooth movement, precise platforming, and engaging gameplay mechanics.
+## Run
 
-## Key Features
-
-- **Precise Platformer Mechanics**: Jump buffering, coyote time, acceleration-based movement
-- **Multiple Game Modes**: Single-player campaign with 3 challenging levels
-- **Collectibles & Scoring**: Collect coins for points, defeat enemies for bonus rewards
-- **Visual Polish**: Pixel-art aesthetics with smooth animations and effects
-- **Responsive Controls**: Keyboard-first controls with Firefox optimization
-- **Progress Tracking**: Lives system, checkpoints, and level completion tracking
-
-## Technical Specifications
-
-- **Target Platform**: Web browser (optimized for Firefox desktop)
-- **Rendering**: Canvas-based 2D graphics with pixel-perfect rendering
-- **Physics**: Custom physics engine with fixed timestep for consistent gameplay
-- **Dependencies**: Minimal stack for maximum performance
-
-## Development Setup
-
-### Prerequisites
-
-- Node.js 24.15 or later in the 24.x series, or Node.js 26 or later
-- Modern web browser (Firefox recommended)
-
-### Installation
+You need Node.js 24.15 or later in the 24.x series, or Node.js 26 or later.
 
 ```bash
-# Clone the repository
 git clone https://github.com/marcelpetrick/codingWithGPT.git
 cd codingWithGPT/ollama_northmini_jumpNRun
-
-# Install dependencies
 npm ci
+npm run dev        # opens http://localhost:3000
 ```
 
-### Running the Game
+| Command | What it does |
+|---|---|
+| `npm run build` | Type-checks, then builds into `dist/` |
+| `npm run serve` | Serves the built files from `dist/` |
+| `npm run test` | Runs the Vitest unit tests |
+| `npm run lint` | Runs ESLint on `src`, `tests` and `vite.config.js` |
+| `npm run type-check` | Checks `tests/setup.ts` and `vite.config.js` |
+| `npm run format` | Rewrites the files in `src` with Prettier |
+| `npm run ci` | Runs lint, type-check, test and build |
 
-```bash
-# Start development server
-npm run dev
+## Controls
 
-# Open browser and visit http://localhost:3000
-```
+| Key | Action |
+|---|---|
+| Arrow left/right, or A/D | Move |
+| Space, arrow up, Z, or a mouse button | Jump |
+| Escape | Pause and resume |
+| R | Restart, only after "game over" |
 
-### Building for Production
+## Code
 
-```bash
-# Build for production
-npm run build
+`src/main.js` starts `src/game/CoreGame.js`, which owns the loop (fixed step of 1/60 s) and all other systems.
 
-# Serve the built files
-npm run serve
-```
-### Testing
+| Path in `src/` | Content |
+|---|---|
+| `entities/Player.js` | Movement, acceleration, jump |
+| `levels/` | Level data, platforms, coins, enemies, checkpoints |
+| `physics/`, `systems/` | Gravity and collision code |
+| `ui/UIManager.js` | HUD, pause and game-over screens |
+| `input/`, `renderer/`, `core/` | Keyboard and mouse, renderer, asset loader |
 
-Run `npm run ci` to lint, type-check, test, and build the game.
+## Known limits
 
-```bash
-# Run unit tests
-npm run test
-
-# Lint and type checking
-npm run lint
-npm run type-check
-```
-
-## Game Controls
-
-- **Arrow Keys or A/D**: Move left and right
-- **Space or Up Arrow**: Jump (with coyote time and jump buffering)
-- **Z Key**: Secondary jump for double-jump
-- **Escape**: Pause the game
-- **R Key**: Restart level after game over
-
-## Game Levels
-
-1. **Forest Path**: Introduction to platforming with walking enemies
-2. **Mountain Passage**: Challenging terrain with patroller enemies
-3. **Castle Keep**: Final castle level with multiple boss-type enemies
-
-## Game Mechanics
-
-### Movement
-
-- **Acceleration**: Smooth acceleration and deceleration when moving
-- **Max Speed**: Cap on maximum movement speed for predictable gameplay
-- **Coyote Time**: Brief period after leaving ground where you can still jump
-- **Jump Buffering**: Allow jumping slightly before pressing jump button
-
-### Combat
-
-- **Ground Pound**: Jump on enemies on the ground to defeat them
-- **Enemy Patterns**: Walking enemies patrol paths, patroller enemies move back and forth
-- **Collision Detection**: Precise collision detection for platforming challenges
-
-### Collectibles
-
-- **Coins**: Collect coins for 100 points each
-- **Checkpoints**: Checkpoint saves progress, returns to last checkpoint on death
-- **Bonus Points**: Defeat enemies for additional points
-
-## Architecture
-
-The game is built with a modular architecture:
-
-- **Game Core**: Main game loop and state management
-- **Input System**: Keyboard and mouse input handling
-- **Physics Engine**: Custom physics simulation with collision detection
-- **Renderer**: Canvas-based rendering with pixel-perfect graphics
-- **Level Manager**: Manages game levels, platforms, enemies, and collectibles
-- **UI System**: HUD, pause screens, and game over screens
-
-## Performance
-
-The game is optimized for performance:
-
-- **Fixed Timestep**: Consistent physics regardless of frame rate
-- **Canvas Rendering**: Efficient 2D graphics rendering
-- **Memory Management**: Minimal memory allocation during gameplay
-- **Asset Management**: Pre-loaded game assets for smooth gameplay
-
-## Browser Compatibility
-
-The game is primarily developed for Firefox desktop with consideration for:
-
-- Chrome and Edge
-- Safari (desktop only)
-- Mobile browsers (limited functionality)
-
-For the best experience, use Firefox desktop.
-
-## Known Issues
-
-- Some advanced browser features may not be fully supported in all browsers
-- Mobile performance may be limited by device capabilities
-- Sound effects are limited due to browser autoplay restrictions
-
-## Future Enhancements
-
-Potential future features:
-
-- Additional levels and game modes
-- Power-ups and abilities
-- Sound effects and background music
-- High score tracking and leaderboards
-- Settings menu and graphics options
-- Mobile support with touch controls
-
-## License
-
-This project is part of the Coding with GPT initiative, focusing on autonomous game development.
-
-## Credits
-
-This project is based on the vision documented in [vision.md](vision.md) and follows the autonomous development guidelines.
+- **No gravity for the player.** The player is never added to the physics engine. It floats at the start, and one jump moves it off the top of the screen permanently. Reload the page to continue.
+- **One level.** Only "Forest Path" is defined. Nothing sets the level as complete.
+- **Invisible objects.** Coins, enemies and checkpoints are loaded and updated, but not drawn. They have no collision with the player, so score and lives do not change.
+- **No game over.** Lives never decrease, so the restart path is not reachable in play.
+- **No start or pause screen.** The game starts immediately. Escape stops the loop before it can draw the pause text.
+- **Missing assets.** `src/core/Assets.js` requests pictures and sounds from `/assets/`. These files are not in the repository.
+- **Tests use a different class.** The unit tests cover `src/game/Game.js`. The page uses `CoreGame.js`.
+- **Optimistic reports.** [PROJECT_STATUS.md](PROJECT_STATUS.md) and [IMPLEMENTATION_SUMMARY.md](IMPLEMENTATION_SUMMARY.md) describe three levels and a production-ready game. The code does not agree. They also list `npm run test:firefox`, which does not exist.
