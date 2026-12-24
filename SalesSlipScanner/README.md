@@ -1,48 +1,59 @@
 # Sales Slip Sum Extractor
 
-![](meme.png)
+Reads the total from photos of German grocery or gas sales slips with an OpenAI vision model. Then you do not have to type the sum by hand.
+
+<img src="meme.png" alt="Meme: a man labelled Me points at a butterfly labelled OpenAI GPT4-Vision and asks: Is this computer vision?" width="400">
 
 ## Why?
-I'm a lazy person. I don't want to type in the sum of my grocery shopping manually. I want to take a picture of the sales slip and let the computer do the work for me.  
-Just kidding. The goal was to see how well OpenAI's GPT-3 can handle OCR tasks. And it's doing a great job!  
-To be honest: using the OpenAI API is overkill for such a task. Because a simple OCR library like Tesseract would be sufficient.  
-I spent 1 hour of time (quite good return of investment) for the development and 15 cent for OpenAI's API-usage.
 
-## Overview
-This Python 3 application is designed to automate the extraction of payment totals from sales slips. It leverages OpenAI's advanced computer vision capabilities to scan, identify, and interpret the total amount paid on German sales slips for groceries or gas. This project represents an efficient and innovative approach to processing sales slips, utilizing AI to extract critical financial information.
-
-## Prerequisites
-* Python 3.x
-* OpenAI API Key (charge your billing up front!)
-* An internet connection for API requests
+I'm a lazy person. I don't want to type in the sum of my grocery shopping manually. I want to take a picture of the sales slip and let the computer do the work for me.
+Just kidding. The goal was to see how well OpenAI's GPT-4 Vision can handle OCR tasks. And it's doing a great job!
+To be honest: using the OpenAI API is overkill for such a task. A simple OCR library like Tesseract would be sufficient.
+I spent 1 hour of time (quite good return of investment) on the development and 15 cent on OpenAI's API usage.
 
 ## Setup
-* Clone the repository to your local machine.
-* Install the necessary dependencies by running: `pip install -r requirements.txt` from the command line in the project directory.
-* Set your OpenAI API key as an environment variable: `export OPENAI_API_KEY='your_api_key_here'`
-* Place the images you want to process in the `test_images` directory. 
+
+You need Python 3, an OpenAI API key with billing credit, and an internet connection.
+
+```bash
+pip install -r requirements.txt
+export OPENAI_API_KEY='your_api_key_here'
+```
 
 ## Usage
-To use the application, execute the following command in your terminal from the project directory:
+
+Put the images (`.jpg`, `.png`, `.gif`) in `test_images`. **Make a copy first: the script renames them.** Run it from this directory:
+
 ```bash
 python salesSlipScanner.py
 ```
 
-## Output
-The program processes each image file in the specified directory, resizing the image, converting it to a base64-encoded string, and then sending it to OpenAI for analysis. The expected output for each processed image is printed to the console in the following format:
-```
-File: path_to_image.jpg, Content: extracted_sum
-```
-For example:
+To scan another directory, edit `directory_path` in [salesSlipScanner.py](salesSlipScanner.py). The model name (`gpt-4-vision-preview`) and the prompt are also constants in this file.
+
+The script resizes each image to at most 1500 px on the longest side and sends it to OpenAI. It prints one result for each file, for example:
+
 ```
 File: test_images/slip2_1093.jpg, Content: 10,93
 File: test_images/slip0_7949.jpg, Content: 79,49
 File: test_images/slip1_2841.jpg, Content: 28,41
 ```
-As the interested reader may have noticed, the given file-names state the expected sum in the image. This is to allow for a quick check of the program's accuracy. Yes, this is not covered by unit-tests ;)
+
+The file names of the samples state the expected sum in cents. This allows a quick check of the accuracy. There are no unit tests.
+
+## Known limits
+
+- The script renames each image in place and appends the sum in cents: `slip.jpg` becomes `slip_1093.jpg`. Each new run appends another suffix.
+- If the answer is not in the form `10,93` (for example `NaN`), the suffix is `_0`.
+- The script writes `temp_resized_image.jpg` in the current directory and does not delete it.
+- The script saves each image as JPEG and does not convert the color mode. The samples are `.jpg` photos.
+- `.jpeg` files are ignored.
+- The model name is a preview model from the time of development. Replace it if the API rejects it.
+- Your slips leave your computer: the script uploads each image to OpenAI.
 
 ## License
+
 GPL-3.0 License
 
 ## Author
+
 Marcel Petrick - mail@marcelpetrick.it
