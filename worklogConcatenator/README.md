@@ -12,7 +12,7 @@ python worklogConcatenator.py <directory_path>
 
 The script does these steps:
 
-1. It reads every file that ends with `.md` in the directory.
+1. It reads every file that ends with `.md` in the directory. It skips the output file.
 2. It sorts the files by name in descending order. Date-named logs therefore show the newest first.
 3. It writes them to `concatenatedOutput.md` in the current directory.
 4. It prints the number of merged files and the number of content bytes.
@@ -26,16 +26,13 @@ Each file appears in the output like this:
 <file content>
 ```
 
-The script reads each file as UTF-8. If that fails, it reads the file as ISO-8859-1. To change the output name, edit the `output_file` default of `merge_markdown_files`.
+The script reads each file as UTF-8. If that fails, it reads the file as ISO-8859-1. It writes UTF-8. To change the output name, edit the `output_file` default of `merge_markdown_files`.
 
 ## Known limits
 
 - The script overwrites `concatenatedOutput.md` without a question.
-- Do not run it from inside the input directory a second time. The old output is then also an input.
 - It does not read subdirectories.
-- It writes the output with the default encoding of the system.
 - The byte count does not include the separators and file names.
-- The usage message shows a wrong script name, `merge_markdown_files.py`.
 
 ## Original prompt
 

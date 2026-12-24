@@ -40,7 +40,14 @@ def merge_markdown_files(directory: str, output_file: str = "concatenatedOutput.
         raise FileNotFoundError(f"The directory {directory} does not exist.")
 
     # Get the list of markdown files and sort them in descending order
-    markdown_files = sorted([f for f in os.listdir(directory) if f.endswith('.md')], reverse=True)
+    # the output file is skipped, so a second run does not merge the old output into the new one
+    output_path = os.path.realpath(output_file)
+    markdown_files = sorted(
+        [f for f in os.listdir(directory)
+         if f.endswith('.md')
+         and os.path.isfile(os.path.join(directory, f))
+         and os.path.realpath(os.path.join(directory, f)) != output_path],
+        reverse=True)
 
     # Initialize counters
     total_bytes = 0
@@ -48,7 +55,7 @@ def merge_markdown_files(directory: str, output_file: str = "concatenatedOutput.
 
     # Open the output file for writing
     try:
-        with open(output_file, 'w') as output_fp:
+        with open(output_file, 'w', encoding='utf-8') as output_fp:
             for file_name in markdown_files:
                 file_path = os.path.join(directory, file_name)
 
@@ -66,7 +73,7 @@ def merge_markdown_files(directory: str, output_file: str = "concatenatedOutput.
 
         # Print the results to stdout
         print(f"Total {file_count} files merged.")
-        print(f"Total {total_bytes} bytes written.")
+        print(f"Total {total_bytes} bytes merged.")
 
     except Exception as e:
         raise Exception(f"An error occurred: {str(e)}")
@@ -74,7 +81,7 @@ def merge_markdown_files(directory: str, output_file: str = "concatenatedOutput.
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        print("Usage: python merge_markdown_files.py <directory_path>")
+        print("Usage: python worklogConcatenator.py <directory_path>")
         sys.exit(1)
 
     directory_path = sys.argv[1]
@@ -86,4 +93,4 @@ if __name__ == "__main__":
 
 
 # -----------
-# $ python worklogConcatenator.py /home/mpetrick/Desktop/dailyLogs_copy/
+# $ python worklogConcatenator.py path/to/dailyLogs/
