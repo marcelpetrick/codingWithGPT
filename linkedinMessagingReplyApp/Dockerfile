@@ -6,7 +6,7 @@
 # Default command: `lra selftest` (offline: OCR + rules + demo backend, no display needed).
 # The GUI needs the host's Wayland, D-Bus and PipeWire sockets; see README "Docker".
 
-FROM python:3.14.10-slim-trixie AS build
+FROM python:3.14.11-slim-trixie AS build
 RUN apt-get update \
  && apt-get install -y --no-install-recommends gcc pkg-config libgirepository-2.0-dev libcairo2-dev \
  && rm -rf /var/lib/apt/lists/*
@@ -15,7 +15,7 @@ COPY pyproject.toml README.md LICENSE ./
 COPY src ./src
 RUN python -m venv /opt/lra && /opt/lra/bin/pip install --no-cache-dir .
 
-FROM python:3.14.10-slim-trixie
+FROM python:3.14.11-slim-trixie
 LABEL org.opencontainers.image.title="linkedin-reply-assistant" \
       org.opencontainers.image.description="Capture a LinkedIn conversation, draft a reply with Ollama, insert it. Never sends." \
       org.opencontainers.image.source="https://github.com/marcelpetrick/codingWithGPT" \
