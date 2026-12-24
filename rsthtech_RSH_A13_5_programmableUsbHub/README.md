@@ -10,9 +10,11 @@ Install `uhubctl` with yay (an AUR helper):
 yay -S uhubctl
 ```
 
-For the script, install the Python packages:
+For the script, install the Python packages in a virtual environment:
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
