@@ -35,7 +35,6 @@ from pathlib import Path
 # -----------------------------
 try:
     import nltk
-    nltk.download("punkt", quiet=True)
     from nltk.tokenize import word_tokenize
 except Exception:
     nltk = None  # We'll degrade gracefully
@@ -44,7 +43,7 @@ except Exception:
 # OpenAI API
 # -----------------------------
 from openai import OpenAI
-client = OpenAI()
+client = None  # created in main(), so that --help works without an API key
 
 # ------------------------------------------------------------
 # Utility functions
@@ -90,8 +89,11 @@ def download_video(url: str, out_dir: Path) -> Path:
     out_path = out_dir / "video_raw.mp4"
     cmd = [
         "yt-dlp", "-f", "bestvideo+bestaudio",
+        "--no-playlist",
+        # without this, yt-dlp can write video_raw.mp4.webm instead of video_raw.mp4
+        "--merge-output-format", "mp4",
         "-o", str(out_path),
-        url
+        "--", url
     ]
 
     if not run_cmd(cmd, "Video download failed"):
@@ -147,7 +149,8 @@ def transcribe_local_whisper(audio_file: Path, out_dir: Path) -> str:
 
     log("Attempting local transcription using Whisper CLI …")
 
-    transcript_path = out_dir / "transcript_local.txt"
+    # Whisper names its output after the audio file
+    transcript_path = out_dir / (audio_file.stem + ".txt")
     cmd = [
         whisper_exe,
         str(audio_file),
@@ -198,6 +201,7 @@ def local_keyword_extraction(text: str) -> list:
     if nltk is None:
         return []
     try:
+        nltk.download("punkt_tab", quiet=True)
         tokens = word_tokenize(text.lower())
         freq = {}
         for t in tokens:
@@ -240,6 +244,13 @@ def main():
     args = parser.parse_args()
 
     keep = args.keep == "1"
+
+    global client
+    try:
+        client = OpenAI()
+    except Exception as e:
+        log(f"FATAL ERROR: {e}")
+        sys.exit(1)
 
     # Working directory
     if keep:
@@ -289,6 +300,7 @@ def main():
 
     except Exception as e:
         log(f"FATAL ERROR: {e}")
+        sys.exit(1)
     finally:
         if not keep:
             log("Cleaning up temporary files (use --keep 1 to preserve).")

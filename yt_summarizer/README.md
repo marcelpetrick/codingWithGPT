@@ -30,7 +30,7 @@ Without `--keep 1`, the script works in a temporary directory and deletes it at 
 
 ## Pipeline
 
-1. `yt-dlp` downloads the video as `video_raw.mp4`.
+1. `yt-dlp` downloads one video (not a playlist) as `video_raw.mp4`.
 2. `ffmpeg` extracts `audio.wav` (16 kHz, mono).
 3. Local Whisper transcribes the audio (model `medium`, language `en`). If it is not available or fails, the OpenAI model `gpt-4o-transcribe` does this step.
 4. The script saves `transcript_raw.txt`.
@@ -43,8 +43,7 @@ To change the models or the language, edit `transcribe_local_whisper`, `transcri
 
 - The summary step always sends the transcript to OpenAI. A local Whisper does not make the script work offline.
 - The script needs `OPENAI_API_KEY` at start, also when local Whisper is installed.
-- The local Whisper step expects `transcript_local.txt`, but its command does not set this file name.
 - The script does not split long audio or long transcripts.
 - The keyword list is not part of the summary request.
 - It downloads the video stream, although it uses only the audio.
-- After a fatal error, the exit status is still 0.
+- The OpenAI transcription takes files up to 25 MB. This is about 13 minutes of `audio.wav`.
