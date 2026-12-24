@@ -7,7 +7,7 @@
 # minimum and are checked against program.py alone - see README.md.
 set -u
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit 1
 mkdir -p build
 full=(program.py tests/*.py)
 srcs=("$@")

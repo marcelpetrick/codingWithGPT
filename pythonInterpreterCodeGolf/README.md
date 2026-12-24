@@ -233,7 +233,8 @@ Limitations of the golfed versions (v4+), all deliberate:
 - A statement is dispatched on its first byte, so a statement may not *begin*
   with an identifier starting `d`, `e`, `f`, `i`, `p` or `w`
   (`total = 1` is fine, `pos = 1` is not).
-- Integer arithmetic only; `/` truncates like C, so `//` and `/` agree.
+- Integer arithmetic only; `/` truncates like C, so `//` and `/` agree. With a
+  negative operand, `//` and `%` give the C result: `-7 % 3` is `-1`, not `2`.
 - Comparisons yield `1`/`0`, not `True`/`False`.
 - Indentation must be spaces, line endings LF, identifiers lowercase.
 - A `"` inside a `#` comment confuses the loader.
