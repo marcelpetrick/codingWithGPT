@@ -69,21 +69,23 @@ Want a particular era of your life?
 ./swear-stats --since 2026-01-01 --until 2026-06-30 --open
 ```
 
-The dates are inclusive and interpreted in the machine's local timezone.
+The dates are inclusive and interpreted in the machine's local timezone. Prompts without a
+timestamp are always counted.
 
 ## What the dashboard extracts
 
-The report has combined, Claude Code, and Codex CLI views. Each includes:
+The report has combined, Claude Code, and Codex CLI views. The dashboard does not draw the items
+marked *(JSON)*; use `--json` to read them. The tool extracts:
 
 - prompt count, word count, total matches, and prompts containing at least one match;
 - matches per 100 prompts and per 1,000 words, so tools with different usage volumes compare fairly;
-- daily and monthly trends, local hour-of-day activity, and weekday patterns;
+- daily and monthly trends, local hour-of-day activity, and weekday patterns *(JSON)*;
 - canonical vocabulary rankings (`fucked`, `fucking`, and `fucks` become `fuck`);
 - mild, moderate, and strong intensity counts;
 - match rates by prompt-length bucket;
-- longest clean and spicy prompt streaks;
-- distinct session and Claude project counts, without exposing their identifiers; and
-- malformed-record diagnostics, because JSONL occasionally has a bad day too.
+- longest clean and spicy *(JSON)* prompt streaks;
+- distinct session and Claude project counts *(JSON)*, without exposing their identifiers; and
+- malformed-record diagnostics *(JSON)*, because JSONL occasionally has a bad day too.
 
 The dashboard intentionally does **not** contain prompts, snippets, session IDs, project names, or
 project paths.
@@ -96,8 +98,8 @@ map, making lookup effectively constant-time. Only counters, date buckets, and t
 tuples survive analysis.
 
 For an input containing *n* characters and *w* words, the main scan is **O(n + w)**. Memory use is
-independent of prompt content and grows only with the number of dates, sessions, and aggregate
-labels. It does not shell out to `grep` or `jq`, so multiline JSON strings, Unicode, and malformed
+independent of prompt content and grows only with the number of prompts, dates, sessions,
+and aggregate labels. It does not shell out to `grep` or `jq`, so multiline JSON strings, Unicode, and malformed
 records are handled consistently in one pass.
 
 Matching is case-insensitive and uses whole tokens. This avoids classic substring mistakes such as
@@ -146,6 +148,7 @@ usage: swear-stats [-h] [--claude-history PATH] [--codex-history PATH]
                    [--lexicon TSV] [--replace-lexicon]
                    [--since YYYY-MM-DD] [--until YYYY-MM-DD]
                    [-o PATH] [--json PATH] [--open] [--strict-inputs]
+                   [--version]
 ```
 
 Examples:

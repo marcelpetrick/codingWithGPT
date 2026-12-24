@@ -80,16 +80,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("error: --since must be on or before --until", file=sys.stderr)
         return 2
 
-    result = analyze(sources.items(), lexicon, since=since, until=until)
-    data = serialize(result, sources, len(lexicon))
     output = args.output.expanduser().resolve()
-    write_report(data, output)
-    if args.json_output:
-        json_path = args.json_output.expanduser().resolve()
-        json_path.parent.mkdir(parents=True, exist_ok=True)
-        json_path.write_text(
-            json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
+    try:
+        result = analyze(sources.items(), lexicon, since=since, until=until)
+        data = serialize(result, sources, len(lexicon))
+        write_report(data, output)
+        if args.json_output:
+            json_path = args.json_output.expanduser().resolve()
+            json_path.parent.mkdir(parents=True, exist_ok=True)
+            json_path.write_text(
+                json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+    except OSError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
 
     total = data["sources"]["all"]["totals"]
     print(f"Report: {output}")

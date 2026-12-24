@@ -24,6 +24,23 @@ class CliTests(unittest.TestCase):
             self.assertEqual(status, 2)
             self.assertFalse((root / "report.html").exists())
 
+    def test_unwritable_output_is_an_error_not_a_traceback(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            history = root / "codex.jsonl"
+            history.write_text('{"text":"hello","ts":1725408000}\n', encoding="utf-8")
+            status = main(
+                [
+                    "--claude-history",
+                    str(root / "missing-claude"),
+                    "--codex-history",
+                    str(history),
+                    "--output",
+                    str(root),
+                ]
+            )
+            self.assertEqual(status, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

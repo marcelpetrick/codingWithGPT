@@ -148,6 +148,8 @@ def parse_timestamp(value: Any) -> datetime | None:
 def read_history(path: Path, source: str, analysis: Analysis) -> Iterator[Prompt]:
     with path.open(encoding="utf-8", errors="replace") as handle:
         for line in handle:
+            if not line.strip():
+                continue
             try:
                 record = json.loads(line)
             except json.JSONDecodeError:

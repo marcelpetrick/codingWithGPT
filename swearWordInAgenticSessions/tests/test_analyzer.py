@@ -78,6 +78,13 @@ class AnalyzerTests(unittest.TestCase):
         self.assertEqual(result.totals["all"].prompts, 1)
         self.assertEqual(result.malformed["codex"], 2)
 
+    def test_blank_lines_are_not_malformed(self) -> None:
+        path = self.root / "codex.jsonl"
+        path.write_text('{"text":"heck","ts":1725408000}\n\n', encoding="utf-8")
+        result = analyze([("codex", path)], self.lexicon)
+        self.assertEqual(result.totals["all"].prompts, 1)
+        self.assertEqual(result.malformed["codex"], 0)
+
     def test_date_window_is_inclusive(self) -> None:
         codex = self.write_jsonl(
             "codex.jsonl",
