@@ -12,10 +12,13 @@ def process_string_to_dict(input_string):
         return {}
 
     # Turn the text b'...' back into bytes (literal_eval does not execute code), then read the JSON
-    data = json.loads(ast.literal_eval(input_string.strip()), parse_int=str, parse_float=str)
+    content = ast.literal_eval(input_string.strip())
+    data = json.loads(content, parse_int=str, parse_float=str)
+    # parse_int and parse_float also change nested numbers, so take nested values from a plain read
+    plain = json.loads(content)
 
-    # All values are strings; non-string values keep their JSON spelling
-    return {key: value if isinstance(value, str) else json.dumps(value) for key, value in data.items()}
+    # All values are strings; non-string values keep a JSON spelling
+    return {key: value if isinstance(value, str) else json.dumps(plain[key]) for key, value in data.items()}
 
 # Just create fitting input for the "parser" coming from a text-file (quotation mark inside string-challenge).
 def read_file_to_list(file_path):
@@ -53,6 +56,8 @@ class TestStringProcessing(unittest.TestCase):
         self.assertEqual(process_string_to_dict(input_string), {'text': 'a, "b": c', 'number': '-45'})
         self.assertEqual(process_string_to_dict(''), {})
         self.assertEqual(process_string_to_dict('b\'{"version": 24.50}\''), {'version': '24.50'})
+        self.assertEqual(process_string_to_dict('b\'{"a": {"n": 1, "f": 2.5}, "l": [1,2]}\''),
+                         {'a': '{"n": 1, "f": 2.5}', 'l': '[1, 2]'})
 
     def test_read_file_to_list(self):
         # Create a temporary file for testing
