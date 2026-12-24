@@ -1,7 +1,9 @@
 # write me a python script which takes a path to a folder as input. it should collect all the names of the folders inside that directory and parse them. which means to take the prefix of the name, which is the date in the form YYYYMMDD. then that data should be used to generate a bar chart with maybe matplotlib. there should be bars for each month according to the amount of folders which refer to that month. and the file should be saved as output.png
 
+import argparse
 import os
 import re
+import sys
 import collections
 import matplotlib.pyplot as plt
 import datetime
@@ -14,6 +16,11 @@ def parse_dates_from_folder_names(folder_path):
     for folder in os.listdir(folder_path):
         match = re.search(date_regex, folder)
         if match:
+            try:
+                datetime.datetime.strptime(match.group(0), "%Y%m%d")
+            except ValueError:
+                print(f"Warning: skipped '{folder}', {match.group(0)} is not a date.", file=sys.stderr)
+                continue
             date_list.append(match.group(0)[:6])  # taking only year and month
 
     return date_list
@@ -51,10 +58,18 @@ def plot_date_counts(date_counts):
 
 
 def main(folder_path):
-    date_list = parse_dates_from_folder_names(folder_path)
+    try:
+        date_list = parse_dates_from_folder_names(folder_path)
+    except OSError as error:
+        sys.exit(f"Error: cannot read the folder: {error}")
+    if not date_list:
+        sys.exit(f"Error: no name in {folder_path} contains a date YYYYMMDD.")
     date_counts = count_dates(date_list)
     plot_date_counts(date_counts)
 
 
 if __name__ == "__main__":
-    main("/home/mpetrick/repos/DevNotes/BeenThereSeenThat/")
+    parser = argparse.ArgumentParser(description="Draw a chart of meetups per month into output.png.")
+    parser.add_argument("folder", nargs="?", default=".",
+                        help="folder with one dated entry per meetup (default: current directory)")
+    main(parser.parse_args().folder)

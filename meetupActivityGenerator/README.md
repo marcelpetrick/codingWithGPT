@@ -5,9 +5,8 @@ It counts the dated entries in one folder and draws a bar chart with one bar per
 
 ## Usage
 
-1. Install matplotlib: `pip install matplotlib`
-2. In `meetupActivityGenerator.py`, change the folder path in the last line to your folder.
-3. Run `python3 meetupActivityGenerator.py`.
+1. Install matplotlib: `pip install -r requirements.txt`
+2. Run `python3 meetupActivityGenerator.py /path/to/your/folder`. Without a path, the script reads the current directory.
 
 The script writes `output.png` to the current directory.
 Each entry in the folder needs a date `YYYYMMDD` in its name, for example `20230531_topic`.
@@ -22,7 +21,6 @@ Each entry in the folder needs a date `YYYYMMDD` in its name, for example `20230
 
 ## Known limits
 
-- The folder path is hard-coded. The script has no command-line arguments.
 - The script overwrites `output.png` without a question.
 - The script counts files too, and it takes the first eight digits anywhere in a name.
-- The script fails if no name contains a date.
+- The script stops with an error message if no name contains a date.
