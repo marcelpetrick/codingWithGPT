@@ -115,7 +115,7 @@ set(CHIMERA_FLAVOR "ORACLE" CACHE STRING "Build flavor ...")
 set_property(CACHE CHIMERA_FLAVOR PROPERTY STRINGS ORACLE GHOST TITAN)
 ```
 
-`CACHE STRING` stores the value between CMake runs and makes it visible in `cmake-gui` / `ccmake` as a drop-down. `set_property … STRINGS` restricts it to valid choices.
+`CACHE STRING` stores the value between CMake runs and makes it visible in `cmake-gui` / `ccmake` as a drop-down. `set_property … STRINGS` only fills that drop-down. It does not check the value. The final `else()` branch in `CMakeLists.txt` stops the configure step with `FATAL_ERROR` for an unknown flavor.
 
 ### 2. Mapping the flavor to a source file
 
@@ -174,7 +174,7 @@ If someone tries to compile a source file by hand without going through CMake, t
 ## Project structure
 
 ```
-chimera/
+cmakeFlags/
 ├── CMakeLists.txt      — build system; all flag logic lives here
 └── src/
     ├── chimera.h       — shared interface + compile-time guards
