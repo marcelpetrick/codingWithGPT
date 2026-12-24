@@ -41,4 +41,4 @@ The only argument is the video file. The Whisper model is `base`. To use a diffe
 ## Known limits
 
 - The transcript is plain text on one line, without timestamps or speaker names.
-- The script overwrites `foo.temp.wav` next to the video and deletes it after success. If transcription fails, the file stays.
+- The script overwrites an existing transcript. It writes a temporary WAV file next to the video and deletes it at the end.
