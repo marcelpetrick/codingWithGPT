@@ -2,8 +2,16 @@
 # and give me a summarization.
 # prompt should be variable: based on how i want to query the text.
 
-from langchain.document_loaders import TextLoader
+from pathlib import Path
 
-# Load text data from a file using TextLoader
-loader = TextLoader("sample.txt")
-document = loader.load()
+from langchain_community.document_loaders import TextLoader
+
+
+def main():
+    # Load text data from a file using TextLoader
+    loader = TextLoader(str(Path(__file__).parent / "sample.txt"))
+    loader.load()
+
+
+if __name__ == "__main__":
+    main()
