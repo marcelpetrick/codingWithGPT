@@ -1,2 +1,2 @@
-pygame==2.6.1
+pygame-ce==2.5.9
 pygbag==0.9.3
