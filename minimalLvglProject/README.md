@@ -31,7 +31,7 @@ CMake fetches LVGL `v9.2.2` automatically (shallow clone) into `build/`. This ne
 bash localPipeline.sh
 ```
 
-Run it from this directory. The script checks for missing packages, wipes and recreates the `build/` directory,
+The script checks for missing packages, wipes and recreates the `build/` directory,
 configures with Ninja, compiles, and launches the binary in one shot.  Use this when you
 want a guaranteed clean state or after pulling changes. Each run fetches LVGL again.
 
@@ -69,8 +69,8 @@ rm -rf build && bash localPipeline.sh
 ## Known limits
 
 - `localPipeline.sh` works only with `pacman`. It runs `sudo pacman -S` if `cmake`, `ninja`, `git` or `sdl2` is missing.
-- The screenshot shows an empty box in the click counter, where `main.c` has a `·` character.
-- The screenshot shows the window title `LVGL Simulator`. The code sets `LVGL Demo`.
+- The screenshot is older than the code. It shows the window title `LVGL Simulator` and an empty box in the click counter.
+  The code sets the title `LVGL Demo` and shows a `-` in the click counter.
 
 ## Project layout
 

@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# "rm -rf build" below must only hit this project
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
 # ── dependency check (Manjaro / Arch) ─────────────────────────────────────────
 MISSING=()
 command -v cmake  &>/dev/null || MISSING+=(cmake)

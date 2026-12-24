@@ -15,7 +15,7 @@ static void on_button_click(lv_event_t* e)
     const char* name = lv_event_get_user_data(e);
     g_clicks++;
     char buf[80];
-    snprintf(buf, sizeof(buf), "%s  ·  total clicks: %d", name, g_clicks);
+    snprintf(buf, sizeof(buf), "%s  -  total clicks: %d", name, g_clicks);
     lv_label_set_text(g_status, buf);
 }
 
