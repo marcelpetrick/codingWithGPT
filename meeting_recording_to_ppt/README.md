@@ -6,7 +6,7 @@ again to collect the slides.
 
 ## Quick overview
 
-You need Python 3 and `ffmpeg`/`ffprobe` on `PATH`.
+You need Python 3.12 or later and `ffmpeg`/`ffprobe` on `PATH`.
 
 ```sh
 pip install -r requirements.txt
