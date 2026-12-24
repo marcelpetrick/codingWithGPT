@@ -8,7 +8,7 @@ This script withdraws pending connection requests that you sent on LinkedIn. It 
 
 - Linux (tested on Manjaro)
 - Node.js (tested with 24.x LTS) and npm
-- Playwright 1.66.0 (pinned in `package.json`)
+- Playwright 1.66.1 (pinned in `package.json`)
 
 ## Install
 
@@ -31,10 +31,9 @@ sudo pacman -S nss gtk3 libx11 libxcomposite libxdamage libxrandr libgbm pango a
    ```
 2. Log in to LinkedIn in the browser window.
 3. Press Enter in the terminal.
-4. Wait for the `Done` log line.
-5. Stop the script with Ctrl+C.
+4. Wait for the `Done` log line. The script then closes the browser and stops.
 
-The script opens the page of sent invitations and withdraws up to 10 requests per run. It waits 1 to 3 seconds at random between actions, and 5 more seconds after every fifth withdrawal. It stops at the first failed withdrawal or when it finds no more buttons.
+The script opens the page of sent invitations and withdraws up to 10 requests per run. It waits 1 to 3 seconds at random between actions, and 5 more seconds after every fifth withdrawal. It confirms only inside an open dialog. It stops at the first failed withdrawal or when it finds no more buttons. The exit code is `1` after a failure.
 
 Each log line has a timestamp, a message and details, for example the number of successful withdrawals.
 
@@ -50,7 +49,6 @@ Edit `withdraw.js`:
 ## Known limits
 
 - The script depends on the LinkedIn page layout and texts. A change of the page can break it.
-- It finds buttons by the text `Withdraw` or `Zurückziehen`. However, it first waits for the English text `Manage invitations`, so a German page can time out.
-- To confirm, it clicks the last matching button on the page. It does not check that a confirmation dialog is open.
+- It finds buttons by the text `Withdraw` or `Zurückziehen`. Without such a button on the page, it ends with a timeout error.
+- The confirmation needs an element with the role `dialog` or `alertdialog`. This is not tested on the live site.
 - You must log in on every run. The script does not save the session.
-- The script does not close the browser.

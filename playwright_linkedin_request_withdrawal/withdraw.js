@@ -22,14 +22,11 @@ async function sleep(page, label = '') {
 async function waitForPageReady(page) {
   log('Waiting for invitation list (robust mode)');
 
-  // Wait for main container
-  await page.waitForSelector('text=Manage invitations', { timeout: 15000 });
-
   // Force render
   await page.mouse.wheel(0, 2000);
   await page.waitForTimeout(1500);
 
-  // Wait until ANY visible button contains withdraw text
+  // Wait until ANY button contains withdraw text (works for both page languages)
   await page.waitForFunction(() => {
     const buttons = Array.from(document.querySelectorAll('button'));
 
@@ -37,13 +34,13 @@ async function waitForPageReady(page) {
       const text = btn.textContent || '';
       return text.includes('Withdraw') || text.includes('Zurückziehen');
     });
-  }, { timeout: 15000 });
+  }, undefined, { timeout: 15000 });
 
   log('Invitation list ready');
 }
 
-async function findWithdrawButtons(page) {
-  const buttons = page.locator('button');
+async function findWithdrawButtons(scope) {
+  const buttons = scope.locator('button');
 
   const result = [];
   const count = await buttons.count();
@@ -70,7 +67,7 @@ async function withdrawOne(page) {
 
   if (buttons.length === 0) {
     log('No withdraw buttons found');
-    return false;
+    return 'none';
   }
 
   const btn = buttons[0];
@@ -83,8 +80,15 @@ async function withdrawOne(page) {
 
     await sleep(page, 'after click');
 
-    // confirm button (same label, appears last)
-    const confirmButtons = await findWithdrawButtons(page);
+    // confirm button (same label), only inside the confirmation dialog
+    const dialog = page.getByRole('dialog').or(page.getByRole('alertdialog'))
+      .filter({ hasText: /Withdraw|Zurückziehen/ }).last();
+    await dialog.waitFor({ state: 'visible', timeout: 10000 });
+    const confirmButtons = await findWithdrawButtons(dialog);
+
+    if (confirmButtons.length === 0) {
+      throw new Error('No withdraw button in the confirmation dialog');
+    }
 
     const confirm = confirmButtons[confirmButtons.length - 1];
 
@@ -92,19 +96,20 @@ async function withdrawOne(page) {
 
     await confirm.click();
 
+    await dialog.waitFor({ state: 'hidden', timeout: 10000 });
     await sleep(page, 'after confirm');
 
-    return true;
+    return 'ok';
 
   } catch (err) {
     log('Withdraw failed', { error: err.message });
-    return false;
+    return 'failed';
   }
 }
 
 // ---------- MAIN ----------
 
-(async () => {
+async function main() {
   const browser = await chromium.launch({
     headless: false,
     slowMo: 200
@@ -130,9 +135,10 @@ async function withdrawOne(page) {
     while (success < MAX_WITHDRAWALS) {
       log('Attempt', { success });
 
-      const ok = await withdrawOne(page);
+      const result = await withdrawOne(page);
 
-      if (!ok) break;
+      if (result === 'failed') process.exitCode = 1;
+      if (result !== 'ok') break;
 
       success++;
 
@@ -149,5 +155,18 @@ async function withdrawOne(page) {
 
   } catch (err) {
     log('Fatal error', { error: err.message });
+    process.exitCode = 1;
+  } finally {
+    process.stdin.pause(); // lets Node.js exit
+    await browser.close();
   }
-})();
+}
+
+if (require.main === module) {
+  main().catch(err => {
+    log('Fatal error', { error: err.message });
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { waitForPageReady, withdrawOne };
