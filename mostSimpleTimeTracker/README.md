@@ -4,7 +4,7 @@ A small PyQt5 window that records how much time you spend on each task. You type
 
 ## Run
 
-Requirements: Python 3.8 or later and PyQt5 5.15.12.
+Requirements: Python 3.8 or later and PyQt5 5.15.11.
 
 ```bash
 python -m pip install -r requirements.txt
