@@ -129,7 +129,7 @@ class ProcessThread(QThread):
         try:
             result = self.processPrompt()
         except Exception as error:  # an unhandled exception in a QThread aborts the whole app
-            result = [f"**Error:** {html.escape(str(error))}", 0]
+            result = [f"**Prompt:**\n\n{self.prompt}\n\n**Error:** {html.escape(str(error))}", 0]
         self.tokenCountReady.emit(str(result[1]))
         self.resultReady.emit(result[0])
 
