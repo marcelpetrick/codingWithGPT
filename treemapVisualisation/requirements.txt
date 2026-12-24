@@ -1,2 +1,2 @@
-squarify
-matplotlib
+squarify==0.4.5
+matplotlib==3.11.2
