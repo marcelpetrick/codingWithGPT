@@ -1,50 +1,43 @@
 # Quiz Application for AWS Certification Preparation
 
-## Intent
+A small Flask web quiz to practice for the AWS Cloud Practitioner certification. It asks random questions and explains the answer after each one. The answers were generated using GPT4.
 
-This quiz application was developed as a tool to assist in testing and improving my learning progress, particularly for AWS Certification preparation. It offers an interactive way to engage with questions, enhancing the study experience.  
-The answers were generated using GPT4.
-![](aws_trainer.png)
+<img src="aws_trainer.png" alt="Quiz in a browser: score, a question about cost optimization, four answer buttons and the explanation" width="500">
 
-## How to Run
+## Usage
 
-To run the application, follow these steps:
+You need Python 3. Run these commands in this directory, because the app reads `questions.md` from the current directory.
 
-1. **Install Python**: Ensure you have Python installed on your machine. If not, download and install it from [python.org](https://www.python.org/).
-
-2. **Set Up a Virtual Environment** (Optional but recommended):
-   - Navigate to the project directory in the terminal.
-   - Run `python -m venv venv` to create a virtual environment.
-   - Activate the environment:
-     - Windows: `venv\Scripts\activate`
-     - macOS/Linux: `source venv/bin/activate`
-
-3. **Install Dependencies**:
-   - Ensure `pip` is up to date: `pip install --upgrade pip`
-   - Install required packages: `python -m pip install -r requirements.txt`
-
-4. **Run the Flask Application**:
-   - In the project directory, run `flask run`.
-   - The application will start on `http://127.0.0.1:5000`.
-
-## How to Use
-
-- **Open in Browser**: Navigate to `http://127.0.0.1:5000` in your web browser to start using the quiz.
-- **Interaction**: You can interact with the quiz using either your mouse to select options or keyboard keys (A, S, D, F) for corresponding answers.
-- **Feedback**: After each answer, immediate feedback and an explanation are provided, and the next question will be loaded automatically.
-
-# Project structure:
+```bash
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+python -m pip install -r requirements.txt
+flask run
 ```
-/quiz-app
-|-- app.py
-|-- requirements.txt
-|-- /templates
-    |-- index.html
-|-- /static
-    |-- style.css
-    |-- script.js
-|-- questions.md
+
+Open `http://127.0.0.1:5000`. Click an answer, or press A, S, D or F for the first to fourth answer. The next question appears after 3 seconds.
+
+## Questions
+
+[questions.md](questions.md) holds 40 questions (Sets 4 to 7). The app reads it at start. To add a question, keep this block form and put a blank line between blocks:
+
+```text
+1. **Topic:**
+   Question text on one line?
+   - A. first
+   - B. second
+   - C. third
+   - D. fourth
+   > **Answer: C**
+   > **Explanation:** text on one line
 ```
+
+## Known limits
+
+- The page does not mark the correct answer button. It only says "correct" or "incorrect" and shows the explanation.
+- A second click or key press during the 3 second pause counts again in the score.
+- The score is lost when you reload the page.
+- Questions are random and can repeat.
 
 ## Author
 
