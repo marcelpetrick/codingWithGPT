@@ -16,16 +16,13 @@ The scores are judgements, not measurements. The comments in the script give the
 
 ## Usage
 
-Requirements: Python 3 and `matplotlib`.
+Requirements: Python 3.10 or later and `matplotlib`.
 
 ```sh
 pip install matplotlib
 python3 credentialSafetyUsabilityMatrix.py
 ```
 
-The script writes `usability_vs_safety_matrix.png` to the current directory and overwrites an existing file. It opens no window. To change the chart, edit the `techniques` and `offsets` lists.
+The script writes `usability_vs_safety_matrix.png` to the current directory and overwrites an existing file. It opens no window. To change the chart, edit the `techniques` and `offsets` lists. Both lists need the same number of entries, else the script stops with an error.
 
-## Known limits
-
-- "Encrypted secrets file" and "Secrets manager service" have the same scores. Their points overlap, so only one is visible.
-- `offsets` has five entries. If you add a technique, add an offset too, or the new label does not appear.
+"Encrypted secrets file" and "Secrets manager service" have the same scores. The script draws them as a small dot on a large dot. The committed picture above is older and shows only one dot.

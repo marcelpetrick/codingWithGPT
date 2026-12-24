@@ -16,37 +16,45 @@ techniques = [
     ("Secrets manager service", 2, 5),
 ]
 
-# Extract data for plotting
-labels, usability, safety = zip(*techniques)
+def main():
+    # Extract data for plotting
+    labels, usability, safety = zip(*techniques)
 
-# Create a colormap
-cmap = plt.get_cmap("viridis")
-colors = cmap([i / (len(techniques) - 1) for i in range(len(techniques))])
+    # Create a colormap
+    cmap = plt.get_cmap("viridis")
+    colors = cmap([i / (len(techniques) - 1) for i in range(len(techniques))])
 
-# Create the scatter plot
-fig, ax = plt.subplots()
-scatter = ax.scatter(usability, safety, c=colors)
+    # Create the scatter plot
+    fig, ax = plt.subplots()
+    # Techniques with equal scores share a point: draw the earlier dot larger, so both stay visible
+    points = list(zip(usability, safety))
+    sizes = [36 * (1 + 3 * points[i + 1:].count(point)) for i, point in enumerate(points)]
+    scatter = ax.scatter(usability, safety, c=colors, s=sizes)
 
-# Set axis labels
-ax.set_xlabel("Usability (1-5)")
-ax.set_ylabel("Safety (1-5)")
+    # Set axis labels
+    ax.set_xlabel("Usability (1-5)")
+    ax.set_ylabel("Safety (1-5)")
 
-# Add technique labels with lines
-offsets = [(0.2, 0.3), (0.2, -0.3), (-0.4, 0.3), (-0.4, -0.3), (0.2, 0)]
-for label, x, y, color, offset in zip(labels, usability, safety, colors, offsets):
-    ax.text(x + offset[0], y + offset[1], label, fontsize=9, ha="left", va="bottom", color=color)
-    ax.plot([x, x + offset[0]], [y, y + offset[1]], color=color, linestyle="--", linewidth=0.8)
+    # Add technique labels with lines
+    offsets = [(0.2, 0.3), (0.2, -0.3), (-0.4, 0.3), (-0.4, -0.3), (0.2, 0)]
+    for label, x, y, color, offset in zip(labels, usability, safety, colors, offsets, strict=True):
+        ax.text(x + offset[0], y + offset[1], label, fontsize=9, ha="left", va="bottom", color=color)
+        ax.plot([x, x + offset[0]], [y, y + offset[1]], color=color, linestyle="--", linewidth=0.8)
 
-# Set axis limits
-ax.set_xlim(0, 6)
-ax.set_ylim(0, 6)
+    # Set axis limits
+    ax.set_xlim(0, 6)
+    ax.set_ylim(0, 6)
 
-# Add grid
-ax.grid(True, linestyle="--", alpha=0.7)
+    # Add grid
+    ax.grid(True, linestyle="--", alpha=0.7)
 
-# Show the plot
-#plt.show() # close it before saving as file - else white canvas
-plt.savefig("usability_vs_safety_matrix.png")
+    # Show the plot
+    #plt.show() # close it before saving as file - else white canvas
+    plt.savefig("usability_vs_safety_matrix.png")
+
+
+if __name__ == "__main__":
+    main()
 
 # ----------------------------------------------
 #
