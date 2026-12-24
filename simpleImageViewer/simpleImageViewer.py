@@ -78,6 +78,8 @@ class ImageViewer(QtWidgets.QMainWindow):
 
 if __name__ == '__main__':
     app = QtWidgets.QApplication(sys.argv)
+    if not any(f.endswith('.png') and os.path.isfile(f) for f in os.listdir('.')):
+        sys.exit(f"Error: no .png files in {os.getcwd()}")
     window = ImageViewer()
     window.showMaximized()
     sys.exit(app.exec_())
