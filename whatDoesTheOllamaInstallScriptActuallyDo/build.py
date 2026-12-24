@@ -114,7 +114,10 @@ def main() -> None:
     if lines and lines[-1] == "":
         lines.pop()
     fetched = FETCHED.read_text().strip() if FETCHED.exists() else "unknown date"
-    archive_section, archive_summary = render_archive(parse_archive())
+    entries = parse_archive()
+    if not sum(size for _, size, _ in entries):
+        raise SystemExit(f"no files in {LISTING.name}; run ./refresh.sh again")
+    archive_section, archive_summary = render_archive(entries)
     page = (HERE / "page.template.html").read_text()
     subs = {
         "{{FETCHED}}": html.escape(fetched),

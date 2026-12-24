@@ -16,7 +16,7 @@ the `curl | sh` mechanics, the flow, every sudo call and why it needs root, what
 
 ## Files
 
-To rebuild the page, you need Python 3 (standard library only). `refresh.sh` also needs `curl`, `zstd` and `tar`.
+To rebuild the page, you need Python 3 (standard library only). `refresh.sh` also needs `bash`, `curl`, `zstd` and `tar`.
 
 | File | What |
 |---|---|
@@ -25,7 +25,7 @@ To rebuild the page, you need Python 3 (standard library only). `refresh.sh` als
 | `FETCHED` | Fetch date and release tag |
 | `page.template.html` | Hand-written prose with double-brace placeholders that `build.py` fills |
 | `build.py` | Renders `index.html` (hash, line count, sudo-highlighted listing, archive table) |
-| `refresh.sh` | Re-fetches the script and listing, then rebuilds |
+| `refresh.sh` | Re-fetches the script and listing, then rebuilds. A failed download keeps the old files |
 | `verify_quirks.sh` | Reproduces the quirks without root |
 
 ## Status
