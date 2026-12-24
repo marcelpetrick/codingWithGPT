@@ -1,4 +1,3 @@
-```html
 <!doctype html>
 <html lang="en">
 <head>
@@ -233,7 +232,7 @@
       align-items:center;
 
       /* 5 columns approximates a drum set */
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       grid-template-areas:
         "crash  ride   .     ride2  crash2"
         "hat    tom1   tom2  floor  ."
@@ -245,7 +244,7 @@
       .kit{
         margin-top: 100px;
         gap: 10px;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         grid-template-areas:
           "crash  ride   ride2 crash2"
           "hat    tom1   tom2  floor"
@@ -256,8 +255,8 @@
 
     .pad{
       -webkit-tap-highlight-color: transparent;
-      width: 132px;
-      height: 132px;
+      width: min(132px, 100%);
+      aspect-ratio: 1;
       border-radius: 999px;
       border: 1px solid rgba(124,247,255,.18);
       background:
@@ -274,7 +273,7 @@
       align-items:center;
       justify-content:center;
       text-align:center;
-      padding: 12px;
+      padding: 4px;
       user-select:none;
       touch-action: manipulation;
       transition: transform .06s ease, box-shadow .06s ease, border-color .06s ease, filter .06s ease;
@@ -282,7 +281,7 @@
 
     /* make pads big enough for mobile */
     @media (max-width: 420px){
-      .pad{ width: 120px; height: 120px; }
+      .pad{ width: min(120px, 100%); }
     }
 
     .pad:active{
@@ -320,8 +319,8 @@
 
     /* cymbals: flatter and wider */
     .pad.cymbal{
-      width: 150px;
-      height: 104px;
+      width: min(150px, 100%);
+      aspect-ratio: 150 / 104;
       border-radius: 999px;
       background:
         radial-gradient(circle at 35% 30%, rgba(255,255,255,.12), transparent 55%),
@@ -329,13 +328,13 @@
         linear-gradient(180deg, rgba(24,28,46,.9), rgba(9,10,16,.9));
     }
     @media (max-width: 420px){
-      .pad.cymbal{ width: 138px; height: 98px; }
+      .pad.cymbal{ width: min(138px, 100%); }
     }
 
     /* kick: bigger */
     .pad.kick{
-      width: 160px;
-      height: 160px;
+      width: min(160px, 100%);
+      aspect-ratio: 1;
       background:
         radial-gradient(circle at 35% 30%, rgba(124,247,255,.12), transparent 55%),
         radial-gradient(circle at 70% 75%, rgba(181,139,255,.10), transparent 60%),
@@ -344,7 +343,14 @@
       border-color: rgba(233,236,255,.16);
     }
     @media (max-width: 420px){
-      .pad.kick{ width: 148px; height: 148px; }
+      .pad.kick{ width: min(148px, 100%); }
+    }
+
+    /* narrow columns: smaller labels so they stay inside the pads */
+    @media (max-width: 520px){
+      .pad{ padding: 2px; }
+      .pad .name{ font-size: 11px; letter-spacing: 0; }
+      .pad .key{ margin-top: 4px; padding: 2px 4px; gap: 3px; font-size: 10px; }
     }
 
     /* place pads */
@@ -1259,4 +1265,3 @@
   </script>
 </body>
 </html>
-```

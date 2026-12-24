@@ -29,6 +29,5 @@ Recording and playback stop when you hide the page.
 
 ## Known limits
 
-- The first and last lines of `index.html` are Markdown code fences (three backticks). They are not part of the HTML. Delete them to get a clean HTML file.
 - The take stays in memory only. A page reload or a new recording removes it.
-- In the screenshot, the Splash pad is outside the visible stage at the right edge.
+- The screenshot shows an older layout, where the Splash pad is cut off at the right edge.
