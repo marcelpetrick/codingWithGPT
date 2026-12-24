@@ -1,7 +1,20 @@
 # meeting_recording_to_ppt
 
 Extract unique presentation slides (and, best-effort, a transcript) from a
-screen-recorded Zoom meeting video.
+screen-recorded Zoom meeting video. You do not have to watch the recording
+again to collect the slides.
+
+## Quick overview
+
+You need Python 3 and `ffmpeg`/`ffprobe` on `PATH`.
+
+```sh
+pip install -r requirements.txt
+python -m slide_extractor recording.mkv -o slides_output
+```
+
+The result is one PNG per distinct slide, plus `manifest.json` with the
+timestamps. The tool does not write a `.pptx` file, despite the directory name.
 
 ## How it works
 
@@ -121,22 +134,26 @@ See `./localPipeline.sh --help` for details.
 ## Usage
 
 ```sh
-python -m slide_extractor "bmvw_2026-07-14 10-00-57.mkv" -o slides_output
+python -m slide_extractor recording.mkv -o slides_output
 ```
 
-This writes `slides_output/slide_0001_t00012.0s.png`, `slide_0002_t...png`,
-etc., plus `slides_output/manifest.json`.
+This writes `slides_output/slide_0001_t000012.0s.png`, `slide_0002_t...png`,
+etc., plus `slides_output/manifest.json`. If the output directory exists, the
+tool stops with an error unless you pass `--overwrite`.
 
 Add a transcript:
 
 ```sh
-python -m slide_extractor "bmvw_2026-07-14 10-00-57.mkv" -o slides_output --transcript
+python -m slide_extractor recording.mkv -o slides_output --transcript
 ```
+
+The transcription runs on the CPU. Select the model size with
+`--whisper-model` (default `small`).
 
 Re-run into the same directory (overwriting previous output):
 
 ```sh
-python -m slide_extractor "bmvw_2026-07-14 10-00-57.mkv" -o slides_output --overwrite
+python -m slide_extractor recording.mkv -o slides_output --overwrite
 ```
 
 ## Tuning for a new recording
@@ -148,12 +165,12 @@ usually doesn't need tuning). To tune for a new recording:
 
 1. Run once with `--debug --overwrite` and a short `--interval` (e.g. `5`):
    ```sh
-   python -m slide_extractor video.mkv -o slides_output --debug --interval 5
+   python -m slide_extractor video.mkv -o slides_output --debug --overwrite --interval 5
    ```
 2. Inspect `slides_output/debug/raw_t*.png` — these are the *untrimmed* box
    crops (browser chrome still visible). Measure how many pixels from the
    top the actual slide content starts, and pass that as `--top-trim-px`.
-3. Re-run without `--debug` for the full extraction.
+3. Re-run with `--overwrite` and without `--debug` for the full extraction.
 
 Other knobs:
 
