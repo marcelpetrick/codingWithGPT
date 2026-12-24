@@ -16,6 +16,10 @@ The "Receiving review" table shows each person's reaction profile (fix rate, rep
 
 Real data, default view: people and projects are pseudonyms. A [synthetic example](docs/img/overview.png) shows the same dashboard on demo data.
 
+The Evidence tab lists each finding with its intent, response and outcome (synthetic data):
+
+![Evidence tab on synthetic demo data: a table of findings, with one row open to show rationale, response times and location](docs/img/evidence.png)
+
 ## What it answers
 
 - Which projects have the most merge request activity and real review interaction, and how does it change?
@@ -33,7 +37,7 @@ A promise is not a fix. A resolved thread is not proof. A reasoned "no" is a leg
 | Item | State |
 |---|---|
 | Pipeline (collect, normalize, analyze, evaluate, report) | done, tested |
-| Live LLM on synthetic threads (the Ollama box, qwen3.6 35B-A3B) | done: synthetic fixture truth 90.3% (p1), 98.9% (p2). Prompt in use: **p5** (D-024). Model in use: **qwen3.8-pi 27B** (D-034, [comparison](docs/model_comparison.md); rerun running). Real data against Opus labels: outcome 50.0%, response 45.0% (fresh sample, [docs/annotation_result.md](docs/annotation_result.md)) |
+| Live LLM on synthetic threads (the Ollama box, qwen3.6 35B-A3B) | done: synthetic fixture truth 90.3% (p1), 98.9% (p2). Prompt in use: **p5** (D-024). Model in use: **qwen3.8-pi 27B** (D-034, [comparison](docs/model_comparison.md); rerun stopped at 140 of 5,611 threads, the rest still has the qwen3.6 result). Real data against Opus labels: outcome 50.0%, response 45.0% (fresh sample, [docs/annotation_result.md](docs/annotation_result.md)) |
 | Independent reviews | 27 + 9 + 18 findings fixed: [review](docs/review_20261126.md), [reviewBranch](docs/review_20261126_branch.md), document review (WORKLOG); [review 2026-11-27](docs/review_20261127.md): three rounds (code, dashboard, documents) |
 | Live run on real GitLab data | done 2026-11-26: all 77 active projects (of 706 visible), 3,281 MRs, 5,590 valid classified threads (prompt p5, 2026-11-27); data kept local |
 
@@ -80,15 +84,16 @@ Do these steps only after the authorization in VISION.md section 8 is confirmed.
    ```
 
 3. Read `out/smoke/smoke_dashboard.html` and check some threads against GitLab.
-4. Run the full pipeline. Every stage resumes after an interruption:
+4. Run the full pipeline. Every stage resumes after an interruption. Without `--db`, the database is `data/mrreview.sqlite3`:
 
    ```bash
-   uv run mrreview run --out out/dashboard.html
-   uv run mrreview status
+   uv run mrreview --db out/real/mrreview.sqlite3 run --out out/real/dashboard.html
+   uv run mrreview --db out/real/mrreview.sqlite3 status
    ```
 
 5. Check the classification quality with the rubric in [docs/annotation_rubric.md](docs/annotation_rubric.md):
-   `mrreview sample`, then `mrreview agreement`.
+   `uv run mrreview --db out/real/mrreview.sqlite3 sample --out out/annotation_sample.csv`, then, after you
+   fill in the labels, `uv run mrreview agreement out/annotation_sample.csv`.
 
 6. Optional checks and summary: `uv run python scripts/placebo_check.py out/real/mrreview.sqlite3` tests the direct-evidence rule against chance. `uv run python scripts/final_report.py out/real/mrreview.sqlite3 docs/final_report_inputs.json out/real/final_report.html` writes an aggregate-only report.
 
@@ -124,7 +129,7 @@ with at least 99% line coverage.
 - Changed lines are evidence of a change, not proof of a correct fix.
 - Person-level tables are context. They are not a score, a ranking or a judgement of personality.
 - The name toggle is a display switch, not anonymisation: the normal HTML file holds real names, so keep it confidential.
-  To pass a file on, build it with `uv run mrreview report --share --out out/share.html`: that file holds only pseudonyms and no links, paths or e-mail addresses.
+  To pass a file on, build it with `uv run mrreview --db out/real/mrreview.sqlite3 report --share --out out/share.html`: that file holds only pseudonyms and no links, paths or e-mail addresses.
 - No GitLab write calls exist in the code. No review text goes to an external service.
 
 ## License
