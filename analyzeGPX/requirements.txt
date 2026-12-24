@@ -1,5 +1,5 @@
 # Core GPX parsing and distance computation libraries
-# Pin major versions for stability.
+# Exact versions.
 
 gpxpy==1.6.2
 geopy==2.5.0
