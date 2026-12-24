@@ -1,6 +1,4 @@
-# README.md
-
-## dirtree — interactive disk-usage treemap
+# dirtree — interactive disk-usage treemap
 
 One script that answers *"where did my 250 GB go?"*. It scans a directory
 recursively, prints the largest subdirectories to the console and writes an
@@ -8,7 +6,7 @@ interactive HTML treemap: rectangle area equals disk usage, click to drill down.
 
 Works on **Windows 11, Linux and macOS** with CPython >= 3.7.
 
-![](dirtree.png)
+![Treemap of a 59.5 GB repository folder in a browser, with nested rectangles sized by disk usage](dirtree.png)
 
 ---
 
