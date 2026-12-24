@@ -202,8 +202,8 @@ Install the pinned development tools with `.venv/bin/pip install -e ".[dev]"`.
 
 ```bash
 python3 -m unittest discover -v
-ruff check .
-mypy
+.venv/bin/ruff check .
+.venv/bin/mypy
 ```
 
 The test suite covers both history shapes, canonical variants, Unicode-aware whole-word behavior,
