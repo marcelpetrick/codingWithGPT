@@ -28,10 +28,11 @@ sudo python3 ollama_scanner.py 192.168.1.0/24 --arp --interface eth0
 | `--arp` | off | Find hosts with `arp-scan` |
 | `--interface` | none | Network interface for `arp-scan` |
 
+If `arp-scan` is missing or fails, the script checks all hosts of the subnet instead.
+
 For each open port, the script calls `/api/version`. If that fails, it calls `/api/tags`. A summary at the end lists each server with its version.
 
 ## Known limits
 
-- If `arp-scan` is missing or fails, the script stops with "No hosts found". The message "falling back to full scan" is wrong. Run it again without `--arp`.
 - The timeouts are fixed in the code: 0.3 s for the port check and 1.5 s for each API request. A slow host can be missed.
 - It uses plain HTTP only.

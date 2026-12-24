@@ -3,7 +3,6 @@
 import argparse
 import concurrent.futures
 import ipaddress
-import json
 import shutil
 import socket
 import subprocess
@@ -25,11 +24,11 @@ def log(msg: str, verbose: bool):
 # ----------------------------
 # ARP Scan (fast discovery)
 # ----------------------------
-def arp_discover(subnet: str, interface: Optional[str], verbose: bool) -> List[str]:
-    """Use arp-scan to find live hosts (requires sudo)."""
+def arp_discover(subnet: str, interface: Optional[str], verbose: bool) -> Optional[List[str]]:
+    """Use arp-scan to find live hosts (requires sudo). Returns None if arp-scan cannot run."""
     if not shutil.which("arp-scan"):
         print("[!] arp-scan not found, falling back to full scan")
-        return []
+        return None
 
     cmd = ["arp-scan", subnet]
     if interface:
@@ -44,9 +43,9 @@ def arp_discover(subnet: str, interface: Optional[str], verbose: bool) -> List[s
             text=True,
             check=True,
         )
-    except subprocess.CalledProcessError as e:
-        print("[!] arp-scan failed:", e)
-        return []
+    except (subprocess.CalledProcessError, OSError) as e:
+        print("[!] arp-scan failed, falling back to full scan:", e)
+        return None
 
     hosts = []
     for line in result.stdout.splitlines():
@@ -55,7 +54,8 @@ def arp_discover(subnet: str, interface: Optional[str], verbose: bool) -> List[s
             ip = parts[0]
             try:
                 ipaddress.ip_address(ip)
-                hosts.append(ip)
+                if ip not in hosts:  # arp-scan can list a host twice (DUP)
+                    hosts.append(ip)
             except ValueError:
                 continue
 
@@ -96,7 +96,7 @@ def probe_ollama(host: str, port: int, verbose: bool) -> Optional[dict]:
 
     try:
         r = requests.get(f"{base}/api/tags", timeout=1.5)
-        if r.ok:
+        if r.ok and "models" in r.json():
             return {
                 "host": host,
                 "port": port,
@@ -151,10 +151,17 @@ def main():
     # ----------------------------
     # Host discovery
     # ----------------------------
-    if args.arp:
-        hosts = arp_discover(args.subnet, args.interface, args.verbose)
-    else:
+    try:
         network = ipaddress.ip_network(args.subnet, strict=False)
+    except ValueError as e:
+        parser.error(f"invalid subnet: {e}")
+    if args.workers < 1:
+        parser.error("--workers must be at least 1")
+    if not all(0 < port < 65536 for port in args.ports):
+        parser.error("--ports must be between 1 and 65535")
+
+    hosts = arp_discover(args.subnet, args.interface, args.verbose) if args.arp else None
+    if hosts is None:
         hosts = [str(ip) for ip in network.hosts()]
         print(f"[*] No ARP scan, brute forcing {len(hosts)} hosts")
 
