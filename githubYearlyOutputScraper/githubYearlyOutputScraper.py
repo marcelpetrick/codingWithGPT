@@ -41,17 +41,21 @@ def imageGetter():
     import time
     from selenium import webdriver
     from selenium.webdriver.common.by import By
+    from selenium.webdriver.edge.service import Service
 
     # Set the path to the Edge WebDriver
     edge_driver_path = os.path.join(os.getcwd(), "msedgedriver.exe") # put this to the main partition, no need to adjust
 
+    if not os.path.isfile(edge_driver_path):
+        raise SystemExit(f"Edge WebDriver not found: {edge_driver_path}")
+    os.makedirs("output", exist_ok=True)
+
     # Set up the browser
     options = webdriver.EdgeOptions()
-    options.use_chromium = True  # This line is necessary for Edge Chromium
-    options.headless = True
+    options.add_argument("--headless=new")
 
     # Initialize the WebDriver
-    browser = webdriver.Edge(executable_path=edge_driver_path, options=options)
+    browser = webdriver.Edge(service=Service(executable_path=edge_driver_path), options=options)
     browser.set_window_size(1920, 1080)
 
     # Navigate to the GitHub profile
@@ -86,7 +90,9 @@ def imageCombiner():
     output_file = "looped_gif.gif"
 
     # Get a list of all PNG files in the input folder
-    png_files = [f for f in os.listdir(input_folder) if f.endswith(".png")]
+    png_files = [f for f in os.listdir(input_folder) if f.endswith(".png")] if os.path.isdir(input_folder) else []
+    if not png_files:
+        raise SystemExit(f"No PNG files found in '{input_folder}'")
     # "How to sort a list named png_files descending?"
     sorted_png_files = sorted(png_files, reverse=True)
 
@@ -104,5 +110,6 @@ def imageCombiner():
 
 #----------------------------------------------------------------------------------------------------------------
 # final calls
-imageGetter()
-imageCombiner()
+if __name__ == "__main__":
+    imageGetter()
+    imageCombiner()

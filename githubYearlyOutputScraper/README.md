@@ -11,7 +11,7 @@ Requirements:
 
 - Windows with Microsoft Edge.
 - `msedgedriver.exe` that matches your Edge version, in the current directory.
-- `pip install pillow selenium`. There is no `requirements.txt`.
+- The Python packages: `python -m pip install -r requirements.txt`.
 
 Run the script from this directory:
 
@@ -30,10 +30,9 @@ To change the settings, edit `githubYearlyOutputScraper.py`:
 
 ## Known limits
 
-- The script uses the deprecated `executable_path` and `options.headless`. A current Selenium version can reject them.
 - The script finds the graph with the CSS selector `div.js-yearly-contributions`. A GitHub layout change breaks it.
 - It waits a fixed 2 seconds for each page.
-- The `output/` path is relative and the directory must exist.
+- The `output/` path is relative to the current directory.
 - The GIF includes every PNG in `output/`, sorted by name from last to first.
 
 ## How it was made
