@@ -4,6 +4,7 @@ import pygame
 import yt_dlp
 import moviepy.editor as mp
 from PyQt5.QtWidgets import QApplication, QWidget, QVBoxLayout, QLineEdit, QPushButton
+from urllib.parse import quote_plus
 from urllib.request import urlopen
 import re
 
@@ -14,9 +15,12 @@ class PlayerHelper:
         pygame.mixer.init()
 
     def direct_search(self, input):
-        search_keyword = input.replace(" ", "+")
-        html = urlopen("https://www.youtube.com/results?search_query=" + search_keyword)
+        search_keyword = quote_plus(input)
+        html = urlopen("https://www.youtube.com/results?search_query=" + search_keyword, timeout=30)
         video_ids = re.findall(r"watch\?v=(\S{11})", html.read().decode())
+        if not video_ids:
+            print("no result for:", input)
+            return None
         result = "https://www.youtube.com/watch?v=" + video_ids[0]
         print("result:", result)
         return result
@@ -80,12 +84,17 @@ class Ui_MainWindow(QWidget):
         if not song_title:
             return
 
-        song_url = self.player_helper.direct_search(song_title)
-        if not song_url:
-            return
+        # an exception which leaves a Qt slot terminates the application
+        try:
+            song_url = self.player_helper.direct_search(song_title)
+            if not song_url:
+                return
 
-        self.player_helper.download_and_convert(song_url)
-        self.player_helper.play_song()
+            self.player_helper.stop_song()  # removes the files of the previous song
+            self.player_helper.download_and_convert(song_url)
+            self.player_helper.play_song()
+        except Exception as e:
+            print("playback failed:", e)
 
     def on_stop_clicked(self):
         self.player_helper.stop_song()

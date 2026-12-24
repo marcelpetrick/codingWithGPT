@@ -13,7 +13,10 @@
 
 import pygame
 import yt_dlp
+import urllib.parse
 import urllib.request
+import ast
+import os
 import re
 import sys
 from PyQt5.QtWidgets import QApplication, QWidget, QVBoxLayout, QLineEdit, QPushButton, QTableView, QHeaderView, QAbstractItemView
@@ -28,7 +31,7 @@ def read_loved_songs_file(file_path):
         for line in file:
             line = line.strip()
             try:
-                artist, album = eval(line)  # Convert the line to a tuple
+                artist, album = ast.literal_eval(line)  # Convert the line to a tuple
                 result.append({artist: album})
             except Exception as e:
                 print(f"Error parsing line '{line}': {e}")
@@ -81,7 +84,13 @@ class MainWindow(QWidget):
         self.stop_button = QPushButton("Stop", self)
         layout.addWidget(self.stop_button)
 
-        self.artist_album_model = ArtistAlbumModel(read_loved_songs_file("lovedSongs.txt"))
+        songs_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lovedSongs.txt")
+        try:
+            songs = read_loved_songs_file(songs_file)
+        except OSError as e:
+            print(f"Cannot read song list: {e}")
+            songs = []
+        self.artist_album_model = ArtistAlbumModel(songs)
 
         self.table_view = QTableView(self)
         self.table_view.setModel(self.artist_album_model)
@@ -93,12 +102,18 @@ class MainWindow(QWidget):
         self.table_view.setFixedHeight(10 * self.table_view.rowHeight(0) + self.table_view.horizontalHeader().height())
         layout.addWidget(self.table_view)
 
+        self.play_button.clicked.connect(self.play_song)
+        self.stop_button.clicked.connect(self.stop_song)
+
         pygame.mixer.init()
 
     def search_song(self, song_title):
-        search_keyword = song_title.replace(" ", "+")
-        html = urllib.request.urlopen("https://www.youtube.com/results?search_query=" + search_keyword)
+        search_keyword = urllib.parse.quote_plus(song_title)
+        html = urllib.request.urlopen("https://www.youtube.com/results?search_query=" + search_keyword, timeout=30)
         video_ids = re.findall(r"watch\?v=(\S{11})", html.read().decode())
+        if not video_ids:
+            print("no result for:", song_title)
+            return None
         result = "https://www.youtube.com/watch?v=" + video_ids[0]
         return result
 
@@ -113,12 +128,12 @@ class MainWindow(QWidget):
             'outtmpl': 'temp_audio.%(ext)s',
             'noplaylist': True,
             'quiet': True,
+            'overwrites': True,  # fixed file name: else the previous song is reused
         }
 
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            ydl.download([song_url])
-
-        audio_file = ydl.prepare_filename(ydl.extract_info(song_url, download=False))
+            info = ydl.extract_info(song_url, download=True)
+            audio_file = ydl.prepare_filename(info)
 
         # Convert the audio file to .ogg format
         audio = mp.AudioFileClip(audio_file)
@@ -128,14 +143,21 @@ class MainWindow(QWidget):
         return ogg_audio_file
 
     def play_song(self):
-        song_title = self.song_title_input.text()
+        song_title = self.lineEdit.text()
         if not song_title:
             return
 
-        ogg_audio_file = self.prepare_song_file(song_title)
+        # an exception which leaves a Qt slot terminates the application
+        try:
+            pygame.mixer.music.unload()  # release temp_audio.ogg before it is rewritten
+            ogg_audio_file = self.prepare_song_file(song_title)
+            if not ogg_audio_file:
+                return
 
-        pygame.mixer.music.load(ogg_audio_file)
-        pygame.mixer.music.play()
+            pygame.mixer.music.load(ogg_audio_file)
+            pygame.mixer.music.play()
+        except Exception as e:
+            print("playback failed:", e)
 
     def stop_song(self):
         pygame.mixer.music.stop()

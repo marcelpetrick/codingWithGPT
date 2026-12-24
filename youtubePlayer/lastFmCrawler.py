@@ -92,7 +92,11 @@ def scrapArtistTrackFromPage(url):
 
     # do the request
     currentTime = time.time()
-    req = requests.get(url, headers)
+    try:
+        req = requests.get(url, headers=headers, timeout=30)
+    except requests.RequestException as e:
+        print("--> failure;", e)
+        return
     print("request took ", time.time() - currentTime, "seconds")
     print("status code:", req.status_code)
 
@@ -168,9 +172,6 @@ def parseClassResult(input):
 
 # -------------------------------------
 def writeToFile(input):
-    # Sample set of text elements
-    my_set = {"Hello", "World", "Python"}
-
     # Convert set elements to strings and join with a delimiter (e.g., newline character)
     text_to_write = "\n".join(str(element) for element in input)
 
@@ -179,8 +180,13 @@ def writeToFile(input):
         file.write(text_to_write)
 
 # ------------- trigger ---------------
-sortedCollection = scrapypediscrap()
-writeToFile(sortedCollection)
+if __name__ == "__main__":
+    sortedCollection = scrapypediscrap()
+    if not sortedCollection:
+        # keep the existing list if the page gave nothing (wrong user, changed layout)
+        print("no tracks found, lovedSongs.txt not changed")
+        sys.exit(1)
+    writeToFile(sortedCollection)
 
 
 
