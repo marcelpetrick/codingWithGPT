@@ -2,6 +2,7 @@
 
 Semantic Versioning. Newest first.
 
+- 0.5.3: fix(http): keep the status of an error reply with a truncated body
 - 0.5.2: fix(cli): report bad files as errors; retry truncated replies; sync the version
 - 0.5.1: docs(worklog): record the stopped qwen3.8-pi rerun and the resume steps
 - 0.5.0: feat(llm): switch the default model to qwen3.8-pi 27B; quality checks Q1–Q4

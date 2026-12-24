@@ -22,8 +22,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Location", "/target")
             self.end_headers()
             return
-        self.send_response(200)
-        if self.path == "/truncated":
+        self.send_response(502 if self.path == "/truncated-502" else 200)
+        if self.path.startswith("/truncated"):
             self.send_header("Content-Length", "99")
         self.end_headers()
         self.wfile.write(b"ok")
@@ -65,3 +65,20 @@ def test_plain_get(url: str) -> None:
 def test_truncated_body_is_a_transport_error(url: str) -> None:
     with pytest.raises(TransportError, match="IncompleteRead"):
         UrllibTransport().request("GET", url + "/truncated", {}, None, 5)
+
+
+def test_truncated_error_body_is_retried_by_status(url: str) -> None:
+    resp = UrllibTransport().request("GET", url + "/truncated-502", {}, None, 5)
+    assert (resp.status, resp.body) == (502, b"")
+    SEEN.clear()
+    with pytest.raises(HttpError, match="HTTP 502"):
+        request_with_retry(
+            UrllibTransport(),
+            "GET",
+            url + "/truncated-502",
+            {},
+            timeout=5,
+            max_retries=1,
+            backoff_base=0,
+        )
+    assert len(SEEN) == 2

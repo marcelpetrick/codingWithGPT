@@ -85,7 +85,11 @@ class UrllibTransport:
                 )
         except urllib.error.HTTPError as exc:
             hdrs = {k.lower(): v for k, v in exc.headers.items()} if exc.headers else {}
-            return Response(exc.code, hdrs, exc.read() or b"")
+            try:
+                error_body = exc.read() or b""
+            except OSError, http.client.HTTPException:  # cut body: the status decides
+                error_body = b""
+            return Response(exc.code, hdrs, error_body)
         except (
             urllib.error.URLError,
             TimeoutError,
