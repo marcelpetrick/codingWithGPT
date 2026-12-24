@@ -4,9 +4,27 @@ Author: Marcel Petrick <mail@marcelpetrick.it>
 
 License: GPLv3
 
-## Purpose
+## Quick overview
 
-This directory contains a small shell-based trigger for running minimal non-interactive checks with Claude Code and Codex in the repository working directory.
+Two scripts send a tiny `1+1` request to the Claude Code and Codex CLIs. They show whether each CLI answers and how long it takes. V1 also shows the token use.
+
+| | V1 | V2 |
+| --- | --- | --- |
+| Run | `./codex_and_claude_code_mini_trigger.sh` | `python3 codex_and_claude_code_mini_trigger_v2.py` |
+| Checks | 2, one after the other | 4 commands, in parallel |
+| Output | Raw output, tokens, and cost where the CLI reports it | One line with the elapsed time per check |
+| Needs | `sh`, `claude`, `codex`, optional `jq` and `timeout` | Python 3, Zsh and the four commands in your interactive Zsh |
+
+Each run sends real requests and uses your quota.
+
+Known limits:
+
+- The `.desktop` launcher starts V1 from a hard-coded absolute path. Edit `Exec` and `Path` before you use it on another machine.
+- The V2 command names are fixed in the script. A missing command counts as a failed check.
+
+## Purpose of V1
+
+V1 is a small shell script that runs minimal non-interactive checks with Claude Code and Codex in the repository working directory.
 
 The script asks each tool to answer `1+1`, prints the selected models, captures the tool output, measures wall-clock execution time, reports each exit code, prints a one-line token and cost total, and extracts any token, usage, cost, duration, or elapsed-time fields exposed in JSON output.
 
@@ -19,6 +37,7 @@ The desktop launcher starts the script in a terminal with verbose output and wai
 - `codex_and_claude_code_mini_trigger.sh`: regular POSIX-style shell script and main entry point.
 - `codex_and_claude_code_mini_trigger_v2.py` runs four parallel checks.
 - `codex_and_claude_code_mini_trigger.desktop`: desktop launcher for double-click terminal use.
+- [`V2_WORK.md`](V2_WORK.md): work log and test results of V2.
 
 ## V2 parallel trigger
 
@@ -40,7 +59,8 @@ If Zsh cannot find `dcodex-dmo`, the script tries `codex-dmo`.
 
 V2 prints the selected models and the shared prompt before it starts the requests.
 Each success line shows the harness name and elapsed time.
-Failure also prints CLI output and the exit code or timeout.
+Failure prints the exit code or timeout, and the CLI output.
+For the two Claude harnesses, the CLI output is left out when tokenUsage2 is found.
 The script returns exit status 1 if any harness fails and waits for all four results.
 Use `--timeout SECONDS` to change the 120-second limit for each harness.
 
@@ -62,14 +82,16 @@ Use `--tokenusage2 PATH` to select a different installation.
 ./codex_and_claude_code_mini_trigger.sh --workdir "$HOME/projects/example"
 ```
 
-## Options
+## V1 options
 
 - `-h`, `--help`: show usage information.
 - `-v`, `--verbose`: print commands, resolved paths, and progress details.
 - `--wait`: wait for Enter before exiting.
 - `--workdir DIR`: enter `DIR` before running both checks. Defaults to the parent directory of this trigger directory.
 
-## Environment Parameters
+## V1 environment parameters
+
+V2 reads only the two model variables, with its own defaults (see above).
 
 - `CLAUDE_TRIGGER_MODEL`: Claude Code model passed via `--model`. Defaults to `claude-haiku-4-5`.
 - `CLAUDE_TRIGGER_SESSION_PERSISTENCE`: write a Claude Code session record to disk, `0` or `1`. Defaults to `1`. See "Minimising cost" below for the trade-off.
@@ -130,7 +152,7 @@ Codex still reports around 10 700 input tokens for the same prompt, most of it i
 - **Codex quota can still look untriggered.** The `turn.completed` event carries a `rate_limits` object whose `primary` window is weekly (`window_minutes: 10080`) with `secondary: null`, so abtop's cached file records `"five_hour": null`. A five-hour Codex gauge therefore has no data to draw and reads as though nothing ran, even directly after a successful check. This comes from the Codex API response and cannot be fixed from this script.
 - **Neither tool appears in the live sessions panel.** That panel maps running processes to sessions, and both checks exit after roughly three seconds, so they are gone before a refresh can catch them. This is inherent to a one-shot trigger.
 
-## Requirements
+## V1 requirements
 
 - `sh`
 - `claude`
