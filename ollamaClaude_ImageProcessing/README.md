@@ -1,5 +1,19 @@
 # Qwen3-VL 32B vision and OCR on the 40 GB Ollama server
 
+This project tests if a local model can read text and describe images. It has a benchmark with three
+test images, and the shell command `claude-vision`, which uses the model through Claude Code.
+
+**Quick start** (Python 3 only, no packages; the server needs `qwen3-vl:32b`):
+
+```shell
+export OLLAMA_VISION_HOST=http://your-ollama-host:11434
+./benchmark_vision.py                       # all three images
+./benchmark_vision.py --case ocr-invoice    # one image
+```
+
+Each run writes the full answers and `summary.json` to `results/<UTC time>/`, which is not in git.
+Other options: `--host`, `--model`, `--timeout`, `--num-predict` and `--thinking`.
+
 Measured on a 40 GB-class server on 2026-08-31 with Ollama `0.32.15`. The preceding v3
 study measured about **35.56 GB usable VRAM**.
 The model pulled for this run is exactly `qwen3-vl:32b`: 33.4B parameters, Q4_K_M,
@@ -28,6 +42,10 @@ The curated measurements are in [`results/benchmark-summary.tsv`](results/benchm
 | controlled invoice OCR | 9/9 | 26.6 s | 1,106 | 636 | 26.54 tok/s |
 | embedded UI screenshot | 6/6 | 33.0 s | 1,097 | 846 | 26.41 tok/s |
 | expense treemap | 10/10 | 25.4 s | 4,109 | 613 | 25.48 tok/s |
+
+The three test images:
+
+<img src="fixtures/ocr-invoice.png" width="270" alt="Synthetic invoice R-2026-0831 with two items, VAT, a total of EUR 1,521.42 and a reference code"> <img src="fixtures/embedded-ui.png" width="290" alt="LVGL Simulator window with Accept, Cancel and Config buttons, a click counter and a slider"> <img src="fixtures/expenses-treemap.png" width="270" alt="Treemap of monthly expenses: Rent 1200, Food 1000, Kids 900, Car 200 and Clothes 100 euros">
 
 What it saw:
 
