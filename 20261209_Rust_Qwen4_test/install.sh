@@ -4,9 +4,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Usage: ./install.sh [--prefix DIR]
-# Steps: build the release binary, copy it to ~/.local/bin, copy the zsh
-# completion and the desktop entry, and add the completion line to .zshrc once.
+# Steps: build the release binary, copy it to DIR/bin (default ~/.local/bin),
+# copy the zsh completion and the desktop entry to DIR/share, and add the
+# completion line for DIR to .zshrc once.
 set -euo pipefail
+CALLER=$PWD
 cd "$(dirname "$0")"
 
 PREFIX="$HOME/.local"
@@ -16,6 +18,8 @@ while [ $# -gt 0 ]; do
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
+# A relative DIR belongs to the caller's directory, not to this one.
+[[ $PREFIX == /* ]] || PREFIX="$CALLER/$PREFIX"
 
 cargo build --release --quiet
 install -Dm755 target/release/rstop "$PREFIX/bin/rstop"
@@ -26,11 +30,16 @@ update-desktop-database "$PREFIX/share/applications" 2>/dev/null || true
 # Add the completion line to .zshrc once, behind a marker. Only when zsh is
 # installed: another shell does not read .zshrc.
 MARKER="# rstop zsh completion"
+if [ "$PREFIX" = "$HOME/.local" ]; then
+  FPATH_ENTRY="\"\$HOME/.local/share/zsh/site-functions\""
+else
+  FPATH_ENTRY=$(printf '%q' "$PREFIX/share/zsh/site-functions")
+fi
 if command -v zsh >/dev/null 2>&1 && ! grep -qF "$MARKER" "$HOME/.zshrc" 2>/dev/null; then
   {
     echo ""
     echo "$MARKER"
-    echo "fpath+=(\"\$HOME/.local/share/zsh/site-functions\")"
+    echo "fpath+=($FPATH_ENTRY)"
     echo "autoload -U compinit && compinit -u"
   } >> "$HOME/.zshrc"
   echo "added the completion line to ~/.zshrc; open a new shell or source it"

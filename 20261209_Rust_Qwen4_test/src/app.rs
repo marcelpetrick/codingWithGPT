@@ -61,7 +61,8 @@ pub struct App {
     pub interval: Duration,
     /// Seconds between local time and UTC; the status clock adds it.
     pub tz_offset_secs: i64,
-    /// Set when the owner confirms a kill; the loop passes it to the source.
+    /// Set by the kill key and cleared by any answer other than y. The loop
+    /// reads it through `take_confirmed_kill`.
     pub pending_kill: Option<u32>,
 }
 
@@ -190,6 +191,14 @@ impl App {
         if key.code == KeyCode::Char('y') || key.code == KeyCode::Char('Y') {
             self.mode = Mode::Normal;
         }
+    }
+
+    /// The pid to kill now. None while the y/n question is still open.
+    pub fn take_confirmed_kill(&mut self) -> Option<u32> {
+        if self.mode == Mode::ConfirmKill {
+            return None;
+        }
+        self.pending_kill.take()
     }
 
     fn normal_key(&mut self, key: KeyEvent) {

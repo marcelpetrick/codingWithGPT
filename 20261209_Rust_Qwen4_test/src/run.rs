@@ -113,7 +113,7 @@ pub fn loop_events<B: ratatui::backend::Backend>(
         terminal
             .draw(|frame| crate::ui::render(frame, app))
             .map_err(|err| anyhow::anyhow!("{err}"))?;
-        if let Some(pid) = app.pending_kill.take() {
+        if let Some(pid) = app.take_confirmed_kill() {
             source.kill(pid);
         }
         let timeout = app.interval.saturating_sub(last.elapsed());
@@ -239,6 +239,24 @@ mod tests {
             ratatui::Terminal::new(ratatui::backend::TestBackend::new(80, 24)).unwrap();
         loop_events(&mut terminal, &mut source, &mut app, &mut events).unwrap();
         assert_eq!(source.kills(), &[42]);
+    }
+
+    #[test]
+    fn loop_does_not_kill_before_or_without_a_yes() {
+        let mut app = App::new(Config::default());
+        let mut sample = Sample::default();
+        sample
+            .procs
+            .push(crate::system::fake::proc_row(42, "survivor", 1.0, 0));
+        let mut source = crate::system::FakeSource::new(vec![sample]);
+        let mut events = ScriptEvents::default();
+        events.queue.push_back(key(KeyCode::Char('d')));
+        events.queue.push_back(key(KeyCode::Char('n')));
+        events.queue.push_back(key(KeyCode::Char('q')));
+        let mut terminal =
+            ratatui::Terminal::new(ratatui::backend::TestBackend::new(80, 24)).unwrap();
+        loop_events(&mut terminal, &mut source, &mut app, &mut events).unwrap();
+        assert!(source.kills().is_empty());
     }
 
     #[test]

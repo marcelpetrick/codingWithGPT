@@ -72,10 +72,10 @@ headers() {
 }
 
 smoke() {
-  cargo build --quiet
-  ./target/debug/rstop --version
-  ./target/debug/rstop --help
-  ./target/debug/rstop --selftest
+  cargo build --quiet || return 1
+  ./target/debug/rstop --version || return 1
+  ./target/debug/rstop --help || return 1
+  ./target/debug/rstop --selftest || return 1
   # The completion file is zsh code: a syntax error there breaks TAB in every
   # shell. Parse it when zsh is present (CI has it).
   if command -v zsh >/dev/null 2>&1; then

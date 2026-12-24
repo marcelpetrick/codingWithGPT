@@ -44,8 +44,8 @@ Install the binary and the shell glue:
 ```
 
 The script builds the release binary first. If zsh is installed, it also adds
-the completion lines to `~/.zshrc` once. These lines always point to
-`~/.local/share/zsh/site-functions`. With another prefix, correct the path by hand.
+the completion lines for the chosen prefix to `~/.zshrc` once. It does not change
+existing lines. If you change the prefix later, correct the path by hand.
 
 The build needs Rust 1.100.1, which `rust-toolchain.toml` pins.
 
