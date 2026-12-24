@@ -23,7 +23,7 @@ The captions use automatic reading-time timing. They have not been checked again
 6. Run `python3 scripts/render.py versions/YOUR-VERSION.json --source source/el-risitas-clean.mp4`.
 7. Check the MP4 in `output/` and edit the cards as needed.
 
-The script creates SRT and ASS files in `subtitles/`. Use `--captions-only` to create them without a video. It rejects cards that do not fit or do not have enough reading time. The generator assigns timing automatically. To tune individual cues, edit the generated ASS and SRT files together, then use FFmpeg with the ASS file. Running the generator again overwrites both files.
+The script creates SRT and ASS files in `subtitles/`. Use `--captions-only` to create them without a video. It rejects cards that do not fit or do not have enough reading time. On an error, it prints a message and ends with exit code 1. The generator assigns timing automatically. To tune individual cues, edit the generated ASS and SRT files together, then use FFmpeg with the ASS file. Running the generator again overwrites both files.
 
 `scripts/render.py` burns two fixed texts into each video: an `mpetrick` watermark and a parody notice for the first 6 seconds. Edit the script to change them.
 

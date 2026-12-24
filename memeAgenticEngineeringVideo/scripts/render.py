@@ -3,6 +3,7 @@
 import argparse
 import json
 import subprocess
+import sys
 import textwrap
 from pathlib import Path
 
@@ -97,4 +98,11 @@ Dialogue: 1,0:00:00.00,0:00:06.00,Notice,,0,0,0,,PARODY SUBTITLES — NOT A TRAN
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except subprocess.CalledProcessError as error:
+        sys.exit(f'Error: {error.cmd[0]} failed with exit code {error.returncode}. {error.stderr or ""}'.rstrip())
+    except KeyError as error:
+        sys.exit(f'Error: the version file has no {error} entry.')
+    except (OSError, TypeError, ValueError) as error:
+        sys.exit(f'Error: {error}')
