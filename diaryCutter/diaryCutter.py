@@ -22,30 +22,31 @@
 # if the header deviates, stop the program!
 
 import re
+import sys
 
-def validate_headlines(blocks):
+def validate_headlines(headlines):
     # Regex pattern for validating headlines
-    headline_pattern = re.compile(r'^#\s\d{8}\s\d{4}$')
-    for headline in blocks:
+    headline_pattern = re.compile(r'^# \d{8} \d{4}$')
+    for headline in headlines:
         if not headline_pattern.match(headline):
             raise ValueError(f"Invalid headline format detected: {headline}")
 
 def read_and_split_diary(file_path):
-    with open(file_path, 'r') as file:
+    with open(file_path, 'r', encoding='utf-8-sig') as file:
         content = file.read()
 
-    # Regular expression to match the diary headlines
-    headline_regex = r"(#\s\d{8}\s\d{4})"
+    # Split at every line which starts like a headline, valid or not
+    blocks = re.split(r"^(#[ \t].*)$", content, flags=re.MULTILINE)
 
-    # Split the content based on the headlines
-    blocks = re.split(headline_regex, content)[1:]  # First element is empty
+    if blocks[0].strip():
+        raise ValueError("Text found before the first headline.")
 
     # Pair each headline with its corresponding text
-    paired_blocks = [(blocks[i], blocks[i + 1].strip()) for i in range(0, len(blocks), 2)]
+    paired_blocks = [(blocks[i].rstrip(), blocks[i + 1].strip()) for i in range(1, len(blocks), 2)]
+    if not paired_blocks:
+        raise ValueError("No headline found.")
 
-    # Validate headlines
-    headlines = [blocks[i] for i in range(0, len(blocks), 2)]
-    validate_headlines(headlines)
+    validate_headlines([headline for headline, _ in paired_blocks])
 
     return paired_blocks
 
@@ -53,9 +54,9 @@ def main():
     file_path = 'diary.md'
     try:
         blocks = read_and_split_diary(file_path)
-        print(blocks)  # For now, just printing to verify the split
-    except ValueError as e:
-        print(str(e))
+    except (OSError, ValueError) as e:
+        sys.exit(str(e))
+    print(blocks)  # For now, just printing to verify the split
 
 if __name__ == "__main__":
     main()
