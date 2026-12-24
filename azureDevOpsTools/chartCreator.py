@@ -6,6 +6,7 @@ import ast
 import re
 import glob
 import os
+import sys
 
 
 def extract_tickets_from_file(file_path):
@@ -15,10 +16,10 @@ def extract_tickets_from_file(file_path):
     :return: A list of dictionaries, each representing a ticket.
     """
     tickets = []
-    with open(file_path, 'r') as file:
+    with open(file_path, 'r', encoding='utf-8') as file:
         for line in file:
-            ticket = ast.literal_eval(line.strip())
-            tickets.append(ticket)
+            if line.strip():
+                tickets.append(ast.literal_eval(line.strip()))
     return tickets
 
 
@@ -57,14 +58,15 @@ def plot_tickets(tickets, start_date, end_date, result_file_name):
     for idx, ticket in enumerate(tickets):
         y_value = idx
         created_date = parse_date(ticket['Created Date'])
-        resolved_date = parse_date(ticket['Resolved Date']) if ticket['Resolved Date'] else end_date
-        closed_date = parse_date(ticket['Closed Date']) if ticket['Closed Date'] else end_date
+        # The bar ends at the resolved date, else the closed date, else the chart end.
+        finished = ticket['Resolved Date'] or ticket['Closed Date']
+        finished_date = parse_date(finished) if finished else end_date
 
         # Select the color based on ticket type
         color = type_colors.get(ticket['Work Item Type'], 'gray')  # Default to gray if type is not recognized
 
         # Draw the rectangle for the ticket
-        rect = patches.Rectangle((mdates.date2num(created_date), y_value - 0.2), mdates.date2num(resolved_date or closed_date) - mdates.date2num(created_date), 0.4,
+        rect = patches.Rectangle((mdates.date2num(created_date), y_value - 0.2), mdates.date2num(finished_date) - mdates.date2num(created_date), 0.4,
                                  facecolor=color, edgecolor='black')
         ax.add_patch(rect)
 
@@ -127,14 +129,15 @@ def main():
     print(f"Will operate on most recent file: {file_path}")
 
     if file_path is None:
-        print("No matching files found.")
-        return
+        sys.exit("No matching files found.")
 
     # Extracting the date-time part from the input file name
     date_time_part = re.search(r'(\d{8}_\d{4})', file_path).group(1) if file_path else ''
     result_file_name = f'tickets_plot_{date_time_part}.png'
 
     tickets = extract_tickets_from_file(file_path)
+    if not tickets:
+        sys.exit(f"No tickets in {file_path}.")
 
     # Find the global earliest and latest dates
     all_dates = [parse_date(ticket['Created Date']) for ticket in tickets]

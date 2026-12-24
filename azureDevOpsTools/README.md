@@ -25,7 +25,7 @@ There are two separate export chains. The output of one chain does not fit the o
 | `officialPythonApi.py` | Work items with tags `Update_3` and `DMO_toImplement` | `collectedUpdate3Tickets_<timestamp>.txt` |
 | `chartCreator.py` | Newest `collectedUpdate3Tickets_*.txt` | `tickets_plot_<timestamp>.png` |
 | `getAllOurTickets.py` | Work items with tag `DMO_toImplement` | `tickets_DMO_toImplement_<timestamp>.txt` |
-| `devopsOutputToPlainOutput.py` | A file from `getAllOurTickets.py` | `tickets_plain_output_<time>.txt` with `title; URL; resolved date` |
+| `devopsOutputToPlainOutput.py` | A file from `getAllOurTickets.py` | `tickets_plain_output_<timestamp>.txt` with `title; URL; resolved date` |
 | `getUrlsFromOdsChart.py` | An `.ods` spreadsheet | Column C of the first sheet, on stdout |
 
 Timeline chart:
@@ -56,6 +56,3 @@ The PAT file and the `collected*` and `tickets*` outputs are in `.gitignore`.
 - Both export scripts use the second project that the API returns (index 1).
 - `chartCreator.py` draws a fixed "start of implementation" line at 2023-06-01.
 - `chartCreator.py` cannot read the `dd.mm.yyyy` dates from `getAllOurTickets.py`.
-- `devopsOutputToPlainOutput.py` keeps only the last `_` part of the input name. The output name has the time but not the date.
-- A comment in `getUrlsFromOdsChart.py` says column G, but the script reads column C.
-- The package versions in `requirements.txt` are not pinned.

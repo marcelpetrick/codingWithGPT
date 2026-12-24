@@ -1,6 +1,7 @@
 import sys
 import os
 import ast
+import re
 from typing import Generator, Dict, List
 
 
@@ -11,9 +12,10 @@ def parse_file(filename: str) -> Generator[Dict[str, str], None, None]:
     :param filename: Path to the input file.
     :return: A generator that yields dictionaries from each line of the file.
     """
-    with open(filename, 'r') as file:
+    with open(filename, 'r', encoding='utf-8') as file:
         for line in file:
-            yield ast.literal_eval(line.strip())
+            if line.strip():
+                yield ast.literal_eval(line.strip())
 
 
 def format_output(data_dict: Dict[str, str]) -> str:
@@ -50,7 +52,7 @@ def save_to_file(data: List[str], output_filename: str) -> None:
     :param data: List of formatted ticket data.
     :param output_filename: Name of the output file.
     """
-    with open(output_filename, 'w') as file:
+    with open(output_filename, 'w', encoding='utf-8') as file:
         for item in data:
             file.write(item + '\n')
 
@@ -71,7 +73,10 @@ def main() -> None:
         parsed_data = list(parse_file(filename))
         formatted_data = [format_output(item) for item in parsed_data]
 
-        date_str = filename.split("_")[-1].replace(".txt", "")
+        # Keep date and time of the export; without them, use the input file name.
+        stem = os.path.splitext(os.path.basename(filename))[0]
+        match = re.search(r'\d{8}_\d{4}', stem)
+        date_str = match.group(0) if match else stem
         output_filename = f"tickets_plain_output_{date_str}.txt"
 
         save_to_file(formatted_data, output_filename)

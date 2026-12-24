@@ -1,3 +1,5 @@
+import sys
+
 from azure.devops.connection import Connection
 from msrest.authentication import BasicAuthentication
 from azure.devops.v7_0.work_item_tracking.models import Wiql
@@ -13,7 +15,7 @@ def write_list_of_dict_to_file(data):
     filename = f"collectedUpdate3Tickets_{timestamp}.txt"
 
     # Write the dictionary to the file
-    with open(filename, 'w') as file:
+    with open(filename, 'w', encoding='utf-8') as file:
         for item in data:
             file.write(f'{str(item)}\n')
 
@@ -55,57 +57,67 @@ def parse_metadata_from_ticket(work_item):
     return result
 
 
-# Fill in with your personal access token and org URL
-personal_access_token = get_pat_from_file('test_pat_full_access.txt')
-organization_url = 'https://dev.azure.com/bora-devops'
+def main():
+    # Fill in with your personal access token and org URL
+    try:
+        personal_access_token = get_pat_from_file('test_pat_full_access.txt')
+    except OSError as exc:
+        sys.exit(f"Error: cannot read the PAT file: {exc}")
+    organization_url = 'https://dev.azure.com/bora-devops'
 
-# Create a connection to the org
-credentials = BasicAuthentication('', personal_access_token)
-connection = Connection(base_url=organization_url, creds=credentials)
+    # Create a connection to the org
+    credentials = BasicAuthentication('', personal_access_token)
+    connection = Connection(base_url=organization_url, creds=credentials)
 
-# Get a client (the "core" client provides access to projects, teams, etc)
-core_client = connection.clients.get_core_client()
+    # Get a client (the "core" client provides access to projects, teams, etc)
+    core_client = connection.clients.get_core_client()
 
-# Get the first page of projects
-get_projects_response = core_client.get_projects()
+    # Get the first page of projects
+    get_projects_response = core_client.get_projects()
 
-# Get the second project
-project = get_projects_response[1]
+    # Get the second project
+    if len(get_projects_response) < 2:
+        sys.exit("Error: the script uses the second project, but the API returned fewer than two.")
+    project = get_projects_response[1]
 
-# Get the Work Item Tracking client
-wit_client = connection.clients.get_work_item_tracking_client()
+    # Get the Work Item Tracking client
+    wit_client = connection.clients.get_work_item_tracking_client()
 
-# Get work items for the second project with the tag 'Update_3'
-# TODO add here the select for the dates - don't do this in a second step via parsing the data
-wiql = """
-SELECT [System.Id], [System.Title], [System.State]
-FROM workitems
-WHERE [System.TeamProject] = @project
-AND [System.Tags] CONTAINS 'Update_3'
-AND [System.Tags] CONTAINS 'DMO_toImplement'
-"""
-wiql = wiql.replace("@project", "'" + project.name + "'")
-wiql_object = Wiql(query=wiql)
-query_result = wit_client.query_by_wiql(wiql_object)
+    # Get work items for the second project with the tag 'Update_3'
+    # TODO add here the select for the dates - don't do this in a second step via parsing the data
+    wiql = """
+    SELECT [System.Id], [System.Title], [System.State]
+    FROM workitems
+    WHERE [System.TeamProject] = @project
+    AND [System.Tags] CONTAINS 'Update_3'
+    AND [System.Tags] CONTAINS 'DMO_toImplement'
+    """
+    wiql = wiql.replace("@project", "'" + project.name.replace("'", "''") + "'")
+    wiql_object = Wiql(query=wiql)
+    query_result = wit_client.query_by_wiql(wiql_object)
 
-workitemResults = []
+    workitemResults = []
 
-# Print out each work item
-for work_item in query_result.work_items:
-    #print("-- workitem --")
-    #print(work_item)
-    #print(work_item.id)
+    # Print out each work item
+    for work_item in query_result.work_items:
+        #print("-- workitem --")
+        #print(work_item)
+        #print(work_item.id)
 
-    #fetch_and_parse_dates(work_item.url, personal_access_token)
-    work_item_result = wit_client.get_work_item(work_item.id)
-    #print(f"work_item: {work_item_result}")
-    #pprint.pprint(work_item_result.fields)
-    #print("fields:", work_item_result.fields)
+        #fetch_and_parse_dates(work_item.url, personal_access_token)
+        work_item_result = wit_client.get_work_item(work_item.id)
+        #print(f"work_item: {work_item_result}")
+        #pprint.pprint(work_item_result.fields)
+        #print("fields:", work_item_result.fields)
 
-    parsed = parse_metadata_from_ticket(work_item_result)
-    workitemResults.append(parsed)
-    print(parsed)
+        parsed = parse_metadata_from_ticket(work_item_result)
+        workitemResults.append(parsed)
+        print(parsed)
 
-print(f"amount of found tickets: {len(query_result.work_items)}")
+    print(f"amount of found tickets: {len(query_result.work_items)}")
 
-write_list_of_dict_to_file(workitemResults)
+    write_list_of_dict_to_file(workitemResults)
+
+
+if __name__ == "__main__":
+    main()

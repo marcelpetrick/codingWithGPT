@@ -2,6 +2,7 @@ from azure.devops.connection import Connection
 from azure.devops.v7_0.work_item_tracking.models import Wiql
 from msrest.authentication import BasicAuthentication
 from datetime import datetime
+import sys
 
 
 class AzureDevOpsClient:
@@ -38,6 +39,8 @@ class AzureDevOpsClient:
         """Get the project at the specified index."""
         core_client = self.connection.clients.get_core_client()
         get_projects_response = core_client.get_projects()
+        if len(get_projects_response) <= index:
+            sys.exit(f"Error: no project at index {index}; the API returned {len(get_projects_response)}.")
         return get_projects_response[index]
 
     def query_work_items(self, project_name, tags):
@@ -47,7 +50,7 @@ class AzureDevOpsClient:
         SELECT [System.Id], [System.Title], [System.State]
         FROM workitems
         WHERE [System.TeamProject] = '{}'
-        """.format(project_name)
+        """.format(project_name.replace("'", "''"))
         for tag in tags:
             wiql += "AND [System.Tags] CONTAINS '{}'\n".format(tag)
         wiql_object = Wiql(query=wiql)
@@ -102,13 +105,16 @@ class FileWriter:
         """Write a list of dictionaries to a file."""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M")
         filename = f"tickets_DMO_toImplement_{timestamp}.txt"
-        with open(filename, 'w') as file:
+        with open(filename, 'w', encoding='utf-8') as file:
             for item in data:
                 file.write(f'{str(item)}\n')
 
 
 if __name__ == '__main__':
-    client = AzureDevOpsClient('test_pat_full_access.txt', 'https://dev.azure.com/bora-devops')
+    try:
+        client = AzureDevOpsClient('test_pat_full_access.txt', 'https://dev.azure.com/bora-devops')
+    except OSError as exc:
+        sys.exit(f"Error: cannot read the PAT file: {exc}")
     project = client.get_project()
     work_items = client.query_work_items(project.name, ['DMO_toImplement'])
 

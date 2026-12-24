@@ -38,7 +38,7 @@ def main():
         # Load the ODS document
         doc = ezodf.opendoc(filename)
 
-        # Extract data from column G
+        # Extract data from column C
         data = extract_data_from_column(doc, column_name="C")
 
         # Print the data to stdout
@@ -48,11 +48,8 @@ def main():
     except FileNotFoundError:
         print(f"Error: The file {filename} was not found.")
         sys.exit(1)
-    except ezodf.PackagedDocumentError:
-        print(f"Error: Failed to read the ODS file {filename}. Ensure it's a valid ODS file.")
-        sys.exit(1)
     except Exception as e:
-        print(f"An unexpected error occurred: {e}")
+        print(f"Error: Failed to read the ODS file {filename}. Ensure it's a valid ODS file. ({e})")
         sys.exit(1)
 
 if __name__ == "__main__":
