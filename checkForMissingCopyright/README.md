@@ -20,18 +20,22 @@ It reads the files and does not change them.
 
 ## The check
 
-A file passes if one of its first 20 lines is exactly this text, apart from leading and trailing spaces:
+A file passes if one of its first 20 lines contains `Copyright (C)` followed by a four-digit year, for example:
 
 ```text
-Copyright (C) 2023
+// Copyright (C) 2023 Owner Name
 ```
 
-To change the text, edit `check_copyright()`. To change the file types, edit `extensions` in `main()`. The defaults are `.cpp` and `.h`.
+To change the pattern, edit `COPYRIGHT_PATTERN`. To change the file types, edit `extensions` in `main()`. The defaults are `.cpp` and `.h`.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | All files pass |
+| `1` | At least one file is missing the line or cannot be read |
+| `2` | Wrong arguments, or the path is not a directory |
 
 ## Known limits
 
-- The whole line must match. `// Copyright (C) 2023`, ` * Copyright (C) 2023` or a line with an owner name counts as missing.
-- The year is fixed to 2023.
-- The exit code is `0` even if files are missing, so a CI job does not fail.
-- A wrong directory path gives no output and no error.
-- A file that does not decode with the default text encoding can stop the script with an error.
+- The match is case-sensitive. `(c)` or the `©` sign counts as missing.
