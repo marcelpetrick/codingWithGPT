@@ -150,6 +150,7 @@ All 29 code criteria are implemented and tested. L4 passed. The live checks L1â€
 | 0.7.0 | feat(reply-assistant): forbid input injection and make manual mode a supported path | `./localPipeline.sh` (11 stages) | green, coverage 98% |
 | 0.7.1 | build(deps): bump mypy to 2.4.1, types-PyYAML to 6.0.12.20261030, setup-uv to v10.3.3 | `./localPipeline.sh` (11 stages) | green, coverage 98% |
 | 0.7.2 | test(reply-assistant): check blocked LinkedIn URLs by hostname | `./localPipeline.sh` (11 stages) | green |
+| 0.7.3 | fix(reply-assistant): reject unknown test-window samples, time out downloads | Syntax checks of Python, shell and JavaScript; config load; `lra` argument check with stubs for `httpx` and `dbus-fast`. `./localPipeline.sh` was not run: no dev tools offline | partial: pipeline open |
 
 ## Results
 
@@ -190,7 +191,7 @@ Time per draft 3.4â€“10.5 s (classification by the model for the ambiguous fixtu
 
 ## Resume here
 
-- State: v0.7.2 locally; all gates implemented and L4 passed.
+- State: v0.7.3 locally; all gates implemented and L4 passed. Run `./localPipeline.sh` for v0.7.3 with the new dependency pins.
 - Check: `./localPipeline.sh` (exit 0 = green); `.venv/bin/lra preflight`; `.venv/bin/lra selftest`.
 - Commit: `scripts/commit.sh patch "<subject>" "<why>"` (pipeline, plan row, commit, push).
 - Owner live checks (each takes a few minutes):

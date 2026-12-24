@@ -16,7 +16,7 @@ mkdir -p "$dir"
 for lang in "${langs[@]}" osd; do
   file="$dir/$lang.traineddata"
   if [ -s "$file" ]; then echo "present: $file"; continue; fi
-  curl -fsSL --retry 3 -o "$file.part" \
+  curl -fsSL --retry 3 --connect-timeout 20 --max-time 600 -o "$file.part" \
     "https://github.com/tesseract-ocr/tessdata_fast/raw/main/$lang.traineddata"
   mv "$file.part" "$file"
   echo "fetched: $file"

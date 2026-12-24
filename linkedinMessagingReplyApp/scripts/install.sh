@@ -20,7 +20,7 @@ APP_ID=io.github.marcelpetrick.LinkedInReplyAssistant
 [ -x .venv/bin/python ] || uv venv -q -p 3.14 .venv
 VIRTUAL_ENV=.venv uv pip install -q -e .
 
-if ! tesseract --list-langs 2>/dev/null | grep -qx eng; then
+if ! tesseract --list-langs 2>/dev/null | grep -x eng >/dev/null; then
   scripts/fetch_tessdata.sh eng deu
 fi
 

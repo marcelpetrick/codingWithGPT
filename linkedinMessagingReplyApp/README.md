@@ -5,7 +5,7 @@
 [![GHCR](https://img.shields.io/badge/ghcr.io-linkedin--reply--assistant-2496ed.svg)](https://github.com/marcelpetrick/codingWithGPT/pkgs/container/linkedin-reply-assistant)
 [![License: GPL v3 or later](https://img.shields.io/badge/license-GPLv3%20or%20later-blue.svg)](LICENSE)
 [![Python 3.14+](https://img.shields.io/badge/Python-3.14%2B-3776ab.svg)](https://www.python.org/)
-[![PySide6 6.12.0](https://img.shields.io/badge/PySide6-6.12.0-41cd52.svg)](https://doc.qt.io/qtforpython-6/)
+[![PySide6 6.12.1](https://img.shields.io/badge/PySide6-6.12.1-41cd52.svg)](https://doc.qt.io/qtforpython-6/)
 [![Coverage: 98%](https://img.shields.io/badge/coverage-98%25-brightgreen.svg)](pyproject.toml)
 
 **A local "reply desk" for LinkedIn messages: you read, it drafts, you send.**
@@ -183,8 +183,8 @@ the venv first (`source .venv/bin/activate`).
 | `lra gui [--demo] [--image FILE]` | The desktop app. `--demo` uses the offline demo backend, `--image` captures from a file. |
 | `lra preflight` | Session, portals, PipeWire, Tesseract, extension bridge and every Ollama backend. Exit 1 on a failure. |
 | `lra selftest [--live]` | Runs capture → OCR → classification → draft on a bundled image. Offline by default. |
-| `lra test-window [--sample NAME] [--theme dark]` | The deterministic Capture Test Window for live portal tests without LinkedIn. |
-| `lra screenshot FILE` | Renders the real main window after a demo Capture & Draft. |
+| `lra test-window [--sample NAME] [--theme dark] [--zoom FACTOR]` | The deterministic Capture Test Window for live portal tests without LinkedIn. `lra test-window --help` lists the samples. |
+| `lra screenshot FILE [--about FILE]` | Renders the real main window after a demo Capture & Draft. `--about` also renders the About dialog. |
 
 In-app keys: `Ctrl+R` regenerate, `Esc` cancel, `Ctrl+E` focus the draft, `Ctrl+D` copy the draft,
 `Ctrl+Q` quit. Insert has no key on purpose.

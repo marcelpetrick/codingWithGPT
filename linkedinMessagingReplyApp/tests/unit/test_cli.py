@@ -20,6 +20,13 @@ def test_no_arguments_prints_help(capsys: pytest.CaptureFixture[str]) -> None:
     assert "Never sends" in capsys.readouterr().out
 
 
+def test_unknown_sample_is_a_usage_error(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(["test-window", "--sample", "missing"])
+    assert exc.value.code == 2
+    assert "friendly_connection_01" in capsys.readouterr().err
+
+
 def test_preflight_command(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
 ) -> None:
