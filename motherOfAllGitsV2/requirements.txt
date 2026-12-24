@@ -1,2 +1,1 @@
-requests
-gitpython
+requests==2.34.2
