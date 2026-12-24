@@ -26,8 +26,8 @@ python3 path/to/gitLogPreparator.py v1.12.0..v1.12.1
 A ticket number is a `#` and digits, for example `#12345`, in the subject or body. Example output, copied from the comment in the script:
 
 ```text
-v1.12.1: adapted for the release (12345)
-warning-fix: two different types in the conditional expressions.
+adapted for the release (12345)
+two different types in the conditional expressions.
 API update v3.14.15 (23456)
 ```
 

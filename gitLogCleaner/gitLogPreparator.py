@@ -23,14 +23,15 @@ def process_line(line):
 def get_commit_info(commit_range):
     # Run 'git log --oneline' command
     result = subprocess.run(['git', 'log', '--oneline', '--no-decorate', commit_range, '--'],
-                            text=True, capture_output=True, check=True)
+                            capture_output=True, check=True)
 
-    # Not splitlines(): it also splits at characters such as form feed inside a subject
-    output_lines = [line for line in result.stdout.split('\n') if line]
+    # Not splitlines(): it also splits at characters such as form feed inside a subject.
+    # Not text=True: it changes a bare CR inside a subject to a newline.
+    output_lines = [line for line in result.stdout.decode().split('\n') if line]
     for line in output_lines:
         commit_hash = line.split()[0]
         commit_msg = subprocess.run(['git', 'log', '--format=%B', '-n', '1', commit_hash],
-                                    text=True, capture_output=True, check=True).stdout
+                                    capture_output=True, check=True).stdout.decode()
         ticket_number = extract_ticket_number(commit_msg)
         if ticket_number:
             print(f'{process_line(line)} ({ticket_number})')
@@ -47,13 +48,13 @@ if __name__ == '__main__':
     except FileNotFoundError:
         sys.exit('Error: git is not installed or not on PATH')
     except subprocess.CalledProcessError as error:
-        sys.exit(error.stderr.strip())
+        sys.exit(error.stderr.decode(errors='replace').strip())
 
 # call from the repo which should be examined like
 #
 # $ python3 ../repo/gitLogCleaner/gitLogPreparator.py v1.12.0..v1.12.1
-# v1.12.1: adapted for the release (12345)
-# warning-fix: two different types in the conditional expressions.
+# adapted for the release (12345)
+# two different types in the conditional expressions.
 # API update v3.14.15 (23456)
 # Major new feature (26789)
 # Minor feature (18992)
