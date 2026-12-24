@@ -24,9 +24,23 @@ import configparser
 
 def create_config_parser():
     """Create a parser that preserves task names, including colons and casing."""
-    config = configparser.ConfigParser(delimiters=("=",))
+    # No comment prefixes: a task name can start with "#" or ";".
+    config = configparser.ConfigParser(delimiters=("=",), comment_prefixes=())
     config.optionxform = str
     return config
+
+
+def escape_name(name):
+    """Encode what configparser cannot store in a key: "=" and a leading "["."""
+    key = name.replace("%", "%25").replace("=", "%3D")
+    return "%5B" + key[1:] if key.startswith("[") else key
+
+
+def unescape_name(key):
+    """Reverse escape_name(). Other "%" characters stay as they are."""
+    if key.startswith("%5B"):
+        key = "[" + key[3:]
+    return key.replace("%3D", "=").replace("%25", "%")
 
 
 def seconds_to_hms(seconds):
@@ -124,10 +138,16 @@ class TimeTrackingApp(QMainWindow):
         """
         item_name = self.line_edit.text().strip()
         if item_name:
-            radio_button = QRadioButton(item_name, self)
-            self.radio_layout.addWidget(radio_button)
-            self.radio_group.addButton(radio_button)
+            # Select an existing task instead of adding it a second time.
+            for radio_button in self.radio_group.buttons():
+                if radio_button.text() == item_name:
+                    break
+            else:
+                radio_button = QRadioButton(item_name, self)
+                self.radio_layout.addWidget(radio_button)
+                self.radio_group.addButton(radio_button)
             radio_button.setChecked(True)
+            self.line_edit.clear()
 
     def log_selected_item(self):
         """
@@ -142,8 +162,12 @@ class TimeTrackingApp(QMainWindow):
         if checked_button:
             item_name = checked_button.text()
             date = datetime.datetime.now().strftime("%Y-%m-%d")
-            with open(f"{date}.txt", "a") as file:
-                file.write(f"{item_name}\n")
+            # An exception that leaves a slot aborts a PyQt application.
+            try:
+                with open(f"{date}.txt", "a") as file:
+                    file.write(f"{item_name}\n")
+            except OSError as error:
+                print(f"Error writing the log file: {error}", file=sys.stderr)
 
     def evaluate(self):
         """
@@ -161,6 +185,8 @@ class TimeTrackingApp(QMainWindow):
                 self.results_label.setText("\n".join(results))
         except FileNotFoundError:
             pass
+        except (OSError, UnicodeDecodeError) as error:
+            self.results_label.setText(f"Cannot read the log file: {error}")
 
     def load_configuration(self):
         """
@@ -169,7 +195,8 @@ class TimeTrackingApp(QMainWindow):
         config = create_config_parser()
         config.read("config.ini")
         if "items" in config:
-            for item_name, status in config["items"].items():
+            for key, status in config["items"].items():
+                item_name = unescape_name(key)
                 radio_button = QRadioButton(item_name, self)
                 self.radio_layout.addWidget(radio_button)
                 self.radio_group.addButton(radio_button)
@@ -183,13 +210,16 @@ class TimeTrackingApp(QMainWindow):
         config = create_config_parser()
         config["items"] = {}
         for button in self.radio_group.buttons():
-            item_name = button.text()
+            item_name = escape_name(button.text())
             if button.isChecked():
                 config["items"][item_name] = "selected"
             else:
                 config["items"][item_name] = "unselected"
-        with open("config.ini", "w") as file:
-            config.write(file)
+        try:
+            with open("config.ini", "w") as file:
+                config.write(file)
+        except OSError as error:
+            print(f"Error writing config.ini: {error}", file=sys.stderr)
 
     def closeEvent(self, event):
         """

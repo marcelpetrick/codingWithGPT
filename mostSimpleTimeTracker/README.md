@@ -4,7 +4,7 @@ A small PyQt5 window that records how much time you spend on each task. You type
 
 ## Run
 
-Requirements: Python 3.8 or later and PyQt5 5.15.11.
+Requirements: Python 3.8 or later and PyQt5 5.15.12.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -13,7 +13,7 @@ python mostSimpleTimeTracker.py
 
 ## Use
 
-1. Type a task name (maximum 30 characters) and press Enter. The new task is selected.
+1. Type a task name (maximum 30 characters) and press Enter. The task is selected. A name that exists already is not added again.
 2. Select another task to change what is recorded.
 3. Read the totals for today at the bottom of the window, longest first, in hours, minutes and seconds.
 4. Close the window to stop.
@@ -31,8 +31,7 @@ The tool reads and writes these files in the current working directory.
 
 - You cannot pause or remove a task in the window. To pause, add a task such as `pause`.
 - The totals show task names in lower case. Names that differ only in case are added together.
-- The input field keeps its text after Enter. A second Enter adds the same task again.
-- `config.ini` does not restore names that contain `=` or start with `#` or `;` correctly.
+- `config.ini` stores `=`, `%` and a leading `[` as `%3D`, `%25` and `%5B`.
 - The tool counts timer ticks, one per second. It does not measure elapsed clock time.
 - The window shows only the totals of the current day.
 
