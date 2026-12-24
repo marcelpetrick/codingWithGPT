@@ -3,7 +3,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
+    min-height: 100vh;
     margin: 0;
     background-color: #2E7D32;
 }
@@ -31,7 +31,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 24px;
+    font-size: 20px;
     cursor: pointer;
     background-size: cover;
     background-position: center;
@@ -41,7 +41,7 @@ body {
 }
 
 .card-back {
-    background-image: url('path_to_card_back_image.png'); /* Replace with your card back image path */
+    background-color: #1565C0;
 }
 
 .card.flipped {
@@ -63,6 +63,12 @@ body {
     align-items: center;
 }
 
+/* The back shows first. A flip of the card shows the front.
+   The back needs its own transform, or Firefox does not hide it after a flip. */
 .card-back {
+    transform: rotateY(0deg);
+}
+
+.card-front {
     transform: rotateY(180deg);
 }

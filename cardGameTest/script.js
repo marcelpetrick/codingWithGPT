@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Create card element
     function createCardElement(value, suit) {
         const card = document.createElement('div');
-        card.classList.add('card', 'card-back');
+        card.classList.add('card');
         card.dataset.value = value;
         card.dataset.suit = suit;
 
@@ -65,11 +65,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Animate card drawing
     function animateCard(card) {
-        gsap.fromTo(card, { y: -50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 });
+        gsap.fromTo(card, { y: -50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, clearProps: 'transform' });
     }
 
     // Flip card
     function flipCard(card) {
+        // Ignore a second click on the same card, and clicks while two cards are open
+        if (flippedCards.length === 2 || flippedCards.includes(card)) {
+            return;
+        }
         card.element.classList.toggle('flipped');
         flippedCards.push(card);
         if (flippedCards.length === 2) {
