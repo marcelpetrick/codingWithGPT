@@ -5,7 +5,7 @@ Shows what the library looks like out of the box: gradient backgrounds, semi-tra
 glassmorphism card, accent-coloured buttons with glow shadows, a live status label, and a
 styled slider — all in plain C with CMake.
 
-![](currentState.png)
+![Demo window with a title, Accept, Cancel and Config buttons, a click counter and a slider on a dark purple background](currentState.png)
 
 ## Purpose
 
@@ -23,7 +23,7 @@ flashing to a target.
 | Git | `sudo pacman -S git` |
 | C compiler | `sudo pacman -S base-devel` |
 
-LVGL itself is fetched automatically by CMake (shallow clone, ~2 MB, one-time).
+CMake fetches LVGL `v9.2.2` automatically (shallow clone) into `build/`. This needs network access.
 
 ## Quick start — localPipeline.sh
 
@@ -31,9 +31,9 @@ LVGL itself is fetched automatically by CMake (shallow clone, ~2 MB, one-time).
 bash localPipeline.sh
 ```
 
-The script checks for missing packages, wipes and recreates the `build/` directory,
+Run it from this directory. The script checks for missing packages, wipes and recreates the `build/` directory,
 configures with Ninja, compiles, and launches the binary in one shot.  Use this when you
-want a guaranteed clean state or after pulling changes.
+want a guaranteed clean state or after pulling changes. Each run fetches LVGL again.
 
 ## Incremental rebuild
 
@@ -59,6 +59,18 @@ To force a full reconfigure (e.g. after editing `CMakeLists.txt` or `lv_conf.h`)
 ```bash
 rm -rf build && bash localPipeline.sh
 ```
+
+## Configuration
+
+- Window size: `WIN_W` and `WIN_H` in `main.c` (800 x 480).
+- LVGL features, fonts and widgets: `lv_conf.h`.
+- LVGL version: `GIT_TAG` in `CMakeLists.txt`.
+
+## Known limits
+
+- `localPipeline.sh` works only with `pacman`. It runs `sudo pacman -S` if `cmake`, `ninja`, `git` or `sdl2` is missing.
+- The screenshot shows an empty box in the click counter, where `main.c` has a `·` character.
+- The screenshot shows the window title `LVGL Simulator`. The code sets `LVGL Demo`.
 
 ## Project layout
 
