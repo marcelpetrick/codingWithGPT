@@ -71,7 +71,7 @@ python main.py                                                                  
 ### city dots
 Since this is hardly readable - here a version with proper map.
 
-<img src="bayern_dots.png" width="700" alt="OpenStreetMap background with one colored price dot for each town in Bavaria; the Munich dot is dark red">
+<img src="bayern_dots.png" width="700" alt="OpenStreetMap background with one colored price dot for most towns in the list; the Munich dot is dark red">
 
 ## todo list
 * all done for now
