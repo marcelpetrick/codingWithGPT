@@ -1,43 +1,40 @@
-# Simple Time Tracking Tool
+# Most Simple Time Tracker
 
-A lightweight and flexible time tracking tool built using Python and PyQt5. It features a minimal user interface and allows tracking time spent on tasks with ease. Each second is logged, and a summary of the time spent on each task is displayed.
+A small PyQt5 window that records how much time you spend on each task. You type a task name, select it, and the tool adds one log line each second.
 
-## Features
+## Run
 
-- Simple and minimalistic UI
-- Add tasks via a single input field
-- Track time in real-time for selected tasks
-- Log task durations per day into text files
-- Automatically create and update logs
-- Summarize time spent on each task in a human-readable format (hours, minutes, and seconds)
-- Preserve task names containing colons and mixed-case characters between sessions
+Requirements: Python 3.8 or later and PyQt5 5.15.11.
 
-## Installation
+```bash
+python -m pip install -r requirements.txt
+python mostSimpleTimeTracker.py
+```
 
-To run the project, you'll need to have Python and the required dependencies installed.
+## Use
 
-1. Install the dependencies:
+1. Type a task name (maximum 30 characters) and press Enter. The new task is selected.
+2. Select another task to change what is recorded.
+3. Read the totals for today at the bottom of the window, longest first, in hours, minutes and seconds.
+4. Close the window to stop.
 
-    ```bash
-    python -m pip install -r requirements.txt
-    ```
+## Files
 
-2. Run the application:
+The tool reads and writes these files in the current working directory.
 
-    ```bash
-    python mostSimpeTimeTracker.py
-    ```
+| File | Content |
+|---|---|
+| `YYYY-MM-DD.txt` | One task name per recorded second, one file per day. [`2024-10-08.txt`](2024-10-08.txt) is a sample. |
+| `config.ini` | Task list and current selection. Written on close, read on start. Task names keep colons and casing. |
 
-## Requirements
+## Known limits
 
-- Python 3.8 or later
-- PyQt5 5.15.11
-
-## Configuration
-
-The task list and current selection are saved to `config.ini` when the application closes and
-restored on the next start. Task names may contain colons (`:`), and their original casing is
-preserved.
+- You cannot pause or remove a task in the window. To pause, add a task such as `pause`.
+- The totals show task names in lower case. Names that differ only in case are added together.
+- The input field keeps its text after Enter. A second Enter adds the same task again.
+- `config.ini` does not restore names that contain `=` or start with `#` or `;` correctly.
+- The tool counts timer ticks, one per second. It does not measure elapsed clock time.
+- The window shows only the totals of the current day.
 
 ## License
 
