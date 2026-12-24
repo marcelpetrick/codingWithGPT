@@ -23,12 +23,15 @@ python3 /path/to/codeOxygenator/codeOxygenator.py --path=<source-directory> --ty
 
 `codeOxygenator.py` finds the files. The `AutoDecorator` class in `autoDecorator.py` sends each file to the API. The model (`gpt-4-0125-preview`) and the prompt are constants in `autoDecorator.py`.
 
+If a request fails or the reply is incomplete, the file stays unchanged and the script ends with exit code `1`.
+
+Test without network access: run `python3 -m unittest` in this directory.
+
 ## Known limits
 
-- `autoDecorator.py` has test code at module level. It runs at each start, also with `--help`. If the current directory contains `autoDecorator.py`, that file is sent to the API and overwritten. In other directories, the script only prints a "does not exist" error. Remove the last lines of `autoDecorator.py` to stop this.
-- For the same reason, each start needs the API key.
 - The content of your files goes to `api.openai.com`.
-- The reply replaces the file without any check. It is limited to 4096 tokens, so a long file can be cut off.
+- A complete reply replaces the file without any check of its text.
+- A reply is limited to 4096 tokens, so a long file cannot be decorated.
 
 ## License
 

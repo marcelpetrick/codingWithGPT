@@ -32,22 +32,33 @@ def main():
         sys.exit(1)
 
     # Parse extensions and ensure they're in the correct format
-    extensions = args.type.split(",")
-    extensions = [f".{ext.lstrip('.')}" for ext in extensions]  # Ensure leading dot
+    extensions = [ext.strip().lstrip('.') for ext in args.type.split(",")]
+    extensions = [f".{ext}" for ext in extensions if ext]  # Ensure leading dot
 
     # Find matching files
     matching_files = find_files(args.path, extensions)
 
     # Initialize AutoDecorator
-    decorator = AutoDecorator()
+    try:
+        decorator = AutoDecorator()
+    except ValueError as e:
+        print(f"Error: {e}")
+        sys.exit(1)
 
     # Decorate each file
+    failures = 0
     for file_path in matching_files:
         try:
             print(f"Decorating: {file_path}")
-            decorator.analyze_and_decorate_file(file_path)
+            if not decorator.analyze_and_decorate_file(file_path):
+                failures += 1
         except Exception as e:  # Consider catching more specific exceptions
             print(f"Failed to decorate {file_path}: {e}")
+            failures += 1
+
+    if failures:
+        print(f"{failures} file(s) were not decorated.")
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()
