@@ -24,9 +24,8 @@ Set the options, click **Start Game**, wait for the countdown, then click the co
 | AI Speed (ms per step) | 3000 | 1000 to 10000 |
 | Car Color | red | any |
 
-A wrong answer does not move your car. At the end, the game shows the share of correct answers.
+The game changes a value outside the range to the nearest limit. A wrong answer does not move your car. At the end, the game shows the share of correct answers.
 
 ## Known limits
 
-- Do not click **Start Game** again during the countdown. One countdown timer then stays active and restarts the game every second.
-- The code does not check the ranges of typed values.
+- The game needs the CDN. It does not run offline.

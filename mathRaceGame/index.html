@@ -204,11 +204,22 @@ def reset_game():
     move_car(player_car, 0)
     move_car(ai_car, 0)
 
+def read_setting(element_id, default):
+    """Return the typed number, limited to the range of its input field."""
+    field = document[element_id]
+    try:
+        value = int(field.value)
+    except ValueError:
+        value = default
+    value = max(int(field.min), min(int(field.max), value))
+    field.value = str(value)
+    return value
+
 def start_game():
     global NUM_QUESTIONS, AI_INTERVAL_MS, CAR_STEP_PX, ai_timer
 
-    NUM_QUESTIONS = int(document["num-questions"].value)
-    AI_INTERVAL_MS = int(document["ai-speed"].value)
+    NUM_QUESTIONS = read_setting("num-questions", 10)
+    AI_INTERVAL_MS = read_setting("ai-speed", 3000)
     player_car.style.backgroundColor = color_input.value
 
     track_width = track_div.offsetWidth
@@ -220,6 +231,10 @@ def start_game():
     ai_timer = timer.set_interval(ai_move, AI_INTERVAL_MS)
 
 def start_countdown():
+    global countdown_timer
+    # A second click must not leave the previous countdown running.
+    if countdown_timer is not None:
+        timer.clear_interval(countdown_timer)
     countdown_div.text = "3"
     step = ["2", "1", "Go!"]
 
@@ -231,12 +246,14 @@ def start_countdown():
             timer.clear_interval(countdown_timer)
             start_game()
 
-    global countdown_timer
     countdown_timer = timer.set_interval(update, 1000)
 
 def on_start_click(event):
-    end_game("")
-    countdown_div.text = "3"
+    # Stop a running game and remove its question before the countdown.
+    if ai_timer:
+        timer.clear_interval(ai_timer)
+    question_div.text = ""
+    answers_div.clear()
     start_countdown()
 
 def update_car_color(ev):
