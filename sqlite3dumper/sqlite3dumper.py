@@ -1,10 +1,13 @@
-# i have a sqlite3 database. i want to dump all the data into a textfile. so i need all text and json fields, but nothing which is a BLOB from inside the database and tables.
-# write me a python3 script, which can load the database (path coming as argument from the call like `python sqlite3dumper.py in=database.sqlite out=outfile.txt. If "out" is not set, then print to stdout.
+# Dumps the columns "id" and "fallback_name" of the table "bora_recipe" from a SQLite3 database.
+# This is not a general dumper: to export other data, edit dump_data().
 #
-# so then open the database and put all data in a strxutured way to the textfile. add error handling and readable error messages. make the code object oriented and based on at least one class.
+# Usage: python sqlite3dumper.py in=database.sqlite [out=outfile.txt]
+# Without "out" the result goes to stdout.
 
+import os
 import sqlite3
 import sys
+from pathlib import Path
 
 
 class SQLite3Dumper:
@@ -20,7 +23,12 @@ class SQLite3Dumper:
                             #"fallback_info",
                             ]
 
-        con = sqlite3.connect(self.db_path)
+        if not os.path.isfile(self.db_path):
+            raise FileNotFoundError(f"Database not found: {self.db_path}")
+        if self.output and os.path.exists(self.output) and os.path.samefile(self.db_path, self.output):
+            raise ValueError("The output file must not be the database file.")
+
+        con = sqlite3.connect(Path(self.db_path).resolve().as_uri() + "?mode=ro", uri=True)
         cur = con.cursor()
 
         dump_string = f"Table: {table_name}\n"
@@ -43,11 +51,13 @@ class SQLite3Dumper:
 
 if __name__ == '__main__':
     args = {}
-    for arg in sys.argv[1:]:
-        key, value = arg.split('=')
-        args[key] = value
-
     try:
+        for arg in sys.argv[1:]:
+            key, separator, value = arg.partition('=')
+            if not separator or key not in ('in', 'out'):
+                raise ValueError(f'Invalid argument "{arg}". Usage: sqlite3dumper.py in=DB [out=FILE]')
+            args[key] = value
+
         if 'in' not in args:
             raise ValueError('Database path not specified. Use "in" to specify the path.')
 
@@ -56,7 +66,8 @@ if __name__ == '__main__':
         dumper.dump_data()
 
     except Exception as e:
-        print(f"Error: {e}")
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
 
 # usage:
 # python sqlite3dumper.py in=recipebook.sqlite out=descriptionDump.txt

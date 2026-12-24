@@ -1,19 +1,44 @@
 #!/bin/bash
+# Usage: bash dumpData.sh <database> <output file>
+# Writes the schema, then the TEXT columns of each table.
+
+set -euo pipefail
+
+if [ "$#" -ne 2 ]; then
+    echo "Usage: bash dumpData.sh <database> <output file>" >&2
+    exit 1
+fi
 
 DB_PATH="$1"
 OUTPUT_PATH="$2"
 
+if [ ! -f "$DB_PATH" ]; then
+    echo "Error: database not found: $DB_PATH" >&2
+    exit 1
+fi
+if [ "$DB_PATH" -ef "$OUTPUT_PATH" ]; then
+    echo "Error: the output file must not be the database file." >&2
+    exit 1
+fi
+
+query() {
+    sqlite3 -readonly "$DB_PATH" "$1"
+}
+
 # Dump the schema first
-sqlite3 "$DB_PATH" .schema > "$OUTPUT_PATH"
+query .schema > "$OUTPUT_PATH"
 
 # Loop through each table and export the TEXT columns
-TABLES=$(sqlite3 "$DB_PATH" "SELECT name FROM sqlite_master WHERE type='table';")
+TABLES=$(query "SELECT name FROM sqlite_master WHERE type='table';")
 
-for TABLE in $TABLES; do
-    TEXT_COLUMNS=$(sqlite3 "$DB_PATH" "PRAGMA table_info($TABLE);" | awk -F'|' '{if ($3 == "TEXT") print $2}' | tr '\n' ',' | sed 's/,$//')
+while IFS= read -r TABLE; do
+    [ -n "$TABLE" ] || continue
+    NAME_LITERAL=${TABLE//\'/\'\'}
+    NAME_IDENTIFIER=${TABLE//\"/\"\"}
+    TEXT_COLUMNS=$(query "SELECT group_concat('\"' || replace(name, '\"', '\"\"') || '\"', ',') FROM pragma_table_info('$NAME_LITERAL') WHERE upper(type) = 'TEXT';")
 
-    if [ ! -z "$TEXT_COLUMNS" ]; then
-        echo -e "\n-- Data for table $TABLE" >> "$OUTPUT_PATH"
-        sqlite3 "$DB_PATH" "SELECT $TEXT_COLUMNS FROM $TABLE;" >> "$OUTPUT_PATH"
+    if [ -n "$TEXT_COLUMNS" ]; then
+        printf '\n-- Data for table %s\n' "$TABLE" >> "$OUTPUT_PATH"
+        query "SELECT $TEXT_COLUMNS FROM \"$NAME_IDENTIFIER\";" >> "$OUTPUT_PATH"
     fi
-done
+done <<< "$TABLES"
