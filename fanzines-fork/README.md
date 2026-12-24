@@ -18,6 +18,22 @@ A browser-based editor for designing, previewing, and exporting foldable 8-page 
 
 ![Fanzines editor showing the eight page thumbnails on the left, the active page canvas in the center, and element controls on the right](public/images/editor-shot-en-1200.webp)
 
+## This Fork in Short
+
+Use it to put eight images on one A4 sheet and export a print PDF, without an account. Your photos stay on this machine.
+
+1. Do the [Quick Start](#quick-start).
+2. Open <http://localhost:3333/en/editor>, add your images and export the PDF.
+3. Print the sheet, then cut and fold it:
+
+<img src="public/images/fold-guide-en.webp" width="480" alt="Line drawing of the folding steps: fold the sheet into eight panels, cut a slit in the middle, open it and fold it into a booklet">
+
+Known limits of the fork:
+
+- The Docker build does not work as it is. The `Dockerfile` still copies `.npmrc`, which the fork deleted, and still needs the `ADONISJS_PLUS_TOKEN` secret.
+- The sections on Coolify, PostHog, surveys and Flow reviews describe the upstream production site. You do not need them for local use. The `flow_*` tests named there are deleted.
+- The editor loads Google Fonts stylesheets from the internet. See [FORK.md](FORK.md) to remove this.
+
 ## What Fanzines Does
 
 - **8-panel single-sheet zine editor** — lay out front cover, pages 1–6, and back cover with photos, text, geometric shapes, and page layout presets.
@@ -49,12 +65,12 @@ A browser-based editor for designing, previewing, and exporting foldable 8-page 
 1. **Clone the repository and install dependencies**
 
    ```bash
-   git clone https://github.com/krthr/fanzines.git
-   cd fanzines
+   git clone https://github.com/marcelpetrick/codingWithGPT.git
+   cd codingWithGPT/fanzines-fork
    npm install
    ```
 
-   If you use an AI coding agent, run `npm run skills:sync` to install the project skills and AdonisJS Flow docs. T3 runs this step automatically when it creates a worktree.
+   If you use an AI coding agent, run `npm run skills:sync` to install the project skills. T3 runs this step automatically when it creates a worktree.
 
 2. **Create your `.env` file and generate an `APP_KEY`**
 
