@@ -1,5 +1,7 @@
 # GitHub dependency updates
 
+This is the record of one task: update the outdated, pinned dependencies in several GitHub repositories and keep their checks passing. There is nothing to run here; the directory holds only this document.
+
 Verdict: All nine in-scope repositories are complete. Their local gates and GitHub checks passed. codingWithGPT was excluded.
 
 Started: 2026-11-03. Process one repository at a time. Times below use Europe/Berlin.
