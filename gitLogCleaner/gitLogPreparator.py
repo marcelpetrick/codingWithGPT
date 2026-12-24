@@ -17,15 +17,15 @@ def process_line(line):
     if index != -1:
         return line[index + 1:].strip()
     else:
-        # If there's no ':' character in the line, return the line as it is
-        return line.strip()
+        # If there's no ':' character in the line, remove only the commit hash
+        return re.sub(r'^[0-9a-f]{7,64}(\s+|$)', '', line.strip())
 
 def get_commit_info(commit_range):
     # Run 'git log --oneline' command
-    result = subprocess.run(['git', 'log', '--oneline', commit_range],
+    result = subprocess.run(['git', 'log', '--oneline', '--no-decorate', commit_range, '--'],
                             text=True, capture_output=True, check=True)
 
-    output_lines = result.stdout.strip().split('\n')
+    output_lines = result.stdout.splitlines()
     for line in output_lines:
         commit_hash = line.split()[0]
         commit_msg = subprocess.run(['git', 'log', '--format=%B', '-n', '1', commit_hash],
@@ -41,7 +41,12 @@ if __name__ == '__main__':
         print(f'Usage: {sys.argv[0]} COMMIT_RANGE', file=sys.stderr)
         sys.exit(1)
 
-    get_commit_info(sys.argv[1])
+    try:
+        get_commit_info(sys.argv[1])
+    except FileNotFoundError:
+        sys.exit('Error: git is not installed or not on PATH')
+    except subprocess.CalledProcessError as error:
+        sys.exit(error.stderr.strip())
 
 # call from the repo which should be examined like
 #

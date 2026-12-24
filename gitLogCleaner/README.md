@@ -4,7 +4,7 @@ Two small scripts that shorten `git log --oneline` output to commit subjects, fo
 
 | Script | Input | Output |
 | --- | --- | --- |
-| [gitLogCleaner.py](gitLogCleaner.py) | Lines from standard input | Text after the first `:` of each line |
+| [gitLogCleaner.py](gitLogCleaner.py) | Lines from standard input | Text after the first `:` of each line. A line without `:` loses only its leading commit hash |
 | [gitLogPreparator.py](gitLogPreparator.py) | A git commit range | The same, plus the ticket number from the commit message |
 
 ## Usage
@@ -34,7 +34,5 @@ API update v3.14.15 (23456)
 ## Known limits
 
 - Both scripts cut at the first `:`. A prefix such as `fix:` is lost.
-- A line without `:` stays complete, so it keeps the commit hash.
 - Only the first ticket number of a commit is used.
-- An empty commit range stops `gitLogPreparator.py` with an `IndexError`.
 - `gitLogPreparator.py` starts one `git` process for each commit, which is slow for large ranges.

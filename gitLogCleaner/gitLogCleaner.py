@@ -1,3 +1,4 @@
+import re
 import sys
 
 
@@ -10,10 +11,11 @@ def process_line(line):
     if index != -1:
         return line[index + 1:].strip()
     else:
-        # If there's no ':' character in the line, return the line as it is
-        return line.strip()
+        # If there's no ':' character in the line, remove only the commit hash
+        return re.sub(r'^[0-9a-f]{7,64}(\s+|$)', '', line.strip())
 
 
-# Read input from the pipe line by line
-for line in sys.stdin:
-    print(process_line(line))
+if __name__ == '__main__':
+    # Read input from the pipe line by line
+    for line in sys.stdin:
+        print(process_line(line))
