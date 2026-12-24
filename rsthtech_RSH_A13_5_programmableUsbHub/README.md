@@ -1,42 +1,55 @@
-# Programmable usb hub (RSHTECH RSH-A13-5)
+# Programmable USB hub (RSHTECH RSH-A13-5)
 
-Control USB Hub Ports with Python and `uhubctl`.
+Switch the power of single USB hub ports from Linux with `uhubctl`. The Python script `ledPlayer.py` is meant to blink a USB LED on one port in time with a melody.
 
 ## Installation (Manjaro Linux)
 
-To install uhubctl using yay (an AUR helper):
+Install `uhubctl` with yay (an AUR helper):
 
 ```bash
 yay -S uhubctl
 ```
 
-## Usage
-
-### Turn Off the First Port
-
-To turn off the first port on a specific USB hub, run:
+For the script, install the Python packages:
 
 ```bash
-sudo uhubctl -l <hub-location> -p 1 -a 0
+pip install -r requirements.txt
 ```
 
-Replace <hub-location> with the location of the hub (e.g., 2-1).
+## Switch a port
 
-### Turn On the First Port
-
-To turn the first port back on:
+Replace `<hub-location>` with the location of the hub (for example `2-1`).
 
 ```bash
-sudo uhubctl -l <hub-location> -p 1 -a 1
+sudo uhubctl -l <hub-location> -p 1 -a 0  # turn port 1 off
+sudo uhubctl -l <hub-location> -p 1 -a 1  # turn port 1 on
 ```
 
-### Example
-
-If your hub location is 2-1, use:
+## LED melody player
 
 ```bash
-sudo uhubctl -l 2-1 -p 1 -a 0  # Turn off
-sudo uhubctl -l 2-1 -p 1 -a 1  # Turn on
+python3 ledPlayer.py
 ```
 
-This effectively toggles power to the first port of the hub.
+Run it in this directory. For each note, the script turns the port on, plays a sine tone, and turns the port off. It calls `sudo uhubctl` for both switches.
+
+Edit these constants in [ledPlayer.py](ledPlayer.py):
+
+| Constant | Value | Meaning |
+| --- | --- | --- |
+| `HUB_LOCATION` | `"2-1"` | Hub location for `uhubctl` |
+| `PORT_NUMBER` | `1` | Port to switch |
+| `NOTES_FILE` | `"odeToJoy.notes"` | Notes, separated by white space |
+| `TEMPO` | `120` | Beats per minute |
+
+The notes are `C D E F G A B`. [odeToJoy.notes](odeToJoy.notes) holds "Ode to Joy".
+
+## Hardware notes
+
+[5411.md](5411.md) is a USB descriptor dump of Realtek RTS5411 hubs (ID `0bda:5411`). Each reports 4 ports with per-port power switching.
+
+## Known limits
+
+- `ledPlayer.py` uses `np` but does not import numpy. It stops with `NameError` at the first note, after it turned the port on. The line `import numpy as np` is missing.
+- All notes have the same length. Extra spaces in the notes file do not make rests.
+- `requirements.txt` lists `pyusb`, but the script does not use it.
