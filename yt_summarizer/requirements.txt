@@ -1,2 +1,2 @@
-openai>=1.0.0
-nltk
+openai==3.76.1
+nltk==3.10.4
