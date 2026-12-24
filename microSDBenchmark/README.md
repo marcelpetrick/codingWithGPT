@@ -10,14 +10,13 @@ You need root, `hdparm`, `dd`, `fio` and `ioping`.
 sudo bash run_benchmark.sh [runs] [size_mb]   # defaults: 3 runs, 512 MB
 ```
 
-1. Set `DEVICE`, `PARTITION` and `MNT` at the top of the script. The defaults are `/dev/mmcblk0`, `/dev/mmcblk0p1` and `/tmp/sdcard_bench`.
-2. Run the script. It mounts the partition at `MNT` and unmounts it at the end.
+1. Check the device names of your card with `lsblk`. The defaults are `/dev/mmcblk0`, `/dev/mmcblk0p1` and `/tmp/sdcard_bench`.
+2. Run the script. For another device, run for example `sudo DEVICE=/dev/sda PARTITION=/dev/sda1 bash run_benchmark.sh`. It mounts the partition at `MNT` and unmounts it at the end, also after an error.
 3. Copy the results from the terminal. The script does not update this file.
 
 Known limits:
 
 - The script writes and deletes test files on the card, and drops the system page cache.
-- If a command fails, the script stops and does not unmount the card.
 - The averages ignore `dd` results that are not in MB/s or GB/s.
 
 ## Measurement Points
