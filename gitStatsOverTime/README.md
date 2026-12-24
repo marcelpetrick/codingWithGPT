@@ -1,8 +1,26 @@
-Create some basic git-stats for a repo
-* possible to group by day (default) or by month, also possible to get bars for the command line as simple visualisation
-* attention: empty month are not shown - only those with data!
+# Git statistics over time
+
+`gitStatsOverTime.py` counts the commits of a Git repository per day or per month.
+It shows when a project was active, as text in the terminal.
+
+## Usage
+
+You need Python 3 and `git`. There are no other dependencies.
+
+```bash
+python3 gitStatsOverTime.py /path/to/repo [--month] [--bars]
+```
+
+| Option | Effect |
+| --- | --- |
+| none | One line per day with the commit count per author, for example `2024-12-13: AH 3, BC 1`. |
+| `--month` | Group by month. |
+| `--bars` | Show the total count and one `▒` for each commit, without authors. |
+
+Authors are shown as initials: the first letter of the first and of the last name. The script applies `.mailmap`.
 
 ## Example output
+
 ```bash
 $ python3 gitStatsOverTime.py ../ --bars --month
 2023-04: 35: ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
@@ -34,5 +52,15 @@ $ python3 gitStatsOverTime.py ../ --bars --month
 2025-07:  1: ▒
 ```
 
-## Rendered with some popular sheet-editor
-![](OverviewCommitsPerMonthExampleProject.png)
+## Chart in a spreadsheet
+
+Monthly counts of another example project, drawn as a bar chart in a spreadsheet editor:
+
+![Spreadsheet bar chart of commits per month from 2019-08 to 2024-12, with a peak of about 210 in late 2020](OverviewCommitsPerMonthExampleProject.png)
+
+## Known limits
+
+- Days and months without commits are not shown.
+- Bars are not scaled. A period with many commits gives a very long line.
+- Authors with the same initials are added together.
+- The script has no CSV export. For a chart, convert the text output yourself.
