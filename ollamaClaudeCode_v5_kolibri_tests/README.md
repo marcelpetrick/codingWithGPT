@@ -19,7 +19,7 @@ This experiment tests whether Kolibri-1 Q3_K_S can work as a coding agent on a s
 
 ## Use the model
 
-The tested tag is `kolibri1:q3ks-ctx147456-nothink-ab` on `192.168.100.67:11434`. It uses a 147,456-token allocation and a corrected disabled-thinking prefix. The model was deleted from the server on 2026-11-18. Pull it with `pull-model.sh` and create the tag again before you send this request. No script here creates this tag. Create it through `/api/create` with [kolibri-no-think.gotmpl](templates/kolibri-no-think.gotmpl) and `num_ctx` 147456.
+The tested tag is `kolibri1:q3ks-ctx147456-nothink-ab` on `192.168.100.67:11434`. It uses a 147,456-token allocation and a corrected disabled-thinking prefix. The model was deleted from the server on 2026-11-18. Pull it with `pull-model.sh` and create the tag again before you send this request. `pull-model.sh` stops if the server does not run exactly Ollama 0.40.11. No script here creates this tag. Create it through `/api/create` with [kolibri-no-think.gotmpl](templates/kolibri-no-think.gotmpl) and `num_ctx` 147456.
 
 ```sh
 curl --noproxy '*' -fsS http://192.168.100.67:11434/api/chat \
