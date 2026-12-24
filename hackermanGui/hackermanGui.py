@@ -1,3 +1,5 @@
+import html
+import os
 import sys
 import markdown
 from openai import OpenAI
@@ -15,11 +17,11 @@ def gpt4request(gpt_prompt, apiKey):
     """
     Send a request to the configured model with the provided prompt and API key.
 
-    :param gpt_prompt: The prompt to send to the GPT-4 model.
+    :param gpt_prompt: The prompt to send to the model.
     :type gpt_prompt: str
     :param apiKey: The API key to use.
     :type apiKey: str
-    :return: The response from the GPT-4 model.
+    :return: The response of the model.
     :rtype: dict
     """
     start_time = time.time()
@@ -124,7 +126,10 @@ class ProcessThread(QThread):
         """
         Process the prompt and emit the result and token count.
         """
-        result = self.processPrompt()
+        try:
+            result = self.processPrompt()
+        except Exception as error:  # an unhandled exception in a QThread aborts the whole app
+            result = [f"**Error:** {html.escape(str(error))}", 0]
         self.tokenCountReady.emit(str(result[1]))
         self.resultReady.emit(result[0])
 
@@ -140,7 +145,7 @@ class ProcessThread(QThread):
         processedResult = result["choices"][0]["message"]["content"]
         tokenUsage = result["usage"]["total_tokens"]
 
-        # Format the prompt and random text as Markdown
+        # Format the prompt and the answer as Markdown
         formatted_prompt = f"**Prompt:**\n\n{self.prompt}"
         formatted_result = f"\n\n**Result:**\n\n{processedResult}\n\n{'-' * 30}"
 
@@ -172,7 +177,7 @@ class MainWindow(QMainWindow):
         """
         super().__init__()
         self.setWindowTitle("hackerman gui")
-        self.setWindowIcon(QIcon('icon.ico'))
+        self.setWindowIcon(QIcon(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'icon.ico')))
         self.resize(600, 400)
 
         self.setStyleSheet(FUTURISTIC_STYLE)

@@ -17,7 +17,7 @@ python hackermanGui.py
 2. Enter a prompt.
 3. Click **Go**. The prompt field and the button stay blocked until the answer arrives.
 
-The result view keeps all prompts and answers of the session. The footer shows the request time, the token counts and the model name. Check the charges in the [OpenAI usage dashboard](https://platform.openai.com/usage).
+The result view keeps all prompts and answers of the session. It also shows API errors, such as a wrong key or a lost network connection. The footer shows the request time, the token counts and the model name. Check the charges in the [OpenAI usage dashboard](https://platform.openai.com/usage).
 
 ## Configuration
 
@@ -33,6 +33,4 @@ The app uses Chat Completions. Edit these values in `hackermanGui.py`:
 ## Known limits
 
 - The API key field shows the key in plain text.
-- The code does not handle API errors, such as a wrong key or a lost network connection.
 - Each request contains only the current prompt. The model does not see earlier prompts.
-- The window icon loads only if you start the app from this directory.
