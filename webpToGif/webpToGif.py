@@ -26,7 +26,10 @@ def extract_frames(input_path):
     """
     try:
         im = Image.open(input_path)
-        base_dir, _ = os.path.splitext(input_path)
+        base_dir, ext = os.path.splitext(input_path)
+        if not ext:
+            # without an extension the folder name would collide with the input file
+            base_dir = input_path + "_frames"
         os.makedirs(base_dir, exist_ok=True)
 
         i = 0
