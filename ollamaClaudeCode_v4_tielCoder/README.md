@@ -12,7 +12,7 @@ Run these commands in this directory:
 
 ```shell
 ./s15-refresh.sh --dry-run                       # print the plan, touch nothing
-ARM=smoke MODELS_OVERRIDE="<tag>" RUNS=1 ./s15-refresh.sh   # one small pass for one model
+SKIP_PREPARE=1 ARM=smoke MODELS_OVERRIDE="<tag>" RUNS=1 ./s15-refresh.sh   # one small pass for one model
 ./cc-session.sh --fixture hard --runs 3 <tag>    # only the Claude Code sessions
 python3 refresh-compare.py --arm pi1118          # score the saved results of one arm
 python3 make-dashboard.py                        # regenerate dashboard.html
@@ -27,8 +27,8 @@ python3 make-dashboard.py                        # regenerate dashboard.html
 | `RUNS`, `SESSION_TIMEOUT` | `3`, `600` | the rounds, and the limit of one session in seconds |
 | `SKIP_PREPARE` | `0` | set `1` to pull no models. The default list pulls two large models |
 
-**Limits:** Most scripts have the server address as a default. The session transcripts (`results/cc-*/`) and the
-logs are not in git. The newest results are in [v7](../ollamaClaudeCode_v7_qwen4_35b_a3b/README.md) (December 2026).
+**Limits:** Most scripts have the server address as a default. The session transcripts in `results/cc/` are in git.
+The session work trees (`results/cc-*/`) and the logs are not in git. The newest results are in [v7](../ollamaClaudeCode_v7_qwen4_35b_a3b/README.md) (December 2026).
 
 ## Scope and documents
 
