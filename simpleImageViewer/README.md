@@ -4,7 +4,7 @@ A PyQt5 window that steps through the PNG files of one directory with the arrow 
 
 ## Usage
 
-Requirements: Python 3 and PyQt5 (`requirements.txt` pins 5.15.12).
+Requirements: Python 3 and PyQt5 (`requirements.txt` pins 5.15.11).
 
 ```sh
 pip install -r requirements.txt
