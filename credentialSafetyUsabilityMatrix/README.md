@@ -25,4 +25,4 @@ python3 credentialSafetyUsabilityMatrix.py
 
 The script writes `usability_vs_safety_matrix.png` to the current directory and overwrites an existing file. It opens no window. To change the chart, edit the `techniques` and `offsets` lists. Both lists need the same number of entries, else the script stops with an error.
 
-"Encrypted secrets file" and "Secrets manager service" have the same scores. The script draws them as a small dot on a large dot. The committed picture above is older and shows only one dot.
+"Encrypted secrets file" and "Secrets manager service" have the same scores. The script draws them as a small dot on a large dot.
