@@ -17,9 +17,8 @@ def process_image(image_path):
     # Calculate average pixel value
     average_pixel_value = img_array.mean()
 
-    # If the average pixel value is greater than 127 (midpoint of 0-255), return True, else False
+    # Stub: always return True. For a brightness check, return average_pixel_value > 127.
     return True
-    # return average_pixel_value > 127
 
 app = Flask(__name__)
 

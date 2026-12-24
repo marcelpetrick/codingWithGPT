@@ -1,8 +1,10 @@
 #!/bin/bash
 
-# call the python script and pass the parameters
+# run from the script directory, so that the relative paths work
+cd "$(dirname "$0")" || exit 2
+
+# call the python script and pass the parameters (folder, frame limit)
 python3 sender_catProcessor.py tempgifs 1
-# 1 returns 1 (no cat), 10 returns 0 (found cat)
 
 # store the return code (boolean value) in a variable
 is_cat_detected=$?
@@ -12,10 +14,13 @@ echo "Return Value: $is_cat_detected"
 
 # store the returned value for later usage
 # this is just an example, you might want to use it differently
-if [ $is_cat_detected -eq 0 ]; then
+if [ "$is_cat_detected" -eq 0 ]; then
     echo "Cat is detected."
-else
+elif [ "$is_cat_detected" -eq 1 ]; then
     echo "Cat is not detected."
+else
+    echo "Detection failed." >&2
+    exit "$is_cat_detected"
 fi
 
 

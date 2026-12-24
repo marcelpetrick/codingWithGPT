@@ -14,10 +14,10 @@ A test project for the local network: a sender uploads an image over HTTP, and a
 
 ## Python environment
 
-Use Python 3.11 with the pinned requirements. Pillow 13 requires Python 3.11 or later. NumPy 2.4.6 supports Python 3.11.
+Use Python 3.12 or later with the pinned requirements. NumPy 2.5.5 requires Python 3.12 or later.
 
 ```sh
-python3.11 -m venv .venv
+python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
@@ -25,7 +25,7 @@ The optional cat detector also needs YOLOv5 and its model environment. Those dep
 
 ## Run
 
-1. Set `url` in `send_file()` in the sender script to your receiver. For one machine, use the commented `127.0.0.1` line.
+1. The senders use `http://127.0.0.1:5000/upload`. For another machine, set `RECEIVER_URL` to its upload address.
 2. Start a receiver in this directory:
 
    ```sh
@@ -40,13 +40,12 @@ The optional cat detector also needs YOLOv5 and its model environment. Those dep
    .venv/bin/python sender_catProcessor.py tempgifs 10
    ```
 
-The arguments of `sender_catProcessor.py` are the image folder and a frame limit. It sends `.jpg` and `.gif` files whose frame number is below the limit. The exit code is `0` if it finds a cat, else `1`.
+The arguments of `sender_catProcessor.py` are the image folder and a frame limit. It sends `.jpg` and `.gif` files whose frame number is below the limit. The exit code is `0` if it finds a cat and `1` if not. It is `2` for a usage, input or receiver error.
 
 `call-detect_cats.sh` runs the same script with the limit `1` through `python3`. Activate the virtual environment before you use it.
 
 ## Known limits
 
-- The receiver address is hard-coded in both sender scripts.
-- In `receiver.py`, the brightness check is commented out. The FALSE and TRUE comments in `sender.py` do not match this.
+- `receiver.py` does no image check. It computes the brightness and then always returns TRUE.
 - The receivers listen on all network interfaces and have no authentication. Use them only in a trusted network.
 - The receivers keep all uploads in `temp/`. A file with the same name is overwritten.

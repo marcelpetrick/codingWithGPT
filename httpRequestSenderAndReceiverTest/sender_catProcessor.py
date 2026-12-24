@@ -4,19 +4,20 @@ import os
 import glob
 import sys
 
-def send_file(filename):
-    #url = 'http://127.0.0.1:5000/upload' # local development
-    #url = 'http://marcel-precision3551:5000/upload' # host: laptop
-    url = 'http://malina400:5000/upload' # host: the rpi
-    files = {'file': open(filename, 'rb')}
+# Set RECEIVER_URL to reach a receiver on another machine.
+URL = os.environ.get('RECEIVER_URL', 'http://127.0.0.1:5000/upload')
+TIMEOUT_SECONDS = 60
 
-    response = requests.post(url, files=files)
+def send_file(filename):
+    with open(filename, 'rb') as image:
+        response = requests.post(URL, files={'file': image}, timeout=TIMEOUT_SECONDS)
     if response.ok:
         print('response:', response.json())  # should print the result: {'result': True/False}
         print("  ", response.json().get("result"))
         return True if response.json().get("result") == "TRUE" else False
     else:
         print('Error:', response.text)
+        response.raise_for_status()
         return False
 
 def processWithTiming(filename):
@@ -24,10 +25,6 @@ def processWithTiming(filename):
     result = send_file(filename)
     print(f"  processing took {time.time()-startTime}: result = {result}")
     return result
-
-# processWithTiming('mojo.gif') # FALSE
-# processWithTiming('cat.gif') # FALSE
-# processWithTiming('frame09.gif') # TRUE
 
 # goal: get all files from tempgifs together with the given number as input; check with the send_file method - in case of any true, abort rest of the evaluation
 # return the result
@@ -133,11 +130,22 @@ def detect_cats(path_to_check, frames_to_process):
 
 
 # taken from the caller-stub
+# Exit codes: 0 = cat found, 1 = no cat, 2 = usage, input or receiver error
 if __name__ == "__main__":
+    if len(sys.argv) != 3 or not os.path.isdir(sys.argv[1]) or not sys.argv[2].isdigit():
+        print("Usage: python sender_catProcessor.py IMAGE_FOLDER FRAME_LIMIT", file=sys.stderr)
+        sys.exit(2)
     startTime = time.time()
     path_to_check = sys.argv[1]
     frames_to_process = int(sys.argv[2])
-    result = detect_cats(path_to_check, frames_to_process)
+    if not get_image_paths(path_to_check, frames_to_process):
+        print("Error: no numbered .jpg or .gif images below the frame limit.", file=sys.stderr)
+        sys.exit(2)
+    try:
+        result = detect_cats(path_to_check, frames_to_process)
+    except (OSError, ValueError, requests.RequestException) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        sys.exit(2)
     endTime = time.time()
     print("Cat detection took: ", endTime - startTime, " seconds")
     sys.exit(0 if result else 1)
