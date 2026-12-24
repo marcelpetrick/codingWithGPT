@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# clang-format-parallel.sh
+# clangFormatInvoke.sh
 # Recursively finds C/C++ headers/sources and runs clang-format in parallel.
 # Prints detected CPU count, supports --numthread=N override,
 # prints the exact clang-format call executed by each worker, and reports wall time.
@@ -12,12 +12,12 @@ ROOT="."
 usage() {
   cat <<'EOF'
 Usage:
-  clang-format-parallel.sh [--numthread=N] [path]
+  clangFormatInvoke.sh [--numthread=N] [path]
 
 Examples:
-  ./clang-format-parallel.sh
-  ./clang-format-parallel.sh --numthread=20
-  ./clang-format-parallel.sh --numthread=10 ./src
+  ./clangFormatInvoke.sh
+  ./clangFormatInvoke.sh --numthread=20
+  ./clangFormatInvoke.sh --numthread=10 ./src
 EOF
 }
 
@@ -50,7 +50,7 @@ if ! command -v clang-format >/dev/null 2>&1; then
 fi
 
 if ! command -v nproc >/dev/null 2>&1; then
-  echo "ERROR: nproc not found (coreutils)."
+  echo "ERROR: nproc not found (coreutils)." >&2
   exit 127
 fi
 
@@ -91,13 +91,14 @@ start_ns="$(date +%s%N)"
 
 # Run: one file per job, up to NUMTHREAD jobs in parallel.
 # Each worker prints the exact call it is about to run, tagged by PID.
+status=0
 cat "$tmp_list" \
   | xargs -0 -r -n 1 -P "$NUMTHREAD" bash -c '
       set -euo pipefail
       f="$1"
       echo "[pid $$] clang-format -i -- \"$f\""
       clang-format -i -- "$f"
-    ' _
+    ' _ || status=$?
 
 end_ns="$(date +%s%N)"
 elapsed_ns=$((end_ns - start_ns))
@@ -107,5 +108,10 @@ elapsed_s=$((elapsed_ns / 1000000000))
 elapsed_ms=$(((elapsed_ns / 1000000) % 1000))
 
 echo
-echo "Done."
-echo "Wall-clock time: ${elapsed_s}.${elapsed_ms}s"
+if [[ "$status" -eq 0 ]]; then
+  echo "Done."
+else
+  echo "ERROR: clang-format failed for at least one file." >&2
+fi
+printf 'Wall-clock time: %d.%03ds\n' "$elapsed_s" "$elapsed_ms"
+exit "$status"
