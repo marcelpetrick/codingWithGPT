@@ -1,2 +1,2 @@
-pyqt5==5.15.12
+pyqt5==5.15.11
 opencv-python==5.1.0.95
