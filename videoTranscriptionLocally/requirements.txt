@@ -1,2 +1,2 @@
-openai-whisper
-torch
+openai-whisper==20250625
+torch==2.16.0
