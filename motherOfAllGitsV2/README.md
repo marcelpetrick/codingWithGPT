@@ -12,12 +12,17 @@ mkdir -p ~/output_motherOfAllGitsV2
 python3 motherOfAllGitsV2.py
 ```
 
-The script takes no arguments. Run it from this directory, because it reads `github_credentials.json` from the current directory.
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--credentials` | `github_credentials.json` in the current directory | JSON file with the token |
+| `--output` | `~/output_motherOfAllGitsV2` | existing directory for the clones |
+
+The exit code is `1` if the list or a repository fails.
 
 ## Configuration
 
 1. Create a token on [GitHub's token settings page](https://github.com/settings/tokens). Give it the `repo` scope to get private repositories.
-2. Put your data into `github_credentials.json`. `.gitignore` lists this file.
+2. Put your token into `github_credentials.json`. Git tracks this file with a placeholder, so do not commit your token. A safer way is a file outside the repository with `--credentials`.
 
 ```json
 {
@@ -25,8 +30,6 @@ The script takes no arguments. Run it from this directory, because it reads `git
     "token": "your_personal_access_token"
 }
 ```
-
-To change the credentials file or the output directory, edit the last line of the script. The output directory must exist.
 
 ## Example output
 
@@ -54,9 +57,10 @@ Cloned repository: DevNotes
 
 ## Known limits
 
-- For private repositories, the script puts the token into the clone URL. Git stores it as plain text in `.git/config` of each clone. A failed clone can also print it.
-- Directories use the repository name only. Two repositories with the same name from different owners collide.
-- The script does not use `username`. `requirements.txt` lists `gitpython`, but the script does not import it.
+- The script passes the token to `git` through environment variables (git 2.31 or newer). It does not store the token in new clones.
+- Clones from earlier versions can still have a token in `.git/config`. Remove it with `git remote set-url origin <URL without token>`.
+- Directories use the repository name only. For a second repository with the same name, the script reports an error and skips it. It does the same after a rename or transfer on GitHub.
+- The script does not use `username`.
 
 ## Author
 
