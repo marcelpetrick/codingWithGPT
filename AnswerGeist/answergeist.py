@@ -11,7 +11,7 @@ from PyQt5.QtWidgets import (
 
 
 class CaptureWorker(QThread):
-    image_captured = pyqtSignal(QPixmap, str)
+    image_captured = pyqtSignal(QImage, str)
 
     def __init__(self, camera_index=0, camera_name="Camera", resolution=(640, 480)):
         super().__init__()
@@ -31,25 +31,31 @@ class CaptureWorker(QThread):
         ret, frame = cap.read()
         cap.release()
 
-        if ret:
-            output_dir = os.path.join(os.getcwd(), "output")
+        if not ret:
+            print(f"Camera {self.camera_index} returned no picture")
+            return
+
+        output_dir = os.path.join(os.getcwd(), "output")
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        filename = f"{self.camera_name}_{timestamp}.jpg"
+        filepath = os.path.join(output_dir, filename)
+        try:
             os.makedirs(output_dir, exist_ok=True)
+            saved = cv2.imwrite(filepath, frame, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+        except Exception as e:
+            print(f"Failed to save image: {e}")
+            return
+        if not saved:
+            print(f"Failed to save image: {filepath}")
+            return
 
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            filename = f"{self.camera_name}_{timestamp}.jpg"
-            filepath = os.path.join(output_dir, filename)
-            try:
-                cv2.imwrite(filepath, frame, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
-            except Exception as e:
-                print(f"Failed to save image: {e}")
-                return
-
-            rgb_image = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-            h, w, ch = rgb_image.shape
-            bytes_per_line = ch * w
-            qt_image = QImage(rgb_image.data, w, h, bytes_per_line, QImage.Format_RGB888)
-            pixmap = QPixmap.fromImage(qt_image)
-            self.image_captured.emit(pixmap, filename)
+        rgb_image = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        h, w, ch = rgb_image.shape
+        bytes_per_line = ch * w
+        qt_image = QImage(rgb_image.data, w, h, bytes_per_line, QImage.Format_RGB888)
+        # copy(): the QImage must not point into the array after this thread ends.
+        # The GUI thread makes the QPixmap, because Qt allows that only there.
+        self.image_captured.emit(qt_image.copy(), filename)
 
 
 class CaptureCard(QWidget):
@@ -99,6 +105,9 @@ class AnswergeistUI(QWidget):
         self.capture_button = QPushButton("Capture Image")
         self.capture_button.clicked.connect(self.capture_image)
         self.layout.addWidget(self.capture_button)
+        if not self.camera_indices:
+            self.capture_button.setText("No camera found")
+            self.capture_button.setEnabled(False)
 
         # Scrollable area for capture cards
         self.scroll_area = QScrollArea()
@@ -127,10 +136,13 @@ class AnswergeistUI(QWidget):
 
         self.worker = CaptureWorker(camera_index, camera_name, resolution)
         self.worker.image_captured.connect(self.add_result_card)
+        # One capture at a time: a running QThread must keep its reference.
+        self.capture_button.setEnabled(False)
+        self.worker.finished.connect(lambda: self.capture_button.setEnabled(True))
         self.worker.start()
 
-    def add_result_card(self, image_pixmap, filename):
-        card = CaptureCard(image_pixmap, filename)
+    def add_result_card(self, image, filename):
+        card = CaptureCard(QPixmap.fromImage(image), filename)
         self.scroll_layout.addWidget(card)
         QTimer.singleShot(2000, lambda: card.set_status("Complete"))
 

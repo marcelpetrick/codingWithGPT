@@ -27,12 +27,8 @@ python answergeist.py
 2. Select a resolution. The default is 640x480.
 3. Click **Capture Image**.
 
-The app saves a JPEG to `output/` below the current directory. The file name is `Camera<index>_<date>_<time>.jpg`.
+The app saves a JPEG to `output/` below the current directory. The file name is `Camera<index>_<date>_<time>_<microseconds>.jpg`. With no camera, the button shows "No camera found" and is disabled. Capture errors appear only in the terminal.
 
 ## Known limits
 
 - The card status changes to "Complete" after a fixed 2 seconds. No analysis runs.
-- With no camera, a click on **Capture Image** raises an `IndexError`.
-- A second click during a capture replaces the only reference to the running capture thread. Nothing prevents this.
-- Two captures in the same second use the same file name.
-- The app does not check that the image was written.
