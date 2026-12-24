@@ -2,6 +2,35 @@
 
 How to trigger Claude Code non-interactively from shell scripts, and a file-watcher that auto-reviews Git repositories.
 
+## Quick overview
+
+`watcher.sh` takes Git repository URLs from `tasks.md` and writes one code review for each. You do not start each review by hand.
+
+Requirements:
+
+- `bash`, `git`, `python3` and the `claude` CLI.
+- A reachable Ollama server that has the model. Edit `ANTHROPIC_BASE_URL` and `MODEL` in `watcher.sh`.
+- Optional: `jq`. Without it, the report has no token or cost statistics.
+
+Run it from this directory. The committed `tasks.md` already contains URLs, and the watcher starts on them at once.
+
+```bash
+./watcher.sh
+POLL_INTERVAL=30 ./watcher.sh   # default: 10 seconds
+```
+
+Example results: [Cullendula](review_Cullendula.md), [Gitlab_Hitparade](review_Gitlab_Hitparade.md), [cotli_bot](review_cotli_bot.md).
+
+## Known limits
+
+- The model, the server address and `--max-turns 40` are fixed in `watcher.sh`.
+- The watcher disallows the `Agent` tool, so a review uses no subagents.
+- All other tool calls are approved automatically, while the agent reads code from the queued repository. Queue only repositories that you trust, or use a sandbox.
+- The watcher removes a URL before the review starts. It does not retry a failed review.
+- The removal also deletes every other line that contains the same URL text.
+- A new review overwrites an old report for a repository with the same name. If the agent writes no new report, the old one counts as the result.
+- A run changes files that git tracks. It removes URLs from `tasks.md`, and it can overwrite the example reports.
+
 ---
 
 ## Non-Interactive Mode: the `-p` flag
@@ -63,8 +92,8 @@ In practice, well-scoped tasks (clone → review → write file → exit) comple
 
 `watcher.sh` implements a simple queue-based automation loop:
 
-1. Polls `tasks.md` every 10 seconds
-2. Reads the first line (a Git repo URL)
+1. Polls `tasks.md` every 10 seconds (`POLL_INTERVAL`)
+2. Reads the first line that is not empty, indented or a `#` comment (a Git repo URL)
 3. Removes that line from `tasks.md`
 4. Spawns `claude -p` to clone the repo, review it, and write findings
 5. Cleans up the cloned repo
@@ -95,7 +124,7 @@ chmod +x watcher.sh
 ./watcher.sh
 ```
 
-Results are written as `review_<timestamp>_<reponame>.md` in this directory.  
+Results are written as `review_<reponame>.md` in this directory.  
 Logs are appended to `watcher.log`.
 
 ### tasks.md format
