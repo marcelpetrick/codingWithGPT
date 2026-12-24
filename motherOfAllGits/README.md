@@ -7,7 +7,7 @@ A Python script that clones all public repositories of a GitHub user into one fo
 Requirements: Python 3, the `requests` package and `git`.
 
 ```bash
-pip install requests
+pip install -r requirements.txt
 mkdir -p ../../MotherOfAllGitsOutput
 python3 motherOfAllGits.py marcelpetrick ../../MotherOfAllGitsOutput
 ```
@@ -22,5 +22,5 @@ The script reads the repository list from the GitHub REST API, 100 entries per p
 ## Known limits
 
 - It sends no token. Thus it sees only public repositories. For private ones, see [motherOfAllGitsV2](../motherOfAllGitsV2/README.md).
-- An API error, for example a rate limit, ends the listing without a message. The list can then be empty or incomplete.
-- It does not check the result of `git clone`. It does not update repositories that exist already.
+- An API error, for example a rate limit, stops the script with a message. It then clones nothing.
+- It does not update repositories that exist already. `git clone` fails for them, and the script ends with exit code 1.
