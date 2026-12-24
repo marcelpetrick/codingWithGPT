@@ -32,6 +32,8 @@ Put each cell on its own line. Five lines make one row, in this order:
 
 The script lists the people outside ±8 hours first, then the people within. The values -8 and 8 count as within. It uses only the third column.
 
+The script exits with code 1 if the input has no usable row for a watched name. Run the test with `python3 -m unittest` in this directory.
+
 ## Configuration
 
 Edit `TARGET_NAMES` in [main.py](main.py) to choose the people. A row matches if its name contains one of these strings. The match is case-sensitive.
@@ -40,5 +42,5 @@ Edit `TARGET_NAMES` in [main.py](main.py) to choose the people. A row matches if
 
 - The script removes empty lines before it groups the rows. An empty cell or an extra line shifts all later rows.
 - If the line count is not a multiple of 5, the script prints a warning and ignores the incomplete last row.
-- The script silently skips a row if the delta is not a whole number (for example `7,5`).
+- The script skips a row, with a warning, if the delta is not a whole number (for example `7,5`).
 - The year and month in the column names are fixed in the code. The script uses them only to skip a header row, which it detects by `Department`.
