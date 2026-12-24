@@ -31,14 +31,25 @@ query .schema > "$OUTPUT_PATH"
 # Loop through each table and export the TEXT columns
 TABLES=$(query "SELECT name FROM sqlite_master WHERE type='table';")
 
+# A table that cannot be read must not stop the export of the other tables
+status=0
 while IFS= read -r TABLE; do
     [ -n "$TABLE" ] || continue
     NAME_LITERAL=${TABLE//\'/\'\'}
     NAME_IDENTIFIER=${TABLE//\"/\"\"}
-    TEXT_COLUMNS=$(query "SELECT group_concat('\"' || replace(name, '\"', '\"\"') || '\"', ',') FROM pragma_table_info('$NAME_LITERAL') WHERE upper(type) = 'TEXT';")
+    if ! TEXT_COLUMNS=$(query "SELECT group_concat('\"' || replace(name, '\"', '\"\"') || '\"', ',') FROM pragma_table_info('$NAME_LITERAL') WHERE upper(type) = 'TEXT';"); then
+        echo "Error: cannot read table: $TABLE" >&2
+        status=1
+        continue
+    fi
 
     if [ -n "$TEXT_COLUMNS" ]; then
         printf '\n-- Data for table %s\n' "$TABLE" >> "$OUTPUT_PATH"
-        query "SELECT $TEXT_COLUMNS FROM \"$NAME_IDENTIFIER\";" >> "$OUTPUT_PATH"
+        if ! query "SELECT $TEXT_COLUMNS FROM \"$NAME_IDENTIFIER\";" >> "$OUTPUT_PATH"; then
+            echo "Error: cannot read table: $TABLE" >&2
+            status=1
+        fi
     fi
 done <<< "$TABLES"
+
+exit "$status"
