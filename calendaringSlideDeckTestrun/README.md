@@ -1,6 +1,8 @@
 # LinkedIn Calendaring Carousel
 
-Test-run carousel about calendaring for software teams: using calendars as visible boundaries for focus, collaboration, and stakeholder access.
+Test-run carousel about calendaring for software teams: using calendars as visible boundaries for focus, collaboration, and stakeholder access. A Python script draws the six slides into one PDF for upload to LinkedIn.
+
+<img src="dist/previews/slide-00.png" width="270" alt="Slide 1 of 6: title 'Most teams use calendars wrong', with three effects: interruptions, fragmented build time, slow decisions"> <img src="dist/previews/slide-01.png" width="270" alt="Slide 2 of 6: 'Protect build time', with a daily 09:00-11:00 focus block and a sentence to decline meetings">
 
 ## Output
 
@@ -16,10 +18,26 @@ This deck uses a 4:5 portrait layout at `1080 x 1350`, because it takes more ver
 
 ## Regenerate
 
+Requirements:
+
+- Python 3 with `reportlab`
+- Noto Sans and Noto Serif fonts in `/usr/share/fonts/noto/`
+- ImageMagick (`magick`) for the previews
+
+Run these commands in this directory:
+
 ```bash
 python3 scripts/build_deck.py
 magick -density 144 dist/calendaring-linkedin-carousel.pdf -quality 90 dist/previews/slide-%02d.png
 ```
+
+To change the slides, edit `SLIDES` in `scripts/build_deck.py`. The footer text is the `FOOTER` constant.
+
+## Known limits
+
+- The script does not read `content/slides.md`. That file is a separate text copy of the slides.
+- The font paths are hard-coded. The script fails if a font file is not there.
+- `dist/output.html` is a text-position dump of a deck with a different title. The build script does not create it.
 
 ## Sources Checked
 
