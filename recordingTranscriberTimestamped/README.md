@@ -26,6 +26,7 @@ This project was written to **automate extracting the spoken word from videos, w
 
 **Python**
 - Python 3.10+ required
+- The slide script `extract_slides.py` needs Python 3.12+
 - Pip installation (see below)
 
 ---
@@ -126,7 +127,7 @@ _Time range: [00:10:55.000 → 00:21:50.000]_
 
 ## Extract slides
 
-`extract_slides.py` saves one PNG for each slide in a recording. It finds the slide area as the region with low motion, and it keeps the latest image of each slide.
+`extract_slides.py` saves one PNG for each slide change in a recording. It finds the slide area as the region with low motion, and it keeps the latest image until the next change. A slide that is shown again later is saved again.
 
 ```bash
 pip install -r requirements_slides.txt
