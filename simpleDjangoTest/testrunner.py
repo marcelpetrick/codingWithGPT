@@ -7,7 +7,7 @@ BASE_URL = "http://localhost:8000"
 def put_data(content):
     url = f"{BASE_URL}/putData/"
     try:
-        response = requests.post(url, data={'data': content})
+        response = requests.post(url, data={'data': content}, timeout=10)
 
         # Checking status code of the response
         if response.status_code != 200:
@@ -22,14 +22,14 @@ def put_data(content):
         except ValueError:  # Catch specific JSON decode error
             print("Failed to decode JSON from server's response.")
 
-    except requests.ConnectionError:
-        print("Failed to connect to the server.")
+    except requests.RequestException as err:
+        print(f"Request to the server failed: {err}")
 
 
 def get_data():
     url = f"{BASE_URL}/getData/"
     try:
-        response = requests.get(url)
+        response = requests.get(url, timeout=10)
 
         # Checking status code of the response
         if response.status_code != 200:
@@ -41,8 +41,8 @@ def get_data():
         except ValueError:
             print("Failed to decode JSON from server's response.")
 
-    except requests.ConnectionError:
-        print("Failed to connect to the server.")
+    except requests.RequestException as err:
+        print(f"Request to the server failed: {err}")
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ A small Django service stores text and returns it over HTTP. A client sends requ
 
 ## Usage
 
-Requirements: Python 3, Django (the project was generated with 4.2.4) and `requests`. The watcher needs Linux, `bash` and `pgrep`.
+Requirements: Python 3 (3.12 or newer for Django 6.1), Django and `requests`, pinned in `requirements.txt`. The project was generated with Django 4.2.4. The watcher needs Linux, `bash` and `pgrep`.
 
 1. Install the packages.
 2. Start the server in the first terminal.
@@ -19,7 +19,7 @@ Requirements: Python 3, Django (the project was generated with 4.2.4) and `reque
 
 ```sh
 # all commands start in simpleDjangoTest/
-pip install django requests
+pip install -r requirements.txt
 
 # terminal 1
 cd testproject
@@ -39,15 +39,14 @@ Stop the client and the watcher with Ctrl+C.
 
 | Request | Effect |
 | --- | --- |
-| `POST /putData/` with form field `data` | Saves the text |
+| `POST /putData/` with form field `data` | Saves the text. Without `data` it returns status 400, and other methods get 405 |
 | `GET /getData/` | Returns all saved texts as JSON |
 
 The client uses `http://localhost:8000`. To change the address, edit `BASE_URL` in `testrunner.py`.
 
 ## Known limits
 
-- This is a development setup only: `DEBUG` is on, CSRF protection is off, and the secret key is in `settings.py`.
+- This is a development setup only: `DEBUG` is on, and CSRF protection is off. `settings.py` holds a public default secret key. Set `DJANGO_SECRET_KEY` to replace it.
 - `getData` returns every row. The response grows with each client iteration.
-- `put_data` returns no response object for requests other than POST. It does not check for a missing `data` field.
-- The watcher lists each process with "python" in its command line, not only the server. This includes the watcher.
-- `testapp/tests.py` contains no tests. There is no requirements file.
+- The watcher lists each Python process, not only the server.
+- `testapp/tests.py` contains no tests.
