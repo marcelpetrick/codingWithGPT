@@ -25,7 +25,8 @@ def get_commit_info(commit_range):
     result = subprocess.run(['git', 'log', '--oneline', '--no-decorate', commit_range, '--'],
                             text=True, capture_output=True, check=True)
 
-    output_lines = result.stdout.splitlines()
+    # Not splitlines(): it also splits at characters such as form feed inside a subject
+    output_lines = [line for line in result.stdout.split('\n') if line]
     for line in output_lines:
         commit_hash = line.split()[0]
         commit_msg = subprocess.run(['git', 'log', '--format=%B', '-n', '1', commit_hash],
