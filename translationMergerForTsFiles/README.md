@@ -34,6 +34,6 @@ Run it in this directory. Each target is `recipebook_<locale>.ts`. The source fi
 ## Known limits
 
 - One source text gets one translation in all contexts. Only `unfinished` entries change.
-- If the source file has several translations for one text, the last one wins.
+- If the source file has several finished translations for one text, the first one wins.
 - Plural forms (`numerusform`) are not copied.
 - XML comments inside the `<TS>` element of the target file are lost.
