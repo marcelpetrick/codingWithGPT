@@ -20,9 +20,8 @@ The script searches all subdirectories. It prints only files that end in `.cpp`,
 
 Each file appears between separator lines, with its path first.
 
+The script reads files as UTF-8. It reports an unreadable file on standard error, continues, and ends with exit code 1. A path that is not a directory also gives exit code 1.
+
 ## Known limits
 
-- A path that does not exist gives no output and no error.
-- A file that cannot be decoded as text stops the run. The script catches only `IOError`.
 - The script does not sort the files.
-- The usage message names `script.py`, not `fileprinter.py`.
