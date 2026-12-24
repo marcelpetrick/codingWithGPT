@@ -143,6 +143,9 @@ class MainWindow(QtWidgets.QMainWindow):
 
         # Persist user choices
         self.model_path_edit.editingFinished.connect(self._save_model_dir)
+        self.model_path_edit.textChanged.connect(
+            lambda text: self.start_btn.setEnabled(bool(text.strip()) and not self._running)
+        )
         self.device_combo.currentIndexChanged.connect(self._on_device_changed)
 
         # Controller signals
@@ -167,7 +170,7 @@ class MainWindow(QtWidgets.QMainWindow):
         """
         _info("Application window closing")
         try:
-            self._controller.stop()
+            self._controller.shutdown()
         except Exception as exc:
             _warn(f"Error during shutdown: {exc}")
         super().closeEvent(event)
@@ -237,9 +240,14 @@ class MainWindow(QtWidgets.QMainWindow):
         self._saved_device_index = int(device_index)
         _info(f"Persisted device index to settings: {device_index}")
 
+    def _current_device_index(self) -> int:
+        data = self.device_combo.currentData()
+        # 0 is a valid device index, so test for None explicitly
+        return -1 if data is None else int(data)
+
     @QtCore.pyqtSlot(int)
     def _on_device_changed(self, _: int) -> None:
-        device_index = int(self.device_combo.currentData() or -1)
+        device_index = self._current_device_index()
         device_label = self.device_combo.currentText()
         print(f"Selected input device: {device_label} (device_index={device_index})", flush=True)
         self._save_device_index(device_index)
@@ -271,7 +279,7 @@ class MainWindow(QtWidgets.QMainWindow):
             _err(msg)
             return
 
-        device_index = int(self.device_combo.currentData() or -1)
+        device_index = self._current_device_index()
         _info(f"Starting transcription (device_index={device_index})")
 
         # Persist the last used values
@@ -318,7 +326,8 @@ class MainWindow(QtWidgets.QMainWindow):
 
         if not running:
             self._set_partial("")
-            self._set_busy(False, "Ready.")
+            # keep the last status text ("Stopped." or an error message)
+            self._set_busy(False)
 
     def _apply_editability_rules(self) -> None:
         # editable ONLY when not recording
@@ -354,10 +363,12 @@ class MainWindow(QtWidgets.QMainWindow):
     def _set_busy(self, busy: bool, status_text: Optional[str] = None) -> None:
         self.busy_bar.setVisible(bool(busy))
         # Busy cursor gives immediate feedback during slow model loads
+        # Override cursors stack, so never push a second one.
         if busy:
-            QtWidgets.QApplication.setOverrideCursor(
-                QtGui.QCursor(QtCore.Qt.CursorShape.BusyCursor)
-            )
+            if QtWidgets.QApplication.overrideCursor() is None:
+                QtWidgets.QApplication.setOverrideCursor(
+                    QtGui.QCursor(QtCore.Qt.CursorShape.BusyCursor)
+                )
         else:
             QtWidgets.QApplication.restoreOverrideCursor()
 

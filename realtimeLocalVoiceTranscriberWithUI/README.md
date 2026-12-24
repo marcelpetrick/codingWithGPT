@@ -52,7 +52,7 @@ drwxrwxrwx 67 mpetrick mpetrick 4.0K Mar  4 16:34 ..
 
 ## Recorded test run (version 0.1.0)
 
-This run ended with a core dump. The code is now at version 0.1.5.
+This run ended with a core dump. The code is now at version 0.1.6.
 
 ```
  python main.py          ✔  realtimeLocalVoiceTranscriberWithUI  
@@ -87,7 +87,5 @@ zsh: IOT instruction (core dumped)  python main.py
 
 ## Known limits
 
-- You cannot select the input device with index 0. The app replaces it with the default input device.
-- Closing the window during a recording does not wait for the worker thread to end.
-- If **Stop** takes more than 2.5 seconds, the app terminates the worker thread.
+- **Stop** or closing the window during a model load waits until the load ends.
 - The app does not save the transcript to a file. Copy the text from the window.

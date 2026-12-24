@@ -36,7 +36,7 @@ except Exception as exc:  # pragma: no cover
 
 # --------------------------- Version ---------------------------
 
-APP_VERSION = "0.1.5"  # SemVer; update manually as needed.
+APP_VERSION = "0.1.6"  # SemVer; update manually as needed.
 
 
 # --------------------------- Logging ---------------------------
@@ -148,6 +148,7 @@ class TranscriberWorker(QtCore.QObject):
     final_text = QtCore.pyqtSignal(str)
     status = QtCore.pyqtSignal(str)
     fatal_error = QtCore.pyqtSignal(str)
+    finished = QtCore.pyqtSignal()  # run() returned, for any reason
 
     def __init__(self, cfg: Optional[AudioConfig] = None) -> None:
         super().__init__()
@@ -169,8 +170,15 @@ class TranscriberWorker(QtCore.QObject):
          * @param device_index sounddevice device index, or -1 for default.
          */
         """
+        try:
+            self._record(model_dir, device_index)
+        finally:
+            self.finished.emit()
+
+    def _record(self, model_dir: str, device_index: int) -> None:
+        # Each worker is used once. Do not clear _stop_event here: a stop
+        # that arrives before run() starts must not get lost.
         _info(f"Worker run requested (device_index={device_index})")
-        self._stop_event.clear()
         SetLogLevel(-1)  # keep Vosk quieter; we log ourselves.
 
         try:
@@ -358,8 +366,6 @@ class TranscriptionController(QtCore.QObject):
         self._thread: Optional[QtCore.QThread] = None
         self._worker: Optional[TranscriberWorker] = None
 
-        self._stop_timer: Optional[QtCore.QTimer] = None
-        self._stop_deadline: float = 0.0
         self._finalized_stop: bool = False
 
     def is_running(self) -> bool:
@@ -382,10 +388,6 @@ class TranscriptionController(QtCore.QObject):
             _warn("Controller: start requested while already running; ignoring.")
             return
 
-        # ensure any stale stop timer state is cleared
-        if self._stop_timer is not None and self._stop_timer.isActive():
-            self._stop_timer.stop()
-
         self._finalized_stop = False
 
         _info(f"Controller: starting (device_index={device_index})")
@@ -406,6 +408,11 @@ class TranscriptionController(QtCore.QObject):
         )
         self._worker.fatal_error.connect(
             self.fatal_error, type=QtCore.Qt.ConnectionType.QueuedConnection
+        )
+
+        # End the thread's event loop when run() returns, also after an error
+        self._worker.finished.connect(
+            self._thread.quit, type=QtCore.Qt.ConnectionType.DirectConnection
         )
 
         # Start worker.run() via queued invocation into the worker thread
@@ -444,68 +451,28 @@ class TranscriptionController(QtCore.QObject):
             except Exception as exc:
                 _warn(f"Controller: failed to request worker stop: {exc}")
 
-        # Ask the thread event loop to exit; worker should naturally stop shortly.
+        # The worker ends the thread when run() returns. A model load cannot be
+        # interrupted, so wait for it; killing the thread is not safe.
+
+    def shutdown(self) -> None:
+        """
+        /**
+         * @brief Stop and wait for the worker thread. Use before the app exits.
+         */
+        """
+        thread = self._thread
+        if thread is None:
+            return
+        self.stop()
         try:
-            self._thread.quit()
-        except Exception:
-            pass
-
-        if self._stop_timer is None:
-            self._stop_timer = QtCore.QTimer(self)
-            self._stop_timer.setInterval(50)
-            self._stop_timer.timeout.connect(self._poll_stop)
-
-        # watchdog deadline (fallback)
-        self._stop_deadline = time.monotonic() + 2.5
-        self._stop_timer.start()
+            thread.wait()
+        except RuntimeError:
+            pass  # C++ object already deleted
+        self._finalize_stop()
 
     @QtCore.pyqtSlot()
     def _on_thread_finished(self) -> None:
-        # Normal completion path: stop polling and finalize exactly once.
-        if self._stop_timer is not None and self._stop_timer.isActive():
-            self._stop_timer.stop()
         self._finalize_stop()
-
-    def _poll_stop(self) -> None:
-        # Fallback watchdog: never crash if QThread object was deleted.
-        if self._finalized_stop:
-            if self._stop_timer is not None and self._stop_timer.isActive():
-                self._stop_timer.stop()
-            return
-
-        t = self._thread
-        if t is None:
-            if self._stop_timer is not None:
-                self._stop_timer.stop()
-            self._finalize_stop()
-            return
-
-        try:
-            running = t.isRunning()
-        except RuntimeError:
-            # underlying C++ object deleted (this was your crash)
-            running = False
-
-        if not running:
-            _info("Controller: worker thread stopped cleanly")
-            if self._stop_timer is not None:
-                self._stop_timer.stop()
-            self._finalize_stop()
-            return
-
-        if time.monotonic() >= self._stop_deadline:
-            _warn("Controller: worker thread did not exit in time; terminating.")
-            try:
-                t.terminate()
-            except Exception as exc:
-                _warn(f"Controller: terminate failed: {exc}")
-            try:
-                t.wait(1000)
-            except Exception:
-                pass
-            if self._stop_timer is not None:
-                self._stop_timer.stop()
-            self._finalize_stop()
 
     def _finalize_stop(self) -> None:
         # Must be idempotent; can be called by finished-signal or watchdog.
