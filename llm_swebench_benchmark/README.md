@@ -2,6 +2,34 @@
 
 Benchmark a local Ollama model against [SWE-bench Lite](https://github.com/princeton-nlp/SWE-bench) using the same approach as the existing `claude-ol2` setup.
 
+## Quick overview
+
+The scripts answer one question: how many real GitHub issues can a local model fix? `inference.py` asks
+the model for one patch per issue. The SWE-bench harness then tests each patch in Docker.
+
+**Verdict: there is no valid score yet.** The last run resolved 24/300 (8.0%), but the prompt did not
+show the model the files to edit. The prompt is fixed. Inference must run again. See
+[Results](#results-2026-08-07).
+
+| Step | Command |
+|---|---|
+| 1. Generate patches | `python inference.py --output my_preds.json` |
+| 2. Repair the diff format | `python repair_patches.py --input my_preds.json --output my_preds_repaired.json` |
+| 3. Test the patches | `python -m swebench.harness.run_evaluation ...` ([full command](#run-evaluation)) |
+| 4. Summarise | `python analyze_results.py --run logs/run_evaluation/<run_id>` |
+
+Before you start:
+
+- **Use a new `--output` file.** The default `predictions.json` already holds 140 old predictions.
+  `inference.py` keeps them and skips those instances.
+- Set `OLLAMA_URL` and `MODEL_NAME` at the top of `inference.py` for your server. There is no argument for them.
+- The logs of Run 2 and `predictions_repaired.json` are not in this directory. Only
+  [`results_run2_summary.json`](results_run2_summary.json) is left of that run.
+- `manual_eval.py` is an old check without Docker. It reads a hard-coded path,
+  `/tmp/swebench_benchmark/predictions_full.json`.
+
+Notes on kernel, disk space and Docker cleanup are in [`RESUME.md`](RESUME.md).
+
 ## Model
 
 | | |
@@ -34,8 +62,8 @@ docker info | head -3
 Generate patches for all 300 SWE-bench Lite instances:
 
 ```bash
-python inference.py                        # oracle context (default)
-python inference.py --context retrieved    # lexical retrieval, no gold info
+python inference.py --output preds_oracle.json                           # oracle context (default)
+python inference.py --output preds_retrieved.json --context retrieved    # lexical retrieval, no gold info
 ```
 
 `--context` selects which source files the model is shown:
@@ -54,17 +82,19 @@ Options:
 
 ```bash
 python inference.py --output my_preds.json          # custom output path
-python inference.py --start_from 150                # resume at instance 150
+python inference.py --start_from 150                # skip the first 150 open instances
 python inference.py --instances subset.json         # run a subset
-python inference.py --dry_run                       # print prompts, skip model calls
+python inference.py --dry_run                       # print prompt lengths, write no file
 python inference.py --tmp_dir /mnt/data/swebench    # custom temp dir
 ```
 
-Predictions are written incrementally to the output JSON (resumable).
+Predictions are written incrementally to the output JSON. To resume, run the same command again.
+Do not add `--start_from` to resume: it counts after the finished instances are removed.
+`--dry_run` still sends one warm-up request and clones every repo.
 
 ## Run Evaluation
 
-After inference completes:
+After inference completes, set `--predictions_path` to your output file:
 
 ```bash
 python -m swebench.harness.run_evaluation \
@@ -75,7 +105,8 @@ python -m swebench.harness.run_evaluation \
     --timeout 600
 ```
 
-Results are written to a `results/` directory.
+The harness writes one log directory per instance to `logs/run_evaluation/<run_id>/`. It also writes a
+summary, `<model>.<run_id>.json`, to the current directory.
 
 ## Smoke Test (3 instances)
 
@@ -85,9 +116,10 @@ python3 -c "
 from datasets import load_dataset
 ds = load_dataset('princeton-nlp/SWE-bench_Lite', split='test')
 # one each from flask, sympy, scikit-learn
-targets = [i for i in ds if i['repo'] in ('flask/flask', 'sympy/sympy', 'scikit-learn/scikit-learn')]
+repos = ('pallets/flask', 'sympy/sympy', 'scikit-learn/scikit-learn')
+targets = [next(i for i in ds if i['repo'] == r) for r in repos]
 import json
-json.dump([dict(i) for i in targets[:3]], open('subset.json','w'), indent=2)
+json.dump([dict(i) for i in targets], open('subset.json','w'), indent=2)
 "
 python inference.py --instances subset.json --output subset_preds.json
 python -m swebench.harness.run_evaluation \
@@ -104,7 +136,11 @@ llm_swebench_benchmark/
 ├── inference.py              # Inference script
 ├── repair_patches.py         # Fix malformed diffs before evaluation
 ├── analyze_results.py        # Summarise a run, diff against a baseline
+├── manual_eval.py            # Old check without Docker, hard-coded input path
 ├── requirements.txt          # Dependencies
+├── predictions*.json         # Saved predictions (made before the prompt fix)
+├── results_run2_summary.json # Totals of Run 2
+├── RESUME.md                 # Run notes: kernel, disk space, Docker cleanup
 ├── swebench_benchmark_plan.md  # Full plan
 └── README.md                 # This file
 ```
