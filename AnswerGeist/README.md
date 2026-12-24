@@ -1,38 +1,38 @@
 # Answergeist
 
-**Answergeist** is a smart desktop assistant that helps you **analyze questionnaire-style content from a second screen** — fast, intelligently, and with context-aware reasoning.
+A prototype desktop app that takes camera pictures of a second screen. The goal is to analyze the questionnaires on that screen. Only the capture part exists.
 
-### ✨ What It Does
+## Status
 
-- 📸 **Capture on Demand**  
-  Press a button to instantly snap a picture of a separate screen — ideal for quizzes, exams, or training content.
+| Function | State |
+|---|---|
+| Select camera and resolution | implemented |
+| Capture a picture, save it and show a thumbnail card | implemented |
+| OCR of the image center | planned |
+| AI analysis (OpenAI or local model), probability for each answer | planned |
+| Hardware trigger, settings, archive view | planned |
 
-- 🔍 **OCR and Text Extraction**  
-  Automatically focuses on the central part of the image where questions and answers typically appear.
+The planned scope is in [functional_requirements.md](functional_requirements.md).
 
-- 🧠 **AI-Powered Reasoning**  
-  Sends the extracted question and answer choices to an AI (OpenAI or local model). For each answer, it returns:
-  - A **probability** that it’s correct.
-  - A **brief justification** explaining why.
+## Usage
 
-- 🖥️ **Intuitive UI**  
-  Each capture appears as a card in a scrollable UI:
-  - Left: the screenshot thumbnail  
-  - Right: a status spinner (while processing) or results panel with probabilities and explanations
+You need Python 3 and a camera.
 
-### 🔧 How It Works
+```bash
+pip install -r requirements.txt
+python answergeist.py
+```
 
-1. **Trigger**: Click or press hardware input to capture.
-2. **OCR**: Extract text from the image center.
-3. **Analyze**: Send to AI and get ranked answers.
-4. **Review**: See results in a clear, vertical feed of screenshots + insights.
+1. Select a camera. The app checks the indices 0 to 4.
+2. Select a resolution. The default is 640x480.
+3. Click **Capture Image**.
 
-### ⚙️ Configurable
+The app saves a JPEG to `output/` below the current directory. The file name is `Camera<index>_<date>_<time>.jpg`.
 
-- Choose between **OpenAI API** or **local models** for analysis.
-- Optional **result archiving** for long-term review.
+## Known limits
 
----
-
-> 🧠 Built for fast-paced learning and test environments.  
-> 💡 Think of it as your silent assistant, whispering probabilities behind every multiple-choice answer.
+- The card status changes to "Complete" after a fixed 2 seconds. No analysis runs.
+- With no camera, a click on **Capture Image** raises an `IndexError`.
+- A second click during a capture replaces the only reference to the running capture thread. Nothing prevents this.
+- Two captures in the same second use the same file name.
+- The app does not check that the image was written.
