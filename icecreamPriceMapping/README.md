@@ -1,6 +1,28 @@
 # Icecream prices as heatmap for Bavaria
 Idea to vibecode a tool which can map that textual list to some visual representation of icecream-prices for Bavaria.
 
+## usage
+Run the commands in this directory.
+
+```sh
+python -m pip install -r requirements.txt
+python main.py
+```
+`main.py` reads `cleanData.csv` and the shapefile, overwrites `heatmap_bayern.png` and opens a plot window.
+
+Only for new input data:
+
+1. Edit `listIcePrices.csv` (`city;price`).
+2. For new towns, edit the `towns` list in `locationConverter.py`. Install `geopy`. Run the script. It queries Nominatim and prints `city;latitude;longitude`. Put these lines into `listGeoCoords.csv`.
+3. Run `python dataCombiner.py`. It overwrites `cleanData.csv`.
+
+## known limits
+* The drawn outline is Germany (`ADM0`), not only Bavaria.
+* The interpolation covers only the area between the data points, not all of Bavaria.
+* `geopy` is not in `requirements.txt`.
+* `dataCombiner.py` matches exact town names, with one hard-coded alias (Garmisch). `main.py` drops towns without coordinates and gives no warning.
+* The current `main.py` draws no background map, so it does not create `bayern_dots.png`.
+
 ## data source
 * https://www.antenne.de/nachrichten/bayern/der-antenne-bayern-eiskugel-index-2025
 
@@ -43,15 +65,16 @@ python main.py                                                                  
 ### Heatmap Generation Completed
 ```
 ### heatmap
-![](heatmap_bayern.png)
+<img src="heatmap_bayern.png" width="700" alt="Outline of Germany with an interpolated price heatmap in the south, green for cheap and red for expensive, with the highest price at Munich">
 
 ### city dots
 Since this is hardly readable - here a version with proper map.
-![](bayern_dots.png)
+
+<img src="bayern_dots.png" width="700" alt="OpenStreetMap background with one colored price dot for each town in Bavaria; the Munich dot is dark red">
 
 ## todo list
 * all done for now
 
 ## note
 Code for this `tool` is GPL-v3.0.  
-The map-files are created by [](https://www.geoboundaries.org/countryDownloads.html) and the icecream-data is from [Antenne Bayern](https://www.antenne.de/nachrichten/bayern/der-antenne-bayern-eiskugel-index-2025).
+The map-files are created by [geoBoundaries](https://www.geoboundaries.org/countryDownloads.html) and the icecream-data is from [Antenne Bayern](https://www.antenne.de/nachrichten/bayern/der-antenne-bayern-eiskugel-index-2025).
