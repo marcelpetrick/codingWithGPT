@@ -37,12 +37,21 @@ except ImportError:  # pragma: no cover - exercised only without the dependency
     )
     sys.exit(2)
 
+import requests  # installed with python-gitlab
+
 EXIT_OK = 0
 EXIT_PARTIAL_FAILURE = 1
 EXIT_USAGE = 2
 EXIT_ABORTED = 130
 
 SNIPPET_LENGTH = 72
+
+# python-gitlab passes connection errors and timeouts through as requests
+# exceptions; they are not GitlabError subclasses.
+API_ERRORS = (
+    gitlab.exceptions.GitlabError,
+    requests.exceptions.RequestException,
+)
 
 # ----------------------------- Data model -----------------------------
 
@@ -310,7 +319,7 @@ def read_token(token_file: Optional[str], warn) -> str:
         try:
             with open(token_file, "r", encoding="utf-8") as handle:
                 token = handle.read().strip()
-        except OSError as error:
+        except (OSError, UnicodeDecodeError) as error:
             raise Failure(f"error: cannot read --token-file: {error}")
         if not token:
             raise Failure(f"error: --token-file {token_file!r} is empty")
@@ -357,7 +366,7 @@ def build_client(ref: MergeRequestRef, token: str, args) -> "gitlab.Gitlab":
             "       Check that the token is valid, unexpired, and has the "
             "'api' scope."
         )
-    except gitlab.exceptions.GitlabError as error:
+    except (*API_ERRORS, OSError) as error:  # OSError: --ca-bundle path is missing
         raise Failure(f"error: cannot reach {ref.base_url}: {error}")
     return client
 
@@ -366,8 +375,8 @@ def fetch_merge_request(client: "gitlab.Gitlab", ref: MergeRequestRef):
     """Look up the merge request, translating API errors into plain guidance."""
     try:
         project = client.projects.get(ref.project_path)
-    except gitlab.exceptions.GitlabGetError as error:
-        if error.response_code == 404:
+    except API_ERRORS as error:
+        if getattr(error, "response_code", None) == 404:
             raise Failure(
                 f"error: project {ref.project_path!r} not found on {ref.base_url}.\n"
                 "       Either it does not exist or the token cannot see it."
@@ -376,8 +385,8 @@ def fetch_merge_request(client: "gitlab.Gitlab", ref: MergeRequestRef):
 
     try:
         return project.mergerequests.get(ref.mr_iid)
-    except gitlab.exceptions.GitlabGetError as error:
-        if error.response_code == 404:
+    except API_ERRORS as error:
+        if getattr(error, "response_code", None) == 404:
             raise Failure(
                 f"error: merge request !{ref.mr_iid} not found in "
                 f"{ref.project_path!r}."
@@ -390,7 +399,7 @@ def fetch_threads(merge_request) -> List[ThreadInfo]:
     try:
         # get_all follows pagination; a busy merge request exceeds one page.
         discussions = merge_request.discussions.list(get_all=True)
-    except gitlab.exceptions.GitlabError as error:
+    except API_ERRORS as error:
         raise Failure(f"error: cannot list discussions: {error}")
     return [classify_discussion(_attributes(item)) for item in discussions]
 
@@ -435,7 +444,7 @@ def apply_resolution(
             outcomes.append(ThreadOutcome(thread, "failed", detail))
             report(f"[{index}/{total}] ✗ {thread.label()}: {detail}")
             continue
-        except gitlab.exceptions.GitlabError as error:
+        except API_ERRORS as error:
             outcomes.append(ThreadOutcome(thread, "failed", str(error)))
             report(f"[{index}/{total}] ✗ {thread.label()}: {error}")
             continue
@@ -566,7 +575,9 @@ def render_json(
 def confirm(prompt: str) -> bool:
     """Ask for explicit consent. Anything other than y/yes means no."""
     try:
-        answer = input(f"{prompt} [y/N] ").strip().lower()
+        # Not input(prompt): that writes to stdout and would corrupt --json output.
+        print(f"{prompt} [y/N] ", end="", file=sys.stderr, flush=True)
+        answer = input().strip().lower()
     except (EOFError, KeyboardInterrupt):
         print(file=sys.stderr)
         return False
@@ -698,6 +709,9 @@ def _run(args) -> int:
     if args.max is not None and args.max < 1:
         print("error: --max must be at least 1", file=sys.stderr)
         return EXIT_USAGE
+    if not args.timeout > 0:
+        print("error: --timeout must be greater than 0", file=sys.stderr)
+        return EXIT_USAGE
     if args.no_verify_ssl and args.ca_bundle:
         print("error: --no-verify-ssl and --ca-bundle are mutually exclusive",
               file=sys.stderr)
@@ -707,7 +721,7 @@ def _run(args) -> int:
 
     try:
         ref = parse_merge_request_url(args.url, args.base_url)
-    except MergeRequestUrlError as error:
+    except ValueError as error:  # also covers urlsplit() on a malformed host
         print(f"error: {error}", file=sys.stderr)
         return EXIT_USAGE
 

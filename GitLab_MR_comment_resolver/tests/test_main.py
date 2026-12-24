@@ -9,6 +9,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
 import gitlab
+import requests
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -120,7 +121,9 @@ class ParseMergeRequestUrlTests(unittest.TestCase):
         self.assertEqual(ref.base_url, "https://gitlab.example.com")
         self.assertEqual(ref.project_path, "group/project")
         self.assertEqual(ref.mr_iid, 42)
-        self.assertEqual(ref.web_url, ref.web_url)
+        self.assertEqual(
+            ref.web_url, "https://gitlab.example.com/group/project/-/merge_requests/42"
+        )
 
     def test_nested_subgroups(self):
         ref = main.parse_merge_request_url(
@@ -371,6 +374,17 @@ class ApplyResolutionTests(unittest.TestCase):
         self.assertEqual([o.status for o in outcomes], ["changed", "failed", "changed"])
         self.assertIn("Developer role", outcomes[1].detail)
 
+    def test_connection_loss_does_not_abort_the_rest(self):
+        discussions = FakeDiscussions(
+            [diff_thread("a"), diff_thread("b")],
+            errors={"a": requests.exceptions.ConnectionError("connection lost")},
+        )
+        merge_request = FakeMergeRequest(discussions)
+        outcomes = main.apply_resolution(
+            merge_request, main.fetch_threads(merge_request), True
+        )
+        self.assertEqual([o.status for o in outcomes], ["failed", "changed"])
+
     def test_404_is_explained(self):
         discussions = FakeDiscussions(
             [diff_thread("a")], errors={"a": update_error(404)}
@@ -552,6 +566,36 @@ class MainTests(unittest.TestCase):
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 code = main.main([self.URL, "--yes"])
         self.assertEqual(code, main.EXIT_PARTIAL_FAILURE)
+
+    def test_unreachable_server_is_reported_without_traceback(self):
+        for error in (
+            requests.exceptions.ConnectionError("refused"),
+            requests.exceptions.ReadTimeout("timed out"),
+            OSError("invalid path to TLS CA certificate bundle"),
+        ):
+            stderr = io.StringIO()
+            with self.subTest(error=error), \
+                 mock.patch.dict(os.environ, {"GITLAB_TOKEN": "glpat-x"}), \
+                 mock.patch.object(main.gitlab, "Gitlab") as client_class, \
+                 redirect_stderr(stderr):
+                client_class.return_value.auth.side_effect = error
+                self.assertEqual(main.main([self.URL]), main.EXIT_USAGE)
+                self.assertIn("cannot reach", stderr.getvalue())
+
+    def test_prompt_does_not_go_to_stdout(self):
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with mock.patch.object(sys, "stdin", io.StringIO("y\n")), \
+             redirect_stdout(stdout), redirect_stderr(stderr):
+            self.assertTrue(main.confirm("Resolve 1 thread(s)?"))
+        self.assertEqual(stdout.getvalue(), "")
+        self.assertIn("[y/N]", stderr.getvalue())
+
+    def test_malformed_host_and_timeout_are_usage_errors(self):
+        for argv in (["https://[bad/g/p/-/merge_requests/1"], [self.URL, "--timeout", "0"]):
+            with self.subTest(argv=argv):
+                code, _, err = self.run_main(argv, [])
+                self.assertEqual(code, main.EXIT_USAGE)
+                self.assertIn("error:", err)
 
     def test_bad_url_is_a_usage_error(self):
         code, _, err = self.run_main([

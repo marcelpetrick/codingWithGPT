@@ -202,7 +202,7 @@ Resolve only the threads a particular reviewer started:
 | `--json` | Machine-readable report on stdout (human text moves to stderr). |
 | `--show-skipped` | List every skipped thread instead of a per-reason summary. |
 | `--quiet` | Suppress the per-thread progress lines. |
-| `--timeout SECONDS` | HTTP timeout, default 30. |
+| `--timeout SECONDS` | Timeout of one HTTP request, default 30. |
 | `--ca-bundle PATH` | Verify TLS against an internal certificate authority. |
 | `--no-verify-ssl` | Disable TLS verification. Insecure; prefer `--ca-bundle`. |
 
@@ -253,7 +253,9 @@ reviewers, so the tool is built to be hard to fire by accident:
 
 Beyond that:
 
-- Transient failures (`429`, `5xx`) are retried with backoff.
+- Transient failures (`429`, `5xx`, lost connection) are retried up to 10 times
+  with backoff. An unreachable server is therefore reported after about 100
+  seconds or more.
 - One thread failing does not abort the others; each failure is reported with
   its own reason, and `403` is spelled out as a scope/role problem.
 - Each write is verified against the server's response, so a request that
@@ -277,7 +279,7 @@ Beyond that:
 .venv/bin/python -m unittest discover -s tests
 ```
 
-53 tests, no network access: the GitLab client is faked. They cover URL parsing
+57 tests, no network access: the GitLab client is faked. They cover URL parsing
 (including the subpath and legacy forms), thread classification, the selection
 and filter rules, per-thread error isolation, token handling, and the CLI's
 confirmation and exit-code behaviour.
