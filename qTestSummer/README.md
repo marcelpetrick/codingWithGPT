@@ -31,8 +31,10 @@ The script prints this line for that input:
 Totals: 8 passed, 1 failed, 0 skipped, 0 blacklisted, 42ms
 ```
 
+The script adds only `Totals:` lines, so the `grep` is optional. Without any such line, it prints an error and exits with code 1.
+
+Run the test with `python3 -m unittest` in this directory.
+
 ## Known limits
 
-- Keep the `grep`. The script adds every line that has exactly five integers, with or without `Totals`.
-- The script silently ignores a line with more or fewer than five integers. A `grep` over several files adds file names to the lines, and digits in a name break the count.
 - The exit code does not show test failures. Read the `failed` number.
