@@ -11,7 +11,7 @@ The comment in the script states the goal. Read a text file of any length and su
 You need Python 3 and `langchain-community`.
 
 ```bash
-pip install langchain-community
+pip install -r requirements.txt
 python langchain_summarizer.py
 ```
 
