@@ -20,12 +20,10 @@ Cat is detected.
 
 ## How it works
 
-`call-detect_cats.sh` runs `python3 detect_cats.py foo/test 10`. The two arguments are the path to check and the number of frames. `detect_cats.py` exits with `0` for "detected" and `1` for "not detected". The shell script reads the code from `$?`.
+`call-detect_cats.sh` runs `python3 detect_cats.py foo/test 10`. The two arguments are the path to check and the number of frames. `detect_cats.py` exits with `0` for "detected", `1` for "not detected" and `2` for an error. The shell script reads the code from `$?`.
 
 To add real detection, replace the body of `detect_cats()` in `detect_cats.py`.
 
 ## Known limits
 
 - `detect_cats()` always returns `True`. It ignores both arguments.
-- A Python error also gives a non-zero exit code. The shell script then prints "Cat is not detected."
-- The shell script calls `detect_cats.py` by a relative path, so run it from this directory.
