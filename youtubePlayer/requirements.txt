@@ -1,0 +1,7 @@
+PyQt5==5.15.11
+pygame-ce==2.5.9
+yt-dlp==2026.12.12
+moviepy==1.0.3
+requests==2.34.2
+beautifulsoup4==4.15.0
+lxml==6.2.1
