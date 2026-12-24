@@ -8,9 +8,10 @@ the `curl | sh` mechanics, the flow, every sudo call and why it needs root, what
 
 - Snapshot: release **v0.34.4**, fetched 2026-09-29, `install.sh` sha256 `25f64b81…2c9f`, 455 lines.
 - On Linux the script installs to `/usr/local`, creates user and group `ollama`, and enables and restarts a systemd
-  service. It installs GPU dependencies only for AMD (the ROCm bundle) and for NVIDIA without a driver
-  (vendor repo + `cuda-drivers`, deb/rpm distros only).
-- 39 script lines run through sudo. Every download runs unprivileged; only `tar` unpacks as root.
+  service. It installs GPU dependencies only for AMD (the ROCm bundle), for Jetson (the JetPack 5 or 6 bundle)
+  and for NVIDIA without a driver (vendor repo + `cuda-drivers`, deb/rpm distros only).
+- 39 script lines run through sudo. The Ollama archive downloads run unprivileged; only `tar` unpacks them as root.
+  For the NVIDIA driver, the package manager downloads and installs packages as root.
 - The amd64 archive is 65 entries, 2.24 GB unpacked, 2.14 GB of it CUDA, all owned by `root:root`.
 - Quirks 1, 2, 3 and 5 on the page reproduce with `verify_quirks.sh` (sh and bash). The installer itself was not run.
 
