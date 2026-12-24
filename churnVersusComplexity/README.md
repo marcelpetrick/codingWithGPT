@@ -15,7 +15,7 @@ python3 churnVsComplexity.py --path=/path/to/git/repo --ncommits=1337 --rateQmlD
 
 | Argument | Default | Meaning |
 |---|---|---|
-| `--path` | `.` | Root directory of the Git repository |
+| `--path` | `.` | A directory in the Git repository |
 | `--ncommits` | `20` | Number of last commits to analyze |
 | `--rateQmlDifferently` | off | Use a separate score for `.qml` files (UI elements, bindings, signal handlers) |
 
@@ -39,7 +39,6 @@ The script saves the plot as `churnVsComplexity.png` (300 dpi) in the current di
 - All file types are scored, including text files such as `LICENSE`.
 - The nesting level goes up at `{` or a final `:`, but goes down only at `}`. Scores for Python files are therefore too high.
 - Deleted or renamed files give a warning and score 0.
-- A `--path` below the repository root does not find the files.
 - A run in this directory overwrites the example picture.
 
 More ideas are in [WISHLIST.md](WISHLIST.md).

@@ -11,12 +11,15 @@ def get_git_log(path=".", ncommits=20):
     """
     # Run the git log to get the files affected in the last `ncommits`
     try:
-        git_log_cmd = ['git', '-C', path, 'log', f'-{ncommits}', '--name-only', '--pretty=format:']
+        git_log_cmd = ['git', '-C', path, '-c', 'core.quotePath=false', 'log', f'-{ncommits}', '--name-only', '--pretty=format:']
         result = subprocess.run(git_log_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True)
         output = result.stdout
     except subprocess.CalledProcessError as e:
         print(f"Error running git log: {e.stderr}", file=sys.stderr)
-        return {}
+        sys.exit(1)
+    except FileNotFoundError:
+        print("Error: git is not installed.", file=sys.stderr)
+        sys.exit(1)
 
     return output.splitlines()
 
@@ -100,28 +103,39 @@ def calculate_qml_complexity(file_path: str) -> int:
     return complexity
 
 
+def get_repository_root(path="."):
+    """
+    Get the root directory of the repository. git log prints file names relative to it.
+    """
+    result = subprocess.run(['git', '-C', path, 'rev-parse', '--show-toplevel'],
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    # A bare repository has no work tree: keep the given path then
+    return result.stdout.rstrip("\n") if result.returncode == 0 else path
+
+
 def print_changes(changes, path=".", rate_qml_differently=False):
     """
-    Print the changes in a human-readable format, sorted by the number of changes (most to least).
+    Print the changes in a human-readable format, sorted by the number of changes (fewest to most).
     Also collect data for generating a scatter plot of churn vs complexity.
     """
     if not changes:
         print("No changes detected.")
         return
 
-    # Sort the changes by the number of changes in descending order
+    # Sort the changes by the number of changes in ascending order
     sorted_changes = sorted(changes.items(), key=lambda item: item[1], reverse=False)
 
     churn_values = []
     complexity_values = []
     file_names = []
+    root = get_repository_root(path)
 
-    print("File changes summary (sorted by most changes):")
+    print("File changes summary (sorted from fewest to most changes):")
     for file, change_count in sorted_changes:
         if rate_qml_differently and file.endswith(".qml"):
-            complexity = calculate_qml_complexity(str(Path(path) / file))
+            complexity = calculate_qml_complexity(str(Path(root) / file))
         else:
-            complexity = calculate_cognitive_complexity(str(Path(path) / file))
+            complexity = calculate_cognitive_complexity(str(Path(root) / file))
         print(f"{file}: {change_count} changes, Cognitive Complexity: {complexity}")
 
         # Collect data for plotting
@@ -227,7 +241,7 @@ def main():
 if __name__ == "__main__":
     if len(sys.argv) == 1:
         # If no arguments are provided, show usage information
-        print("Usage: python3 script_name.py --path=<path_to_git_repo> --ncommits=<number_of_commits> [--rateQmlDifferently]")
-        print("Example: python3 script_name.py --path=/home/user/myrepo --ncommits=10 --rateQmlDifferently")
+        print("Usage: python3 churnVsComplexity.py --path=<path_to_git_repo> --ncommits=<number_of_commits> [--rateQmlDifferently]")
+        print("Example: python3 churnVsComplexity.py --path=/home/user/myrepo --ncommits=10 --rateQmlDifferently")
     else:
         main()
