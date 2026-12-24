@@ -1,6 +1,9 @@
 #!/bin/zsh
 # Test venvRemover.sh in a temporary directory. Set TMPDIR to select its parent.
 
+# The expected total size has a decimal point.
+export LC_ALL=C.UTF-8
+
 script="${0:A:h}/venvRemover.sh"
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf -- "$tmp"' EXIT
