@@ -1,4 +1,4 @@
-# What?
+# systemCleaner
 
 A maintenance script for Manjaro/Arch that upgrades the system and cleans up
 after itself, in the right order, while telling you what it is doing and why.
@@ -30,6 +30,8 @@ The differences that matter:
 
 ## Run
 
+Requirements: Manjaro or Arch, `pacman-contrib` (for `paccache`) and `sudo`. Run it as a normal user, not as root. `yay`, `snap`, `flatpak`, `checkupdates` and `pacdiff` are optional.
+
 ```bash
 ./cleaner.sh --dry-run          # see exactly what would happen, change nothing
 ./cleaner.sh                    # all three phases, asks before destructive steps
@@ -38,19 +40,34 @@ The differences that matter:
 ```
 
 Options: `-n/--dry-run`, `-y/--yes`, `--user-cache`, `--keep N`, `-h/--help`.
+`--user-cache` has an effect only in the `clean` and `all` modes.
+
+Constants at the top of `cleaner.sh`: `KEEP_VERSIONS=1`, `MIN_FREE_GIB=6`, `SNAP_RETAIN=2`, `JOURNAL_MAX="100M"`.
 
 ## Safety
 
 * `set -euo pipefail`, shellcheck-clean, refuses to run as root.
-* Every destructive step is confirmed unless `--yes` is passed.
+* The script asks before three actions: the package cache trim in `prepare`,
+  the removal of orphaned packages, and `pacdiff`. `--yes` skips these questions.
+* These `clean` actions run **without a question**: the second cache trim, the
+  removal of the AUR build trees in `~/.cache/yay`, the removal of disabled snap
+  revisions, `flatpak uninstall --unused`, the journal vacuum, and the
+  `--user-cache` deletions.
 * `--yes` deliberately does **not** bypass the free-space check. That one is a
   safety gate, not a convenience prompt, and an unattended run must not be able
   to talk itself into upgrading onto a full disk.
-* Orphaned packages are **listed, never auto-removed** — a package you installed
+* Orphaned packages are listed before removal. A package you installed
   deliberately can look like an orphan if it was never marked explicitly
-  installed.
-* The package cache keeps one version per package by default, so a broken
-  update can still be rolled back with `pacman -U`.
+  installed. With `--yes`, the script removes all of them.
+* The package cache keeps one version per package by default. After the second
+  trim, this is the newest version only. To keep the previous version for a
+  rollback with `pacman -U`, use `--keep 2`.
+
+## Known limits
+
+* The free-space check runs only in `prepare` and `all`, not in `upgrade` alone.
+* `--dry-run` changes no packages, but it writes `disk-before.txt` (in `prepare`
+  and `all`) and `disk-after.txt` to `~/.cache/systemCleaner`.
 
 ## ~/.cache
 
