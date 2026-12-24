@@ -1,93 +1,42 @@
 # Certificate Generator
 
-This project provides a Python script to generate **A4 PDF certificates** for a list of recipients.
-It reads data (title, issuer, names, colors, etc.) from an INI configuration file and produces one certificate PDF per person.
+A Python script that creates one A4 PDF certificate for each name in an INI file. It replaces manual editing of a certificate for every recipient. The logo is drawn as vectors, so no image files are necessary.
 
----
-
-## Features
-
-- Generates certificates in **A4 format** (595×842 pt).
-- Reads config from a simple **INI file**.
-- **One PDF per recipient** with their name automatically inserted.
-- Draws a **stylized vector logo** (no external images needed).
-- Customizable **colors, title, subtitle, issuer, date**.
-- Optional support for **Unicode fonts** (e.g., names with accents).
-
-![](result.png)
-
----
-
-## Requirements
-
-- Python 3.10+
-- Dependencies:
-  ```bash
-  python3 -m venv .venv                                                                                                                                                   ✔  certificateGenerator  
-  source .venv/bin/activate
-  pip install -r requirements.txt
-  ```
-
-(Optional) For full Unicode support, place a `DejaVuSans.ttf` font file in the same directory as the script.
-
----
-
-## Files
-
-- **generate_certificates.py** — main script.
-- **config.ini** — example configuration file.
-- **output/** — directory where generated PDFs are stored.
-
----
-
-## Example Configuration (`config.ini`)
-
-```ini
-[certificate]
-title = Certificate of Completion
-subtitle = Advanced Python Track
-issuer = Acme Academy
-date = 2025-10-01
-
-[design]
-primary_color = #1a73e8
-accent_color = #34a853
-border_color = #222222
-background_tint = #f7f7fb
-
-[recipients]
-names =
-    Alice Johnson
-    Bob Smith
-    Charlie Müller
-    D’Andre Lewis
-
-[output]
-directory = output
-```
-
----
+<img src="result.png" width="400" alt="Example certificate for Bob Smith with a blue and green rosette logo, the title 'Certificate of Completion', a date line and a signature line">
 
 ## Usage
 
-1. Place `main.py` and `config.ini` in the same folder.
-2. (Optional) Add `DejaVuSans.ttf` for full Unicode character support.
-3. Run the script:
-   ```bash
-   python main.py config.ini
-   ```
-4. Certificates will be generated in the `output/` directory.
+Requirements: Python 3.10+ and `reportlab` (see `requirements.txt`).
 
----
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python main.py config.ini
+```
 
-## Example Output
+The script writes `output/Certificate - <name>.pdf` for each recipient, for example `Certificate - Alice Johnson.pdf`.
 
-- `Certificate - Alice Johnson.pdf`
-- `Certificate - Bob Smith.pdf`
-- `Certificate - Charlie Müller.pdf`
-- `Certificate - D’Andre Lewis.pdf`
+## Configuration
 
----
+Edit `config.ini`, or give the path of your own file.
+
+| Section | Keys |
+|---|---|
+| `[certificate]` | `title`, `subtitle`, `issuer`, `date` (default: today) |
+| `[design]` | `primary_color`, `accent_color`, `border_color`, `background_tint` (hex values) |
+| `[recipients]` | `names`: one name on each line, indented |
+| `[output]` | `directory` (default: `output`) |
+
+For more Unicode characters, put `DejaVuSans.ttf` in the directory from which you run the script. The script also searches one system path each for Linux, macOS and Windows. If it finds no font, it uses Helvetica.
+
+## Known limits
+
+- The `subtitle` value is read but not printed on the certificate.
+- The statement "This certifies that ..." is fixed in `main.py`.
+- A relative output directory starts at the current directory, not at the script directory.
+- Existing PDFs with the same name are overwritten.
+- Write a percent sign in an INI value as `%%`.
 
 ## License
 
