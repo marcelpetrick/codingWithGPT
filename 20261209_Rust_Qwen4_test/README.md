@@ -40,7 +40,14 @@ Install the binary and the shell glue:
 
 ```sh
 ./install.sh                # copies to ~/.local/bin and ~/.local/share
+./install.sh --prefix DIR   # copies to DIR/bin and DIR/share
 ```
+
+The script builds the release binary first. If zsh is installed, it also adds
+the completion lines to `~/.zshrc` once. These lines always point to
+`~/.local/share/zsh/site-functions`. With another prefix, correct the path by hand.
+
+The build needs Rust 1.100.1, which `rust-toolchain.toml` pins.
 
 ## Keys
 
