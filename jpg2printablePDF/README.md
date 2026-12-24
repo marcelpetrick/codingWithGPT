@@ -1,74 +1,46 @@
 # A4 Image Slicer to Printable PDF
 
-A Python tool for splitting large or tall images into A4-sized segments with customizable vertical overlap, and exporting them into a multi-page PDF suitable for printing. Ideal for posters, tall infographics, and any visual meant to be physically tiled across standard printer paper.
+This script cuts a tall image into A4 pages with an overlap and writes them to one PDF.
+Print the pages, then glue or tape them together to get the full picture.
 
-## 📜 Background
+## Usage
 
-This is a solution to a surprisingly persistent problem that dates back to the 1990s: how to take a tall image and print it across multiple A4 sheets **with proper overlaps** for easy gluing or taping. Despite modern printers and drivers, this functionality remains oddly elusive.
-
-## 🚀 Features
-
-- Converts any image into a set of A4-sized segments.
-- Includes configurable overlap between slices.
-- Outputs a multi-page PDF ready to print.
-- Optionally saves each slice as a JPEG.
-- Designed for modern printers (300 DPI assumed).
-
-## 🖼️ Example Use Case
-
-Say you have a vertical artwork or infographic that you want to print and post on a wall. This script splits the image, adds the necessary overlap for assembly, and generates a PDF file ready to send to your printer.
-
-## 📦 Requirements
-
-Install dependencies with pip:
+You need Python 3 with `Pillow` and `fpdf`.
 
 ```bash
 pip install -r requirements.txt
-````
-
-**requirements.txt**:
-
-```
-Pillow
-fpdf
-pytest
+python main.py QtWs_Day1.png
 ```
 
-## 🧑‍💻 Usage
+The script writes these files:
 
-```bash
-python main.py your-image.jpg
-```
+- `<image name>_sliced.pdf`, next to the input image.
+- `slices/slice_001.jpg` and so on, one JPEG per page, in the current directory.
 
-### Optional Features
+The script scales the image to the A4 width (300 DPI). To change the result, edit these constants in `main.py`:
 
-* To save individual sliced images:
+| Constant | Default | Meaning |
+| --- | --- | --- |
+| `DEFAULT_OVERLAP_PERCENT` | `5` | Overlap between two pages, in percent of the page height |
+| `DPI` | `300` | Resolution of each page |
 
-  * Set `save_parts=True` in `slice_image()` (already configured in `main()`)
-  * Output goes to the `slices/` directory by default
+The last page ends at the bottom of the image. Thus it can overlap more than the other pages.
 
-## ⚙️ Configuration
+## Example
 
-You can modify the following constants for different behavior:
+This input is a two-day conference agenda, day 1. The result is [QtWs_Day1_sliced.pdf](QtWs_Day1_sliced.pdf).
+A second pair is [QtWs_Day2.png](QtWs_Day2.png) and [QtWs_Day2_sliced.pdf](QtWs_Day2_sliced.pdf).
 
-* `DPI`: Default is 300 for print quality
-* `DEFAULT_OVERLAP_PERCENT`: Adjust overlap between A4 slices (default: 5%)
+<img src="QtWs_Day1.png" width="300" alt="Tall dark screenshot of a conference agenda for day 1, with talks in time slots and columns per room">
 
-## 📁 Output
+## Known limits
 
-* A multi-page PDF saved as `your-image_sliced.pdf`
-* (Optional) JPEG files for each A4 slice in `slices/`
+- The script has no command-line options for overlap, DPI or the output path.
+- `main()` always saves the JPEG slices.
+- The script overwrites existing output without a question. The example command replaces the committed `QtWs_Day1_sliced.pdf`.
+- The pages have no margin. A printer that cannot print to the edge needs "fit to page".
+- `requirements.txt` lists `pytest`, but the directory has no tests.
 
-## 📌 Notes
-
-* Overlap ensures printed pages can be manually aligned and glued/taped with no missing content.
-* A blank white canvas is added behind each slice to match full A4 size.
-* Handles final slice adjustment for uneven heights.
-
-## 📄 License
+## License
 
 GPLv3
-
-## 🙋 Why?
-
-Because it should've been solved 25 years ago. But here we are.
