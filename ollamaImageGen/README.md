@@ -47,4 +47,4 @@ Both scripts name the file `YYYYMMDD_HHMMSS_<first 40 characters of the prompt>.
 - `generate_image_diffusers.py` loads the full pipeline on the GPU and has no CPU offload. The weights are about 23 GB or more, so 12 GB of VRAM is not enough.
 - Without a CUDA GPU, the `diffusers` script uses the CPU and is very slow.
 
-Related: [Ollama server benchmark and model list](../ollamaClaudeCode_v0/LOCAL_OLLAMA_SERVER.md).
+Related: [Ollama server benchmark and model list](../ollamaClaudeCode_v0/README.md).
