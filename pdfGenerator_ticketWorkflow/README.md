@@ -4,19 +4,19 @@ A Python script that draws ten square slides (1080×1080) as a PDF. The slides e
 
 ## Usage
 
-Requirements: Python 3 and `reportlab>=3.6.12`.
+Requirements: Python 3 and `reportlab` (version in `requirements.txt`).
 
 1. Install the dependency:
    ```sh
    pip install -r requirements.txt
    ```
-2. In `main.py`, set `OUTPUT_PATH` to a path on your machine. The default is `/mnt/data/ticket_workflow_slides_v2.pdf`.
-3. Run the script:
+2. Run the script:
    ```sh
-   python3 main.py
+   python3 main.py                  # writes ticket_workflow_slides.pdf in the current directory
+   python3 main.py -o slides.pdf
    ```
 
-The script has no command-line arguments. To change the content or the look, edit these items in `main.py`:
+To change the content or the look, edit these items in `main.py`:
 
 | Item | Content |
 | --- | --- |
@@ -35,5 +35,4 @@ The script has no command-line arguments. To change the content or the look, edi
 ## Known limits
 
 - The current `main.py` does not draw the decorations in these PDFs, and it draws ten slides. The committed PDFs do not show its exact output.
-- The page number footer has the total `10` fixed in the code.
 - The title and bullet text use the same font weight.

@@ -2,10 +2,12 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor, white, black
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+import argparse
 import os
+import sys
 
 W = H = 1080
-OUTPUT_PATH = "/mnt/data/ticket_workflow_slides_v2.pdf"
+DEFAULT_OUTPUT = "ticket_workflow_slides.pdf"
 
 # Colors
 PINK = HexColor("#FF00CC")
@@ -27,7 +29,10 @@ def try_register_funny_font():
             "/usr/share/fonts/TTF/ComicNeue-Bold.ttf"
         ]),
         ("Chilanka", ["/usr/share/fonts/truetype/malayalam/Chilanka-Regular.ttf"]),
-        ("DejaVuSans", ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]),
+        ("DejaVuSans", [
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/TTF/DejaVuSans.ttf",
+        ]),
     ]
     for name, paths in font_candidates:
         for p in paths:
@@ -35,8 +40,8 @@ def try_register_funny_font():
                 try:
                     pdfmetrics.registerFont(TTFont(name, p))
                     return name
-                except:
-                    pass
+                except Exception as error:
+                    print(f"Cannot use font {p}: {error}", file=sys.stderr)
     return "Helvetica"
 
 FONT_NAME = try_register_funny_font()
@@ -158,12 +163,23 @@ def draw_slide(c, idx, title, bullets):
     # Footer page number
     c.setFillColor(text_color)
     c.setFont(FONT_NAME, 18)
-    c.drawRightString(W - 30, 30, f"{idx+1}/10")
+    c.drawRightString(W - 30, 30, f"{idx+1}/{len(slides)}")
 
-c = canvas.Canvas(OUTPUT_PATH, pagesize=(W, H))
-for i, slide in enumerate(slides):
-    draw_slide(c, i, slide["title"], slide["bullets"])
-    c.showPage()
-c.save()
+def main():
+    parser = argparse.ArgumentParser(description="Draw the ticket workflow slides as a PDF.")
+    parser.add_argument("-o", "--output", default=DEFAULT_OUTPUT, help="PDF to write (default: %(default)s)")
+    args = parser.parse_args()
 
-OUTPUT_PATH
+    c = canvas.Canvas(args.output, pagesize=(W, H))
+    for i, slide in enumerate(slides):
+        draw_slide(c, i, slide["title"], slide["bullets"])
+        c.showPage()
+    try:
+        c.save()
+    except OSError as error:
+        sys.exit(f"Cannot write {args.output}: {error}")
+    print(f"Saved: {args.output}")
+
+
+if __name__ == "__main__":
+    main()
