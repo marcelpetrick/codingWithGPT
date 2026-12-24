@@ -2,6 +2,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from types import SimpleNamespace
+from unittest import mock
 
 import gitlab
 
@@ -195,6 +196,37 @@ class OutputTests(unittest.TestCase):
 
         self.assertEqual("", stdout.getvalue())
         self.assertEqual("Elapsed wall-clock time: 1.250s\n", stderr.getvalue())
+
+
+class ExitCodeTests(unittest.TestCase):
+    def run_main(self, projects, *extra):
+        gl = SimpleNamespace(user=SimpleNamespace(username="user"), projects=projects)
+        argv = ["main.py", "--base-url", "https://gitlab.example", "--token", "x", "--heartbeat-secs", "0", *extra]
+        stderr = StringIO()
+        with mock.patch.object(main, "build_client", return_value=gl), mock.patch("sys.argv", argv):
+            with redirect_stdout(StringIO()), redirect_stderr(stderr), self.assertRaises(SystemExit) as caught:
+                main.main()
+        return caught.exception.code, stderr.getvalue()
+
+    def test_unresolved_selected_projects_fail(self):
+        projects = SimpleNamespace(
+            get=mock.Mock(side_effect=gitlab.exceptions.GitlabGetError("not found", response_code=404))
+        )
+        code, stderr = self.run_main(projects, "--projects", "group/missing")
+        self.assertEqual(1, code)
+        self.assertIn("none of the projects", stderr)
+
+    def test_listing_error_is_reported(self):
+        projects = SimpleNamespace(list=mock.Mock(side_effect=gitlab.exceptions.GitlabHttpError("page 2 broke")))
+        code, stderr = self.run_main(projects)
+        self.assertEqual(1, code)
+        self.assertIn("page 2 broke", stderr)
+
+    def test_all_projects_failed(self):
+        project = SimpleNamespace(id=1, jobs=RecordingJobs(error=gitlab.exceptions.GitlabListError("forbidden")))
+        code, stderr = self.run_main(RecordingProjects(listed=[project]))
+        self.assertEqual(1, code)
+        self.assertIn("1 project(s) could not be scanned", stderr)
 
 
 if __name__ == "__main__":

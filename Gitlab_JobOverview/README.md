@@ -14,7 +14,7 @@ python3 -m venv .venv
 export GITLAB_TOKEN="<token>"
 ```
 
-Set `GITLAB_URL` as well or pass `--base-url` on each invocation.
+Set `GITLAB_URL` (or `CI_SERVER_URL`) as well or pass `--base-url` on each invocation.
 
 ## Usage
 
@@ -57,7 +57,7 @@ terminal overhead, omit `--progress` and rely on the heartbeat.
 
 `python-gitlab` automatically honors `429` responses and the server's
 `Retry-After` header. Projects that still fail are counted in table output and
-reported on standard error.
+reported on standard error. The exit code is 1 if no project could be scanned.
 
 ## Output
 

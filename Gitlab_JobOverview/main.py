@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-gitlab-jobs-now.py
+main.py
 List running and queued (pending) CI jobs across all projects accessible to the current user (non-admin).
 
 Progress options:
@@ -33,6 +33,7 @@ except ImportError:
     sys.exit(1)
 
 PRINT_LOCK = threading.Lock()
+HTTP_TIMEOUT_SECS = 60
 
 # ----------------------------- Utilities -----------------------------
 
@@ -97,7 +98,7 @@ def print_elapsed(seconds: float, output_format: str):
 # ------------------------- GitLab helpers ----------------------------
 
 def build_client(base_url: str, token: Optional[str], verbose: bool) -> gitlab.Gitlab:
-    gl = gitlab.Gitlab(url=base_url, private_token=token)
+    gl = gitlab.Gitlab(url=base_url, private_token=token, timeout=HTTP_TIMEOUT_SECS)
     gl.auth()
     if verbose:
         me = gl.user
@@ -116,15 +117,11 @@ def iter_projects(gl: gitlab.Gitlab, include_archived: bool, limit: Optional[int
     }
     if not include_archived:
         list_options["archived"] = False
-    try:
-        for proj in gl.projects.list(**list_options):
-            yield proj
-            count += 1
-            if limit and count >= limit:
-                break
-    except gitlab.GitlabListError as e:
-        err(f"Error listing projects: {e}")
-        raise
+    for proj in gl.projects.list(**list_options):
+        yield proj
+        count += 1
+        if limit and count >= limit:
+            break
 
 def iter_selected_projects(
     gl: gitlab.Gitlab,
@@ -315,7 +312,7 @@ def main():
     started_at = time.perf_counter()
     parser = argparse.ArgumentParser(description="List running and queued GitLab CI jobs across accessible projects.")
     parser.add_argument("--base-url", required=False, default=os.environ.get("GITLAB_URL") or os.environ.get("CI_SERVER_URL"),
-                        help="GitLab base URL, e.g. https://git.example.com (env: GITLAB_URL)")
+                        help="GitLab base URL, e.g. https://git.example.com (env: GITLAB_URL or CI_SERVER_URL)")
     parser.add_argument("--token", required=False, default=os.environ.get("GITLAB_TOKEN"),
                         help="Personal Access Token with read_api scope (env: GITLAB_TOKEN)")
     parser.add_argument("--include-archived", action="store_true", help="Include archived projects (default: false)")
@@ -329,7 +326,7 @@ def main():
     args = parser.parse_args()
 
     if not args.base_url:
-        err("Error: --base-url or GITLAB_URL must be provided.")
+        err("Error: --base-url or GITLAB_URL/CI_SERVER_URL must be provided.")
         sys.exit(1)
     if not args.token:
         err("Error: --token or GITLAB_TOKEN must be provided.")
@@ -366,7 +363,12 @@ def main():
                     args.verbose,
                 )
             )
-    except Exception:
+    except Exception as e:
+        err(f"Error listing projects: {e}")
+        sys.exit(1)
+
+    if only_paths and not projects_list:
+        err("Error: none of the projects in --projects can be scanned.")
         sys.exit(1)
 
     total = len(projects_list)
@@ -437,6 +439,9 @@ def main():
         )
 
     print_elapsed(time.perf_counter() - started_at, args.format)
+
+    if total and failed_projects == total:
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

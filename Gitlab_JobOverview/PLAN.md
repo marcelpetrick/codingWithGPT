@@ -82,7 +82,7 @@ Other formats:
 ## 7) CLI shape
 
 ```
-gitlab-jobs-now.py \
+main.py \
   --base-url https://git.example.com \
   [--token $GITLAB_TOKEN] \
   [--projects "group/proj1 group/proj2"] \
