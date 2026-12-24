@@ -284,39 +284,28 @@ def run_cmd_capture(cmd: List[str], cwd: Optional[Path] = None, check: bool = Tr
 def run_cmd_stream(cmd: List[str], cwd: Optional[Path] = None, check: bool = True) -> Tuple[int, str, str]:
     """
     Run a command, stream output live (useful for clone), and capture it too.
+    stderr is merged into stdout: reading two pipes in turn can block forever.
     """
     log("", f"$ {show_cmd(cmd)}", color=DIM, bullet="↳")
     proc = subprocess.Popen(
         cmd,
         cwd=str(cwd) if cwd else None,
         stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
         text=True,
         bufsize=1,
-        universal_newlines=True,
     )
 
     out_chunks: List[str] = []
-    err_chunks: List[str] = []
+    for line in proc.stdout or []:
+        print(f"{DIM}{line.rstrip()}{RESET}")
+        out_chunks.append(line)
 
-    while True:
-        o = proc.stdout.readline() if proc.stdout else ""
-        e = proc.stderr.readline() if proc.stderr else ""
-        if o:
-            print(o.rstrip())
-            out_chunks.append(o)
-        if e:
-            print(f"{DIM}{e.rstrip()}{RESET}", file=sys.stderr)
-            err_chunks.append(e)
-        if not o and not e and proc.poll() is not None:
-            break
-
-    rc = proc.returncode
+    rc = proc.wait()
     out = "".join(out_chunks)
-    err = "".join(err_chunks)
     if check and rc != 0:
-        raise subprocess.CalledProcessError(rc, cmd, out, err)
-    return rc, out, err
+        raise subprocess.CalledProcessError(rc, cmd, out)
+    return rc, out, ""
 
 
 def _kill_process_tree(proc: subprocess.Popen) -> None:
@@ -452,14 +441,67 @@ def summarize_changes(detail: Dict[str, object]) -> ChangeSummary:
 # - If we append file lists in that case, we could change semantics.
 #
 # How we decide "explicit targets":
-# - any token after 'codespell' that does not start with '-' is treated as a positional target.
+# - any token after 'codespell' that is not an option or the value of an option is a target.
 #   Example: 'codespell .' => '.' is an explicit target
 #   Example: 'codespell foo/bar.cs' => file is an explicit target
 #   Example: 'codespell --skip=*.json' => no explicit target (pure flags)
+#   Example: 'codespell -i 3' => no explicit target ('3' is the value of '-i')
+
+# codespell options that take their value from the next token.
+_CS_SHORT_WITH_VALUE = set("DILrSxiqABC")
+_CS_LONG_WITH_VALUE = {
+    "--dictionary", "--builtin", "--ignore-regex", "--ignore-multiline-regex",
+    "--ignore-words", "--ignore-words-list", "--uri-ignore-words-list",
+    "--regex", "--uri-regex", "--skip", "--exclude-file", "--interactive",
+    "--quiet-level", "--after-context", "--before-context", "--context",
+    "--config", "--toml",
+}
+
+# codespell returns 65 (EX_DATAERR) if typos remain, e.g. words with several possible fixes.
+_CS_OK_CODES = (0, 65)
+
 
 def _codespell_has_explicit_targets(cs_args: List[str]) -> bool:
-    """Heuristic: detect positional targets already in the command."""
-    return any((not t.startswith("-")) for t in cs_args[1:])
+    """Detect positional targets already in the command."""
+    tokens = iter(cs_args[1:])
+    for token in tokens:
+        if token == "--":
+            return next(tokens, None) is not None
+        if not token.startswith("-") or token == "-":
+            return True
+        if token.startswith("--"):
+            if token in _CS_LONG_WITH_VALUE:
+                next(tokens, None)
+            continue
+        # Short options can be grouped: '-wi 3' takes the next token, '-wi3' does not.
+        for pos, letter in enumerate(token[1:], start=1):
+            if letter in _CS_SHORT_WITH_VALUE:
+                if pos == len(token) - 1:
+                    next(tokens, None)
+                break
+    return False
+
+
+def _codespell_checks_hidden(cs_args: List[str]) -> bool:
+    return any(t == "--check-hidden" or re.fullmatch(r"-[dcwsef]*H.*", t) for t in cs_args[1:])
+
+
+def _tracked_files(cwd: Path, include_hidden: bool) -> List[str]:
+    """
+    List the tracked regular files (no symlinks, no submodules).
+    - Hidden files and directories are left out by default, as `codespell .` does.
+    - The './' prefix stops codespell from reading a name such as '-w' as an option.
+    """
+    _, out, _ = run_cmd_capture(["git", "ls-files", "--stage", "-z"], cwd=cwd)
+    files: List[str] = []
+    for entry in out.split("\0"):
+        meta, _, name = entry.partition("\t")
+        if not meta.startswith("100"):
+            continue
+        if not include_hidden and any(part.startswith(".") for part in name.split("/")):
+            continue
+        files.append("./" + name)
+    return files
 
 
 def _chunk_list(items: List[str], chunk_size: int) -> List[List[str]]:
@@ -517,7 +559,7 @@ def main() -> int:
     # Default codespell command:
     # - -w: write fixes
     # - --interactive 0: no prompts (CI-safe)
-    # - -i 3: ignore up to 3-character words (common reduction of false positives)
+    # - -i 3: the same option as --interactive; the later value 0 wins, so it has no effect
     DEFAULT_CODESPELL = 'codespell -i 3 -w --interactive 0 --skip="*.json"'
 
     args = parse_keyvals(sys.argv[1:])
@@ -608,6 +650,7 @@ def main() -> int:
         log("CONFIG", f"save JSON summary: {save_json}")
 
     temp_dir: Optional[Path] = None
+    preserve = keep
 
     # Handle Ctrl+C nicely:
     # - Mark interrupted, proceed to cleanup decision.
@@ -628,7 +671,8 @@ def main() -> int:
 
         # Clone
         log("STEP", "Cloning repository (shallow)…", color=OK)
-        clone_cmd = ["git", "clone", "--no-tags", f"--depth={depth}"]
+        # core.symlinks=false: codespell -w follows links and could change files outside the clone.
+        clone_cmd = ["git", "clone", "-c", "core.symlinks=false", "--no-tags", f"--depth={depth}"]
         if branch:
             clone_cmd += ["--branch", branch]
         clone_cmd += [repo_url, str(temp_dir)]
@@ -668,27 +712,16 @@ def main() -> int:
                 print(f"{ERR}codespell FAILED: timed out after {timeout_s:.0f}s (aborted){RESET}")
                 final.errors = f"codespell timed out after {timeout_s:.0f}s"
 
-            # Non-zero rc can happen due to codespell errors; we don’t hard-fail here,
-            # because codespell with -w can still exit non-zero in some scenarios.
-            # If you want rc enforcement, add: if rc != 0: final.errors = ...
+            elif rc not in _CS_OK_CODES:
+                final.errors = f"codespell exited with code {rc}"
+                log("WARN", final.errors, color=WARN)
         else:
             # No explicit targets:
             # - Gather tracked files so we can split them for parallel processing.
-            _, files_out, _ = run_cmd_capture(["git", "ls-files"], cwd=temp_dir, check=False)
-            files = [f.strip() for f in files_out.splitlines() if f.strip()]
+            files = _tracked_files(temp_dir, include_hidden=_codespell_checks_hidden(cs_args))
 
             if not files:
-                # If repo has no tracked files (odd), fall back to running on repo root.
-                # Still timeboxed.
-                fallback = cs_args + ["."]
-                rc, out, err, timed_out = run_cmd_timeboxed(fallback, cwd=temp_dir, timeout_s=timeout_s)
-                if out.strip():
-                    print(out, end="" if out.endswith("\n") else "\n")
-                if err.strip():
-                    print(err, end="" if err.endswith("\n") else "\n", file=sys.stderr)
-                if timed_out:
-                    print(f"{ERR}codespell FAILED: timed out after {timeout_s:.0f}s (aborted){RESET}")
-                    final.errors = f"codespell timed out after {timeout_s:.0f}s"
+                log("WARN", "The repository has no files to check.", color=WARN)
             else:
                 # Chunk tracked files and run codespell concurrently.
                 chunks = _chunk_list(files, chunk_size=chunk_size)
@@ -719,8 +752,7 @@ def main() -> int:
                         results.append(r)
                         if bool(r.get("timed_out")):
                             any_timeout = True
-                        # Some users may want to treat non-zero rc as failure too:
-                        if int(r.get("rc", 0)) not in (0, 124):
+                        elif r["rc"] not in _CS_OK_CODES:
                             any_worker_fail = True
 
                 # Mark errors based on outcomes.
@@ -728,10 +760,8 @@ def main() -> int:
                     final.errors = f"One or more codespell runs timed out (timeout={timeout_s:.0f}s)."
                     log("WARN", "One or more codespell runs timed out; see logs above.", color=WARN)
                 elif any_worker_fail:
-                    # This is optional behavior; keeping it as a warning-like failure marker
-                    # because non-zero rc from codespell can indicate a problem.
-                    final.errors = "One or more codespell workers exited non-zero."
-                    log("WARN", "One or more codespell workers exited non-zero; see logs above.", color=WARN)
+                    final.errors = "One or more codespell workers failed."
+                    log("WARN", "One or more codespell workers failed; see logs above.", color=WARN)
 
         # After codespell, check if -w changed anything.
         log("STEP", "Checking for changes after codespell…", color=OK)
@@ -795,20 +825,15 @@ def main() -> int:
         # Anything unexpected ends up here.
         final.errors = str(e)
         print(f"{ERR}ERROR: {e}{RESET}", file=sys.stderr)
-
-        # Keep temp directory for debugging if configured.
-        if temp_dir and (keep or keep_on_error):
-            log("CLEANUP", "Preserving temporary directory due to error.", color=WARN)
-            print(str(temp_dir))
-        else:
-            if temp_dir and temp_dir.exists():
-                log("CLEANUP", "Removing temporary directory (error).", color=WARN)
-                shutil.rmtree(temp_dir, ignore_errors=True)
         return 1
 
     finally:
-        # Normal cleanup path (unless user asked to keep).
-        if temp_dir and not interrupted["flag"] and not keep:
+        # Keep the clone after an error if configured. A failed clone leaves nothing to keep.
+        if temp_dir and final.errors and keep_on_error and temp_dir.is_dir() and any(temp_dir.iterdir()):
+            preserve = True
+        if temp_dir and preserve:
+            log("CLEANUP", f"Keeping temporary directory: {temp_dir}", color=WARN)
+        elif temp_dir and not interrupted["flag"]:
             try:
                 log("CLEANUP", "Removing temporary directory…", color=OK)
                 shutil.rmtree(temp_dir, ignore_errors=True)

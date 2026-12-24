@@ -21,14 +21,18 @@ Use `keep=1` to keep the clone and inspect the fixes. Without it, the script del
 | `branch` | default branch | Branch to clone |
 | `depth` | `1` | Clone depth |
 | `keep` | off | Keep the clone |
-| `keep_on_error` | on | Intended to keep the clone after an error (see limits) |
+| `keep_on_error` | on | Keep the clone after a timeout or a different error |
 | `save_json` | off | Write a JSON summary; a relative path starts at `path` |
 | `codespell` | `codespell -i 3 -w --interactive 0 --skip="*.json"` | Command to run; it must start with `codespell` |
 | `timeout` | `10` | Seconds for each `codespell` process; increase it for large repositories |
 | `jobs` | CPU count | Maximum parallel processes |
 | `chunk_size` | `250` | Files for each parallel process |
 
-The exit code is 0 for success, 2 for bad arguments or missing tools, and 1 for timeouts and other errors.
+The exit code is 0 for success, 2 for bad arguments or missing tools, and 1 for timeouts and other errors. Typos that `codespell` cannot fix are not an error.
+
+If the command has no target, the script gives the tracked files to parallel `codespell` processes. If it has a target, such as `codespell -w src`, the script starts one process.
+
+Run the offline tests with `python3 -m unittest test_main`.
 
 ## Check results
 
@@ -45,8 +49,9 @@ git diff WGemCombiner/NativeMethods.cs | cat
 
 ## Known limits
 
-- Parallel runs do not happen with the default command. The script treats each word without a leading dash as a target, and `3` and `0` are such words. It then starts one `codespell` process with one timeout. To get parallel chunks, use a command such as `codespell="codespell -w"`.
-- `keep_on_error` does not work alone. The script says that it preserves the clone, then deletes it unless `keep` is set.
+- In parallel runs, `--skip` does not match a file or directory name alone. Use a pattern such as `*/name.txt` or `*/node_modules/*`, or add the target `.`.
+- `-i 3` in the default command has no effect, because `--interactive 0` is the same option and comes later.
+- The clone contains symlinks as small text files, so that `codespell -w` cannot change files outside the clone.
 - Only GitHub repositories are accepted.
 
 ## Ideas for later
