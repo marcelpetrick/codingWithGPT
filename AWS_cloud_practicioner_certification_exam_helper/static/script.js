@@ -11,7 +11,10 @@ function loadRandomQuestion() {
         .then(data => {
             displayQuestionOnPage(data.question);
         })
-        .catch(error => console.error('Error:', error));
+        .catch(error => {
+            console.error('Error:', error);
+            setTimeout(loadRandomQuestion, 3000);
+        });
 }
 
 // True from a submit until the next question shows, so one question counts once
