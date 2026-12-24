@@ -105,7 +105,7 @@ Each run stores its prompt in `manifest.json`. A run without a stored prompt use
 
 ## Step-by-step comparison
 
-Four chains use prompt v1. Two sources (Niklaus Wirth, Limburg Cathedral) go through two image models: the Codex image tool and a local FLUX.2 [klein] 4B in ComfyUI. Each row shows the same generation in every chain. `d` is the drift distance: the ImageMagick SSIM distortion against frame 0 at 256 x 256, where 0 means identical. The thumbnails are JPEG viewing copies. The PNG frames are the source data.
+This section compares four of the v1 chains. Two sources (Niklaus Wirth, Limburg Cathedral) go through two image models: the Codex image tool and a local FLUX.2 [klein] 4B in ComfyUI. Each row shows the same generation in every chain. `d` is the drift distance: the ImageMagick SSIM distortion against frame 0 at 256 x 256, where 0 means identical. The thumbnails are JPEG viewing copies. The PNG frames are the source data.
 
 Limits of this comparison:
 
