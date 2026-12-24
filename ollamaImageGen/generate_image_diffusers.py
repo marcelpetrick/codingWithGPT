@@ -2,7 +2,8 @@
 """
 Text-to-image generation using HuggingFace diffusers + FLUX.1-schnell.
 
-Works on Linux/Windows/macOS with a CUDA GPU (tested: 12 GB VRAM).
+Made for Linux or Windows with a CUDA GPU; without one it falls back to the CPU.
+The whole pipeline is loaded on the GPU (no CPU offload), so 12 GB of VRAM is not enough.
 Runs locally — model is downloaded to ~/.cache/huggingface/ on first run (~23 GB).
 
 Usage (run ON the machine with the GPU, e.g. SSH into the server):
@@ -22,11 +23,18 @@ DEFAULT_STEPS = 4        # schnell is a distilled model; 4 steps is enough
 DEFAULT_GUIDANCE = 0.0   # schnell doesn't use CFG
 DEFAULT_SIZE = "1024x1024"
 DEFAULT_OUT = Path(__file__).parent / "output"
+MISSING_PACKAGES = (
+    "Missing packages. Install with:\n"
+    "  pip install diffusers transformers accelerate torch sentencepiece protobuf"
+)
 
 
 def parse_size(size_str: str) -> tuple[int, int]:
-    w, h = size_str.lower().split("x")
-    return int(w), int(h)
+    try:
+        w, h = (int(part) for part in size_str.lower().split("x"))
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"size must be WxH, for example 1024x1024, not {size_str!r}")
+    return w, h
 
 
 def load_pipeline(model_id: str, device: str):
@@ -34,10 +42,7 @@ def load_pipeline(model_id: str, device: str):
         import torch
         from diffusers import FluxPipeline
     except ImportError:
-        sys.exit(
-            "Missing packages. Install with:\n"
-            "  pip install diffusers transformers accelerate torch sentencepiece protobuf"
-        )
+        sys.exit(MISSING_PACKAGES)
 
     print(f"Loading {model_id} on {device}…")
     dtype = torch.bfloat16 if device == "cuda" else torch.float32
@@ -57,7 +62,10 @@ def generate_image(
     model_id: str = DEFAULT_MODEL,
     out_dir: Path = DEFAULT_OUT,
 ) -> Path:
-    import torch
+    try:
+        import torch
+    except ImportError:
+        sys.exit(MISSING_PACKAGES)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     if device == "cpu":
@@ -95,12 +103,12 @@ def main() -> None:
     parser.add_argument("--model", default=DEFAULT_MODEL, help=f"HuggingFace model ID (default: {DEFAULT_MODEL})")
     parser.add_argument("--steps", type=int, default=DEFAULT_STEPS, help=f"Inference steps (default: {DEFAULT_STEPS})")
     parser.add_argument("--guidance", type=float, default=DEFAULT_GUIDANCE, help=f"CFG guidance scale (default: {DEFAULT_GUIDANCE})")
-    parser.add_argument("--size", default=DEFAULT_SIZE, help="WxH (default: 1024x1024)")
+    parser.add_argument("--size", type=parse_size, default=DEFAULT_SIZE, help="WxH (default: 1024x1024)")
     parser.add_argument("--seed", type=int, default=None, help="Random seed for reproducibility")
     parser.add_argument("--out", default=str(DEFAULT_OUT), help="Output directory")
     args = parser.parse_args()
 
-    w, h = parse_size(args.size)
+    w, h = args.size
     generate_image(
         prompt=args.prompt,
         steps=args.steps,

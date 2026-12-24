@@ -36,9 +36,9 @@ def check_model_available(host: str, model: str) -> bool:
         resp = requests.get(f"{host}/api/tags", timeout=10)
         resp.raise_for_status()
         names = [m["name"] for m in resp.json().get("models", [])]
-        # normalize: treat "x/foo" and "x/foo:latest" as the same
-        normalized = {n.split(":")[0]: n for n in names}
-        return model in names or model in normalized or model.split(":")[0] in normalized
+        # "x/foo" means "x/foo:latest"; another tag of the same model does not count
+        wanted = model if ":" in model.rsplit("/", 1)[-1] else f"{model}:latest"
+        return model in names or wanted in names
     except Exception:
         return False
 
@@ -53,6 +53,8 @@ def pull_model(host: str, model: str) -> None:
             if not line:
                 continue
             data = json.loads(line)
+            if data.get("error"):
+                sys.exit(f"\nPull of {model!r} failed: {data['error']}")
             status = data.get("status", "")
             total = data.get("total", 0)
             completed = data.get("completed", 0)
@@ -65,6 +67,8 @@ def pull_model(host: str, model: str) -> None:
             elif status == "success":
                 print()
                 break
+        else:
+            sys.exit(f"\nPull of {model!r} ended without success.")
     print(f"Model {model!r} ready.")
 
 
@@ -122,17 +126,17 @@ def generate_image(
             img_resp.raise_for_status()
             image_bytes = img_resp.content
 
-    if image_bytes is None and "images" in body:
+    if image_bytes is None and body.get("images"):
         image_bytes = base64.b64decode(body["images"][0])
 
     if image_bytes is None and "response" in body:
         # Some builds encode the image directly in response
         try:
-            image_bytes = base64.b64decode(body["response"])
+            image_bytes = base64.b64decode(body["response"], validate=True)
         except Exception:
             pass
 
-    if image_bytes is None:
+    if not image_bytes:
         print("Raw response keys:", list(body.keys()))
         sys.exit("Could not extract image bytes from server response.")
 
@@ -152,7 +156,7 @@ def main() -> None:
     parser.add_argument("--model", default=DEFAULT_MODEL, help=f"Model to use (default: {DEFAULT_MODEL})")
     parser.add_argument("--size", default=DEFAULT_SIZE, help="Image size WxH (default: 1024x1024)")
     parser.add_argument("--host", default=OLLAMA_HOST, help=f"Ollama server URL (default: {OLLAMA_HOST})")
-    parser.add_argument("--out", default=str(DEFAULT_OUT), help="Output directory (default: ./output)")
+    parser.add_argument("--out", default=str(DEFAULT_OUT), help="Output directory (default: output/ next to the script)")
     parser.add_argument("--pull", action="store_true", help="Pull model if not present on server")
     args = parser.parse_args()
 
@@ -168,20 +172,26 @@ def main() -> None:
     # Check model
     if not check_model_available(args.host, args.model):
         if args.pull:
-            pull_model(args.host, args.model)
+            try:
+                pull_model(args.host, args.model)
+            except (requests.RequestException, ValueError) as e:
+                sys.exit(f"Pull of {args.model!r} failed: {e}")
         else:
             print(f"Model {args.model!r} not found on server.")
             print(f"Pull it with:  --pull  flag, or manually on the server:")
             print(f"  ollama pull {args.model}")
             sys.exit(1)
 
-    output_path = generate_image(
-        prompt=args.prompt,
-        model=args.model,
-        size=args.size,
-        host=args.host,
-        out_dir=out_dir,
-    )
+    try:
+        output_path = generate_image(
+            prompt=args.prompt,
+            model=args.model,
+            size=args.size,
+            host=args.host,
+            out_dir=out_dir,
+        )
+    except (requests.RequestException, ValueError, OSError) as e:
+        sys.exit(f"Image generation failed: {e}")
 
     print(f"\nDone. Image at: {output_path}")
 

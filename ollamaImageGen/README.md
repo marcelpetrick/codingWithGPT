@@ -13,7 +13,7 @@ Two command-line scripts that make a PNG from a text prompt. One uses an Ollama 
 ## With Ollama
 
 ```bash
-pip install requests
+pip install -r requirements.txt
 python generate_image.py "sunset over the ocean" --pull
 python generate_image.py "cyberpunk cityscape" --model x/z-image-turbo --size 1024x1024
 ```
@@ -44,8 +44,7 @@ Both scripts name the file `YYYYMMDD_HHMMSS_<first 40 characters of the prompt>.
 ## Known limits
 
 - With Ollama 0.30.6 on Linux, both endpoints returned HTTP 500: `mlx runner failed: failed to initialize MLX: failed to load MLX dynamic library`. The Ollama blog announced Linux and Windows support for later. Newer versions are not tested here.
-- `generate_image_diffusers.py` loads the full pipeline on the GPU and has no CPU offload. Its header names 12 GB of VRAM as tested, but the weights are about 23 GB.
+- `generate_image_diffusers.py` loads the full pipeline on the GPU and has no CPU offload. The weights are about 23 GB or more, so 12 GB of VRAM is not enough.
 - Without a CUDA GPU, the `diffusers` script uses the CPU and is very slow.
-- `--pull` does not check for errors in the pull stream. It can print "ready" after a failed pull.
 
 Related: [Ollama server benchmark and model list](../ollamaClaudeCode_v0/LOCAL_OLLAMA_SERVER.md).
