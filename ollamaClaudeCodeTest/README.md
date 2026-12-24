@@ -48,6 +48,9 @@ cmake --build build
   the file needs `target_compile_definitions()`.
 - `behavior.c` tests `LOG_ENABLED` and `DEBUG_ENABLED` with `#ifdef`, but both are always defined (0 or 1).
   Thus `[LOG]` and `[DEBUG]` lines always appear. The test must be `#if`.
+- `behavior.c` also tests `SEC_ENABLED` and `PERF_ENABLED` with `#ifdef`, and both are always defined (0 or 1).
+  Thus the security validation and the performance code are compiled in, also when disabled.
+  The default build validates the input and prints a `[PERF]` line.
 - `ENABLE_SANITIZERS` is never used.
 - `behavior.c` checks the macro `DEBUG_BUILD`, which `CMakeLists.txt` never sets.
 
