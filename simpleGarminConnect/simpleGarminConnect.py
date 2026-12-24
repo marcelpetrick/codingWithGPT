@@ -39,15 +39,11 @@ def fetch_running_activities(client):
     print("start_date:", start_date)
     print("end_date:", end_date)
 
-    # Assuming the Garmin client has a method to fetch activities by date range.
-    # This is a placeholder and may need adjustment based on actual package capabilities.
-    activities = client.get_activities_by_date(start_date, end_date)
+    # The library expects the dates as YYYY-MM-DD strings.
+    activities = client.get_activities_by_date(start_date.isoformat(), end_date.isoformat())
     #print("activities:", activities)
 
-    # Filter for running activities - This step may need to be adjusted based on the actual data structure
-#    running_activities = [activity for activity in activities if activity['activityType'] == 'running']
-
-    # Assuming activities is a list of dictionaries representing activities
+    # Each activity is a dictionary; keep the running ones.
     running_activities = [activity for activity in activities if activity['activityType']['typeKey'] == 'running']
 
     total_activities = len(running_activities)
@@ -84,8 +80,10 @@ def main():
             GarminConnectAuthenticationError,
             GarminConnectTooManyRequestsError) as err:
         print(f"Error occurred during Garmin Connect Client process: {err}")
-    except KeyError:
-        print("Invalid format of credentials file. Please check the email and password keys.")
+        exit(1)
+    except KeyError as err:
+        print(f"Missing key {err}. Please check the email and password keys of the credentials file.")
+        exit(1)
 
 if __name__ == "__main__":
     main()
