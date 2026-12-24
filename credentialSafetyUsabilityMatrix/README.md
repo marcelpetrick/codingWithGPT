@@ -19,7 +19,7 @@ The scores are judgements, not measurements. The comments in the script give the
 Requirements: Python 3.10 or later and `matplotlib`.
 
 ```sh
-pip install matplotlib
+pip install -r requirements.txt
 python3 credentialSafetyUsabilityMatrix.py
 ```
 
