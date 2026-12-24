@@ -2,7 +2,7 @@
 
 A small PyQt5 desktop window that sends a prompt to an OpenAI model and shows the answer as formatted Markdown. It gives you a quick way to ask a question without a browser, and it shows the token count.
 
-<img src="usage.gif" width="620" alt="The Hackerman GUI window in a dark theme, with an API key field, a prompt field, a Go button, an empty result view and token counters. The recording shows an older version with a money counter.">
+<img src="usage.gif" width="620" alt="Recording of the Hackerman GUI window in a dark theme: a user types a question, a progress bar runs, and the answer and token counters appear. It shows an older version with a money counter.">
 
 ## Usage
 
