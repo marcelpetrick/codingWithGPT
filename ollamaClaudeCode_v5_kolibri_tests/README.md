@@ -2,11 +2,24 @@
 
 [![Kolibri Q3 checks](https://github.com/marcelpetrick/codingWithGPT/actions/workflows/kolibri-q3.yml/badge.svg)](https://github.com/marcelpetrick/codingWithGPT/actions/workflows/kolibri-q3.yml)
 
-This experiment tests Kolibri-1 Q3_K_S on the shared Ollama server. See [the run record](KOLIBRI_Q3_RUN.md) for the plan, evidence, status and resume commands. See [the vision](vision.md) for the goal.
+This experiment tests whether Kolibri-1 Q3_K_S can work as a coding agent on a shared 40 GB Ollama server. It compares Kolibri with a Qwen 3.6 control. See [the run record](KOLIBRI_Q3_RUN.md) for the plan, evidence, status and resume commands. See [the vision](vision.md) for the goal.
+
+## Verdict (2026-11-05)
+
+**Keep Qwen as the default coding agent.** Kolibri runs and finds facts in long prompts, but its tool calls are not reliable.
+
+| Check | Kolibri Q3_K_S | Qwen 3.6 control |
+| --- | --- | --- |
+| Largest tested context at 100% GPU | 147,456 tokens | not searched, ran at 262,144 |
+| Retrieval | passed at 131,506 prompt tokens | not measured here |
+| Generation, 2,000-word prompt | 107.26 tokens/s | 127.75 tokens/s |
+| Hard Python fixture, held-out tests | 18/18 in 3 of 3 runs, 389–809 s | 15–16 of 18, 48–62 s |
+| T5 tool-call gate, strict | 3/8 | 3/3 |
+| T1 tool-call gate | unresolved, 6 of 8 API responses were empty | see the dashboard |
 
 ## Use the model
 
-The tested tag is `kolibri1:q3ks-ctx147456-nothink-ab` on `192.168.100.67:11434`. It uses a 147,456-token allocation and a corrected disabled-thinking prefix. Wait until the current benchmark is finished before sending requests.
+The tested tag is `kolibri1:q3ks-ctx147456-nothink-ab` on `192.168.100.67:11434`. It uses a 147,456-token allocation and a corrected disabled-thinking prefix. The model was deleted from the server on 2026-11-18. Pull it with `pull-model.sh` and create the tag again before you send this request. No script here creates this tag. Create it through `/api/create` with [kolibri-no-think.gotmpl](templates/kolibri-no-think.gotmpl) and `num_ctx` 147456.
 
 ```sh
 curl --noproxy '*' -fsS http://192.168.100.67:11434/api/chat \
@@ -14,7 +27,7 @@ curl --noproxy '*' -fsS http://192.168.100.67:11434/api/chat \
   -d '{"model":"kolibri1:q3ks-ctx147456-nothink-ab","messages":[{"role":"user","content":"Hello"}],"think":false,"stream":false}'
 ```
 
-The tag passes long-context retrieval. Tool-call reliability depends on the request mode and is still under test. Check the dashboard before using it as a coding agent.
+Tool-call reliability depends on the request mode. Check the dashboard before you use the tag as a coding agent.
 
 ## Run checks
 
@@ -65,6 +78,8 @@ Open [dashboard.html](dashboard.html) in a browser. It is generated from the res
 - `test_refine.py` checks the context search.
 - `test_residency.py` tests the probe with mocked responses and a local HTTP server.
 
-The scripts use `192.168.100.67:11434`. Do not run them while another user occupies the server. Check `results/pull.log` and `results/chain.log` after a detached run. The probe stops on errors or the first GPU spill. A successful allocation does not establish retrieval or tool-use quality.
+- `docker-check.sh` builds an image that serves the dashboard and checks it on a local port. The run record lists the Docker files as not validated.
+
+The scripts write to `results/`, which is not in git. The saved data is in `measurements/`. The scripts use `192.168.100.67:11434`. Do not run them while another user occupies the server. Check `results/pull.log` and `results/chain.log` after a detached run. The probe stops on errors or the first GPU spill. A successful allocation does not establish retrieval or tool-use quality.
 
 The experiment code is GPL-3.0-or-later. The model and upstream runtimes have separate licenses. See [LICENSE](../LICENSE) and the model publisher's license.
