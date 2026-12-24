@@ -4,10 +4,10 @@ A simple test of the unofficial Garmin Connect API, to get more data out of a Ga
 
 ## Usage
 
-You need Python 3 and a Garmin Connect account.
+You need Python 3.12 or later and a Garmin Connect account.
 
 1. Install the package: `pip install -r requirements.txt`
-2. Create `credentials.json` in this directory. Git ignores this file.
+2. Put your login data into `credentials.json` in this directory. Git tracks this file, although `.gitignore` lists it. Do not commit your password.
 
    ```json
    {
