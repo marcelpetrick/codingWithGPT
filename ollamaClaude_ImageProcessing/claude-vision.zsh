@@ -26,6 +26,10 @@ claude-vision() {
     fi
     printf ' ready\n' >&2
   fi
+  if ! curl -fsS --max-time 2 "$P/health" 2>/dev/null | grep -qF "\"upstream\": \"${H%/}\""; then
+    echo "claude-vision: the proxy on 127.0.0.1:4748 does not forward to $H; stop it and retry." >&2
+    return 1
+  fi
   printf 'claude-vision: warming %s on %s ...' "$M" "${H#http://}" >&2
   if curl -sf --max-time 600 "$H/api/generate" \
        -H 'Content-Type: application/json' \

@@ -128,13 +128,14 @@ class ProxyHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     upstream_host = "127.0.0.1"
     upstream_port = 11434
+    upstream = "http://127.0.0.1:11434"
 
     def log_message(self, fmt: str, *args: object) -> None:
         print(f"{self.log_date_time_string()} {fmt % args}", file=sys.stderr, flush=True)
 
     def do_GET(self) -> None:  # noqa: N802
         if self.path == "/health":
-            body = json.dumps({"ok": True, "service": "claude-vision-no-think"}).encode()
+            body = json.dumps({"ok": True, "service": "claude-vision-no-think", "upstream": self.upstream}).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
@@ -172,10 +173,12 @@ class ProxyHandler(BaseHTTPRequestHandler):
         if body is not None:
             headers["Content-Length"] = str(len(body))
         connection = http.client.HTTPConnection(self.upstream_host, self.upstream_port, timeout=1800)
+        response_started = False
         try:
             connection.request(self.command, self.path, body=body, headers=headers)
             response = connection.getresponse()
             self.send_response(response.status)
+            response_started = True
             for key, value in response.getheaders():
                 header_name = FORWARDED_RESPONSE_HEADERS.get(key.lower())
                 if header_name is None:
@@ -190,7 +193,10 @@ class ProxyHandler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass
         except Exception as error:  # return a useful upstream failure to Claude
-            if not self.wfile.closed:
+            if response_started:
+                # a second status line would corrupt the body; closing the connection is enough
+                self.log_message("upstream stream failed: %s", error)
+            elif not self.wfile.closed:
                 message = json.dumps({"type": "error", "error": {"type": "proxy_error", "message": str(error)}}).encode()
                 try:
                     self.send_response(502)
@@ -216,6 +222,7 @@ def main() -> int:
         raise SystemExit("--upstream must be an http:// URL")
     ProxyHandler.upstream_host = upstream.hostname
     ProxyHandler.upstream_port = upstream.port or 80
+    ProxyHandler.upstream = args.upstream.rstrip("/")
     server = ThreadingHTTPServer((args.listen, args.port), ProxyHandler)
     print(
         f"claude-vision proxy listening on http://{args.listen}:{args.port}; upstream={args.upstream}",

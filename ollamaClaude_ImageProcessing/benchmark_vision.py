@@ -8,6 +8,7 @@ import base64
 import json
 import os
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -171,4 +172,10 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except urllib.error.HTTPError as error:
+        # the body says why, for example a missing model
+        raise SystemExit(f"HTTP {error.code} from {error.url}: {error.read().decode(errors='replace')}")
+    except (OSError, ValueError, RuntimeError) as error:
+        raise SystemExit(f"benchmark failed: {error}")

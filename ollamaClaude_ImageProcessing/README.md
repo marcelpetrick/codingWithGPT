@@ -94,6 +94,9 @@ source claude-vision.zsh
 claude-vision
 ```
 
+A proxy that already runs for another server stays active. In that case `claude-vision` stops with
+an error; stop the old proxy and start again.
+
 Direct `/api/chat` image requests with `/no_think` are verified at 25–40 seconds. A raw
 Anthropic-format image request through the compatibility proxy also completed correctly in
 20 seconds. The original direct Claude Code alias is explicitly rejected: a real image-only
