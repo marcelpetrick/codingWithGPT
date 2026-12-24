@@ -19,7 +19,7 @@ poetry install
 poetry run python CRaST.py
 ```
 
-The script runs until you press Ctrl+C. It waits 10 seconds after each download.
+The script runs until you press Ctrl+C. It waits 10 seconds after each download. If the server sends no data for 30 seconds, the script prints an error and tries again.
 
 To test with a different file, edit `url` in `main()`. The default is a 7.7 MB ISO file from archive.org.
 
@@ -37,7 +37,7 @@ To test with a different file, edit `url` in `main()`. The default is a 7.7 MB I
 
 - The script prints to the console only. It does not write a log file.
 - The timestamp has the time (`HH:MM:SS`) but no date.
-- The request has no timeout. A stalled server can block the script.
+- The 30-second timeout does not limit the total time of a slow download.
 - The script holds the whole file in memory.
 
 ## Author
