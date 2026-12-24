@@ -7,7 +7,7 @@ This script splits a monthly time series into trend, seasonal and residual parts
 Requirements: Python 3 with `matplotlib`, `pandas` and `statsmodels`.
 
 ```sh
-pip install matplotlib pandas statsmodels
+pip install -r requirements.txt
 python seasonalDecomposition.py
 ```
 
@@ -27,4 +27,3 @@ The comments in the script also explain smoothing methods and the three parts in
 
 - The data is part of the code. The script reads no file and takes no arguments.
 - The script saves no plot and no result file.
-- There is no requirements file.

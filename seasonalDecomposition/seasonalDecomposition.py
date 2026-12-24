@@ -28,27 +28,32 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from statsmodels.tsa.seasonal import seasonal_decompose
 
-# Your monthly data as a list
-data = [120, 130, 140, 145, 160, 170, 150, 140, 155, 165, 180, 190, 125, 135, 145, 150, 165, 175, 155, 145, 160, 170,
-        185, 195, 130, 140, 145, 160, 170, 150, 140, 155, 165, 180, 190, 200  # expanded by me
-        ]
+def main():
+    # Your monthly data as a list
+    data = [120, 130, 140, 145, 160, 170, 150, 140, 155, 165, 180, 190, 125, 135, 145, 150, 165, 175, 155, 145, 160, 170,
+            185, 195, 130, 140, 145, 160, 170, 150, 140, 155, 165, 180, 190, 200  # expanded by me
+            ]
 
-# Convert the list into a pandas Series with a DatetimeIndex
-date_range = pd.date_range(start='2020-01-01', periods=len(data), freq='M')
-monthly_data = pd.Series(data, index=date_range)
+    # Convert the list into a pandas Series with a DatetimeIndex
+    date_range = pd.date_range(start='2020-01-01', periods=len(data), freq='ME')
+    monthly_data = pd.Series(data, index=date_range)
 
-# Perform seasonal decomposition
-result = seasonal_decompose(monthly_data, model='additive')
+    # Perform seasonal decomposition
+    result = seasonal_decompose(monthly_data, model='additive')
 
-# Plot the original data, trend, seasonal, and residual components
-fig, (ax1, ax2, ax3, ax4) = plt.subplots(4, 1, figsize=(10, 8))
-result.observed.plot(ax=ax1, title='Original Data')
-result.trend.plot(ax=ax2, title='Trend Component')
-result.seasonal.plot(ax=ax3, title='Seasonal Component')
-result.resid.plot(ax=ax4, title='Residual Component')
+    # Plot the original data, trend, seasonal, and residual components
+    fig, (ax1, ax2, ax3, ax4) = plt.subplots(4, 1, figsize=(10, 8))
+    result.observed.plot(ax=ax1, title='Original Data')
+    result.trend.plot(ax=ax2, title='Trend Component')
+    result.seasonal.plot(ax=ax3, title='Seasonal Component')
+    result.resid.plot(ax=ax4, title='Residual Component')
 
-plt.tight_layout()
-plt.show()
+    plt.tight_layout()
+    plt.show()
+
+
+if __name__ == '__main__':
+    main()
 
 # Explain the trend component, the seasonal component and the residual component to a 15 year old.
 #
