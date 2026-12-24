@@ -20,7 +20,7 @@ This deck uses a 4:5 portrait layout at `1080 x 1350`, because it takes more ver
 
 Requirements:
 
-- Python 3 with `reportlab`
+- Python 3 with `reportlab` (`pip install -r requirements.txt`)
 - Noto Sans and Noto Serif fonts in `/usr/share/fonts/noto/`
 - ImageMagick (`magick`) for the previews
 
