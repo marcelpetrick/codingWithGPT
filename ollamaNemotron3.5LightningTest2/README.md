@@ -1,125 +1,52 @@
 # Markdown → Unicode Converter
 
-A small Qt6 Widgets application that converts common markdown formatting to unicode characters for visual enhancement.
+A small Qt 6 desktop application that replaces Markdown syntax with Unicode characters while you type. Use it for text in places that do not render Markdown.
 
-## Overview
+It is a code-generation trial for a local Ollama model. The task is in [taskDescription.md](taskDescription.md), and all code is in [src/main.cpp](src/main.cpp).
 
-This tool takes markdown text as input and applies a series of transformations to replace markdown syntax with unicode characters that provide visual emphasis while remaining readable. It's useful for quickly seeing how markdown might look when rendered with decorative unicode characters, or for generating visually-enhanced text for posts, documents, or presentations.
+## Build and run
 
-## Features
-
-- **Input pane** (left): Enter or paste markdown text
-- **Output pane** (right): Displays the converted unicode-enhanced text
-- **Log panel** (bottom): Shows conversion status, errors, and processing information
-- **640x480** default window size
-- Handles common markdown elements:
-  - Headings (`#` through `######`)
-  - Bold (`**text**` or `__text__`)
-  - Italic (`*text*` or `_text_`)
-  - Unordered list items (`* item` or `- item`)
-  - Blockquotes (`> text`)
-  - Horizontal rules (`---` or `***`)
-  - Inline code (`\`code\``)
-
-## Building and Running
-
-### Prerequisites
-
-- Qt6 development libraries (version 6.0 or later)
-- CMake (version 3.16 or later)
-- A C++17 compatible compiler (GCC, Clang, or MSVC)
-
-### Build Instructions
+You need Qt 6 (Core, Gui, Widgets), CMake 3.16 or later and a C++17 compiler.
 
 ```bash
-# 1. Navigate to the project directory
-cd /path/to/ollamaNemotron3.5LightningTest2
-
-# 2. Create a build directory and enter it
-mkdir -p build && cd build
-
-# 3. Run CMake to configure the project
-cmake ..
-
-# 4. Build the application
-make
-
-# 5. Run the executable
-./markdown_unicode
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+./build/markdown_unicode
 ```
 
-### Alternative: Single-configuration build
+Type or paste Markdown on the left. The result is on the right. The line at the bottom shows the last status message with the time and the character counts.
 
-```bash
-cd /path/to/ollamaNemotron3.5LightningTest2
-mkdir -p build && cd build
-cmake -DCMAKE_BUILD_TYPE=Release ..
-make
-./markdown_unicode
-```
+## Conversions
 
-### Running from source
+| Markdown | Output |
+|---|---|
+| `# H1`, `## H2` | text in a box of line characters |
+| `### H3` to `##### H5` | text between symbols, for example `■ H3 ■` |
+| `###### H6` | text with a capital first letter |
+| `**bold**`, `*italic*`, `_italic_`, `***both***` | mathematical bold and italic letters (defective, see below) |
+| `- item`, `* item` | `• item` |
+| `1. item` | `₁• item` |
+| `> quote` | `│ quote` |
+| `` `code` `` | `▸code◂` |
+| `~~text~~` | text between the symbols U+23CD and U+23CE |
+| `---`, `***`, `___` | a line of at least 40 `━` characters |
+| ` ``` ` or `~~~` | a small box with the language name or `code` |
 
-If you have Qt6 qmake/moc setup, you can also run directly:
-```bash
-qmake
-make
-./markdown_unicode
-```
+To change a conversion, edit the class `MarkdownToUnicodeConverter`.
 
-## Usage
+## Known limits
 
-1. Launch the application — a window will appear at **640x480 pixels**
-2. The **left pane** accepts markdown input with placeholder text showing supported syntax
-3. As you type or edit the markdown, the **right pane** updates in real-time with unicode-enhanced output
-4. The **bottom log panel** shows:
-   - Conversion status messages
-   - Character count before and after conversion
-   - Error notifications if conversion fails
-   - Timestamped logs of processing activity
+These come from reading the code:
 
-### Example Input/Output
-
-**Input:**
-```
-# Hello World
-
-This is **bold** text and *italic* here.
-
-- Item one
-- Item two
-
-> This is a blockquote
-
---- 
-
-`inline code`
-```
-
-**Output:** (unicode-enhanced version with box-drawing characters, bullet points, bracketed emphasis, etc.)
-
-## Design Notes
-
-- The converter processes text **line by line**, applying transformations in a prioritized order
-- Headings are converted first to avoid interference from other patterns
-- Bold and italic conversions handle the most common markdown syntax
-- List items get unicode bullet points (•)
-- Horizontal rules become box-drawing lines (━━━━━━━━━━━━━━━━━━━━━━)
-- The converter is best-effort — not all markdown elements are supported, and results may vary
-- Edge cases and unsupported syntax pass through unchanged
-
-## Customization
-
-To modify the conversion behavior:
-
-1. Edit `src/main.cpp` to adjust the `MarkdownToUnicodeConverter` class
-2. The conversion functions are modular — you can enable/disable specific transformations
-3. Unicode characters used can be changed by modifying the `QChar` constants in the converter methods
+- Bold and italic output is wrong. The code stores the letters in one `QChar`, but these code points are above U+FFFF and do not fit.
+- `__bold__` stays unchanged, although the input hint lists it.
+- Inline code removes the character after the closing backtick.
+- Underscores inside words, as in `snake_case_name`, count as italic markers.
+- The text inside a code fence is converted too. The closing fence makes a second box.
+- Indented list items are not converted.
+- The right border of the H1 and H2 boxes does not align with the text line.
+- There are no tests, and you cannot open or save files.
 
 ## License
 
-This project is available under the MIT License. See the LICENSE file for details.
-
-## Contact
-
-For issues, feature requests, or contributions, please use the issue tracker on the repository.
+The first version of this README names the MIT License. This directory has no license file. The [LICENSE](../LICENSE) of the repository is GPL-3.0.
