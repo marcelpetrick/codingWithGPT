@@ -12,7 +12,8 @@ def get_git_log(path=".", ncommits=20):
     # Run the git log to get the files affected in the last `ncommits`
     try:
         git_log_cmd = ['git', '-C', path, '-c', 'core.quotePath=false', 'log', f'-{ncommits}', '--name-only', '--pretty=format:']
-        result = subprocess.run(git_log_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True)
+        # errors='replace': a file name can contain bytes that are not UTF-8
+        result = subprocess.run(git_log_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors='replace', check=True)
         output = result.stdout
     except subprocess.CalledProcessError as e:
         print(f"Error running git log: {e.stderr}", file=sys.stderr)
