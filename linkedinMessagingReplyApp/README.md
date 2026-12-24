@@ -167,7 +167,10 @@ of the same name in [`src/linkedin_reply_assistant/defaults/`](src/linkedin_repl
 
 ## Usage
 
-1. Start the app: `lra gui` (or the menu entry "LinkedIn Reply Assistant").
+`scripts/install.sh` puts `lra` into `.venv/bin/`, not on your `PATH`. Run `.venv/bin/lra`, or activate
+the venv first (`source .venv/bin/activate`).
+
+1. Start the app: `.venv/bin/lra gui` (or the menu entry "LinkedIn Reply Assistant").
 2. Press **Select Window** and pick the LinkedIn browser window in the desktop dialog.
 3. Press **Capture & Draft** once, then **Edit Region** and drag a box around the conversation.
 4. Optional: **Tools → Keyboard Shortcuts…** → request a global hotkey (default proposal `Ctrl+Alt+L`).
