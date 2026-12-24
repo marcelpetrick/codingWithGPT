@@ -10,7 +10,7 @@ Extracts slide images from a Zoom-like recording:
 - Saves slide_000.png, slide_001.png, ... to the output directory.
 
 Linux-friendly. Requires: python3, opencv-python, numpy.
-Optional: OpenCV Haar cascades (bundled with cv2) for face penalty.
+Optional: OpenCV Haar cascades for face penalty (OpenCV 4; OpenCV 5 dropped them).
 """
 
 import os
@@ -275,6 +275,9 @@ def main():
     parser.add_argument("--dist", type=int, default=20, help="Hamming distance threshold for 'same slide', default: 20")
     parser.add_argument("--aspect", type=float, default=16/9, help="Expected slide aspect ratio, default: 16/9")
     args = parser.parse_args()
+
+    if not os.path.isfile(args.input):
+        parser.error(f"input not found: {args.input}")
 
     extract_slides(
         input_path=args.input,

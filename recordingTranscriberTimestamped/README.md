@@ -75,7 +75,7 @@ python3 main.py -h
 **Fast CPU feedback (smaller model + shorter chunks):**
 ```bash
 python3 main.py "recording.mkv" \
-  --bitrate 192 \
+  --bitrate 160 \
   --model tiny \
   --device cpu \
   --compute-type int8
@@ -84,12 +84,12 @@ python3 main.py "recording.mkv" \
 **Use NVIDIA GPU (if available):**
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install faster-whisper ctranslate2
+pip install -r requirements.txt
 python3 main.py "recording.mkv" \
   --model small \
   --device cuda \
   --compute-type float16 \
-  --bitrate 192
+  --bitrate 160
 ```
 
 **German audio:**
@@ -149,7 +149,7 @@ python3 extract_slides.py recording.mkv -o slides_out
 - The slide area comes from the first seconds of the video only (`--probe`). A later layout change is not detected.
 - Chunk start times are calculated as chunk number × chunk length. They are not read from the audio files.
 - Both scripts overwrite existing output files with the same names.
-- `requirements.txt` installs `torch`, but `main.py` does not import it.
+- With OpenCV 5 (see `requirements_slides.txt`), `extract_slides.py` does not penalize faces.
 
 ---
 
@@ -161,7 +161,7 @@ python3 extract_slides.py recording.mkv -o slides_out
 - Seconds/chunk ≈ `5 MiB / bytes_per_sec`
 
 At **64 kbps**: ~655 s ≈ **10.9 minutes** per chunk.  
-Want shorter chunks? Increase `--bitrate` (e.g., 192 kbps → ~3.6 minutes).
+Want shorter chunks? Increase `--bitrate` (e.g., 160 kbps → ~4.4 minutes). At 16 kHz, MP3 stops at 160 kbps, so higher values change nothing.
 
 ---
 
@@ -175,14 +175,14 @@ Want shorter chunks? Increase `--bitrate` (e.g., 192 kbps → ~3.6 minutes).
   ```
 - GPU:
   - Use `--device cuda --compute-type float16`
-  - Ensure CUDA and a compatible `ctranslate2` wheel are installed
+  - Install the NVIDIA cuBLAS and cuDNN libraries that your `ctranslate2` version needs
 
 ---
 
 ## Troubleshooting
 
 - **`'ffmpeg' not found`** → Install FFmpeg (Manjaro: `sudo pacman -S ffmpeg`)
-- **“Looks stuck after model download”** → It’s transcribing the first chunk. With 64 kbps, a chunk is ~11 minutes. Use `--bitrate 192` and/or a smaller `--model` for faster visible progress.
+- **“Looks stuck after model download”** → It’s transcribing the first chunk. With 64 kbps, a chunk is ~11 minutes. Use `--bitrate 160` and/or a smaller `--model` for faster visible progress.
 - **No chunks produced** → Check FFmpeg logs; verify the input has an audio track.
 
 ---

@@ -3,7 +3,7 @@
 Transcribe a video's audio by ~5 MiB chunks with clear progress and speed options.
 
 Usage:
-  python3 transcribe_video.py /path/to/video.(mp4|mkv|...) \
+  python3 main.py /path/to/video.(mp4|mkv|...) \
       [--outdir OUTPUT_DIR] \
       [--bitrate 64] \
       [--model small] \
@@ -23,7 +23,7 @@ Notes:
   - Timestamps in filenames: chunk_[HH-MM-SS.mmm]_[HH-MM-SS.mmm].mp3
   - Writes a Markdown file: transcription.md
   - For faster visible progress, you can:
-      * raise --bitrate (e.g., 192) → shorter chunks (~3–4 min)
+      * raise --bitrate (max. 160 at 16 kHz) → shorter chunks (~4 min)
       * use a smaller model (tiny/base)
       * use --device cuda --compute-type float16 if you have an NVIDIA GPU
 """
@@ -181,6 +181,9 @@ def segment_audio(audio_mp3: Path, outdir: Path, seconds_per_chunk: int) -> list
     """
     seg_dir = outdir / "segments_raw"
     seg_dir.mkdir(exist_ok=True)
+    # Segments left by an interrupted run would end up in this transcript
+    for stale in seg_dir.glob("seg_*.mp3"):
+        stale.unlink()
     pattern = seg_dir / "seg_%05d.mp3"
     cmd = [
         "ffmpeg", "-y",
@@ -229,10 +232,11 @@ def transcribe_chunks(
     language: str | None,
     device: str = "auto",
     compute_type: str = "auto",
-) -> Path:
+) -> tuple[Path, int]:
     """
     Transcribe each chunk with faster-whisper, writing absolute timestamps.
     Adds clear progress logs per chunk and is resilient to failures.
+    Returns the Markdown path and the number of failed chunks.
     """
     print("   Loading transcription model (first time may download weights)...", flush=True)
     from faster_whisper import WhisperModel
@@ -241,11 +245,14 @@ def transcribe_chunks(
     model = WhisperModel(model_size, device=device, compute_type=compute_type)
 
     out_md = outdir / "transcription.md"
+    failed = 0
     with out_md.open("w", encoding="utf-8") as f:
         f.write("# Transcription\n\n")
         for idx, (path, start, end) in enumerate(renamed, 1):
             print(f"➡️  Transcribing chunk {idx}/{len(renamed)}: {path.name} "
                   f"[{format_ts(start)} → {format_ts(end)}] ...", flush=True)
+            f.write(f"## Chunk {path.name}\n\n")
+            f.write(f"_Time range: [{format_ts(start)} → {format_ts(end)}]_\n\n")
             try:
                 # Faster settings: beam_size=1, no text conditioning
                 segments, info = model.transcribe(
@@ -255,10 +262,6 @@ def transcribe_chunks(
                     vad_filter=False,  # set True if long silences hurt accuracy
                     condition_on_previous_text=False,
                 )
-
-                # Write section header for this chunk
-                f.write(f"## Chunk {path.name}\n\n")
-                f.write(f"_Time range: [{format_ts(start)} → {format_ts(end)}]_\n\n")
 
                 any_text = False
                 for seg in segments:
@@ -278,11 +281,10 @@ def transcribe_chunks(
 
             except Exception as e:
                 print(f"❌  Failed {path.name}: {e}", flush=True)
-                f.write(f"## Chunk {path.name}\n\n")
-                f.write(f"_Time range: [{format_ts(start)} → {format_ts(end)}]_\n\n")
                 f.write(f"(error: {e})\n\n")
+                failed += 1
 
-    return out_md
+    return out_md, failed
 
 
 # ---------------------------
@@ -321,7 +323,7 @@ def main():
         print(f"   {p.name} [{format_ts(s)} → {format_ts(e)}]", flush=True)
 
     print("5) Transcribing chunks → transcription.md ...", flush=True)
-    out_md = transcribe_chunks(
+    out_md, failed = transcribe_chunks(
         renamed,
         outdir,
         args.model,
@@ -331,7 +333,13 @@ def main():
     )
 
     print(f"\nDone.\n- Chunks: {chunk_dir}\n- Transcription: {out_md}", flush=True)
+    if failed:
+        sys.exit(f"Error: {failed} of {len(renamed)} chunks failed, see {out_md}")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except subprocess.CalledProcessError as e:
+        # ffmpeg/ffprobe failed, e.g. the input has no audio track
+        sys.exit(f"Error: '{e.cmd[0]}' failed with exit code {e.returncode}.\n{e.stderr or ''}".rstrip())
