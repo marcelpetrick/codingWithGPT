@@ -7,12 +7,13 @@ import unittest
 
 
 def convert_date_us_to_german(date_str: str) -> str:
-    match = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})", date_str.strip())
+    text = date_str.strip()
+    match = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})(?!\d)", text)
     if match:
         month, day, year = match.groups()
         try:
             date_obj = datetime(int(year), int(month), int(day))
-            return date_obj.strftime("%d.%m.%Y")
+            return date_obj.strftime("%d.%m.%Y") + text[match.end():]
         except ValueError:
             return date_str
     return date_str
@@ -45,19 +46,25 @@ class DateConverterApp(tk.Tk):
         self.text_output.pack(fill=tk.BOTH, expand=True, padx=10, pady=(0, 10))
 
     def bind_events(self):
-        self.text_input.bind("<KeyRelease>", lambda event: self.convert_dates())
+        # <<Modified>> covers typing and also a paste or cut with the mouse
+        self.text_input.bind("<<Modified>>", self.on_modified)
         self.text_input.bind("<Control-a>", self.select_all)
         self.text_input.bind("<Control-A>", self.select_all)
         self.text_input.bind("<Control-c>", self.copy)
         self.text_input.bind("<Control-C>", self.copy)
         self.text_input.bind("<Control-x>", self.cut)
         self.text_input.bind("<Control-X>", self.cut)
-        self.text_input.bind("<Delete>", lambda e: self.text_input.delete("sel.first", "sel.last") if self.text_input.tag_ranges("sel") else None)
 
         self.text_output.bind("<Control-a>", self.select_all)
         self.text_output.bind("<Control-A>", self.select_all)
         self.text_output.bind("<Control-c>", self.copy)
         self.text_output.bind("<Control-C>", self.copy)
+
+    def on_modified(self, event):
+        # Resetting the flag raises <<Modified>> again, so check it first
+        if self.text_input.edit_modified():
+            self.convert_dates()
+            self.text_input.edit_modified(False)
 
     def convert_dates(self):
         input_data = self.text_input.get("1.0", tk.END)
@@ -100,6 +107,10 @@ class TestDateConversion(unittest.TestCase):
 
     def test_invalid_date(self):
         self.assertEqual(convert_date_us_to_german("2/30/2025"), "2/30/2025")  # Invalid date
+
+    def test_text_after_date(self):
+        self.assertEqual(convert_date_us_to_german("6/25/2025 meeting"), "25.06.2025 meeting")
+        self.assertEqual(convert_date_us_to_german("6/25/20255"), "6/25/20255")
 
     def test_process_dates(self):
         input_data = "6/25/2025\n2/30/2025\nhello"

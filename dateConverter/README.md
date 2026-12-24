@@ -12,7 +12,7 @@ Requires Python 3.10 or later with Tkinter. No other packages are necessary.
 python main.py
 ```
 
-Paste the dates into the upper field. Copy the result from the lower field. A line that is not a valid US date stays as it is.
+Paste the dates into the upper field. Copy the result from the lower field. If a line starts with a valid US date, the date is converted and the rest of the line stays. All other lines stay as they are.
 
 Ctrl+A selects all text and Ctrl+C copies it, in both fields. Ctrl+X and Delete work in the upper field.
 
@@ -24,5 +24,4 @@ python main.py --tests
 
 ## Known limits
 
-- Text after a date on the same line is dropped from the output.
-- The output updates on a key release. A paste with the mouse does not update it until you press a key.
+- Only a date at the start of a line is converted.
