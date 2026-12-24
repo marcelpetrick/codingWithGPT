@@ -42,7 +42,9 @@ and no range overlap):
 
 See [`report.md`](report.md) (generated) and [`PLAN.md`](PLAN.md) (living document).
 
-![Dashboard](docs/dashboard.png)
+<img src="docs/dashboard.png" width="700" alt="Dashboard: verdict per model, decode speed ratios of Magnitude to Ollama, and bar charts of decode and prefill speed">
+
+The dashboard is generated from the results. Open [`dashboard.html`](dashboard.html) for the sortable version.
 
 ## Where it ran
 
@@ -147,6 +149,11 @@ Open points before it can replace the Ollama alias:
 3. Run the whole chain detached: see the usage line in `scripts/run_long.sh`.
 4. Write the report: `.venv/bin/mvo report`. It writes `report.md` and `dashboard.html` from `results/*.jsonl`.
 5. Record a load result: `.venv/bin/mvo gate --site laptop --engine magnitude --model X --status "refused: ..." --detail "..."`.
+6. Exclude bad rows with a reason: `.venv/bin/mvo exclude --site laptop --arm X --prompt-id Y --reason "..."`.
+   It adds entries to `results/exclusions.jsonl` and does not delete rows.
+
+Limits: `scripts/run_pair.sh` expects Ollama on `127.0.0.1:11434` and an NVIDIA GPU (`nvidia-smi`).
+`scripts/run_long.sh` checks free space only on `/home`.
 
 `mvo run` resumes: rows that exist are skipped. An unreachable engine or a failed warm-up stops the run
 with exit code 2 and is never booked as a result.
