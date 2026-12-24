@@ -1,192 +1,56 @@
-# LinkedIn Sent Invitation Cleanup (Playwright)
+# LinkedIn sent invitation cleanup (Playwright)
 
-## Purpose
+This script withdraws pending connection requests that you sent on LinkedIn. It clicks through the web page for you, so you do not have to withdraw each request by hand.
 
-This project automates the withdrawal of **sent connection requests** on LinkedIn via browser automation using Playwright.
-
-LinkedIn does not provide an official API for managing sent invitations. This script replicates user interactions in the browser UI to withdraw pending requests in a controlled, rate-limited way.
-
----
-
-## ⚠️ Disclaimer
-
-- This script interacts with the LinkedIn UI and is **not officially supported** by LinkedIn.
-- Automated usage may violate LinkedIn's Terms of Service.
-- Use at your own risk.
-- Keep usage **low-volume and human-like** to reduce the risk of account restrictions.
-
----
-
-## Features
-
-- Withdraws **up to 10 sent invitations per run**
-- Randomized delays (1–3 seconds) to mimic human behavior
-- Structured logging with timestamps
-- Safe stop conditions (no infinite loops)
-- Works with **English and German UI**
-
----
+**Warning:** LinkedIn does not support this script. Automated use can violate the LinkedIn Terms of Service and can lead to account restrictions. Use it at your own risk and at low volume.
 
 ## Requirements
 
-- Linux (tested on Manjaro, should work on most distros)
-- Node.js (tested with **24.x LTS**)
-- npm
+- Linux (tested on Manjaro)
+- Node.js (tested with 24.x LTS) and npm
+- Playwright 1.66.0 (pinned in `package.json`)
 
----
+## Install
 
-## Installation
-
-### 1. Install Node (recommended via fnm)
-
-```bash
-sudo pacman -S fnm
-````
-
-Add to your shell config (`~/.zshrc` or `~/.bashrc`):
-
-```bash
-eval "$(fnm env --use-on-cd)"
-```
-
-Reload shell:
-
-```bash
-exec zsh
-```
-
-Install Node:
-
-```bash
-fnm install 24
-fnm use 24
-```
-
-Verify:
-
-```bash
-node -v
-npm -v
-```
-
----
-
-### 2. Install project dependencies
-
-```bash
+```sh
 npm ci
-```
-
-Install Playwright browser:
-
-```bash
 npx playwright install chromium
 ```
 
----
+If Chromium does not start on Manjaro or Arch, install the system libraries:
 
-### 3. Install system dependencies (if needed)
-
-If Playwright fails to launch Chromium:
-
-```bash
+```sh
 sudo pacman -S nss gtk3 libx11 libxcomposite libxdamage libxrandr libgbm pango alsa-lib
 ```
 
----
+## Run
 
-## Usage
+1. Start the script:
+   ```sh
+   node withdraw.js
+   ```
+2. Log in to LinkedIn in the browser window.
+3. Press Enter in the terminal.
+4. Wait for the `Done` log line.
+5. Stop the script with Ctrl+C.
 
-Run the script:
+The script opens the page of sent invitations and withdraws up to 10 requests per run. It waits 1 to 3 seconds at random between actions, and 5 more seconds after every fifth withdrawal. It stops at the first failed withdrawal or when it finds no more buttons.
 
-```bash
-node withdraw.js
-```
-
-### Workflow
-
-1. A browser window opens
-2. Log into your LinkedIn account manually
-3. Return to the terminal and press **ENTER**
-4. The script:
-
-   * navigates to sent invitations
-   * withdraws up to 10 requests
-   * logs each action
-   * exits safely
-
----
-
-## Behavior
-
-* Withdraws **max 10 invitations per run**
-* Adds **random delays (1–3 seconds)** between actions
-* Adds light scrolling to trigger lazy loading
-* Stops automatically if:
-
-  * no more invitations are found
-  * an error occurs repeatedly
-
----
-
-## Logging
-
-Example output:
-
-```
-[2026-03-17T12:00:00.000Z] Withdrawal attempt { attempt: 1, successCount: 0 }
-[2026-03-17T12:00:02.123Z] Withdrawal successful { successCount: 1 }
-```
-
-Logs include:
-
-* timestamps
-* attempt counters
-* success tracking
-* error messages
-
----
+Each log line has a timestamp, a message and details, for example the number of successful withdrawals.
 
 ## Configuration
 
-You can adjust behavior in `withdraw.js`:
+Edit `withdraw.js`:
 
-```js
-const MAX_WITHDRAWALS = 10;
-const MIN_DELAY = 1000;
-const MAX_DELAY = 3000;
-```
+| Item | Default | Effect |
+| --- | --- | --- |
+| `MAX_WITHDRAWALS` | `10` | Maximum withdrawals per run |
+| `randomDelay(min, max)` | `1000`, `3000` | Random pause in milliseconds |
 
----
+## Known limits
 
-## Known Limitations
-
-* Relies on LinkedIn UI → may break if UI changes
-* Button text is language-dependent (currently supports EN/DE)
-* Requires manual login (no session persistence by default)
-
----
-
-## Safety Recommendations
-
-* Do not run repeatedly in short intervals
-* Keep total withdrawals low per day
-* Avoid running multiple instances in parallel
-* Keep browser visible (non-headless) for transparency
-
----
-
-## Troubleshooting
-
-### Script does nothing
-
-* Ensure you pressed ENTER after login
-* Check if you are on the correct LinkedIn page
-
-### No buttons found
-
-* UI language mismatch → update selectors in code
-
-### Chromium fails to launch
-
-* Install missing system libraries (see above)
+- The script depends on the LinkedIn page layout and texts. A change of the page can break it.
+- It finds buttons by the text `Withdraw` or `Zurückziehen`. However, it first waits for the English text `Manage invitations`, so a German page can time out.
+- To confirm, it clicks the last matching button on the page. It does not check that a confirmation dialog is open.
+- You must log in on every run. The script does not save the session.
+- The script does not close the browser.
