@@ -1,4 +1,5 @@
 # pip install Pillow
+import sys
 from PIL import Image
 
 # Algorithm:
@@ -14,13 +15,13 @@ def convert_to_red_black_white(image_path, output_path, new_width=960, new_heigh
         # Calculate the aspect ratio
         aspect_ratio = float(image.width) / float(image.height)
 
-        # Calculate new dimensions while maintaining the aspect ratio
-        if aspect_ratio > 1:
-            target_width = 960
-            target_height = int(target_width / aspect_ratio)
+        # Fit into the target size while maintaining the aspect ratio
+        if aspect_ratio > new_width / new_height:
+            target_width = new_width
+            target_height = max(1, int(target_width / aspect_ratio))
         else:
-            target_height = 768
-            target_width = int(target_height * aspect_ratio)
+            target_height = new_height
+            target_width = max(1, int(target_height * aspect_ratio))
 
         # Resize the image to the new dimensions using Lanczos resampling
         resized_image = image.resize((target_width, target_height), Image.Resampling.LANCZOS)
@@ -52,18 +53,20 @@ def convert_to_red_black_white(image_path, output_path, new_width=960, new_heigh
         # Save the converted image as a PNG
         new_image.save(output_path, 'PNG')
         print(f"Image converted successfully and saved to {output_path}")
+        return True
 
-    except IOError:
-        print(f"Error: Cannot open the image file at {image_path}")
-    except ValueError as e:
-        print(f"Error: {e}")
+    except OSError as e:
+        print(f"Error: Cannot convert {image_path}: {e}")
     except Exception as e:
         print(f"Error: {e}")
+    return False
 
-# Example usage:
-input_image_path = 'werni.jpg'
-output_image_path = 'werni_out.png'
-convert_to_red_black_white(input_image_path, output_image_path)
-input_image_path = 'farbkreis.jpg'
-output_image_path = 'farbkreis_out.png'
-convert_to_red_black_white(input_image_path, output_image_path)
+def main():
+    # Example usage:
+    results = [convert_to_red_black_white(f'{name}.jpg', f'{name}_out.png')
+               for name in ('werni', 'farbkreis')]
+    return 0 if all(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
