@@ -25,7 +25,7 @@ Course: Difficult Situations: Solutions for Managers
 
 ## Known limits
 
-- The script silently skips a course if the next line is not a run time. `learningHistory.txt` has 201 `Course:` lines, and 200 of them count.
+- The script skips a course if the next line is not a run time. It prints the number of skipped courses to stderr. In `learningHistory.txt`, 200 of 201 courses count.
 - Titles stay as they are in the input, including HTML entities such as `&amp;#39;`.
 - The default file name is relative to the current directory.
 

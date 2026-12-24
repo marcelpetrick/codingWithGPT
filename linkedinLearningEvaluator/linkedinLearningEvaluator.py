@@ -55,12 +55,17 @@ def parse_input_file(filename):
     """
     print("Reading data...")
 
-    with open(filename, 'r') as file:
+    with open(filename, 'r', encoding='utf-8') as file:
         content = file.read()
 
     print("Processing data...")
 
     courses = re.findall(r'Course: (.*?)\n(\d+h \d+m|\d+m|\d+h)', content)
+
+    found = len(re.findall(r'^Course: ', content, re.MULTILINE))
+    if found > len(courses):
+        print(f"Warning: skipped {found - len(courses)} of {found} courses without a run time.",
+              file=sys.stderr)
 
     course_list = []
     for course in courses:
@@ -100,7 +105,10 @@ def main(filename='learningHistory.txt'):
     Args:
         filename (str, optional): The name of the file to read. Defaults to 'learningHistory.txt'.
     """
-    course_list = parse_input_file(filename)
+    try:
+        course_list = parse_input_file(filename)
+    except (OSError, UnicodeDecodeError) as error:
+        sys.exit(f"Error: cannot read {filename}: {error}")
 
     print("Printing data...")
     print("------------------------------")
@@ -129,4 +137,3 @@ if __name__ == '__main__':
 # Preparing accumulation...
 #
 # Total time: 9009 minutes
-# (venv) [mpetrick@mpetrick-precision3551 linkedinLearningEvaluator]$
