@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import json
+import math
 import random
 import socket
 import sys
@@ -15,13 +16,13 @@ Commands:
       Send one score packet (third_score is optional; default 0)
 
   file <path>
-      Send JSON from a file (e.g. test/will_0.json). Sends the file content as-is.
+      Send JSON from a file. Sends the file content as-is.
 
   raw <json>
       Send raw JSON typed on the command line (must be a JSON object)
 
   demo-will
-      Sends a few packets like your will_*.json examples.
+      Sends three fixed packets for the player Will.
 
   demo-game [delay_seconds] [seed]
       Simulate a full 10-frame bowling game for TWO random players and send
@@ -51,7 +52,11 @@ def parse_float(s: str, name: str) -> float:
         raise ValueError(f"{name} must be a number, got: {s!r}")
 
 def send_bytes(sock: socket.socket, addr, data: bytes) -> None:
-    sock.sendto(data, addr)
+    try:
+        sock.sendto(data, addr)
+    except OSError as e:
+        print(f"error: send to {addr[0]}:{addr[1]} failed: {e}")
+        return
     preview = data.decode("utf-8", errors="replace")
     if len(preview) > 200:
         preview = preview[:200] + "..."
@@ -105,7 +110,8 @@ def gen_frame_scores(rng: random.Random, frame_index: int) -> tuple[int, int, in
     if first == 10:
         # strike: second is 0..10, third is 0..10 (simplified; common enough for UI demo)
         second = rng.randint(0, 10)
-        third = rng.randint(0, 10)
+        # after a second strike the pins are reset, else only the rest stands
+        third = rng.randint(0, 10 if second == 10 else 10 - second)
         return first, second, third
 
     second = rng.randint(0, 10 - first)
@@ -165,10 +171,23 @@ def main() -> int:
     host = DEFAULT_HOST
     port = DEFAULT_PORT
 
+    usage = "usage: python3 main.py [host] [port]"
+    if len(sys.argv) >= 2 and sys.argv[1] in ("-h", "--help"):
+        print(usage)
+        return 0
+    if len(sys.argv) > 3:
+        print(usage, file=sys.stderr)
+        return 2
     if len(sys.argv) >= 2:
         host = sys.argv[1]
     if len(sys.argv) >= 3:
-        port = parse_int(sys.argv[2], "port")
+        try:
+            port = parse_int(sys.argv[2], "port")
+            if not 1 <= port <= 65535:
+                raise ValueError(f"port must be in range 1..65535, got: {port}")
+        except ValueError as e:
+            print(f"error: {e}\n{usage}", file=sys.stderr)
+            return 2
 
     addr = (host, port)
 
@@ -233,11 +252,15 @@ def main() -> int:
                     print("usage: file <path>")
                     continue
                 path = Path(rest[0].strip()).expanduser()
-                if not path.exists():
+                if not path.is_file():
                     print(f"error: not found: {path}")
                     continue
 
-                data = path.read_bytes()
+                try:
+                    data = path.read_bytes()
+                except OSError as e:
+                    print(f"error: cannot read {path}: {e}")
+                    continue
                 try:
                     obj = json.loads(data.decode("utf-8"))
                     if not isinstance(obj, dict):
@@ -282,6 +305,8 @@ def main() -> int:
                 try:
                     if len(parts) >= 1:
                         delay_s = parse_float(parts[0], "delay_seconds")
+                        if not math.isfinite(delay_s) or delay_s < 0:
+                            raise ValueError(f"delay_seconds must be 0 or more, got: {parts[0]!r}")
                     if len(parts) >= 2:
                         seed = parse_int(parts[1], "seed")
                 except ValueError as e:
@@ -293,6 +318,9 @@ def main() -> int:
 
             print(f"unknown command: {cmd!r}. type 'help'.")
 
+    except EOFError:
+        print("\nbye.")
+        return 0
     except KeyboardInterrupt:
         print("\nCtrl+C -> quitting.")
         return 0

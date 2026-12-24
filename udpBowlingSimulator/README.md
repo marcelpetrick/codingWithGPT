@@ -22,7 +22,7 @@ python3 main.py 127.0.0.1 7766    # host and port
 | `demo-will` | Send three fixed packets for the player Will. |
 | `demo-game [delay_seconds] [seed]` | Send a random 10-frame game for two players. The default delay is 0.35 s. |
 | `help` | Show the commands. |
-| `quit`, `exit`, Ctrl+C | Stop. |
+| `quit`, `exit`, Ctrl+C, Ctrl+D | Stop. |
 
 ## Packet format
 
@@ -58,6 +58,4 @@ bye.
 ## Known limits
 
 - The scores are not range-checked.
-- `demo-game` always uses the players Will and Risk. After a strike in frame 10, it can create an impossible pin count.
-- The help text names `test/will_0.json`. This directory has no such file.
-- A port that is not a number, a negative `demo-game` delay or Ctrl+D ends the program with a traceback.
+- `demo-game` always uses the players Will and Risk.
