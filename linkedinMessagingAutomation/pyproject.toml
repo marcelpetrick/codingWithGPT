@@ -10,16 +10,16 @@ requires-python = ">=3.14"
 license = "GPL-3.0-or-later"
 authors = [{ name = "Marcel Petrick", email = "mail@marcelpetrick.it" }]
 dynamic = ["version"]
-dependencies = ["PyYAML==6.0.4"]
+dependencies = ["PyYAML==6.0.5"]
 
 [project.optional-dependencies]
 dev = [
     "build==1.6.1",
-    "mypy==2.4.1",
+    "mypy==2.5.0",
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
-    "ruff==0.17.7",
-    "types-PyYAML==6.0.12.20261206",
+    "ruff==0.17.8",
+    "types-PyYAML==6.0.12.20261223",
 ]
 
 [project.scripts]
