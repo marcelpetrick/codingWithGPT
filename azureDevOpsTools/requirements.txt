@@ -1,12 +1,12 @@
-matplotlib
+matplotlib==3.11.2
 # ast is part of the Python standard library
 # re is part of the Python standard library
 # glob is part of the Python standard library
 # os is part of the Python standard library
-azure-devops
-msrest
+azure-devops==7.1.0b4
+msrest==0.7.1
 # pprint is part of the Python standard library
 # datetime is part of the Python standard library
 # sys is part of the Python standard library
-ezodf
-lxml
+ezodf==0.3.2
+lxml==6.2.1
