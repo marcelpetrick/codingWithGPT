@@ -18,6 +18,4 @@ The script sets mode `0700` on the directory and `0600` on the file. The file co
 
 ## Known limits
 
-- The wait is an empty `while True` loop. It uses one CPU core until you stop it.
-- The file uses `delete=False`. Thus `NamedTemporaryFile` does not delete it, although a comment in the code says so. The file goes away only when `TemporaryDirectory` removes the directory.
 - If the process is killed (for example with `kill`), the directory and the file stay on disk.
