@@ -35,8 +35,11 @@ Do you want to delete all of them? [y/N]: n
 Aborted. No directories were deleted.
 ```
 
+The exit code is 0 for success or an abort, 1 if a deletion failed, and 2 if the path is not a directory.
+
+Run the test with `./test_venvRemover.sh`. It uses only a temporary directory.
+
 ## Known limits
 
-- **Do not use it on paths that contain spaces.** The script splits the `find` result at whitespace. It then runs `rm -rf` on the fragments, which can delete the wrong directory.
 - It finds only directories with the exact name `.venv`.
 - You cannot select single directories. The answer `y` deletes all of them.
