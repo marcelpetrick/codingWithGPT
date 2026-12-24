@@ -9,7 +9,7 @@ This script counts how often each file changed in the last N commits of a Git re
 Requirements: Python 3, `git`, `matplotlib` and a desktop session for the plot window.
 
 ```bash
-pip install matplotlib
+pip install -r requirements.txt
 python3 churnVsComplexity.py --path=/path/to/git/repo --ncommits=1337 --rateQmlDifferently
 ```
 
