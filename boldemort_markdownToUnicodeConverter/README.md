@@ -49,14 +49,13 @@ pytest           : PASS 44 passed in 0.20s
 
 - Python 3.9+
 - Zero runtime dependencies — stdlib only
-
 ---
 
 ## Setup
 
 ```bash
 git clone <repo-url>
-cd markdownToUnicodeConverter
+cd <repo-dir>/boldemort_markdownToUnicodeConverter
 
 # Optional but recommended: create an isolated environment
 python3 -m venv .venv
@@ -206,3 +205,5 @@ Strikethrough uses U+0336 COMBINING LONG STROKE OVERLAY inserted after each char
 - Nested spans (e.g. `**_bold-italic_**`) are not supported; the outermost
   pattern wins.
 - Patterns must not cross newlines.
+- Underscores inside words count as markers. `snake_case_name` loses both underscores, and `case` becomes italic.
+- Backticks do not fully protect markers. A pair of `*`, `_` or `~~` inside a code span is removed. The letters stay monospace, and `~~` also adds strikethrough.
