@@ -38,16 +38,16 @@ File: test_images/slip0_7949.jpg, Content: 79,49
 File: test_images/slip1_2841.jpg, Content: 28,41
 ```
 
+The script exits with code 1 if the API key, the directory or the images are missing, or if one image fails.
+
 The file names of the samples state the expected sum in cents. This allows a quick check of the accuracy. There are no unit tests.
 
 ## Known limits
 
 - The script renames each image in place and appends the sum in cents: `slip.jpg` becomes `slip_1093.jpg`. Each new run appends another suffix.
-- If the answer is not in the form `10,93` (for example `NaN`), the suffix is `_0`.
-- The script writes `temp_resized_image.jpg` in the current directory and does not delete it.
-- The script saves each image as JPEG and does not convert the color mode. The samples are `.jpg` photos.
+- If the answer is not in the form `10,93` (for example `NaN`), the script does not rename the file and exits with code 1.
 - `.jpeg` files are ignored.
-- The model name is a preview model from the time of development. Replace it if the API rejects it.
+- The model name is a preview model from the time of development. OpenAI can reject it. Then replace it in the script.
 - Your slips leave your computer: the script uploads each image to OpenAI.
 
 ## License

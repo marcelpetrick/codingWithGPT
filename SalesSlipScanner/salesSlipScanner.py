@@ -1,11 +1,14 @@
 import requests
 import os
+import io
+import re
+import sys
 import base64
 from PIL import Image
 
-def send_base64_image_to_openai(base64_image: str, api_key: str) -> None:
+def send_base64_image_to_openai(base64_image: str, api_key: str) -> dict:
     """
-    Sends a base64-encoded image to OpenAI and prints the result.
+    Sends a base64-encoded image to OpenAI and returns the JSON response.
 
     Args:
     - base64_image (str): The base64-encoded image string.
@@ -38,8 +41,9 @@ def send_base64_image_to_openai(base64_image: str, api_key: str) -> None:
         "max_tokens": 300
     }
 
-    response = requests.post("https://api.openai.com/v1/chat/completions", headers=headers, json=payload)
+    response = requests.post("https://api.openai.com/v1/chat/completions", headers=headers, json=payload, timeout=60)
     #print(f"Response: {response.json()}")
+    response.raise_for_status()
     return response.json()
 
 # ----------------------------
@@ -62,55 +66,63 @@ class ImageScanner:
         except Exception as e:
             print(f"Error scanning directory {self.directory_path}: {e}")
 
-    def resize_and_convert_images_and_process(self) -> None:
+    def resize_and_convert_images_and_process(self) -> bool:
         """
-        Resizes each image where the longest side is at most 1500px, converts to base64, and prints it.
+        Resizes each image to at most 1500px on the longest side, sends it to OpenAI
+        and renames the file with the recognized sum.
+
+        Returns:
+        - bool: True if every image was renamed.
         """
+        all_ok = True
+        api_key = os.getenv("OPENAI_API_KEY")
         for image_path in self.image_paths:
             try:
                 with Image.open(image_path) as img:
                     original_width, original_height = img.size
                     scaling_factor = min(1, 1500 / max(original_width, original_height))
                     new_size = (int(original_width * scaling_factor), int(original_height * scaling_factor))
-                    resized_img = img.resize(new_size, Image.Resampling.LANCZOS)
+                    # JPEG has no alpha channel or palette
+                    resized_img = img.convert("RGB").resize(new_size, Image.Resampling.LANCZOS)
 
-                    # Convert image to base64
-                    with open("temp_resized_image.jpg", "wb") as temp_file:
-                        resized_img.save(temp_file, format="JPEG")
-                    with open("temp_resized_image.jpg", "rb") as temp_file:
-                        base64_encoded_img = base64.b64encode(temp_file.read())
-                        #print(base64_encoded_img.decode('utf-8'))
-                        api_key = os.getenv("OPENAI_API_KEY")
-                        resonse_json = send_base64_image_to_openai(base64_encoded_img.decode('utf-8'), api_key)
-                        # Accessing and printing the "content"
-                        content = resonse_json['choices'][0]['message']['content']
-                        print(f"File: {image_path}, Content: {content}")
-                        # Convert the euro value to cents
-                        value_in_cents = self.convert_to_cents(content)
+                # Convert image to base64
+                buffer = io.BytesIO()
+                resized_img.save(buffer, format="JPEG")
+                base64_encoded_img = base64.b64encode(buffer.getvalue())
 
-                        # Rename the file
-                        self.rename_image_file(image_path, value_in_cents)
+                response_json = send_base64_image_to_openai(base64_encoded_img.decode('utf-8'), api_key)
+                # Accessing and printing the "content"
+                content = response_json['choices'][0]['message']['content']
+                print(f"File: {image_path}, Content: {content}")
+                # Convert the euro value to cents
+                value_in_cents = self.convert_to_cents(content)
+                if value_in_cents is None:
+                    all_ok = False
+                    continue
+
+                # Rename the file
+                self.rename_image_file(image_path, value_in_cents)
 
             except Exception as e:
                 print(f"Error processing image {image_path}: {e}")
+                all_ok = False
+        return all_ok
 
-    def convert_to_cents(self, euro_value: str) -> int:
+    def convert_to_cents(self, euro_value: str) -> int | None:
         """
         Converts a euro value string to cents.
 
         Args:
-        - euro_value (str): The euro value string in format "Euro, Cent".
+        - euro_value (str): The euro value string in format "Euro,Cent", e.g. "10,93".
 
         Returns:
-        - int: The value in cents.
+        - int | None: The value in cents, or None if the string has another format.
         """
-        try:
-            euros, cents = euro_value.split(',')
-            total_cents = int(euros) * 100 + int(cents)
-            return total_cents
-        except ValueError:
+        match = re.fullmatch(r"\s*(\d+),(\d{2})\s*", euro_value)
+        if not match:
             print(f"Invalid euro value format: {euro_value}")
-            return 0
+            return None
+        return int(match.group(1)) * 100 + int(match.group(2))
 
     def rename_image_file(self, image_path: str, value_in_cents: int) -> None:
         """
@@ -125,16 +137,25 @@ class ImageScanner:
         new_file_name = f"{file_name_without_ext}_{value_in_cents}{file_ext}"
         new_file_path = os.path.join(file_directory, new_file_name)
 
+        if os.path.exists(new_file_path):
+            raise FileExistsError(f"Target already exists: {new_file_path}")
         os.rename(image_path, new_file_path)
         print(f"Renamed file {image_path} to {new_file_path}")
 
 # Example usage
 if __name__ == "__main__":
     directory_path = "test_images"  # Update this to the directory you want to scan
+    if not os.getenv("OPENAI_API_KEY"):
+        sys.exit("Error: the environment variable OPENAI_API_KEY is not set.")
+    if not os.path.isdir(directory_path):
+        sys.exit(f"Error: directory not found: {directory_path}")
     scanner = ImageScanner(directory_path)
     scanner.scan_for_images()
+    if not scanner.image_paths:
+        sys.exit(f"Error: no images found in {directory_path}")
     # check result with: https://base64.guru/converter/decode/image
-    scanner.resize_and_convert_images_and_process()
+    if not scanner.resize_and_convert_images_and_process():
+        sys.exit(1)
 
 # ----------------------------
 
