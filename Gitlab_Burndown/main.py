@@ -1,5 +1,5 @@
 """
-gitlab-milestone-burndown.py
+main.py
 
 Generate a Jira-style burndown chart (PNG) for a GitLab milestone.
 
@@ -33,8 +33,8 @@ What it does
     * end   = max(today, latest issue updated_at) (UTC date)
 - Fetches all issues currently assigned to the milestone.
 - Reconstructs per-issue timelines from:
-    * seeded baseline from issue.time_stats (time_estimate, total_time_spent) at issue.created_at
     * system notes tracking estimate/spent changes over time
+    * issue.time_stats (time_estimate, total_time_spent) at issue.created_at, only if no note gives that value
     * resource_state_events (if accessible) to track close/reopen over time; fallback to closed_at
 - Aggregates daily totals (UTC day buckets), per your clarified algorithm:
     * estimate_total(day) = sum of estimates as-of day
@@ -50,7 +50,7 @@ Limitations (explicit)
 ----------------------
 - Uses issues currently in the milestone; historical add/remove scope changes are not reliably reconstructed.
 - Time tracking parsing depends on GitLab system note phrasing (generally stable, but not guaranteed).
-- If an instance hides system notes or truncates note history, the reconstruction will rely more on seeded time_stats.
+- If an instance hides system notes or truncates note history, the totals can differ from GitLab.
 """
 
 from __future__ import annotations
@@ -71,6 +71,7 @@ except ImportError:
     raise
 
 UTC = timezone.utc
+HTTP_TIMEOUT_SECS = 60
 
 
 def die(msg: str, code: int = 2) -> None:
@@ -112,7 +113,10 @@ def daterange_inclusive(start_d: date, end_d: date) -> List[date]:
     return out
 
 
-_DURATION_TOKEN = re.compile(r"(?P<num>\d+)\s*(?P<unit>w|d|h|m|s)\b", re.IGNORECASE)
+_DURATION_TOKEN = re.compile(r"(?P<num>\d+)\s*(?P<unit>mo|w|d|h|m|s)\b", re.IGNORECASE)
+
+# GitLab time tracking units: 1mo = 4w, 1w = 5d, 1d = 8h.
+_UNIT_SECONDS = {"mo": 160 * 3600, "w": 40 * 3600, "d": 8 * 3600, "h": 3600, "m": 60, "s": 1}
 
 
 def parse_duration_to_seconds(text: str) -> Optional[int]:
@@ -122,18 +126,7 @@ def parse_duration_to_seconds(text: str) -> Optional[int]:
     found = False
     for m in _DURATION_TOKEN.finditer(text):
         found = True
-        num = int(m.group("num"))
-        unit = m.group("unit").lower()
-        if unit == "w":
-            total += num * 7 * 24 * 3600
-        elif unit == "d":
-            total += num * 24 * 3600
-        elif unit == "h":
-            total += num * 3600
-        elif unit == "m":
-            total += num * 60
-        elif unit == "s":
-            total += num
+        total += int(m.group("num")) * _UNIT_SECONDS[m.group("unit").lower()]
     return total if found else None
 
 
@@ -202,7 +195,9 @@ class IssueTimeline:
 
 
 _ESTIMATE_SET_PATTERNS = [
-    re.compile(r"\bchanged time estimate to\b\s*(?P<dur>.+)$", re.IGNORECASE),
+    # Newer GitLab versions append the old value: "changed time estimate to 2h from 1h".
+    re.compile(r"\bchanged time estimate to\b\s*(?P<dur>.+?)(?:\s+from\b.*)?$", re.IGNORECASE),
+    re.compile(r"\badded time estimate of\b\s*(?P<dur>.+)$", re.IGNORECASE),
     re.compile(r"\bremoved time estimate\b", re.IGNORECASE),
     re.compile(r"\bset time estimate to\b\s*(?P<dur>.+)$", re.IGNORECASE),
 ]
@@ -210,12 +205,13 @@ _ESTIMATE_SET_PATTERNS = [
 _SPENT_PATTERNS = [
     re.compile(r"\badded\b\s*(?P<dur>.+?)\s*\bof time spent\b", re.IGNORECASE),
     re.compile(r"\bsubtracted\b\s*(?P<dur>.+?)\s*\bof time spent\b", re.IGNORECASE),
+    re.compile(r"\bdeleted\b\s*(?P<dur>.+?)\s*\bof spent time\b", re.IGNORECASE),
     re.compile(r"\bremoved time spent\b", re.IGNORECASE),
 ]
 
 
 def build_client(base_url: str, token: str) -> "gitlab.Gitlab":
-    gl = gitlab.Gitlab(url=base_url, private_token=token)
+    gl = gitlab.Gitlab(url=base_url, private_token=token, timeout=HTTP_TIMEOUT_SECS)
     gl.auth()
     return gl
 
@@ -260,12 +256,8 @@ def resolve_milestone_by_iid(project: Any, milestone_iid: int) -> Any:
     Resolve by listing milestones and matching iid.
     """
     for ms in safe_iter(project.milestones.list(all=True, iterator=True)):
-        try:
-            if int(getattr(ms, "iid")) == int(milestone_iid):
-                ms_id = int(getattr(ms, "id"))
-                return project.milestones.get(ms_id)
-        except Exception:
-            continue
+        if int(getattr(ms, "iid")) == int(milestone_iid):
+            return project.milestones.get(int(getattr(ms, "id")))
     die(f"Milestone IID not found in project (or not accessible): iid={milestone_iid}")
 
 
@@ -342,23 +334,6 @@ def collect_issue_timeline(project: Any, issue: Any, verbose: bool = False) -> I
 
     events: List[ChangeEvent] = []
 
-    # Seed baseline from current time_stats (so we do not "start at 0" if notes are missing).
-    try:
-        ts = getattr(issue, "time_stats", None) or {}
-        seed_est = int(ts.get("time_estimate") or 0)
-        seed_spent = int(ts.get("total_time_spent") or 0)
-        if seed_est:
-            events.append(ChangeEvent(at=created_at, kind="estimate_set", value=seed_est))
-        if seed_spent:
-            events.append(ChangeEvent(at=created_at, kind="spent_set", value=seed_spent))
-    except Exception as ex:
-        if verbose:
-            print(
-                f"[warn] Could not seed time_stats for issue #{iid}: {ex}",
-                file=sys.stderr,
-                flush=True,
-            )
-
     try:
         notes = list(safe_iter(issue.notes.list(all=True, iterator=True)))
     except Exception as ex:
@@ -406,14 +381,27 @@ def collect_issue_timeline(project: Any, issue: Any, verbose: bool = False) -> I
                 sec = parse_duration_to_seconds(dur)
                 if sec is not None:
                     events.append(ChangeEvent(at=created, kind="spent_add", value=sec))
-            elif low.startswith("subtracted") or " subtracted " in low:
+            elif low.startswith(("subtracted", "deleted")) or " subtracted " in low or " deleted " in low:
                 dur = (m.groupdict().get("dur") or "").strip()
                 sec = parse_duration_to_seconds(dur)
                 if sec is not None:
                     events.append(ChangeEvent(at=created, kind="spent_sub", value=sec))
             break
 
+    # time_stats holds the current totals. Use them only for a value that no note describes,
+    # because the notes already add up to the same totals.
+    # Read the attribute data: issue.time_stats is a method of python-gitlab that hides it.
+    ts = issue.attributes.get("time_stats") or {}
+    kinds = {ev.kind for ev in events}
+    seed_est = int(ts.get("time_estimate") or 0)
+    seed_spent = int(ts.get("total_time_spent") or 0)
+    if seed_est and "estimate_set" not in kinds:
+        events.append(ChangeEvent(at=created_at, kind="estimate_set", value=seed_est))
+    if seed_spent and not kinds & {"spent_add", "spent_sub", "spent_set"}:
+        events.append(ChangeEvent(at=created_at, kind="spent_set", value=seed_spent))
+
     # Issue state over time (close/reopen)
+    state_events: List[ChangeEvent] = []
     try:
         rse = list(safe_iter(issue.resource_state_events.list(all=True, iterator=True)))
         for ev in rse:
@@ -421,12 +409,18 @@ def collect_issue_timeline(project: Any, issue: Any, verbose: bool = False) -> I
             if not created:
                 continue
             state = str(getattr(ev, "state", "") or "")
+            if state == "reopened":
+                state = "opened"
             if state in ("opened", "closed"):
-                events.append(ChangeEvent(at=created, kind="state", value=state))
-    except Exception:
+                state_events.append(ChangeEvent(at=created, kind="state", value=state))
+    except Exception as ex:
+        if verbose:
+            print(f"[warn] Could not fetch state events for issue #{iid}: {ex}", file=sys.stderr, flush=True)
+    if not state_events:
         closed_at = parse_iso8601(getattr(issue, "closed_at", None))
         if closed_at:
-            events.append(ChangeEvent(at=closed_at, kind="state", value="closed"))
+            state_events.append(ChangeEvent(at=closed_at, kind="state", value="closed"))
+    events.extend(state_events)
 
     tl = IssueTimeline(
         issue_iid=iid,
@@ -592,7 +586,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     )
     p.add_argument(
         "--token",
-        default=os.environ.get("GITLAB_TOKEN"),
+        default=None,  # The environment value is read below, because --help prints defaults.
         help="Personal Access Token (env: GITLAB_TOKEN)",
     )
 
@@ -608,11 +602,14 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     p.add_argument("--dpi", type=int, default=200, help="PNG DPI")
     p.add_argument("--verbose", action="store_true", help="Verbose stderr logging")
 
-    return p.parse_args(argv)
+    args = p.parse_args(argv)
+    args.token = args.token or os.environ.get("GITLAB_TOKEN")
+    return args
 
 
-def main(argv: Optional[List[str]] = None) -> int:
-    args = parse_args(argv)
+def run(args: argparse.Namespace) -> int:
+    if min(args.width, args.height, args.dpi) <= 0:
+        die("Error: --width, --height and --dpi must be greater than 0.")
 
     if not args.token:
         die("Error: --token (or GITLAB_TOKEN) must be provided.")
@@ -681,6 +678,19 @@ def main(argv: Optional[List[str]] = None) -> int:
     print(f"png: {args.output}")
 
     return 0
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    args = parse_args(argv)
+    try:
+        return run(args)
+    except gitlab.exceptions.GitlabAuthenticationError as ex:
+        die(f"Authentication failed: {ex}", code=1)
+    except gitlab.exceptions.GitlabError as ex:
+        die(f"GitLab error: {ex}", code=1)
+    except OSError as ex:
+        # requests raises its connection and timeout errors as OSError subclasses.
+        die(f"Error: {ex}", code=1)
 
 
 if __name__ == "__main__":

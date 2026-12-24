@@ -44,13 +44,19 @@ The chart starts at the milestone start date and ends at the due date.
 Without a start date, it starts at the oldest issue.
 Without a due date, it ends today or at the last issue update, whichever is later.
 
+## Tests
+
+```bash
+python3 -m unittest discover -s tests
+```
+
 ## Known limits
 
 - The script reads only the issues that are in the milestone now. It does not rebuild earlier scope changes.
-- It reads time changes from the text of GitLab system notes.
-- Spent time can be counted twice. The script starts with the current total and then adds the values from the notes.
-- It counts `1d` as 24 hours and `1w` as 168 hours. GitLab uses 8 and 40 hours by default.
-- It accepts only the state events `opened` and `closed`. An event with another value, such as `reopened`, has no effect.
+- It reads time changes from the text of GitLab system notes. If some notes are missing, the totals can differ from GitLab.
+- If an issue has no such notes, its current totals count from the day the issue was created.
+- It books spent time on the date of the note, not on the "spent at" date.
+- It uses the GitLab units: `1d` is 8 hours, `1w` is 40 hours and `1mo` is 160 hours.
 - Closed issues count as 0 remaining hours.
 
 ## Recorded run
