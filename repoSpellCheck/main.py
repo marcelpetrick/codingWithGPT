@@ -274,6 +274,7 @@ def run_cmd_capture(cmd: List[str], cwd: Optional[Path] = None, check: bool = Tr
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        errors="surrogateescape",  # file names can contain bytes that are not UTF-8
         check=False,
     )
     if check and proc.returncode != 0:
@@ -293,6 +294,7 @@ def run_cmd_stream(cmd: List[str], cwd: Optional[Path] = None, check: bool = Tru
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
+        errors="surrogateescape",
         bufsize=1,
     )
 
@@ -349,6 +351,7 @@ def run_cmd_timeboxed(cmd: List[str], cwd: Optional[Path], timeout_s: float) -> 
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        errors="surrogateescape",
         start_new_session=True,  # <- critical: gives us a killable process group
     )
     try:
@@ -561,6 +564,11 @@ def main() -> int:
     # - --interactive 0: no prompts (CI-safe)
     # - -i 3: the same option as --interactive; the later value 0 wins, so it has no effect
     DEFAULT_CODESPELL = 'codespell -i 3 -w --interactive 0 --skip="*.json"'
+
+    # Print a file name that is not UTF-8 with escapes instead of stopping the run.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
 
     args = parse_keyvals(sys.argv[1:])
 

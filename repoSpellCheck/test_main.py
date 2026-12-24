@@ -2,6 +2,7 @@
 
 import contextlib
 import io
+import os
 from pathlib import Path
 import shlex
 import subprocess
@@ -71,6 +72,20 @@ class RunTest(unittest.TestCase):
                 self.assertEqual(self.changed(clones[0]), ["-w.txt", "@at.txt", "a.txt", "b c.txt", "ü.txt"])
                 self.assertEqual(self.outside.read_text(), "demensions\n")
                 main.shutil.rmtree(clones[0])
+
+    def test_file_name_that_is_not_utf8(self):
+        (self.origin / os.fsdecode(b"caf\xe9.txt")).write_text("demensions\n")
+        self.git("add", "--all")
+        self.git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false",
+                 "commit", "-q", "-m", "y")
+        # Strict UTF-8 streams, as in a terminal: io.StringIO would accept every name.
+        out, err = (io.TextIOWrapper(io.BytesIO(), encoding="utf-8") for _ in range(2))
+        with mock.patch.object(io, "StringIO", side_effect=[out, err]):
+            code, clones = self.run_main("keep=1")
+        out.flush()
+        self.assertEqual(code, 0, out.buffer.getvalue())
+        self.assertEqual((clones[0] / os.fsdecode(b"caf\xe9.txt")).read_text(), "dimensions\n")
+        self.assertEqual((clones[0] / "a.txt").read_text(), "dimensions\n")
 
     def test_clone_is_removed_after_success(self):
         self.assertEqual(self.run_main(), (0, []))
