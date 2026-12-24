@@ -11,7 +11,7 @@ This script copies all photos that show your face from a folder into a separate 
    source .venv/bin/activate
    ```
 
-2. Install the dependencies:
+2. Install the dependencies. Install CMake and a C++ compiler first, because `dlib` builds from source.
 
    ```bash
    python3 -m pip install -r requirements.txt
