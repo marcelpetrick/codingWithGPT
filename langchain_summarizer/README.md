@@ -15,10 +15,6 @@ pip install -r requirements.txt
 python langchain_summarizer.py
 ```
 
-The script prints nothing on success. To load a different file, edit the `TextLoader(...)` line.
+On success, the script prints only a deprecation warning from `langchain-community`. To load a different file, edit the `TextLoader(...)` line.
 
 `sample.txt` is the test input: a transcript of a podcast interview about prompt engineering.
-
-## Known limits
-
-- No requirements file pins a `langchain-community` version.
