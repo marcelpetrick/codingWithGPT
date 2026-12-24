@@ -14,6 +14,9 @@ def generate_dates(year_month):
     Returns:
         list[str]: List of strings formatted as '* YYYYMMDD '
     """
+    if len(year_month) != 6 or not year_month.isdigit():
+        raise ValueError(f"expected YYYYMM, got '{year_month}'")
+
     year = int(year_month[:4])
     month = int(year_month[4:])
 
@@ -38,10 +41,10 @@ class TestDateGeneration(unittest.TestCase):
         self.assertEqual(dates[-1], "* 20200201 ")
 
     def test_february_non_leap_year(self):
-        dates = generate_dates("202103")
-        self.assertEqual(len(dates), 31)
-        self.assertEqual(dates[0], "* 20210331 ")
-        self.assertEqual(dates[-1], "* 20210301 ")
+        dates = generate_dates("202102")
+        self.assertEqual(len(dates), 28)
+        self.assertEqual(dates[0], "* 20210228 ")
+        self.assertEqual(dates[-1], "* 20210201 ")
 
     def test_single_digit_month(self):
         dates = generate_dates("202409")
@@ -61,9 +64,12 @@ def main():
     args = parser.parse_args()
 
     if args.tests:
-        unittest.main(argv=[sys.argv[0]], exit=False)
-    elif args.month:
-        result = generate_dates(args.month)
+        unittest.main(argv=[sys.argv[0]])
+    elif args.month is not None:
+        try:
+            result = generate_dates(args.month)
+        except ValueError as error:
+            parser.error(f"invalid --month: {error}")
         for line in result:
             print(line)
     else:
