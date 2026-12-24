@@ -18,6 +18,12 @@ draft reply for each one. **It never sends.** You check, edit and send every rep
 
 Phase 1 of 7 is done (skeleton and quality gate). The ruleset engine (`reply_desk/rules.py`) is done.
 There is no UI yet, so there is no screenshot yet.
+
+**The tool cannot read messages or write drafts yet.** The `reply-desk` command has only `--version` and
+`--help`. The collectors, the LLM drafts and the prompt files named in
+[`reply_desk/data/rules.yaml`](reply_desk/data/rules.yaml) do not exist yet.
+For a working tool that reads the screen instead, see [`../linkedinMessagingReplyApp/`](../linkedinMessagingReplyApp/).
+
 The plan, the status and "Resume here" are in [`plan.md`](plan.md).
 
 | Document | Content |
