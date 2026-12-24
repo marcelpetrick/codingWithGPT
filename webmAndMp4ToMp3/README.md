@@ -6,14 +6,14 @@ its artist and title.
 
 ## Requirements
 
-- Python 3.8+
+- Python 3.10+
 - [ffmpeg](https://ffmpeg.org/) with `libmp3lame` support (available in most distro packages)
 - [mutagen](https://mutagen.readthedocs.io/) Python library
 
 Install mutagen:
 
 ```bash
-pip install mutagen
+pip install -r requirements.txt
 ```
 
 ## Usage
@@ -55,7 +55,7 @@ python3 convert.py --input ./input --parallel 1 --verbose
 4. Names the output file `Artist - Title.mp3` when both tags are present, or `Title.mp3` with only a title. Otherwise it uses the original filename stem.
 5. Writes explicit **ID3v2.3** tags to the output MP3 via `mutagen` so the file is correctly recognised by any player or media library (artist, title, album artist, album, year, track number, genre, composer, comment).
 6. Handles filename collisions by appending a numeric suffix (`_1`, `_2`, …).
-7. Reports a conversion summary (converted / failed) at the end.
+7. Reports a conversion summary (converted / failed) at the end. The exit status is 1 if a conversion fails.
 
 ## Output structure
 
@@ -79,6 +79,4 @@ The output directory is created automatically if it does not exist.
 - The scan does not include subdirectories.
 - `--parallel` cannot exceed the CPU core count.
 - A second run does not skip finished files. It writes new copies with the suffix `_1`, `_2`, and so on.
-- If `ffmpeg` cannot start, an empty `.mp3` file stays in the output directory.
-- A failed tag write shows only with `--verbose`. The file still counts as converted.
-- The exit status is 0 even when conversions fail.
+- A failed tag write prints a warning. The file still counts as converted.

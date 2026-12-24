@@ -3,6 +3,7 @@
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -115,7 +116,7 @@ def write_id3(mp3_path: Path, meta: dict, verbose: bool, prefix: str = '') -> No
         tags.save(str(mp3_path), v2_version=3)
         log("ID3 tags written.", verbose, prefix)
     except Exception as exc:
-        log(f"Warning: could not write ID3 tags: {exc}", verbose, prefix)
+        print(f"WARNING [{prefix}]: could not write ID3 tags: {exc}")
 
 
 def convert_file(source: Path, output_dir: Path, verbose: bool) -> bool:
@@ -148,7 +149,11 @@ def convert_file(source: Path, output_dir: Path, verbose: bool) -> bool:
     ]
     log(f"Command: {' '.join(cmd)}", verbose, prefix)
 
-    result = subprocess.run(cmd, text=True, capture_output=not verbose)
+    try:
+        result = subprocess.run(cmd, text=True, errors='replace', capture_output=not verbose)
+    except BaseException:
+        output_path.unlink(missing_ok=True)  # release reserved slot
+        raise
 
     if result.returncode != 0:
         output_path.unlink(missing_ok=True)  # release reserved slot
@@ -187,9 +192,17 @@ def main() -> None:
         print(f"Error: input directory not found: {input_dir}")
         sys.exit(1)
 
+    if shutil.which('ffmpeg') is None:
+        print("Error: ffmpeg not found on the PATH")
+        sys.exit(1)
+
     output_dir = Path(args.output).expanduser().resolve() if args.output \
                  else Path.cwd() / 'output'
-    output_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        output_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        print(f"Error: cannot create output directory: {exc}")
+        sys.exit(1)
 
     workers = min(args.parallel, os.cpu_count() or 1)
 
@@ -229,6 +242,8 @@ def main() -> None:
     print(f"\n{'─' * 50}")
     print(f"Converted : {success}   Failed : {failed}")
     print(f"Output dir: {output_dir}")
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == '__main__':
