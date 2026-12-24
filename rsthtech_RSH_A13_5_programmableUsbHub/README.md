@@ -31,7 +31,7 @@ sudo uhubctl -l <hub-location> -p 1 -a 1  # turn port 1 on
 python3 ledPlayer.py
 ```
 
-Run it in this directory. For each note, the script turns the port on, plays a sine tone, and turns the port off. It calls `sudo uhubctl` for both switches.
+For each note, the script turns the port on, plays a sine tone, and turns the port off. It calls `sudo uhubctl` for both switches and stops if a call fails.
 
 Edit these constants in [ledPlayer.py](ledPlayer.py):
 
@@ -39,7 +39,7 @@ Edit these constants in [ledPlayer.py](ledPlayer.py):
 | --- | --- | --- |
 | `HUB_LOCATION` | `"2-1"` | Hub location for `uhubctl` |
 | `PORT_NUMBER` | `1` | Port to switch |
-| `NOTES_FILE` | `"odeToJoy.notes"` | Notes, separated by white space |
+| `NOTES_FILE` | `odeToJoy.notes` next to the script | Notes, separated by white space |
 | `TEMPO` | `120` | Beats per minute |
 
 The notes are `C D E F G A B`. [odeToJoy.notes](odeToJoy.notes) holds "Ode to Joy".
@@ -50,6 +50,4 @@ The notes are `C D E F G A B`. [odeToJoy.notes](odeToJoy.notes) holds "Ode to Jo
 
 ## Known limits
 
-- `ledPlayer.py` uses `np` but does not import numpy. It stops with `NameError` at the first note, after it turned the port on. The line `import numpy as np` is missing.
 - All notes have the same length. Extra spaces in the notes file do not make rests.
-- `requirements.txt` lists `pyusb`, but the script does not use it.
