@@ -21,7 +21,7 @@ static void print_uptime_since(time_t t) {
     struct tm *tm_info = localtime(&t);
     if (tm_info) {
         strftime(buf, sizeof(buf), "%H:%M:%S", tm_info);
-        printf("  Launched    : %s\n", buf);
+        printf("  ║  Launched    : %-26s║\n", buf);
     }
 }
 
@@ -29,15 +29,15 @@ void chimera_run(const chimera_ctx_t *ctx) {
     print_banner();
 
     puts("  ╔══════════════════════════════════════════╗");
-    puts("  ║     *** TITAN FORCE ENGAGED ***           ║");
+    puts("  ║     *** TITAN FORCE ENGAGED ***          ║");
     puts("  ╠══════════════════════════════════════════╣");
-    printf("  ║  Flavor      : %-25s║\n", ctx->flavor);
-    printf("  ║  Version     : %-25s║\n", ctx->version);
-    printf("  ║  Run ID      : 0x%08X%-17s║\n", ctx->run_id, "");
-    puts("  ║  Opt level   : -O3  [MAXIMUM PERFORMANCE] ║");
+    printf("  ║  Flavor      : %-26s║\n", ctx->flavor);
+    printf("  ║  Version     : %-26s║\n", ctx->version);
+    printf("  ║  Run ID      : 0x%08X%-16s║\n", ctx->run_id, "");
+    puts("  ║  Opt level   : -O3  [MAXIMUM PERFORMANCE]║");
 
 #if PERFORMANCE_MODE
-    puts("  ║  Perf mode   : ENABLED                    ║");
+    puts("  ║  Perf mode   : ENABLED                   ║");
 #endif
 
     puts("  ╠══════════════════════════════════════════╣");

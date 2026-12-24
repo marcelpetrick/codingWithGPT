@@ -97,7 +97,7 @@ chimera/GHOST v1.0.0 run=0xA3F12C8B
   ...
 
   ╔══════════════════════════════════════════╗
-  ║     *** TITAN FORCE ENGAGED ***           ║
+  ║     *** TITAN FORCE ENGAGED ***          ║
   ╠══════════════════════════════════════════╣
   ║  Flavor      : TITAN                     ║
   ...
