@@ -52,8 +52,8 @@ python3 convert.py --input ./input --parallel 1 --verbose
 1. Scans the input directory for `.webm`, `.m4a`, `.m4b`, and `.mp4` files.
 2. Reads embedded metadata (artist, title, album, year, track, genre, …) from each source file via `mutagen`.
 3. Converts the audio to MP3 using `ffmpeg` with **LAME VBR V0** (`-q:a 0`), the highest-quality variable-bitrate preset (~200–260 kbps average). This conserves as much audio fidelity as a lossy-to-lossy transcode allows.
-4. Names the output file `Artist - Title.mp3` when both tags are present, or falls back to the original filename stem.
-5. Writes explicit **ID3v2.3** tags to the output MP3 via `mutagen` so the file is correctly recognised by any player or media library (artist, title, album, year, track number, genre, composer, comment).
+4. Names the output file `Artist - Title.mp3` when both tags are present, or `Title.mp3` with only a title. Otherwise it uses the original filename stem.
+5. Writes explicit **ID3v2.3** tags to the output MP3 via `mutagen` so the file is correctly recognised by any player or media library (artist, title, album artist, album, year, track number, genre, composer, comment).
 6. Handles filename collisions by appending a numeric suffix (`_1`, `_2`, …).
 7. Reports a conversion summary (converted / failed) at the end.
 
@@ -72,3 +72,13 @@ The output directory is created automatically if it does not exist.
 
 - Source files without embedded metadata tags are named after their original filename stem.
 - The input and output directories are excluded from version control (see `.gitignore`).
+
+## Known limits
+
+- `mutagen` has no WebM reader. The script names a `.webm` output after the source file. Only `ffmpeg` copies its tags.
+- The scan does not include subdirectories.
+- `--parallel` cannot exceed the CPU core count.
+- A second run does not skip finished files. It writes new copies with the suffix `_1`, `_2`, and so on.
+- If `ffmpeg` cannot start, an empty `.mp3` file stays in the output directory.
+- A failed tag write shows only with `--verbose`. The file still counts as converted.
+- The exit status is 0 even when conversions fail.
