@@ -17,12 +17,13 @@ from pathlib import Path
 from typing import Iterator
 
 import gpxpy  # type: ignore
+import gpxpy.gpx  # type: ignore
 from geopy.distance import geodesic  # type: ignore
 
 
 def load_gpx(path: Path) -> gpxpy.gpx.GPX:
     """Parse *path* into a :class:`gpxpy.gpx.GPX` object."""
-    with path.open(encoding="utf‑8") as fh:
+    with path.open(encoding="utf-8") as fh:
         return gpxpy.parse(fh)
 
 
@@ -57,7 +58,10 @@ def main() -> None:
     parser.add_argument("gpx_file", type=Path, help="Path to GPX file")
     args = parser.parse_args()
 
-    gpx = load_gpx(args.gpx_file)
+    try:
+        gpx = load_gpx(args.gpx_file)
+    except (OSError, UnicodeDecodeError, gpxpy.gpx.GPXException) as exc:
+        parser.exit(1, f"Error: cannot read {args.gpx_file}: {exc}\n")
     distance = total_length_km(gpx)
     print(f"Total distance: {distance:.2f} km")
 
