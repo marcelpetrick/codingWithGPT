@@ -9,7 +9,7 @@ A Python script that draws two rows of 10 color steps into a 960x768 lossless PN
 You need Python 3 and [Pillow](https://pypi.org/project/pillow/).
 
 ```sh
-pip install Pillow
+pip install -r requirements.txt
 python colorPatternGenerator.py
 ```
 
