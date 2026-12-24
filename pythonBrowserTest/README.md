@@ -1,67 +1,36 @@
-# Pygame Browser Test
+# Pygame browser test
+
+An experiment to run a Pygame program in a web browser. Verdict: `pygbag` did not work out, but Pyodide did.
 
 ## Change of plans
-pygbag and pygame did not work well, because pygame can't draw, so tried pyodide ... this works .. so just run the `index.htm` (serving by Github pages is still wip) manually in your browser.
 
-Deployment with Github pages: [Github pages](https://marcelpetrick.github.io/codingWithGPT/pythonBrowserTest/)
+pygbag and pygame did not work well, because pygame can't draw. Pyodide works. `index.htm` loads Pyodide with `pygame-ce` and shows a red block that you move with the arrow keys.
 
-Further development will continue at: [https://github.com/marcelpetrick/4-7-8-breathing-python-browser-prototype](https://github.com/marcelpetrick/4-7-8-breathing-python-browser-prototype)
+## Run
 
-**tl;dr:** using `pygbag` did not work out!
+Open `index.htm` in your browser. You need an internet connection and no build step.
 
-------------------------------------
+- Deployment with GitHub Pages (noted as work in progress): [GitHub Pages](https://marcelpetrick.github.io/codingWithGPT/pythonBrowserTest/)
+- Further development continues at [4-7-8-breathing-python-browser-prototype](https://github.com/marcelpetrick/4-7-8-breathing-python-browser-prototype).
 
-## Project Overview
+## The pygbag attempt
 
-This project is a simple test to demonstrate running a Pygame application in a web browser using `pygbag`. The goal is to explore the capabilities of Pygame when deployed as a web application. This project is intended for educational and experimental purposes.
+`my_game/main.py` is a separate small Snake game. The snake follows the mouse, and the game ends after three fruits. To try the web build again:
 
-## Setup Instructions
-
-### 1. Clone the Repository
-
-First, clone this repository to your local machine:
-
-```bash
-git clone https://github.com/your-username/your-repo-name.git
-cd your-repo-name
-```
-
-### 2. Install Dependencies
-
-Set up a virtual environment and install the required dependencies:
-
-```bash
+```sh
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
-```
-
-### 3. Build the Project
-
-Use `pygbag` to build the Pygame project for the web:
-
-```bash
 pygbag my_game
 ```
 
-This will generate the necessary files in the `build/web` directory.
+`pygbag` writes the web files to `my_game/build/web`. You can serve them with `python3 -m http.server` from that directory.
 
-### 4. Serve the Project Locally
+## Known limits
 
-After building, you can serve the project using Python's built-in HTTP server:
-
-```bash
-cd my_game/build/web
-python3 -m http.server
-```
-
-Navigate to `http://localhost:8000` in your web browser to view the game.
+- `index.htm` loads `pyodide.js` from a third-party demo site (`ryanking13.github.io`). The page stops working if that file goes away.
+- `my_game/main.py` has a blocking main loop without `asyncio`.
 
 ## Author
 
-This project was created by mail@marcelpetrick.it.  
-It serves as a test and demonstration of running `pygame` applications in the browser.
-
-## Purpose
-
-The intention of this project is to test and explore how Pygame can be deployed as a web application using `pygbag`. This is a proof of concept and not intended for production use.
+mail@marcelpetrick.it
