@@ -3,6 +3,26 @@
 Short version: [`notes.md`](notes.md) (ten points). This file is the living document of the task. It holds the verdict, the plan, the status and the
 "Resume here" section.
 
+## Quick overview
+
+This project adds the "pi" LoRA adapter to Qwen3.8-27B and measures if the result is a better model for Claude Code.
+Ollama 0.40.11 refuses LoRA adapters. The scripts here merge the adapter into the model file and publish it as a normal Ollama tag.
+
+| step | command | result |
+|---|---|---|
+| 1. merge, quantize, upload | `./build.sh` | the tags `qwen3.8-base:…` and `qwen3.8-pi:…` on the server |
+| 2. compare the prompts and check that the adapter is active | `python3 render_check.py HOST STOCK_TAG V6_TAG`, `python3 adapter_probe.py HOST PI_TAG BASE_TAG` | `results/adapter_probe.json` |
+| 3. measure pi, base and KAT, then the runner-up | `./v6-run.sh`, `./v6-runnerup.sh` | `results/refresh-pi1118.md` |
+| 4. make the report | `python3 make_report.py` | `report.html` |
+
+`build.sh` does not download or compile anything. Before step 1, it needs:
+- the Q8_0 base and the LoRA file in `/var/tmp/v6`
+- `llama-quantize` in `~/.cache/v6-llamacpp/build/bin`
+- a Python environment with `numpy` and `gguf` in `~/.cache/v6-venv`
+
+**Limits:** `merge_lora_inplace.py` overwrites the base file. Use `--dry-run` to test it first. The server address and the
+paths above are fixed in the scripts. Steps 3 and 4 need `../ollamaClaudeCode_v4_tielCoder`.
+
 ## Verdict (2026-11-18, n=3, round closed)
 
 **Yes, it works here, and by the fixed rule it is the most correct model on the box. It is also about 4× slower than the champion.**
