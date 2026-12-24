@@ -29,7 +29,7 @@ Qt can reliably print to configured system queues. On Windows, `QPrinterInfo` re
 
 ## Current state when cross-built with MXE on Linux for Windows 11:
 
-![](docs/currentState.png)
+![The app on Windows 11: a table of six printers found through QPrinterInfo, and a dialog that confirms the test page was submitted](docs/currentState.png)
 
 ## Requirements
 
@@ -114,6 +114,8 @@ Package names vary by distribution.
 ## Known Limitations
 
 DNS-SD discovery can list advertised IPP/IPPS network printers, but Qt can only submit print jobs to printers configured as operating-system print queues. Add a discovered printer to Windows or CUPS before using **Print test page**.
+
+`setup-windows-toolchain.sh` works on Manjaro/Arch only, because it installs packages with `pacman`. It needs root and clones MXE to `/opt/mxe` by default.
 
 ## Troubleshooting
 
