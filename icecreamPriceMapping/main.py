@@ -3,8 +3,6 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.interpolate import griddata
-from shapely.geometry import Point
-import contextily as ctx
 import matplotlib.ticker as mticker
 from pyproj import Transformer
 
@@ -23,6 +21,9 @@ def load_and_clean_data(csv_file):
     print("### Cleaning price data")
     data_df['price'] = data_df['price_raw'].str.replace(',', '.').str.replace('€', '').astype(float)
     print("### Dropping rows with missing lat/lon/price")
+    missing = data_df[data_df[['lat', 'lon', 'price']].isna().any(axis=1)]
+    for city in missing['city']:
+        print(f"### WARNING: no coordinates or price for {city}, row dropped")
     data_df = data_df.dropna(subset=['lat', 'lon', 'price'])
     return data_df
 

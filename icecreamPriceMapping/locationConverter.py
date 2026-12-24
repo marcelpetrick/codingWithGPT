@@ -15,16 +15,22 @@ towns = [
     "Augsburg", "Günzburg", "Friedberg", "Memmingen", "Aichach", "Lindau", "Neu-Ulm", "Lauingen"
 ]
 
-# Initialize geolocator with a valid, descriptive user agent
-geolocator = Nominatim(user_agent="icecream_price_mapper_example@gmail.com")
 
-# RateLimiter to ensure requests don't exceed API limits
-geocode = RateLimiter(geolocator.geocode, min_delay_seconds=1, error_wait_seconds=10)
+def main():
+    # Initialize geolocator with a valid, descriptive user agent
+    geolocator = Nominatim(user_agent="icecream-price-mapper")
 
-# Get and immediately print GPS coordinates for each town
-for town in towns:
-    location = geocode(f"{town}, Germany")
-    if location:
-        print(f"{town};{location.latitude};{location.longitude}")
-    else:
-        print(f"{town};None;None")
+    # RateLimiter to ensure requests don't exceed API limits
+    geocode = RateLimiter(geolocator.geocode, min_delay_seconds=1, error_wait_seconds=10)
+
+    # Get and immediately print GPS coordinates for each town
+    for town in towns:
+        location = geocode(f"{town}, Germany")
+        if location:
+            print(f"{town};{location.latitude};{location.longitude}")
+        else:
+            print(f"{town};None;None")
+
+
+if __name__ == "__main__":
+    main()

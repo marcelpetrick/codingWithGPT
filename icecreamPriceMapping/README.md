@@ -13,14 +13,15 @@ python main.py
 Only for new input data:
 
 1. Edit `listIcePrices.csv` (`city;price`).
-2. For new towns, edit the `towns` list in `locationConverter.py`. Install `geopy`. Run the script. It queries Nominatim and prints `city;latitude;longitude`. Put these lines into `listGeoCoords.csv`.
+2. For new towns, edit the `towns` list in `locationConverter.py`. Run the script. It queries Nominatim and prints `city;latitude;longitude`. Put these lines into `listGeoCoords.csv`.
 3. Run `python dataCombiner.py`. It overwrites `cleanData.csv`.
 
 ## known limits
 * The drawn outline is Germany (`ADM0`), not only Bavaria.
 * The interpolation covers only the area between the data points, not all of Bavaria.
-* `geopy` is not in `requirements.txt`.
-* `dataCombiner.py` matches exact town names, with one hard-coded alias (Garmisch). `main.py` drops towns without coordinates and gives no warning.
+* `dataCombiner.py` matches exact town names, with a hard-coded alias list. `main.py` drops towns without coordinates and prints a warning.
+* The committed `cleanData.csv` has no coordinates for Auerbach, Isny and Wangen. Run `dataCombiner.py` to add them. The committed images do not include them.
+* A town with several prices has several points at one position. The interpolation uses only one of them.
 * The current `main.py` draws no background map, so it does not create `bayern_dots.png`.
 
 ## data source
