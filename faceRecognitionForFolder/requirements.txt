@@ -1,5 +1,5 @@
-face_recognition
-face_recognition_models
-dlib
-tqdm
-setuptools
+face_recognition==1.4.2
+face_recognition_models==0.3.0
+dlib==20.0.1
+tqdm==4.70.2
+setuptools==84.2.1
