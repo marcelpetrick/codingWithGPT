@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-gitlab-activity-daily.py
+main.py
 
 Fetch a GitLab user's Activity Stream ("events") for a given time window,
 bucket the events into UTC day blocks (00:00–24:00), and print to stdout in an
@@ -68,6 +68,7 @@ except ImportError:  # pragma: no cover
 
 
 PRINT_LOCK = threading.Lock()
+HTTP_TIMEOUT_SECS = 60
 
 
 def eprint(msg: str) -> None:
@@ -194,7 +195,7 @@ def build_client(base_url: str, token: str, verbose: bool = False) -> "gitlab.Gi
     gitlab.Gitlab
         Authenticated client.
     """
-    gl = gitlab.Gitlab(url=base_url, private_token=token)
+    gl = gitlab.Gitlab(url=base_url, private_token=token, timeout=HTTP_TIMEOUT_SECS)
     gl.auth()
 
     if verbose:
@@ -275,40 +276,25 @@ def iter_user_events(
     # If not supported, fall back to client-side filtering only.
     params: Dict[str, Any] = {"per_page": 100, "iterator": True}
 
-    # These are known in many GitLab versions, but not universal.
-    # We keep them as date-only (YYYY-MM-DD) in accordance with GitLab conventions.
-    after_date = window.start.date().isoformat()
-    before_date = window.end.date().isoformat()
+    # "after" is a date, and GitLab excludes that date itself. Ask for one day
+    # more; the client-side check below enforces the exact window.
+    after_date = (window.start - timedelta(days=1)).date().isoformat()
 
-    # Try to pass after/before; if python-gitlab rejects them, we retry without.
-    def _list_events(extra: Dict[str, Any]) -> Iterable[Any]:
-        return user.events.list(**extra)  # type: ignore[no-any-return]
-
-    for attempt in (1, 2):
-        try:
-            extra = dict(params)
-            extra.update({"after": after_date})
-            events_iter = _list_events(extra)
-            if verbose:
-                eprint(f"Listing events with server-side filter after={after_date} (no before)")
-            break
-        except TypeError:
-            if attempt == 2:
-                raise
-            if verbose:
-                eprint("Events API does not accept after; using client-side filtering only.")
-            events_iter = _list_events(params)
-            break
-        except Exception as ex:
-            if verbose:
-                eprint(f"Server-side filter attempt failed ({ex}); using client-side filtering only.")
-            events_iter = _list_events(params)
-            break
+    server_filtered = True
+    try:
+        events_iter = user.events.list(after=after_date, **params)
+        if verbose:
+            eprint(f"Listing events with server-side filter after={after_date} (no before)")
+    except Exception as ex:
+        if verbose:
+            eprint(f"Server-side filter attempt failed ({ex}); using client-side filtering only.")
+        server_filtered = False
+        events_iter = user.events.list(**params)
 
     # Client-side enforce time window and stop early if possible.
-    # Many GitLab instances return newest first; if so we can stop once created_at < window.start.
+    # GitLab returns newest first. Without the server-side filter, stop once created_at < window.start,
+    # because the rest is the full history of the user.
     saw_any = False
-    newest_first_assumed = True
 
     for ev in events_iter:
         saw_any = True
@@ -324,10 +310,9 @@ def iter_user_events(
 
         # Enforce [start, end)
         if created_u < window.start:
-            if newest_first_assumed:
-                # We are past the range; stop early.
-                break
-            continue
+            if server_filtered:
+                continue
+            break
         if created_u >= window.end:
             # Too new (should be rare if "end=now"), skip it.
             continue
@@ -365,7 +350,10 @@ def normalize_event(raw: Dict[str, Any]) -> Dict[str, Any]:
     # GitLab events fields vary; try common ones.
     action_name = raw.get("action_name") or raw.get("action") or raw.get("push_action") or raw.get("event_type")
     target_type = raw.get("target_type") or raw.get("object_kind")
-    target_title = raw.get("target_title") or raw.get("note") or raw.get("title") or raw.get("target_name")
+    # "note" is an object with the comment text in "body".
+    note = raw.get("note")
+    note_text = note.get("body") if isinstance(note, dict) else note
+    target_title = raw.get("target_title") or note_text or raw.get("title") or raw.get("target_name")
     target_id = raw.get("target_id") or raw.get("id")  # target_id is common; fallback id is imperfect
     target_iid = raw.get("target_iid")
 
@@ -482,7 +470,7 @@ def render_llm_md(meta: Dict[str, Any], days: List[Dict[str, Any]]) -> None:
             action = ev.get("action") or "-"
             target = ev.get("target") or {}
             target_type = target.get("type") or "-"
-            title = (target.get("title") or "").strip()
+            title = " ".join((target.get("title") or "").split())
             project = ev.get("project") or {}
             proj = project.get("path_with_namespace") or "-"
             url = ev.get("url") or ""
@@ -521,7 +509,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     )
     p.add_argument(
         "--token",
-        default=os.environ.get("GITLAB_TOKEN"),
+        default=None,  # The environment value is read below, because --help prints defaults.
         help="Personal Access Token (env: GITLAB_TOKEN)",
     )
     p.add_argument(
@@ -539,7 +527,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     p.add_argument(
         "--start",
         default=None,
-        help="Start time (ISO-8601). If omitted, defaults to end - 10 days.",
+        help="Start time (ISO-8601). If omitted, defaults to end - --days.",
     )
     p.add_argument(
         "--end",
@@ -550,7 +538,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         "--days",
         type=int,
         default=10,
-        help="Default lookback in days if --start/--end are not provided (used with end=now).",
+        help="Lookback in days before the end time, if --start is not provided.",
     )
 
     p.add_argument(
@@ -573,7 +561,9 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         help="If >0, periodically print 'still working' to stderr.",
     )
 
-    return p.parse_args(argv)
+    args = p.parse_args(argv)
+    args.token = args.token or os.environ.get("GITLAB_TOKEN")
+    return args
 
 
 def start_heartbeat(interval_secs: int) -> threading.Event:
@@ -610,15 +600,16 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     # Resolve window
     end = parse_iso8601(args.end) if args.end else datetime.now(timezone.utc)
-    if end.tzinfo is None:
-        end = end.replace(tzinfo=timezone.utc)
+    if end is None:
+        die(f"Invalid --end value: {args.end}")
     end = end.astimezone(timezone.utc).replace(microsecond=0)
 
-    start = parse_iso8601(args.start) if args.start else None
-    if start is None:
+    if args.start:
+        start = parse_iso8601(args.start)
+        if start is None:
+            die(f"Invalid --start value: {args.start}")
+    else:
         start = end - timedelta(days=max(1, int(args.days)))
-    if start.tzinfo is None:
-        start = start.replace(tzinfo=timezone.utc)
     start = start.astimezone(timezone.utc).replace(microsecond=0)
 
     window = TimeWindow(start=start, end=end)
@@ -679,8 +670,11 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     except gitlab.exceptions.GitlabAuthenticationError as ex:
         die(f"Authentication failed: {ex}", code=1)
-    except gitlab.exceptions.GitlabHttpError as ex:
-        die(f"GitLab HTTP error: {ex}", code=1)
+    except gitlab.exceptions.GitlabError as ex:
+        die(f"GitLab error: {ex}", code=1)
+    except OSError as ex:
+        # requests raises its connection and timeout errors as OSError subclasses.
+        die(f"Error: {ex}", code=1)
     finally:
         stop_hb.set()
 

@@ -91,7 +91,8 @@ python3 deep_project_inspection.py \
 - `--all-commit-branches`: inspect commits across all branches. This is slower; project push events are still checked without this option.
 - `--max-evidence-per-project N`: limit Markdown evidence rows per project. Default `0` writes all evidence rows.
 - `--output FILE.jsonl`: append one durable JSON record per project, plus run metadata and summary.
-- `--resume`: with `--output`, skip projects already recorded in the JSONL file.
+- `--resume`: with `--output`, skip projects already recorded without error in the JSONL file. The report contains only the projects of the resumed run.
+- `--days N`: start N days before the end time. It applies only without `--start`.
 - `--workers N`: project-level parallelism. The default is `4`, which is conservative for a GitLab instance. Use `1` for easiest debugging; use higher values only if the server tolerates it.
 - `--max-projects N`: limit project traversal for a smoke test.
 - `--heartbeat-secs N`: print progress heartbeats to stderr during long runs.
@@ -126,7 +127,7 @@ python3 deep_project_inspection.py \
   --verbose \
   > mpetrick_deep_project_inspection_2020_to_2026.md
 
-  If it stops or you interrupt it, resume with:
+# If it stops or you interrupt it, resume with:
 
 python3 deep_project_inspection.py \
   --base-url https://git.data-modul.com \

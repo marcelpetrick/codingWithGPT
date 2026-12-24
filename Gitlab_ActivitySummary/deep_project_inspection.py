@@ -36,6 +36,8 @@ except ImportError:  # pragma: no cover
 
 PRINT_LOCK = threading.Lock()
 THREAD_LOCAL = threading.local()
+HTTP_TIMEOUT_SECS = 60
+DEFAULT_START = "2020-01-01T00:00:00Z"
 
 
 def eprint(message: str) -> None:
@@ -208,7 +210,7 @@ class ScanConfig:
 
 
 def build_client(base_url: str, token: str, verbose: bool = False) -> "gitlab.Gitlab":
-    gl = gitlab.Gitlab(url=base_url, private_token=token)
+    gl = gitlab.Gitlab(url=base_url, private_token=token, timeout=HTTP_TIMEOUT_SECS)
     gl.auth()
     if verbose:
         me = gl.user
@@ -219,7 +221,7 @@ def build_client(base_url: str, token: str, verbose: bool = False) -> "gitlab.Gi
 def worker_client(config: ScanConfig) -> "gitlab.Gitlab":
     client = getattr(THREAD_LOCAL, "gitlab_client", None)
     if client is None:
-        client = gitlab.Gitlab(url=config.base_url, private_token=config.token)
+        client = gitlab.Gitlab(url=config.base_url, private_token=config.token, timeout=HTTP_TIMEOUT_SECS)
         THREAD_LOCAL.gitlab_client = client
     return client
 
@@ -288,8 +290,9 @@ def list_items(manager: Any, result: ProjectResult, label: str, **params: Any) -
         "all",
         "after",
     }
+    # get_all must be set: without it python-gitlab takes "all" as its own option and does not send it.
     try:
-        yield from manager.list(iterator=True, per_page=100, **params)
+        yield from manager.list(iterator=True, get_all=True, per_page=100, **params)
     except (TypeError, gitlab.exceptions.GitlabError) as exc:
         cleaned = {k: v for k, v in params.items() if k not in fallback_keys}
         if cleaned == params:
@@ -297,7 +300,7 @@ def list_items(manager: Any, result: ProjectResult, label: str, **params: Any) -
             return
         result.warnings.append(f"{label}: retrying without server-side filters after {exc}")
         try:
-            yield from manager.list(iterator=True, per_page=100, **cleaned)
+            yield from manager.list(iterator=True, get_all=True, per_page=100, **cleaned)
         except gitlab.exceptions.GitlabError as fallback_exc:  # pragma: no cover - depends on server permissions
             result.warnings.append(f"{label}: {fallback_exc}")
         except TypeError as fallback_exc:
@@ -342,7 +345,8 @@ def user_in_people(data: Dict[str, Any], keys: Sequence[str], target: TargetUser
 
 def inspect_project_events(project: Any, result: ProjectResult, target: TargetUser, window: TimeWindow) -> None:
     result.checked.append("project events")
-    after = window.start.date().isoformat()
+    # GitLab excludes the "after" date itself; window.contains() enforces the exact start.
+    after = (window.start - timedelta(days=1)).date().isoformat()
     for event in list_items(project.events, result, "project events", after=after):
         data = attrs(event)
         created = data.get("created_at")
@@ -743,7 +747,7 @@ def load_completed_project_ids(path: Optional[str]) -> Set[int]:
                 record = json.loads(line)
             except json.JSONDecodeError:
                 continue
-            if record.get("type") != "project":
+            if record.get("type") != "project" or record.get("status") != "ok":
                 continue
             project = record.get("project") if isinstance(record.get("project"), dict) else {}
             project_id = project.get("project_id")
@@ -810,12 +814,12 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument("--user", default=None, help="GitLab username, e.g. mpetrick")
     parser.add_argument("--user-id", type=int, default=None, help="GitLab user ID")
     parser.add_argument("--email", action="append", default=[], help="Additional commit email to match; can be repeated")
-    parser.add_argument("--start", default="2020-01-01T00:00:00Z", help="Start time, ISO-8601")
+    parser.add_argument("--start", default=None, help=f"Start time, ISO-8601; without --start and --days it is {DEFAULT_START}")
     parser.add_argument("--end", default=None, help="End time, ISO-8601; defaults to now")
     parser.add_argument("--days", type=int, default=None, help="Optional lookback if --start is omitted")
     parser.add_argument("--format", choices=["llm-md", "json"], default="llm-md")
     parser.add_argument("--output", default=None, help="Append durable per-project JSONL records to this file")
-    parser.add_argument("--resume", action="store_true", help="With --output, skip projects already recorded in the JSONL file")
+    parser.add_argument("--resume", action="store_true", help="With --output, skip projects already recorded without error in the JSONL file")
     parser.add_argument("--workers", type=int, default=4, help="Parallel project inspections; 4 is a conservative default for GitLab")
     parser.add_argument("--project", action="append", default=[], help="Inspect only this project id or path; can be repeated")
     parser.add_argument("--exclude-archived", action="store_true", help="Skip archived projects")
@@ -864,9 +868,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         die(f"Invalid --end value: {args.end}")
     end = end.astimezone(timezone.utc).replace(microsecond=0)
 
-    start = parse_iso8601(args.start) if args.start else None
-    if start is None and args.days is not None:
+    if not args.start and args.days is not None:
         start = end - timedelta(days=max(1, int(args.days)))
+    else:
+        start = parse_iso8601(args.start or DEFAULT_START)
     if start is None:
         die(f"Invalid --start value: {args.start}")
     start = start.astimezone(timezone.utc).replace(microsecond=0)
@@ -975,6 +980,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         if output_path:
             append_jsonl(output_path, summary)
 
+        if error_count:
+            eprint(f"Warning: {error_count} project(s) could not be inspected; rerun with --verbose for details.")
+
         if args.format == "json":
             render_json({**meta, **summary}, results)
         else:
@@ -983,8 +991,11 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     except gitlab.exceptions.GitlabAuthenticationError as exc:
         die(f"Authentication failed: {exc}", code=1)
-    except gitlab.exceptions.GitlabHttpError as exc:
-        die(f"GitLab HTTP error: {exc}", code=1)
+    except gitlab.exceptions.GitlabError as exc:
+        die(f"GitLab error: {exc}", code=1)
+    except OSError as exc:
+        # requests raises its connection and timeout errors as OSError subclasses.
+        die(f"Error: {exc}", code=1)
     finally:
         stop_hb.set()
 

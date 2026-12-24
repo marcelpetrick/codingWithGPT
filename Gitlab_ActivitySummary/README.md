@@ -125,16 +125,15 @@ python3 deep_project_inspection.py \
   --format llm-md > inspection.md
 ```
 
-The full options are in [README_deep_project_inspection.py](README_deep_project_inspection.py). That file is Markdown text, despite its extension.
+The full options are in [README_deep_project_inspection.md](README_deep_project_inspection.md).
 
 ---
 
 ## Known limits
 
-* Both scripts send the date of `--start` as the `after` filter. If the server excludes that date, events of the first day are missing.
 * The screenshot shows `-` instead of the project path and no URL. The text example shows both.
-* `main.py` stops at the first event older than `--start`. It expects the newest events first.
-* `main.py` does not check the time values. An invalid `--end` causes a crash, and an invalid `--start` is silently replaced by the default.
+* If the server rejects the `after` filter, `main.py` stops at the first event older than `--start`. It then expects the newest events first.
+* With `--resume`, the report contains only the projects of the resumed run. The `--output` file contains all projects.
 
 ---
 
