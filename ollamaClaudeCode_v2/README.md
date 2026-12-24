@@ -7,6 +7,16 @@ resident at a time.
 The `results/*.tsv` and `*.txt` files hold the raw data; `muse_ollama.md` holds the full
 argument. This is the summary.
 
+## Quick overview
+
+This round compares five local models as the backend for Claude Code on one shared Ollama server.
+The scripts measure speed, GPU residency, tool calls and retrieval from long prompts.
+It is a historical round: [v3](../ollamaClaudeCode_v3_qwen3.8/README.md) and
+[v4](../ollamaClaudeCode_v4_tielCoder/README.md) re-measured the field on newer Ollama versions.
+
+- **Use a model:** take the shell function from [`shell_aliases.md`](shell_aliases.md).
+- **Measure a model:** run `./head2head.sh --host <server> <model>`. See [Reproducing](#reproducing).
+
 ---
 
 ## The verdict
@@ -19,7 +29,7 @@ argument. This is the summary.
 | **2** | `qwen3.6:35b-a3b-q4_K_M-agentic` @ 262144 | same speed (131 tok/s), 3.65 GB heavier, but no `draft_num_predict 0` override to depend on |
 | **3** | `nemotron-3.5-lightning:30b-ctx256k-agentic` @ 262144 | the deep-context option at 2.9× the cost in speed; a 512k variant exists and works, but see below |
 
-Shell aliases are wired for the top two: `claude-ol2` and `claude-ol-nemo`
+Shell aliases are wired for #2 (`claude-ol2`) and #3 (`claude-ol-nemo`), not for #1
 (see [`shell_aliases.md`](shell_aliases.md)).
 
 ## The five models, measured identically
@@ -94,12 +104,16 @@ Recorded because the corrections changed the recommendation:
 
 ## Reproducing
 
+You need `bash`, `curl` and `python3`. `head2head.sh` and `muse-bench.sh` also call scripts in
+[`../ollamaClaudeCode_v1`](../ollamaClaudeCode_v1/README.md), so keep that directory next to this one.
+`kv-probe.sh` and `cliff-probe.sh` default to port 11435: always pass `--port 11434`.
+
 ```shell
 ./idle.sh       --host 192.168.100.67          # assert the server is empty first
 ./head2head.sh  --host 192.168.100.67 <model>  # throughput, residency, gates, needle
 ./tokrate.sh    --host 192.168.100.67 <model>  # tok/s only
-./kv-probe.sh   --host 192.168.100.67 --model <model> --ctxs "..."
-./cliff-probe.sh --host 192.168.100.67 <bare-tag> <baked-tag>
+./kv-probe.sh   --host 192.168.100.67 --port 11434 --model <model> --ctxs "..."
+./cliff-probe.sh --host 192.168.100.67 --port 11434 <bare-tag> <baked-tag>
 ./needle-v2.sh  --host 192.168.100.67 --model <model> [--depths "..."]
 ```
 
@@ -119,5 +133,5 @@ waits out rather than evicting.
 | `muse_ollama.md` | the full document — architecture, budgets, every measurement, §9 methodology, §10 inventory, §11 the five-model comparison and corrections |
 | `shell_aliases.md` | every `claude-ol*` alias and the measured reason for each setting |
 | `results/tokrate.tsv` | all throughput rows, machine-readable |
-| `results/h2h-*.log` | full battery transcripts |
+| `results/h2h-*.log` | full battery transcripts; git-ignored, so not in the repository |
 | `results/inventory-67.txt` | all 23 tags with baked params and capabilities |
