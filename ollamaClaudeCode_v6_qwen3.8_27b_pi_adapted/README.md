@@ -15,6 +15,9 @@ Ollama 0.40.11 refuses LoRA adapters. The scripts here merge the adapter into th
 | 3. measure pi, base and KAT, then the runner-up | `./v6-run.sh`, `./v6-runnerup.sh` | `results/refresh-pi1118.md` |
 | 4. make the report | `python3 make_report.py` | `report.html` |
 
+`v6-runnerup.sh` waits until `v6-q8.sh` has logged its end (`V6-Q8-END` or `STOPPED`).
+Thus `v6-q8.sh` must finish or stop first. If not, `v6-runnerup.sh` waits forever.
+
 `build.sh` does not download or compile anything. Before step 1, it needs:
 - the Q8_0 base and the LoRA file in `/var/tmp/v6`
 - `llama-quantize` in `~/.cache/v6-llamacpp/build/bin`
