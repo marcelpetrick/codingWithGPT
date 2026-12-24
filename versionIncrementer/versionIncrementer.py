@@ -288,7 +288,7 @@ def update_version(content: str, new_version: SemVer) -> str:
         raise ValueError("Multiple VERSION lines found.")
 
     idx, m = hits[0]
-    newline = "\r\n" if lines[idx].endswith("\r\n") else "\n"
+    newline = lines[idx][len(lines[idx].rstrip("\r\n")):]
     lines[idx] = f"{m.group('prefix')}{new_version}{m.group('suffix')}{newline}"
     return "".join(lines)
 
@@ -307,7 +307,7 @@ def atomic_write_text(path: Path, content: str, *, encoding: str) -> None:
     :raises OSError: If writing or replacing fails.
     """
     tmp = path.with_name(f".{path.name}.tmp")
-    tmp.write_text(content, encoding=encoding)
+    tmp.write_text(content, encoding=encoding, newline="")
     os.replace(tmp, path)
 
 
@@ -388,7 +388,9 @@ def main() -> int:
         new_version = old_version.bump_patch()
 
         encoding = "utf-8"
-        working_content = target_path.read_text(encoding=encoding)
+        # newline="" keeps CRLF line endings as they are
+        with target_path.open(encoding=encoding, newline="") as handle:
+            working_content = handle.read()
         updated = update_version(working_content, new_version)
         atomic_write_text(target_path, updated, encoding=encoding)
 

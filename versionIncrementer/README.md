@@ -22,6 +22,10 @@ python /path/to/versionIncrementer.py --source-branch main -v
 
 Example: the source branch has `VERSION = 1.4.2`. The script writes `VERSION = 1.4.3` into the file in your working tree. It keeps a trailing `#` comment on that line.
 
+The script keeps LF and CRLF line endings.
+
+Test: `python -m unittest` in this directory.
+
 The exit code is 0 on success. A runtime error gives exit code 2.
 
 ## Known limits
@@ -32,4 +36,3 @@ The exit code is 0 on success. A runtime error gives exit code 2.
 - The file must be tracked by git, be inside the repository and exist on the source branch.
 - The file needs exactly one `VERSION = X.Y.Z` line, on the source branch and in the working tree.
 - The script changes the file in place. It does not commit.
-- The script does not keep CRLF line endings on Linux. It writes the whole file with LF.
