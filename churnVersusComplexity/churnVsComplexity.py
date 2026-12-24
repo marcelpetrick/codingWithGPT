@@ -12,8 +12,8 @@ def get_git_log(path=".", ncommits=20):
     # Run the git log to get the files affected in the last `ncommits`
     try:
         git_log_cmd = ['git', '-C', path, '-c', 'core.quotePath=false', 'log', f'-{ncommits}', '--name-only', '--pretty=format:']
-        # errors='replace': a file name can contain bytes that are not UTF-8
-        result = subprocess.run(git_log_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors='replace', check=True)
+        # errors='surrogateescape': keeps file name bytes that are not UTF-8, so the file can be opened
+        result = subprocess.run(git_log_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors='surrogateescape', check=True)
         output = result.stdout
     except subprocess.CalledProcessError as e:
         print(f"Error running git log: {e.stderr}", file=sys.stderr)
@@ -137,12 +137,14 @@ def print_changes(changes, path=".", rate_qml_differently=False):
             complexity = calculate_qml_complexity(str(Path(root) / file))
         else:
             complexity = calculate_cognitive_complexity(str(Path(root) / file))
-        print(f"{file}: {change_count} changes, Cognitive Complexity: {complexity}")
+        # print and the plot cannot encode the surrogates
+        label = file.encode(errors='surrogateescape').decode(errors='replace')
+        print(f"{label}: {change_count} changes, Cognitive Complexity: {complexity}")
 
         # Collect data for plotting
         churn_values.append(change_count)
         complexity_values.append(complexity)
-        file_names.append(Path(file).name)
+        file_names.append(Path(label).name)
 
     # Generate the plot
     generate_churn_vs_complexity_plot(churn_values, complexity_values, file_names)
