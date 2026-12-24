@@ -253,7 +253,7 @@ a session stops at 600 s and keeps the score of its final state.
 | `p5_leakscan.py` | P5 check: thinking blocks that hold raw tool-call markup (finding 7) |
 | `results/lost-q4w1204/` | the record of the lost arm (reconstructed rows, 11:24 comparison, 11:22 report); not booked |
 | `results/*.sh` | the one-off helpers of 12-07 (follow-up, control rerun, backup loop) |
-| `test_*.py` | 42 tests; `test_chain.py` runs the chain steps 1–3 against a fake Ollama server |
+| `test_*.py` | the tests; `test_chain.py` runs the chain steps 1–3 against a fake Ollama server |
 
 ## Resume here
 
@@ -273,7 +273,7 @@ curl --noproxy '*' -fsS http://192.168.100.67:11434/api/version   # must say 0.4
 curl --noproxy '*' -fsS http://192.168.100.67:11434/api/ps        # {"models":[]} when idle
 pgrep -af '^bash .*v7-chain\.sh'                                    # is the chain running?
 tail -5 results/v7.log
-python3 -m pytest -q                                               # 42 passed
+python3 -m pytest -q                                               # all tests must pass
 ```
 
 Start (or restart: it skips every finished step; a marker `results/done-*` per step):
