@@ -1,10 +1,11 @@
 import configparser
 import os
+import sys
 from linkedin_api import Linkedin
 
 def read_credentials(config_file):
     """Reads credentials from the given INI file."""
-    config = configparser.ConfigParser()
+    config = configparser.ConfigParser(interpolation=None)  # a password can contain %
     if not os.path.exists(config_file):
         raise FileNotFoundError(f"Configuration file '{config_file}' not found.")
 
@@ -33,12 +34,13 @@ def main():
         api = Linkedin(email, password)
         print("Successfully logged in to LinkedIn!")
 
-        # Fetch and display newsfeed post URNs
-        newsfeed = api.get_news_feed()
-        post_urns = [post['entityUrn'] for post in newsfeed if 'entityUrn' in post]
-        print("Post URNs from your newsfeed:")
-        for urn in post_urns:
-            print(urn)
+        # Fetch and display newsfeed posts. Each post URL contains the post URN.
+        newsfeed = api.get_feed_posts()
+        post_urls = [post['url'] for post in newsfeed if 'url' in post]
+        print("Post URLs from your newsfeed:")
+        for url in post_urls:
+            print(url)
+        return 0
 
     except FileNotFoundError as e:
         print(f"Error: {e}")
@@ -46,6 +48,7 @@ def main():
         print(f"Configuration Error: {e}")
     except Exception as e:
         print(f"An unexpected error occurred: {e}")
+    return 1
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
