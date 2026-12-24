@@ -14,10 +14,12 @@ The two file names are examples. The repository contains no `.ts` files.
 
 | Argument | Meaning |
 |---|---|
-| `target=<file>` | File with the `unfinished` entries. It must be the first argument. |
-| `source=<file>` | File with the finished translations. It must be the second argument. |
+| `target=<file>` | File with the `unfinished` entries. |
+| `source=<file>` | File with the finished translations. |
 
-The script reads only the position of each argument, not the word before `=`. If you swap them, it changes the wrong file. A path must not contain `=`.
+Both arguments are required, in any order. The exit status is 0 on success, 1 for a file error and 2 for wrong arguments.
+
+Test: `python3 -m unittest` in this directory.
 
 ## Batch run
 
@@ -27,13 +29,11 @@ The script reads only the position of each argument, not the word before `=`. If
 python3 feeder.py
 ```
 
-Run it in this directory. Each target is `recipebook_<locale>.ts`. The source file names are fixed in the `mappings` dictionary; edit it for your files. The `.ts` files are not part of the repository.
+Run it in this directory. Each target is `recipebook_<locale>.ts`. The source file names are fixed in the `mappings` dictionary; edit it for your files. The `.ts` files are not part of the repository. After a failed locale, the script continues and ends with exit status 1.
 
 ## Known limits
 
-- **Check the result before you use it.** From the code, the header handling can overwrite the `<TS ...>` start tag and leave invalid XML. This was not confirmed by a run.
-- One source text gets one translation in all contexts. This also replaces finished target entries with the same text.
+- One source text gets one translation in all contexts. Only `unfinished` entries change.
 - If the source file has several translations for one text, the last one wins.
 - Plural forms (`numerusform`) are not copied.
-- XML comments in the target file are lost.
-- `feeder.py` starts `python`, not `python3`, and continues after a failed call.
+- XML comments inside the `<TS>` element of the target file are lost.

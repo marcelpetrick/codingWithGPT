@@ -1,4 +1,6 @@
-import os
+import subprocess
+import sys
+from pathlib import Path
 
 def main():
     # Hardcoded mappings between 'target' and 'source' files
@@ -22,9 +24,18 @@ def main():
     }
 
     # Call the translationMerger.py script for each pair of 'target' and 'source' files
+    merger = str(Path(__file__).resolve().with_name('translationMerger.py'))
+    failed = []
     for lang, source_file in mappings.items():
         target_file = f'recipebook_{lang}.ts'
-        os.system(f'python translationMerger.py target={target_file} source={source_file}')
+        result = subprocess.run([sys.executable, merger, f'target={target_file}', f'source={source_file}'])
+        if result.returncode != 0:
+            failed.append(lang)
+
+    if failed:
+        print(f"Failed locales: {', '.join(failed)}", file=sys.stderr)
+        return 1
+    return 0
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

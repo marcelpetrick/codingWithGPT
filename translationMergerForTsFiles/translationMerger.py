@@ -16,6 +16,7 @@
 #
 #-------------------------------------------
 
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -34,8 +35,9 @@ def find_unfinished_entries(target_tree):
     for message in root.iter('message'):
         translation = message.find('translation')
         if translation is not None and translation.attrib.get('type') == 'unfinished':
-            source_text = message.find('source').text
-            unfinished_entries.append(source_text)
+            source_text = message.findtext('source')
+            if source_text:
+                unfinished_entries.append(source_text)
 
     return unfinished_entries
 
@@ -55,17 +57,19 @@ def update_translations(target_tree, source_tree, unfinished_entries):
     source_root = source_tree.getroot()
 
     for message in source_root.iter('message'):
-        source_text = message.find('source').text
+        source_text = message.findtext('source')
         if source_text in unfinished_entries:
             translation = message.find('translation')
-            if translation is not None and translation.attrib.get('type') != 'unfinished':
+            # Skip empty and plural (numerusform) translations: there is no text to copy
+            if (translation is not None and translation.attrib.get('type') != 'unfinished'
+                    and translation.text and len(translation) == 0):
                 translation_text = translation.text
                 update_target_translation(target_root, source_text, translation_text)
 
 def update_target_translation(target_root, source_text, translation_text):
     """
-    Updates the translation of a specific 'source' text in the target .ts file
-    and removes the 'unfinished' attribute.
+    Updates the unfinished translations of a specific 'source' text in the target
+    .ts file and removes the 'unfinished' attribute. Finished entries stay as they are.
 
     :param target_root: The root element of the target .ts file.
     :type target_root: ET.Element
@@ -75,39 +79,47 @@ def update_target_translation(target_root, source_text, translation_text):
     :type translation_text: str
     """
     for message in target_root.iter('message'):
-        if message.find('source').text == source_text:
-            translation = message.find('translation')
+        if message.findtext('source') != source_text:
+            continue
+        translation = message.find('translation')
+        if (translation is not None and translation.attrib.get('type') == 'unfinished'
+                and len(translation) == 0):
             translation.text = translation_text
-            if 'type' in translation.attrib:
-                del translation.attrib['type']
+            del translation.attrib['type']
 
 
-def replace_first_lines(file_path):
+def write_ts_file(target_tree, file_path):
     """
-    Replaces the first two lines of a file with the XML declaration and DOCTYPE.
+    Writes the tree back to the file. ElementTree drops everything before the root
+    element (XML declaration, DOCTYPE), so that part is copied from the old file.
 
-    :param file_path: The path to the file to modify.
+    :param target_tree: The ElementTree object to write.
+    :type target_tree: ET.ElementTree
+    :param file_path: The .ts file to overwrite.
     :type file_path: str
     """
-    with open(file_path, 'r+', encoding='utf-8') as file:
-        lines = file.readlines()
-        lines[0] = '<?xml version="1.0" encoding="utf-8"?>\n'
-        lines.insert(1, '<!DOCTYPE TS>\n')
+    with open(file_path, 'r', encoding='utf-8') as file:
+        original = file.read()
+    root_start = re.search(r'<TS[\s/>]', original)
+    if root_start is None:
+        raise ValueError(f"{file_path} has no <TS> element")
 
-        file.seek(0)
-        file.writelines(lines)
-        file.truncate()
+    content = original[:root_start.start()] + ET.tostring(target_tree.getroot(), encoding='unicode') + '\n'
+    with open(file_path, 'w', encoding='utf-8') as file:
+        file.write(content)
 
-def store_first_two_lines(file_path):
-    with open(file_path, 'r') as file:
-        lines = file.readlines()
-    return lines[:2]
 
-def replace_first_two_lines(file_path, new_lines):
-    with open(file_path, 'r') as file:
-        lines = file.readlines()
-    with open(file_path, 'w') as file:
-        file.writelines(new_lines + lines[2:])
+def parse_arguments(arguments):
+    """
+    Reads 'target=<file>' and 'source=<file>', in any order.
+
+    :return: (target_file, source_file), or None if the arguments are wrong.
+    """
+    values = dict(argument.split('=', 1) for argument in arguments if '=' in argument)
+    if len(arguments) != 2 or set(values) != {'target', 'source'} or not all(values.values()):
+        return None
+    return values['target'], values['source']
+
 
 def main():
     """
@@ -115,35 +127,33 @@ def main():
     were given as command line arguments and if so, calls the functions to find
     unfinished entries in the target .ts file, update them with the translations from
     the source .ts file, and write the updated target .ts file back to disk.
+
+    :return: The exit status.
     """
-    if len(sys.argv) < 3:
-        print("Usage: python script.py target=targetfile.ts source=source.ts")
-        return
+    files = parse_arguments(sys.argv[1:])
+    if files is None:
+        print("Usage: python3 translationMerger.py target=targetfile.ts source=source.ts", file=sys.stderr)
+        return 2
+    target_file, source_file = files
 
-    target_file = sys.argv[1].split('=')[1]
-    source_file = sys.argv[2].split('=')[1]
+    try:
+        target_tree = ET.parse(target_file)
+        source_tree = ET.parse(source_file)
 
-    # preserve the first two lines of the target file
-    headerBackup = store_first_two_lines(target_file)
+        unfinished_entries = find_unfinished_entries(target_tree)
+        update_translations(target_tree, source_tree, unfinished_entries)
 
-    target_tree = ET.parse(target_file)
-    source_tree = ET.parse(source_file)
-
-    unfinished_entries = find_unfinished_entries(target_tree)
-    update_translations(target_tree, source_tree, unfinished_entries)
-
-    target_tree.write(target_file, encoding='utf-8')
-
-    replace_first_lines(target_file)  # Replace the first two lines of the output file
-    replace_first_two_lines(target_file, headerBackup)  # Restore the first two lines of the output file
-    with open(target_file, 'a', encoding='utf-8') as file:  # Preserve the last empty line
-        file.write('\n')
+        write_ts_file(target_tree, target_file)
+    except (OSError, ValueError, ET.ParseError) as error:
+        print(f"Error for target {target_file}, source {source_file}: {error}", file=sys.stderr)
+        return 1
 
     print(f"TS file {target_file} transformed successfully.")
+    return 0
 
 
 # call via:
-# $ python translationMerger.py target=recipebook_en_GB.ts source=230802_XBO_Automatikprogramme_en_GB-de-en_gb-QA-C.ts
+# $ python3 translationMerger.py target=recipebook_en_GB.ts source=230802_XBO_Automatikprogramme_en_GB-de-en_gb-QA-C.ts
 # or use the `feeder.py` script
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
