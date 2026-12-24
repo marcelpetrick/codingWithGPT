@@ -14,7 +14,8 @@ This project was written to **automate extracting the spoken word from videos, w
 - Names each chunk with **start/end timestamps** in the filename
 - Transcribes every chunk with **faster-whisper**
 - Produces a clean, timestamped **`transcription.md`** (absolute timestamps per line)
-- Prints clear per-chunk progress (➡️ / ✅ / ❌)
+- Prints the progress of each chunk (start, done or failed)
+- Extracts slide images from the same recording with a second script, `extract_slides.py`
 
 ---
 
@@ -24,7 +25,7 @@ This project was written to **automate extracting the spoken word from videos, w
 - FFmpeg + FFprobe
 
 **Python**
-- Python 3.10+ recommended
+- Python 3.10+ required
 - Pip installation (see below)
 
 ---
@@ -123,6 +124,35 @@ _Time range: [00:10:55.000 → 00:21:50.000]_
 
 ---
 
+## Extract slides
+
+`extract_slides.py` saves one PNG for each slide in a recording. It finds the slide area as the region with low motion, and it keeps the latest image of each slide.
+
+```bash
+pip install -r requirements_slides.txt
+python3 extract_slides.py recording.mkv -o slides_out
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `-o`, `--output` | `slides_out` | Output directory for the PNG files |
+| `--hz` | `1.0` | Frames sampled per second |
+| `--probe` | `30` | Seconds analyzed to find the slide area |
+| `--hash-size` | `16` | Size of the image hash |
+| `--dist` | `20` | Maximum hash distance for "same slide" |
+| `--aspect` | `16/9` | Expected slide aspect ratio (give a number, for example `1.333`) |
+
+---
+
+## Known limits
+
+- The slide area comes from the first seconds of the video only (`--probe`). A later layout change is not detected.
+- Chunk start times are calculated as chunk number × chunk length. They are not read from the audio files.
+- Both scripts overwrite existing output files with the same names.
+- `requirements.txt` installs `torch`, but `main.py` does not import it.
+
+---
+
 ## How chunk sizing works
 
 - Encode to **CBR MP3** at `--bitrate` kbps  
@@ -161,7 +191,12 @@ Want shorter chunks? Increase `--bitrate` (e.g., 192 kbps → ~3.6 minutes).
 
 ```text
 .
-├── main.py
+├── main.py                   # audio chunks and transcription
+├── extract_slides.py         # slide images
+├── requirements.txt
+├── requirements_slides.txt
+├── example_run_output.txt    # console log of a run of main.py
+├── example_transcription.md  # sample result
 └── README.md
 ```
 
@@ -176,7 +211,7 @@ Issues and PRs are welcome. Please keep dependencies minimal and the script port
 ## License
 
 This project is licensed under the **GNU General Public License v3.0 (GPLv3)**.  
-See the `LICENSE` file for details.
+See the [LICENSE](../LICENSE) file of the repository for details.
 
 ---
 
