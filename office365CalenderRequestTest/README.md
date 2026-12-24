@@ -20,13 +20,12 @@ CLIENT_ID=your_client_id_here
 CLIENT_SECRET=your_client_secret_here
 ```
 
-The script is meant to log in through OAuth2 (scopes `basic` and `calendar_all`), print the events of the default calendar, and create an event.
+The script is meant to log in through OAuth2 (scopes `basic` and `calendar_all`), print the events of the default calendar, and create an event. For the login it prints a URL and asks you to paste the address of the page where you land. The library saves the token in `o365_token.txt`, which Git ignores.
 
 ## Known limits
 
 - The script writes to your calendar. Each run that reaches the end creates a "fake meeting" on 2023-12-23, 10:00 to 11:00.
-- It passes the whole credentials dictionary to `Account`. The library documents a `(client_id, client_secret)` tuple. The variables `client_id` and `client_secret` are unused.
-- The secret file must not have empty lines, or `=` inside a value.
+- The login and calendar calls are not tested against Office 365.
 
 ## Why it stopped
 
