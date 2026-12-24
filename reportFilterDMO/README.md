@@ -1,31 +1,44 @@
-### 💻 Usage
+# reportFilterDMO
 
-Run the script directly from terminal with pasted data:
+A small script that filters a pasted hours report. It shows which of the watched people have an accumulated delta within or outside ±8 hours.
 
-$python3 main.py "$<your tabular data pasted here as a single string>$"
+## Usage
 
-Or pipe it in from a file:
+You need Python 3. There are no other dependencies. Pass the whole report as one argument:
 
-$python3 main.py "$(cat data.txt)$"
+```bash
+python3 main.py "<pasted report>"
+```
 
----
+To read the report from a file (here `data.txt`, your own file):
 
-### 📋 What it does
+```bash
+python3 main.py "$(cat data.txt)"
+```
 
-1. Parses input where **each cell is on a new line** (5 lines per data row).
-2. Filters entries containing one of the following names:
-   - Saketh, Prajwal, Victor, Sandeep, Thomas, Marcel
-3. Separates results into:
-   - ❌ People **outside** ±8 hours delta
-   - ✅ People **within** ±8 hours delta
-4. Displays each group with their respective hours difference.
+The script does not read standard input.
 
-### ⚠️ Notes
+## Input format
 
-- Input must have repeating 5-line rows, in this order:
-  $Department$
-  $Name$
-  $Acc. Delta 2025$
-  $thereof March 2025$
-  $thereof prior months$
-- The script **ignores incomplete or malformed rows**.
+Put each cell on its own line. Five lines make one row, in this order:
+
+1. `Department`
+2. `Name`
+3. `Acc. Delta 2025`
+4. `thereof March 2025`
+5. `thereof prior months`
+
+## Output
+
+The script lists the people outside ±8 hours first, then the people within. The values -8 and 8 count as within. It uses only the third column.
+
+## Configuration
+
+Edit `TARGET_NAMES` in [main.py](main.py) to choose the people. A row matches if its name contains one of these strings. The match is case-sensitive.
+
+## Known limits
+
+- The script removes empty lines before it groups the rows. An empty cell or an extra line shifts all later rows.
+- If the line count is not a multiple of 5, the script prints a warning and ignores the incomplete last row.
+- The script silently skips a row if the delta is not a whole number (for example `7,5`).
+- The year and month in the column names are fixed in the code. The script uses them only to skip a header row, which it detects by `Department`.
