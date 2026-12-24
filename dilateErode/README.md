@@ -7,8 +7,8 @@ A short OpenCV experiment with erosion and dilation on a picture of black text o
 The script needs Python 3 with OpenCV (`cv2`) and NumPy:
 
 ```sh
-pip install -r requirements.txt
 cd dilateErode
+pip install -r requirements.txt
 python3 dilateErode.py
 ```
 
@@ -24,4 +24,3 @@ To try other settings, edit the input file name, the kernel size or `iterations`
 
 - The file names are hard-coded, and the script must run from this directory.
 - Each run overwrites `erosion.png` and `dilation.png`.
-- There is no requirements file.
