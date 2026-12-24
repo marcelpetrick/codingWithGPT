@@ -35,7 +35,7 @@ The PNGs and GIF are in `pilot-niklaus-wirth/`. The README embeds the GIF. The s
 
 Check: `./localPipeline.sh`.
 
-Skill validation: `python3 /home/mpetrick/.codex/skills/.system/skill-creator/scripts/quick_validate.py recreate-101`.
+Skill validation: `python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py recreate-101`.
 
 Local mock: `node recreate-101/scripts/recreate.mjs run --input examples/niklaus-wirth.jpg --iterations 3 --provider mock --budget-usd 0`.
 

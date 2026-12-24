@@ -78,7 +78,7 @@ The fixed seed is a choice. With a fixed seed, the noise is the same for each ge
 
 | Time (2026-11-10) | Event |
 | --- | --- |
-| 22:27 | ComfyUI found at `/home/mpetrick/repos/ComfyUI` (0.37.0, PyTorch 2.14.0+cu130, Python 3.13.16). GPU: RTX A2000 8 GB Laptop. Not running. |
+| 22:27 | ComfyUI found at `~/repos/ComfyUI` (0.37.0, PyTorch 2.14.0+cu130, Python 3.13.16). GPU: RTX A2000 8 GB Laptop. Not running. |
 | 22:28 | Server started with the owner's flags (`--lowvram --disable-api-nodes --listen 127.0.0.1`), log in `~/.cache/recreate101-comfy/comfyui.log`. |
 | 22:30 | Model chosen and rule fixed (this document, `e3f9e6b`). |
 | 22:31 | Probe in `~/.cache/recreate101-comfy/probe/`: 15.2 s end to end, 14.86 s in ComfyUI, model load included. Output 800 x 608, faithful. Rule passed; no change to the settings. |
@@ -118,7 +118,7 @@ State (2026-11-11 09:26): the owner stopped the experiment. The server is stoppe
 Check (read-only; `status` takes no lock since 0.14.3):
 
 ```sh
-cd /home/mpetrick/repos/codingWithGPT/20261109_recreate101ImageGenerations
+# Run this in the project directory.
 node recreate-101/scripts/host.mjs status --run-dir RUN
 tail -n 5 RUN/chain.log
 curl -s 127.0.0.1:8188/system_stats | head -c 200
@@ -128,7 +128,7 @@ ps -eo pid,args | grep -E '^ *[0-9]+ node recreate-101/scripts/comfy-chain.mjs'
 Start the ComfyUI server (if `system_stats` gives no answer):
 
 ```sh
-cd /home/mpetrick/repos/ComfyUI
+cd ~/repos/ComfyUI  # your ComfyUI checkout
 setsid nohup systemd-inhibit --what=sleep:idle --why="recreate-101 ComfyUI server" \
   venv/bin/python main.py --lowvram --preview-method none --disable-api-nodes --listen 127.0.0.1 --port 8188 \
   >> ~/.cache/recreate101-comfy/comfyui.log 2>&1 < /dev/null & disown
@@ -137,7 +137,7 @@ setsid nohup systemd-inhibit --what=sleep:idle --why="recreate-101 ComfyUI serve
 Resume one run (only one ComfyUI chain at a time):
 
 ```sh
-cd /home/mpetrick/repos/codingWithGPT/20261109_recreate101ImageGenerations
+# Run this in the project directory.
 setsid nohup systemd-inhibit --what=sleep:idle --why="recreate-101 ComfyUI chain" \
   node recreate-101/scripts/comfy-chain.mjs RUN >> RUN/chain.log 2>&1 < /dev/null & disown
 ```

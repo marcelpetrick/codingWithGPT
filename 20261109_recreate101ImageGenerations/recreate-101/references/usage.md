@@ -1,6 +1,6 @@
 # Usage
 
-Requirements: Node.js 20 or newer, ImageMagick `convert` and `identify`, and FFmpeg with `ffprobe`. The OpenAI path also needs `OPENAI_API_KEY`. The runner sends one HTTPS request per iteration and does not retry.
+Requirements: Node.js 24 or newer, ImageMagick `convert` and `identify`, and FFmpeg with `ffprobe`. The OpenAI path also needs `OPENAI_API_KEY`. The runner sends one HTTPS request per iteration and does not retry.
 
 Run a free local test:
 

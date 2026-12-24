@@ -5,7 +5,8 @@
 # Usage: codex-chain.sh RUN_DIR
 # Env: MAX_REFUSALS (3), CALL_TIMEOUT (600 s), COMMIT_CHECKPOINTS (1), REFUSAL_PAUSE (60 s),
 #      LIMIT_PAUSE (900 s) and LIMIT_WAITS (24) for a Codex usage limit,
-#      CODEX_IMAGES (~/.codex/generated_images), CHAIN_README (project README.md), LOCK_WAIT (3 s between commit tries)
+#      CODEX_IMAGES (~/.codex/generated_images), LOCK_WAIT (3 s between commit tries),
+#      CHAIN_README (RUN_DIR/README.md, created if missing; it must have the checkpoint markers)
 # Exit: 0 target reached, 2 refusal limit, 3 failure (the request stays pending for review), 4 usage limit too long.
 set -euo pipefail
 run_dir=$(realpath "${1:?RUN_DIR is required}")
@@ -15,7 +16,7 @@ host=(node "$here/host.mjs")
 max_refusals=${MAX_REFUSALS:-3}
 call_timeout=${CALL_TIMEOUT:-600}
 images=${CODEX_IMAGES:-$HOME/.codex/generated_images}
-readme=${CHAIN_README:-$project/README.md}
+readme=${CHAIN_README:-$run_dir/README.md}
 refusal_pause=${REFUSAL_PAUSE:-60}
 limit_pause=${LIMIT_PAUSE:-900}
 limit_waits=${LIMIT_WAITS:-24}
@@ -26,6 +27,14 @@ prompt=$(sed -n 's/^> //p' "$here/../SKILL.md" | head -n 1)
 
 say() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*"; }
 field() { node -e 'const s=JSON.parse(process.argv[1]);console.log(s[process.argv[2]])' "$1" "$2"; }
+
+# Check the README before the first image call: a late failure would stop the chain at generation 10.
+if [[ -z ${CHAIN_README:-} && ! -e $readme ]]; then
+  printf '# %s\n\n<!-- checkpoints:start -->\n<!-- checkpoints:end -->\n' "$name" > "$readme"
+fi
+if ! grep -qF '<!-- checkpoints:start -->' "$readme" || ! grep -qF '<!-- checkpoints:end -->' "$readme"; then
+  echo "No checkpoint markers in $readme" >&2; exit 3
+fi
 
 publish() {
   "${host[@]}" readme --run-dir "$run_dir" --readme "$readme" > /dev/null

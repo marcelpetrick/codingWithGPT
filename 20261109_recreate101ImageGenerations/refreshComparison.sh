@@ -17,7 +17,8 @@ refresh() {
   say "commit failed"
 }
 # shellcheck disable=SC2009 # pgrep returned nothing inside a tool shell once; ps is reliable here.
-while ps -eo args | grep -qE '^bash (recreate-101/scripts/codex-chain.sh|.*comfy-seq)|^node recreate-101/scripts/comfy-chain.mjs'; do
+# No pipe: with pipefail, an early exit of grep -q can make ps fail and end the loop too soon.
+while grep -qE '^bash (recreate-101/scripts/codex-chain.sh|.*comfy-seq)|^node recreate-101/scripts/comfy-chain.mjs' < <(ps -eo args); do
   refresh
   sleep "$interval"
 done

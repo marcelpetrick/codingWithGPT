@@ -50,3 +50,19 @@ test('chain retries git add and commit while another writer holds the index lock
   assert.match(r.stdout, /committed: docs: complete 1 generations of the run chain/);
   assert.match(git('log', '--oneline', '-1').stdout, /complete 1 generations/);
 });
+test('chain keeps its checkpoint table in the run directory by default', () => {
+  const s = setup(1, ['ok']);
+  delete s.env.CHAIN_README;
+  const r = go(s);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(fs.readFileSync(path.join(s.dir, 'README.md'), 'utf8'), /\| 1 \| \[Current GIF\]/);
+});
+test('chain stops before the first image call when the README has no markers', () => {
+  const s = setup(1, ['ok']);
+  fs.writeFileSync(s.env.CHAIN_README, '# No markers\n');
+  const r = go(s);
+  assert.equal(r.status, 3, r.stdout + r.stderr);
+  assert.match(r.stderr, /No checkpoint markers/);
+  assert.equal(fs.existsSync(s.env.COUNTER), false);
+  assert.equal(manifest(s).pending, null);
+});

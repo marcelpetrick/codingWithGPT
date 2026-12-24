@@ -29,7 +29,7 @@ COMMIT_CHECKPOINTS=0 node recreate-101/scripts/comfy-chain.mjs RUN_DIR
 Known limits:
 
 - `comfy-chain.mjs` and `codex-chain.sh` make a git commit at each tenth frame. Set `COMMIT_CHECKPOINTS=0` to prevent this.
-- `codex-chain.sh` writes a checkpoint table to this README by default, but this README has no checkpoint markers, so the step fails. Set `CHAIN_README` to a README of the new run that has the lines `<!-- checkpoints:start -->` and `<!-- checkpoints:end -->`. The script replaces all text between them.
+- `codex-chain.sh` writes a checkpoint table to `README.md` in the run directory and creates this file if it is missing. To use a different file, set `CHAIN_README`. That file must have the lines `<!-- checkpoints:start -->` and `<!-- checkpoints:end -->`. The script replaces all text between them.
 
 ## Status and results
 
@@ -295,7 +295,7 @@ The host tool does not expose image token counts, per-call charges, or remaining
 
 ## Setup
 
-Install Node.js 24, ImageMagick (`convert` and `identify`), FFmpeg (`ffprobe`), and ShellCheck. Copy `recreate-101/` to the supported skill directory for your agent. The skill uses Codex's built-in image tool when the host provides it. The agent must invoke that tool once for each frame. The Node scripts cannot invoke the private tool by themselves.
+Install Node.js 24 or newer, ImageMagick (`convert` and `identify`), FFmpeg (`ffprobe`), and ShellCheck. Copy `recreate-101/` to the supported skill directory for your agent. The skill uses Codex's built-in image tool when the host provides it. The agent must invoke that tool once for each frame. The Node scripts cannot invoke the private tool by themselves.
 
 In Codex, request: `Use recreate-101 on /path/to/image.jpg for 10 generations.` The agent reads [SKILL.md](recreate-101/SKILL.md) and follows [the operating reference](recreate-101/references/usage.md). The host tool may consume included usage. Its token count and cost are not exposed by this runner.
 
