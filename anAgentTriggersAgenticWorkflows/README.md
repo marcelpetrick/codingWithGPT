@@ -101,7 +101,7 @@ In practice, well-scoped tasks (clone → review → write file → exit) comple
 
 ### Backend
 
-The watcher uses a local **Ollama** instance as the Claude API backend, running `qwen3.5:9b-ctx80k`. This mirrors the `claude-ol` shell alias:
+The watcher uses an **Ollama** instance as the Claude API backend, running `qwen3.5:9b-ctx80k`. The default is the LAN address set in [`watcher.sh`](watcher.sh). To use Ollama on your own machine, set `WATCHER_BASE_URL=http://localhost:11434`. This mirrors the `claude-ol` shell alias, shown here with the local address:
 
 ```bash
 ANTHROPIC_AUTH_TOKEN=ollama \
