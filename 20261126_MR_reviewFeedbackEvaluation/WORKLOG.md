@@ -120,7 +120,7 @@ This is the one living document for this task. Read it first.
 | 2026-11-27 18:54 | Owner: stop here. Chain stopped; `out/widen.STOP` set. 140 threads classified with qwen3.8-pi (12.8 s each), 5,471 still carry the qwen3.6 result. Database integrity check ok. |
 | 2026-11-27 09:47 | Full reclassification with p5 started (5,581 threads, widen chain). Final report generator: scripts/final_report.py. |
 | 2026-12-24 | v0.5.2: a missing or bad file gives an error message, a truncated HTTP reply is retried, the scripts check their arguments. `uv.lock` refreshed (d917652). Full gate green: 290 tests, 99.14% coverage, mutation score 0.861. |
-| 2026-12-24 | v0.5.3: an error reply with a truncated body keeps its status, so a 502 is retried. The full gate is not run yet for this version. |
+| 2026-12-24 | v0.5.3: an error reply with a truncated body keeps its status, so a 502 is retried. Full gate green: 291 tests, 99.14% coverage, mutation score 0.861. |
 
 ## Results
 
