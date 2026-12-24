@@ -3,6 +3,26 @@
 This file is the living document of the task. It holds the verdict, the plan, the status and the
 "Resume here" section. The report (`report.html`) is generated from the result files.
 
+## Quick overview
+
+This project measures if Qwen4-35B-A3B is a good local model for Claude Code on a 40 GB Ollama server.
+It compares Qwen4 with Qwen3.6 (the control) and KAT-Coder-V2.5 (the default). There are three rounds:
+
+| round | question | answer | document |
+|---|---|---|---|
+| v7, 12-07 | is Qwen4 better than Qwen3.6? | more correct, but slower. It fails the tool-call gate T5 | this file |
+| v7b, 12-09 | new tasks and better parameters | best on LVGL, shell and Qt/QML. **Use `claude-ol-qwen4` when correctness matters more than time** (owner decision) | [`ROUND_2026-12-07b.md`](ROUND_2026-12-07b.md) |
+| v7c, 12-11 | Rust | **KAT is the model for Rust.** Qwen4 is better only on the thread pool task | [`plan.md`](plan.md) |
+
+KAT stays the default alias. The verdict below is from round v7 only. Round v7b replaces its advice about the alias.
+
+To regenerate the report from the saved results, run `python3 make_report.py` and open [`report.html`](report.html).
+To check the code, run `python3 -m pytest -q`. To measure again, use the commands in "Resume here".
+
+**Limits:** The scripts need `../ollamaClaudeCode_v4_tielCoder` (the harness), the `claude` CLI and an idle server with
+Ollama 0.40.21 or newer. The server address is fixed as the default. The step markers `results/done-*` are not in git,
+so a fresh clone starts the chain from step 1 and pulls the 37 GB model.
+
 ## Verdict (2026-12-07 13:08, arm q4w1207, n=3, Ollama 0.40.21, Claude Code 2.1.337)
 
 **Do not use Qwen4-35B-A3B as an alias now. Keep KAT as the default.** Qwen4 fails the tool-call gate: T5 is 6/8, and the rule needs 7/8. Both misses were read: it asks for the file content in text instead of calling the tool. In the lost arm it was 7/8, so it is 13/16 over both arms; the control and KAT are 16/16.
