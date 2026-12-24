@@ -11,6 +11,7 @@ def generate_iterative_random_maze(width, height, wall_thickness):
         (-2, 0)  # Left
     ]
     maze = [[1 for _ in range(2 * height + 1)] for _ in range(2 * width + 1)]
+    # wall_thickness is not a wall width: it is the spacing of extra open points.
     for x in range(0, 2 * width + 1, wall_thickness):
         for y in range(0, 2 * height + 1, wall_thickness):
             maze[x][y] = 0
@@ -65,8 +66,8 @@ def draw_updated_labyrinth(labyrinth, wall_thickness):
             if labyrinth[i][j] == 1:
                 draw.point((i, j), fill='black')
     goal = "A"
-    font = ImageFont.load_default()
-    text_width, text_height = font.getsize(goal)
+    font = ImageFont.load_default_imagefont()  # small bitmap font without anti-aliasing
+    _, _, text_width, text_height = font.getbbox(goal)
     draw.text(((width - text_width) // 2, (height - text_height) // 2), goal, font=font, fill='red')
     return img
 
@@ -78,6 +79,8 @@ def main():
     args = parser.parse_args()
     width = args.width
     height = args.height
+    if width < 1 or height < 1:
+        parser.error('width and height must be 1 or more')
     wall_thickness = 3
     labyrinth = generate_iterative_random_maze(width, height, wall_thickness)
     img = draw_updated_labyrinth(labyrinth, wall_thickness)
