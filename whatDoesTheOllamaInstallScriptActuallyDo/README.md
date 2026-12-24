@@ -1,6 +1,6 @@
 # What does the Ollama install script actually do?
 
-Open `index.html` in a browser. It explains `curl -fsSL https://ollama.com/install.sh | sh` for engineers:
+Open [`index.html`](index.html) in a browser. No build is necessary. It explains `curl -fsSL https://ollama.com/install.sh | sh` for engineers:
 the `curl | sh` mechanics, the flow, every sudo call and why it needs root, what changes on disk, what is in the
 1.4 GB download, quirks found in the code, and how to run it more carefully or undo it.
 
@@ -16,12 +16,14 @@ the `curl | sh` mechanics, the flow, every sudo call and why it needs root, what
 
 ## Files
 
+To rebuild the page, you need Python 3 (standard library only). `refresh.sh` also needs `curl`, `zstd` and `tar`.
+
 | File | What |
 |---|---|
 | `install.sh` | Pinned copy of the script the page describes |
 | `ollama-linux-amd64.contents.txt` | `tar -tv` of the amd64 archive (streamed, never written to disk) |
 | `FETCHED` | Fetch date and release tag |
-| `page.template.html` | Hand-written prose with `{{PLACEHOLDERS}}` |
+| `page.template.html` | Hand-written prose with double-brace placeholders that `build.py` fills |
 | `build.py` | Renders `index.html` (hash, line count, sudo-highlighted listing, archive table) |
 | `refresh.sh` | Re-fetches the script and listing, then rebuilds |
 | `verify_quirks.sh` | Reproduces the quirks without root |
