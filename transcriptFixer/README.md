@@ -33,7 +33,6 @@ future of humanity now I know that this conference is focused on  the ecological
 
 ## Known limits
 
-- The script does not detect timestamps. It keeps lines 1, 3, 5 and so on, and drops the others.
-- The input must have the timestamps on the even lines, as in the example. If the first line is a timestamp, the script keeps the timestamps and drops the text.
+- The script keeps every second line. It starts with line 2 if line 1 is a timestamp, else with line 1.
 - The output is one paragraph. It has double spaces where lines were joined.
-- The script uses the default text encoding of the system.
+- Input and output are UTF-8.
