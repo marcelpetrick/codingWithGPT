@@ -36,7 +36,7 @@ To change the slides, edit `SLIDES` in `scripts/build_deck.py`. The footer text 
 ## Known limits
 
 - The script does not read `content/slides.md`. That file is a separate text copy of the slides.
-- The font paths are hard-coded. The script fails if a font file is not there.
+- The font paths are hard-coded. The script stops with an error message if a font file is not there.
 - `dist/output.html` is a text-position dump of a deck with a different title. The build script does not create it.
 
 ## Sources Checked

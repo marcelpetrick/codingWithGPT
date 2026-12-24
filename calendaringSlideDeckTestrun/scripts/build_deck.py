@@ -1,4 +1,5 @@
 from pathlib import Path
+import sys
 
 from reportlab.lib import colors
 from reportlab.pdfbase import pdfmetrics
@@ -117,6 +118,9 @@ def register_fonts():
         "NotoSans-Bold": "/usr/share/fonts/noto/NotoSans-Bold.ttf",
         "NotoSerif-Bold": "/usr/share/fonts/noto/NotoSerif-Bold.ttf",
     }
+    missing = [path for path in fonts.values() if not Path(path).is_file()]
+    if missing:
+        sys.exit("Error: font file not found: " + ", ".join(missing))
     for name, path in fonts.items():
         pdfmetrics.registerFont(TTFont(name, path))
 
