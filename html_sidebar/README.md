@@ -19,5 +19,4 @@ Open [`index.htm`](index.htm) in a web browser. There is nothing to install or b
 
 ## Known limits
 
-- `index.htm` links `styles.css`, but the file is `style.css`. The page therefore loads without its layout and colors. To correct this, change the link in `index.htm`.
 - The toggle changes only the sidebar. The left margin of the content area stays at 100px in `style.css`.
