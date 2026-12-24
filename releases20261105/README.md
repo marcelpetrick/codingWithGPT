@@ -2,6 +2,8 @@
 
 Verdict: All nine requested releases are public and verified. Raumfreund is a debug-signed release.
 
+This folder is the record of one task: publish releases for nine repositories and keep the URL of each. It contains no code to run. The URLs are in the [status table](#status).
+
 Started: 2026-11-05, Europe/Berlin.
 
 ## Plan
