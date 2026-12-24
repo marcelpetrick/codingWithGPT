@@ -17,21 +17,24 @@ Example:
 
 ```
 $ ./venvRemover.sh
+Searching for .venv directories under: /home/user/projects
+
 Found the following .venv directories with their sizes:
-15M  ./analyzeGPX/.venv
-247M  ./faceRecognitionForFolder/.venv
-211M  ./mostSimpleTimeTracker/.venv
-32M  ./jpg2printablePDF/.venv
-575M  ./icecreamPriceMapping/.venv
-454M  ./AnswerGeist/.venv
-5.4G  ./videoTranscriptionLocally/.venv
-161M  ./treemapVisualisation/.venv
-117M  ./rsthtech_RSH_A13_5_programmableUsbHub/.venv
-30M  ./linkedin_API_test/.venv
+15M  /home/user/projects/analyzeGPX/.venv
+247M  /home/user/projects/faceRecognitionForFolder/.venv
+211M  /home/user/projects/mostSimpleTimeTracker/.venv
+32M  /home/user/projects/jpg2printablePDF/.venv
+575M  /home/user/projects/icecreamPriceMapping/.venv
+454M  /home/user/projects/AnswerGeist/.venv
+5.4G  /home/user/projects/videoTranscriptionLocally/.venv
+161M  /home/user/projects/treemapVisualisation/.venv
+117M  /home/user/projects/rsthtech_RSH_A13_5_programmableUsbHub/.venv
+30M  /home/user/projects/linkedin_API_test/.venv
 
 Total size to be deleted: 7.0G
 
 Do you want to delete all of them? [y/N]: n
+
 Aborted. No directories were deleted.
 ```
 
