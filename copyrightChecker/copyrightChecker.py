@@ -1,6 +1,9 @@
+import argparse
 import fnmatch
 import itertools
 import os
+import re
+import sys
 
 
 def find_files(directory, pattern):
@@ -24,20 +27,22 @@ def check_copyright(directory):
 
     :param directory: str, the directory to check.
     :return: list, a list of files that don't contain the copyright text.
+    Unreadable files are reported and not listed.
     """
     patterns = ['*.h', '*.cpp']
     total_files = 0
     copyrightless_files = 0
-    copyright_text = "Copyright (C) 2023 Data Modul AG"
+    # Any year counts, so a file with another year does not get a second header
+    copyright_pattern = re.compile(r"Copyright \(C\) \d{4}(\s*-\s*\d{4})? Data Modul AG")
     result_list = []
 
     for pattern in patterns:
         for filename in find_files(directory, pattern):
             total_files += 1
             try:
-                with open(filename, 'r') as f:
+                with open(filename, 'r', encoding='utf-8') as f:
                     lines = list(itertools.islice(f, 100))
-                    if not any(copyright_text in line for line in lines):
+                    if not any(copyright_pattern.search(line) for line in lines):
                         result_list.append(filename)
                         copyrightless_files += 1
             except Exception as e:
@@ -80,24 +85,42 @@ def prepend_copyright_to_file(path, copyright_year="2023", company_name="Data Mo
  */
 """
 
-        # Open the file in read mode and read its contents
-        with open(path, 'r') as original_file:
+        # newline='' keeps the line endings of the file as they are
+        with open(path, 'r', encoding='utf-8', newline='') as original_file:
             file_contents = original_file.read()
 
+        if '\r\n' in file_contents:
+            prepend_text = prepend_text.replace('\n', '\r\n')
+
+        # A byte order mark must stay at the start of the file
+        if file_contents.startswith('\ufeff'):
+            prepend_text = '\ufeff' + prepend_text
+            file_contents = file_contents[1:]
+
         # Open the file in write mode, write the prepend text and the original file contents
-        with open(path, 'w') as modified_file:
+        with open(path, 'w', encoding='utf-8', newline='') as modified_file:
             modified_file.write(prepend_text + file_contents)
 
         print(f"Text prepended to file: {path}")
+        return True
 
     except FileNotFoundError:
         print(f"File not found: {path}")
     except Exception as e:
         print(f"An error occurred: {str(e)}")
+    return False
 
 
-def leProgramme():
-    directory_to_check = '/home/mpetrick/repos/P118_HMI/'
+def leProgramme(argv=None):
+    parser = argparse.ArgumentParser(
+        description='Prepend a copyright header to *.h and *.cpp files that lack one. Changes files in place.')
+    parser.add_argument('directory', help='the directory to scan')
+    args = parser.parse_args(argv)
+    if not os.path.isdir(args.directory):
+        parser.error(f'not a directory: {args.directory}')
+
+    # an absolute path, so that the filter entries with a leading slash also match
+    directory_to_check = os.path.abspath(args.directory)
     result_list = check_copyright(directory_to_check)
     filtered_list = filter_list(result_list, [
                             '/azure/azureiot/',
@@ -125,9 +148,9 @@ def leProgramme():
         print(elem)
     print(f'items: {len(uniqueSortedList)}')
 
-    for file in uniqueSortedList:
-        prepend_copyright_to_file(file)
+    results = [prepend_copyright_to_file(file) for file in uniqueSortedList]
+    return 0 if all(results) else 1
 
 
-# --------------------------
-leProgramme()
+if __name__ == "__main__":
+    sys.exit(leProgramme())
