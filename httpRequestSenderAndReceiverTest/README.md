@@ -21,7 +21,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-The optional cat detector also needs YOLOv5 and its model environment. Those dependencies are not included in `requirements.txt`.
+The optional cat detector also needs YOLOv5 and its model environment. YOLOv5 is not included in `requirements.txt`. Its pinned version is in `requirements-detector.txt`.
 
 ## Run
 
