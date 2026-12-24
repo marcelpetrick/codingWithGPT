@@ -12,7 +12,7 @@ python3 -m venv .venv
 ```
 
 You need Python 3.11 or later and `ffmpeg`. The script overwrites the files in `output/`.
-The input file name is fixed in `animate.py`.
+To use another clip, give its path: `.venv/bin/python animate.py path/to/clip.mp4`.
 
 ## Task
 

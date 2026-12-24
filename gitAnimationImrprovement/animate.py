@@ -2,8 +2,12 @@
 """Rebuild the three-second farm logo GIFs from the MP4 and sheep sprite sheet."""
 
 from pathlib import Path
+import argparse
 import math
+import shutil
 import subprocess
+import sys
+import tempfile
 
 from PIL import Image, ImageDraw, ImageChops
 
@@ -109,11 +113,34 @@ def save_gif(frames, path, size):
                     duration=DURATION_MS, loop=0, optimize=False, disposal=1)
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input", nargs="?", type=Path, default=INPUT,
+                        help="logo clip (default: the MP4 next to this script)")
+    source = parser.parse_args(argv).input
+    if not source.is_file():
+        sys.exit(f"Input video not found: {source}")
+    sheet = ASSETS / "sheep-walk-sheet.png"
+    if not sheet.is_file():
+        sys.exit(f"Sprite sheet not found: {sheet}")
+    if shutil.which("ffmpeg") is None:
+        sys.exit("ffmpeg is not installed or not on PATH.")
     ASSETS.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-                    "-i", str(INPUT),
-                    str(ASSETS / "source-%02d.png")], check=True)
+    # Extract into an empty folder first: a bad clip then changes nothing, and
+    # frames of an earlier, longer clip cannot mix into this one.
+    with tempfile.TemporaryDirectory(dir=ASSETS) as temp:
+        result = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                                 "-i", str(source),
+                                 str(Path(temp) / "source-%02d.png")])
+        new_frames = sorted(Path(temp).glob("source-*.png"))
+        if result.returncode or not new_frames:
+            sys.exit(f"FFmpeg could not extract frames from: {source}")
+        if len(new_frames) > 99:
+            sys.exit("The clip has more than 99 frames. Use a shorter clip.")
+        for old in ASSETS.glob("source-[0-9][0-9].png"):
+            old.unlink()
+        for frame in new_frames:
+            frame.replace(ASSETS / frame.name)
     source_frames = [Image.open(p).convert("RGB")
                      for p in sorted(ASSETS.glob("source-[0-9][0-9].png"))]
     source_frames[0].save(OUT / "original.gif", save_all=True,
