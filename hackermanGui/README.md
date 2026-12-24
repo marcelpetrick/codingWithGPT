@@ -1,36 +1,38 @@
 # Hackerman GUI
 
-The Hackerman GUI is a PyQt5-based graphical user interface that allows users to input prompts, process them, and display the results in a scrolling view. It provides a futuristic-themed interface with neon and violet colors.
+A small PyQt5 desktop window that sends a prompt to an OpenAI model and shows the answer as formatted Markdown. It gives you a quick way to ask a question without a browser, and it shows the token count.
 
-## Installation and Configuration
-
-To run the Hackerman GUI, you need to have Python 3.11 or later installed on your system. Additionally, you'll need to install the required Python dependencies listed in the `requirements.txt` file. You can install them using the following command:
-
-`python -m pip install -r requirements.txt`
-
-## How to Run
-
-To run the Hackerman GUI, execute the following command:
-
-`python hackermanGui.py`
-
+<img src="usage.gif" width="620" alt="The Hackerman GUI window in a dark theme, with an API key field, a prompt field, a Go button, an empty result view and token counters. The recording shows an older version with a money counter.">
 
 ## Usage
 
-The app sends prompts to GPT-5.6 Sol through Chat Completions. See the [model documentation](https://developers.openai.com/api/docs/models/gpt-5.6-sol).
+You need Python 3.11 or later and an OpenAI API key. Run these commands in this directory:
 
-0. Enter your OpenAI API key into the first field or set `OPENAI_API_KEY` before starting the app.
-1. Enter your prompt in the input field.
-2. Click the "Go" button to process the prompt.
-3. The program will display a busy animation and block the input field and button while processing the prompt.
-4. Once the processing is complete, the result will be shown in the scrolling view.
-5. The result will be formatted using Markdown, with the prompt displayed first, followed by the processed result.
-6. The program will update the result view for each new prompt, adding a separator line between each prompt and result.
-7. You can scroll down to view the latest results.
-8. The footer displays token counts and the model name. Check charges in the [OpenAI usage dashboard](https://platform.openai.com/usage).
+```sh
+python -m pip install -r requirements.txt
+python hackermanGui.py
+```
 
-![](usage.gif)
+1. Enter your API key in the first field, or set `OPENAI_API_KEY` before you start the app.
+2. Enter a prompt.
+3. Click **Go**. The prompt field and the button stay blocked until the answer arrives.
 
-## Expected Result
+The result view keeps all prompts and answers of the session. The footer shows the request time, the token counts and the model name. Check the charges in the [OpenAI usage dashboard](https://platform.openai.com/usage).
 
-The expected result of running the Hackerman GUI is a responsive interface where you can input prompts, process them, and view the formatted results. The program provides a visually appealing interface and updates the result view as new prompts are processed. The result is formatted using Markdown, making it easy to read and understand.
+## Configuration
+
+The app uses Chat Completions. Edit these values in `hackermanGui.py`:
+
+| Value | Default |
+|---|---|
+| `MODEL` | [`gpt-5.6-sol`](https://developers.openai.com/api/docs/models/gpt-5.6-sol) |
+| `reasoning_effort` | `none` |
+| `temperature` | `0.2` |
+| `max_completion_tokens` | `4000` |
+
+## Known limits
+
+- The API key field shows the key in plain text.
+- The code does not handle API errors, such as a wrong key or a lost network connection.
+- Each request contains only the current prompt. The model does not see earlier prompts.
+- The window icon loads only if you start the app from this directory.
