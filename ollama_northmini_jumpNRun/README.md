@@ -3,7 +3,7 @@
 A prototype of a 2D side-scrolling platformer for the browser, written in plain JavaScript on a canvas.
 It is an experiment in autonomous game development from one prompt, [vision.md](vision.md).
 
-**Status: not a complete game.** The page shows a coloured rectangle that you can move over a brown ground strip.
+**Status: not a complete game.** The page shows a coloured rectangle that can walk and jump on a brown ground strip.
 Most of the game rules exist as classes, but the main loop does not connect them (see [Known limits](#known-limits)).
 
 ## Run
@@ -32,7 +32,7 @@ npm run dev        # opens http://localhost:3000
 | Key | Action |
 |---|---|
 | Arrow left/right, or A/D | Move |
-| Space, arrow up, Z, or a mouse button | Jump |
+| Space, arrow up, Z, or a mouse button | Jump. Press again in the air for a double jump |
 | Escape | Pause and resume |
 | R | Restart, only after "game over" |
 
@@ -42,19 +42,18 @@ npm run dev        # opens http://localhost:3000
 
 | Path in `src/` | Content |
 |---|---|
-| `entities/Player.js` | Movement, acceleration, jump |
+| `entities/Player.js` | Movement, acceleration, gravity, jump |
 | `levels/` | Level data, platforms, coins, enemies, checkpoints |
-| `physics/`, `systems/` | Gravity and collision code |
+| `physics/`, `systems/` | General physics and collision code, not connected to the player |
 | `ui/UIManager.js` | HUD, pause and game-over screens |
 | `input/`, `renderer/`, `core/` | Keyboard and mouse, renderer, asset loader |
 
 ## Known limits
 
-- **No gravity for the player.** The player is never added to the physics engine. It floats at the start, and one jump moves it off the top of the screen permanently. Reload the page to continue.
 - **One level.** Only "Forest Path" is defined. Nothing sets the level as complete.
-- **Invisible objects.** Coins, enemies and checkpoints are loaded and updated, but not drawn. They have no collision with the player, so score and lives do not change.
+- **No collisions with objects.** Coins, the enemy and the checkpoint are drawn, but the player cannot touch them. The score and the lives do not change.
 - **No game over.** Lives never decrease, so the restart path is not reachable in play.
-- **No start or pause screen.** The game starts immediately. Escape stops the loop before it can draw the pause text.
-- **Missing assets.** `src/core/Assets.js` requests pictures and sounds from `/assets/`. These files are not in the repository.
-- **Tests use a different class.** The unit tests cover `src/game/Game.js`. The page uses `CoreGame.js`.
+- **No start screen.** The game starts immediately.
+- **Missing assets.** `src/core/Assets.js` requests pictures and sounds from `/assets/`. These files are not in the repository. The game writes a console warning and draws plain shapes.
+- **Unused class.** The page uses `src/game/CoreGame.js`. Only the unit tests use `src/game/Game.js`.
 - **Optimistic reports.** [PROJECT_STATUS.md](PROJECT_STATUS.md) and [IMPLEMENTATION_SUMMARY.md](IMPLEMENTATION_SUMMARY.md) describe three levels and a production-ready game. The code does not agree. They also list `npm run test:firefox`, which does not exist.

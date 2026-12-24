@@ -1,6 +1,7 @@
 // Basic game functionality tests
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import Game from '../src/game/Game.js';
+import CoreGame from '../src/game/CoreGame.js';
 import InputManager from '../src/input/InputManager.js';
 import Player from '../src/entities/Player.js';
 import PhysicsEngine from '../src/physics/PhysicsEngine.js';
@@ -170,5 +171,105 @@ describe('UI System Tests', () => {
 
     expect(ui.getScore()).toBe(500);
     expect(ui.getLives()).toBe(1);
+  });
+});
+
+
+describe('CoreGame, the class that the page uses', () => {
+  let game;
+  const step = 1000 / 60;
+  const press = (code) => document.dispatchEvent(new KeyboardEvent('keydown', { code }));
+  const release = (code) => document.dispatchEvent(new KeyboardEvent('keyup', { code }));
+  const run = (steps) => {
+    let top = game.player.y;
+    for (let i = 0; i < steps; i++) {
+      game.update(step);
+      top = Math.min(top, game.player.y);
+    }
+    return top;
+  };
+
+  beforeEach(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 800;
+    canvas.height = 400;
+    const ctx = { texts: [] };
+    for (const name of ['fillRect', 'save', 'restore', 'translate', 'rotate', 'beginPath', 'moveTo', 'lineTo', 'closePath', 'fill']) {
+      ctx[name] = () => {};
+    }
+    ctx.fillText = (text) => ctx.texts.push(text);
+    canvas.getContext = () => ctx;
+    game = new CoreGame(canvas);
+    game.startGame();
+  });
+
+  afterEach(() => {
+    game.destroy();
+  });
+
+  it('should land the player on the ground', () => {
+    run(120);
+    expect(game.player.y + game.player.height).toBe(350);
+    expect(game.player.isGrounded()).toBe(true);
+  });
+
+  it('should bring the player back after a jump with a held key', () => {
+    run(120);
+    press('Space');
+    const top = run(120);
+    release('Space');
+    expect(top).toBeLessThan(260);
+    expect(top).toBeGreaterThan(230);
+    expect(game.player.y).toBe(302);
+    expect(game.player.jumpCount).toBe(0);
+  });
+
+  it('should allow a double jump with a second key press', () => {
+    run(120);
+    press('Space');
+    run(15);
+    release('Space');
+    run(1);
+    press('Space');
+    expect(run(120)).toBeLessThan(230);
+    release('Space');
+    expect(game.player.y).toBe(302);
+  });
+
+  it('should keep the player inside the level', () => {
+    press('ArrowLeft');
+    run(300);
+    release('ArrowLeft');
+    expect(game.player.x).toBe(0);
+    press('ArrowRight');
+    run(600);
+    release('ArrowRight');
+    expect(game.player.x).toBe(768);
+  });
+
+  it('should pause, draw the pause screen and resume on Escape', () => {
+    press('Escape');
+    expect(game.getGameState()).toBe('paused');
+    expect(game.ctx.texts).toContain('PAUSED');
+    press('Escape');
+    expect(game.getGameState()).toBe('playing');
+  });
+
+  it('should restart from the restart button after game over', () => {
+    game.setLives(0);
+    game.update(step);
+    expect(game.getGameState()).toBe('gameover');
+    game.uiManager.handleClick(400, 240);
+    expect(game.getGameState()).toBe('playing');
+    expect(game.isRunning).toBe(true);
+    expect(game.getLives()).toBe(3);
+  });
+
+  it('should load each level before the game is complete', () => {
+    game.levelManager.levels.push(game.levelManager.levels[0]);
+    game.nextLevel();
+    expect(game.getGameState()).toBe('playing');
+    game.nextLevel();
+    expect(game.getGameState()).toBe('gameover');
   });
 });

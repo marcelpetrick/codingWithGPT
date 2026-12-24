@@ -57,7 +57,7 @@ class Renderer {
     if (!this.ctx) return;
 
     this.ctx.save();
-    this.ctx.font = `bold ${fontSize}px Press Start 2P`;
+    this.ctx.font = `bold ${fontSize}px "Press Start 2P", monospace`;
     this.ctx.fillStyle = color;
     this.ctx.textAlign = align;
     this.ctx.textBaseline = 'middle';

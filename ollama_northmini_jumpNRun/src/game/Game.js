@@ -37,8 +37,6 @@ class Game {
 
     // Setup event listeners
     window.addEventListener('resize', this.handleResize);
-    document.addEventListener('keydown', this.handleKeyDown.bind(this));
-    document.addEventListener('keyup', this.handleKeyUp.bind(this));
   }
 
   start() {
@@ -104,14 +102,6 @@ class Game {
     this.uiManager.render();
   }
 
-  handleKeyDown(event) {
-    this.inputManager.handleKeyDown(event);
-  }
-
-  handleKeyUp(event) {
-    this.inputManager.handleKeyUp(event);
-  }
-
   handleResize() {
     this.canvas.width = 800;
     this.canvas.height = 400;
@@ -174,8 +164,6 @@ class Game {
   destroy() {
     // Cleanup
     window.removeEventListener('resize', this.handleResize);
-    document.removeEventListener('keydown', this.handleKeyDown);
-    document.removeEventListener('keyup', this.handleKeyUp);
     this.isRunning = false;
   }
 }

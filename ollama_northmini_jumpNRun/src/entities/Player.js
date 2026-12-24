@@ -1,5 +1,8 @@
 import { Body } from '../physics/Collision.js';
 
+const GROUND_Y = 350; // top of the ground platform
+const LEVEL_WIDTH = 800;
+
 class Player {
   constructor(game) {
     this.game = game;
@@ -10,7 +13,7 @@ class Player {
 
     // Movement properties
     this.velocity = { x: 0, y: 0 };
-    this.acceleration = { x: 500, y: 0 }; // pixels per second squared
+    this.acceleration = { x: 500, y: 1000 }; // pixels per second squared
     this.maxSpeed = { x: 200, y: 400 }; // pixels per second
 
     // State
@@ -42,6 +45,7 @@ class Player {
     this.isMovingRight = false;
     this.isJumping = false;
     this.isDoubleJumping = false;
+    this.jumpHeld = false;
   }
 
   update(deltaTime, input) {
@@ -93,9 +97,19 @@ class Player {
       this.isMovingRight = false;
     }
 
-    // Jumping with coyote time and jump buffering
-    if ((input.isKeyPressed('Space') || input.isKeyPressed('ArrowUp') || input.isKeyPressed('KeyZ') || input.isMousePressed()) &&
-        (this.jumpCount < 2 || this.doubleJumpAvailable)) {
+    // Reset the jumps on the ground
+    if (this.isGrounded()) {
+      this.jumpCount = 0;
+      this.doubleJumpAvailable = true;
+      this.isDoubleJumping = false;
+    }
+
+    // Each jump needs a new key press, or a held key uses the double jump at once
+    const jumpPressed = input.isKeyPressed('Space') || input.isKeyPressed('ArrowUp') || input.isKeyPressed('KeyZ') || input.isMousePressed();
+    const newJumpPress = jumpPressed && !this.jumpHeld;
+    this.jumpHeld = jumpPressed;
+
+    if (newJumpPress) {
 
       if (this.jumpCount === 0) {
         // First jump
@@ -110,16 +124,12 @@ class Player {
         this.state = 'jumping';
       }
     }
-
-    // Ground check for coyote time
-    if (this.isGrounded()) {
-      this.jumpCount = 0;
-      this.doubleJumpAvailable = true;
-      this.isDoubleJumping = false;
-    }
   }
 
   updatePhysics(deltaTime) {
+    // Apply gravity, limited to the maximum fall speed
+    this.velocity.y = Math.min(this.velocity.y + this.acceleration.y * deltaTime / 1000, this.maxSpeed.y);
+
     // Apply physics to body
     this.body.velocity.x = this.velocity.x;
     this.body.velocity.y = this.velocity.y;
@@ -127,6 +137,19 @@ class Player {
     // Update body position using physics engine
     this.body.x += this.body.velocity.x * deltaTime / 1000;
     this.body.y += this.body.velocity.y * deltaTime / 1000;
+
+    // Land on the ground
+    if (this.body.y + this.height >= GROUND_Y) {
+      this.body.y = GROUND_Y - this.height;
+      this.velocity.y = 0;
+    }
+
+    // Stay inside the level
+    const maxX = LEVEL_WIDTH - this.width;
+    if (this.body.x < 0 || this.body.x > maxX) {
+      this.body.x = Math.min(Math.max(this.body.x, 0), maxX);
+      this.velocity.x = 0;
+    }
 
     // Update our coordinates
     this.x = this.body.x;
@@ -163,9 +186,7 @@ class Player {
   }
 
   isGrounded() {
-    // Check if player is touching a platform
-    // This would be implemented with collision detection
-    return this.y + this.height >= 350 && this.velocity.y >= 0;
+    return this.y + this.height >= GROUND_Y && this.velocity.y >= 0;
   }
 
   takeDamage() {

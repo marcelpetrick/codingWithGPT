@@ -18,7 +18,7 @@ class Checkpoint {
 
     if (this.activated) {
       ctx.fillStyle = '#00FF00';
-      ctx.font = 'bold 12px Press Start 2P';
+      ctx.font = 'bold 12px "Press Start 2P", monospace';
       ctx.fillText('!', this.x + this.width / 2 - 5, this.y - 5);
     }
   }

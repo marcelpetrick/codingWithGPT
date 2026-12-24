@@ -41,6 +41,7 @@ class CoreGame {
     // Bind methods
     this.gameLoop = this.gameLoop.bind(this);
     this.handleResize = this.handleResize.bind(this);
+    this.handleGameInput = this.handleGameInput.bind(this);
 
     // Setup event listeners
     window.addEventListener('resize', this.handleResize);
@@ -51,19 +52,18 @@ class CoreGame {
   }
 
   async loadAssets() {
-    await this.assets.loadAll();
-    this.uiManager.setAssets(this.assets);
+    try {
+      await this.assets.loadAll();
+      this.uiManager.setAssets(this.assets);
+    } catch {
+      // The game draws plain shapes, so it also works without the asset files
+      console.warn('Assets not loaded, the game uses plain shapes');
+    }
   }
 
   setupInputHandlers() {
-    document.addEventListener('keydown', (event) => {
-      this.inputManager.handleKeyDown(event);
-      this.handleGameInput(event);
-    });
-
-    document.addEventListener('keyup', (event) => {
-      this.inputManager.handleKeyUp(event);
-    });
+    // InputManager tracks the key state with its own listeners
+    document.addEventListener('keydown', this.handleGameInput);
 
     // Mouse events for UI buttons
     this.canvas.addEventListener('click', (event) => {
@@ -81,7 +81,7 @@ class CoreGame {
     }
 
     // Pause game on Escape
-    if (event.code === 'Escape') {
+    if (event.code === 'Escape' && !event.repeat) {
       if (this.gameState === 'playing') {
         this.pauseGame();
       } else if (this.gameState === 'paused') {
@@ -108,7 +108,9 @@ class CoreGame {
   pauseGame() {
     this.gameState = 'paused';
     this.isPaused = true;
+    this.stopGameLoop();
     this.uiManager.showPause();
+    this.render(); // the stopped loop does not draw the pause screen
   }
 
   resumeGame() {
@@ -120,6 +122,8 @@ class CoreGame {
 
   restartGame() {
     this.gameState = 'playing';
+    this.isRunning = true;
+    this.player = new Player(this);
     this.score = 0;
     this.lives = 3;
     this.currentLevel = 1;
@@ -138,12 +142,13 @@ class CoreGame {
   }
 
   startGameLoop() {
+    this.stopGameLoop(); // never run two loops at the same time
     this.lastTime = performance.now();
     this.gameLoop();
   }
 
   stopGameLoop() {
-    // Animation frame cleanup
+    cancelAnimationFrame(this.frameRequest);
   }
 
   gameLoop() {
@@ -168,7 +173,7 @@ class CoreGame {
     this.render();
 
     // Schedule next frame
-    requestAnimationFrame(this.gameLoop);
+    this.frameRequest = requestAnimationFrame(this.gameLoop);
   }
 
   update(deltaTime) {
@@ -196,7 +201,7 @@ class CoreGame {
 
   nextLevel() {
     this.currentLevel++;
-    if (this.currentLevel < this.levelManager.levels.length) {
+    if (this.currentLevel <= this.levelManager.levels.length) {
       this.levelManager.loadLevel(this.currentLevel - 1);
     } else {
       this.gameCompleted();
@@ -224,10 +229,10 @@ class CoreGame {
   }
 
   renderLevel() {
-    // This would render platforms, coins, enemies, checkpoints
-    // For now, this is a placeholder
-    this.ctx.fillStyle = '#8B4513';
-    this.ctx.fillRect(0, 350, 800, 50); // Ground
+    const { platforms, coins, enemies, checkpoints } = this.levelManager;
+    for (const entity of [...platforms, ...coins, ...enemies, ...checkpoints]) {
+      entity.draw(this.ctx);
+    }
   }
 
   renderPlayer() {
@@ -252,7 +257,9 @@ class CoreGame {
 
   destroy() {
     // Cleanup
+    this.stopGameLoop();
     window.removeEventListener('resize', this.handleResize);
+    document.removeEventListener('keydown', this.handleGameInput);
     this.isRunning = false;
     this.gameState = 'start';
   }

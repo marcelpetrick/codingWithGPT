@@ -2,6 +2,7 @@
 import CoreGame from './game/CoreGame.js';
 
 let game = null;
+let pausedByTab = false;
 
 // Wait for DOM to be fully loaded before initializing the game
 window.addEventListener('DOMContentLoaded', () => {
@@ -14,7 +15,7 @@ window.addEventListener('DOMContentLoaded', () => {
   // Initialize the core game
   game = new CoreGame(canvas);
 
-  // Start the game with start screen
+  // Start the game immediately
   game.startGame();
 });
 
@@ -30,12 +31,14 @@ window.addEventListener('visibilitychange', () => {
     // Game is paused when tab is hidden
     if (game && game.getGameState() === 'playing') {
       game.pauseGame();
+      pausedByTab = true;
     }
   } else {
-    // Resume game when tab is visible
-    if (game && game.getGameState() === 'paused') {
+    // Resume only if the hidden tab caused the pause, not the player
+    if (pausedByTab && game.getGameState() === 'paused') {
       game.resumeGame();
     }
+    pausedByTab = false;
   }
 });
 

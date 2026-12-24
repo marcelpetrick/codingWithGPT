@@ -13,7 +13,7 @@ class UIManager {
     this.lives = 3;
 
     // Button states
-    this.restartButton = { x: 390, y: 220, width: 120, height: 40 };
+    this.restartButton = { x: 340, y: 220, width: 120, height: 40 };
 
   }
 
@@ -42,7 +42,7 @@ class UIManager {
   drawHUD() {
     // Draw score
     this.ctx.fillStyle = '#FFFFFF';
-    this.ctx.font = 'bold 20px Press Start 2P';
+    this.ctx.font = 'bold 20px "Press Start 2P", monospace';
     this.ctx.fillText(`SCORE: ${this.score}`, 10, 30);
 
     // Draw lives
@@ -52,7 +52,7 @@ class UIManager {
     this.ctx.fillText(`LEVEL: ${this.game?.currentLevel ?? 1}`, 10, 90);
 
     // Draw controls hint
-    this.ctx.font = '12px Press Start 2P';
+    this.ctx.font = '12px "Press Start 2P", monospace';
     this.ctx.fillText('ARROWS or A/D: MOVE', 10, 130);
     this.ctx.fillText('SPACE or UP: JUMP', 10, 150);
     this.ctx.fillText('ESC: PAUSE', 10, 170);
@@ -65,12 +65,15 @@ class UIManager {
 
     // Pause text
     this.ctx.fillStyle = '#FFFFFF';
-    this.ctx.font = 'bold 32px Press Start 2P';
+    this.ctx.font = 'bold 32px "Press Start 2P", monospace';
     this.ctx.textAlign = 'center';
     this.ctx.fillText('PAUSED', this.canvas.width / 2, this.canvas.height / 2 - 40);
 
-    this.ctx.font = '20px Press Start 2P';
+    this.ctx.font = '20px "Press Start 2P", monospace';
     this.ctx.fillText('Press ESC to resume', this.canvas.width / 2, this.canvas.height / 2 + 20);
+
+    // Reset text align
+    this.ctx.textAlign = 'left';
   }
 
   drawGameOverScreen() {
@@ -80,13 +83,13 @@ class UIManager {
 
     // Game over text
     this.ctx.fillStyle = '#FF0000';
-    this.ctx.font = 'bold 40px Press Start 2P';
+    this.ctx.font = 'bold 40px "Press Start 2P", monospace';
     this.ctx.textAlign = 'center';
     this.ctx.fillText('GAME OVER', this.canvas.width / 2, this.canvas.height / 2 - 60);
 
     // Final score
     this.ctx.fillStyle = '#FFFFFF';
-    this.ctx.font = 'bold 24px Press Start 2P';
+    this.ctx.font = 'bold 24px "Press Start 2P", monospace';
     this.ctx.fillText(`FINAL SCORE: ${this.score}`, this.canvas.width / 2, this.canvas.height / 2);
 
     // Restart button
@@ -99,9 +102,9 @@ class UIManager {
     );
 
     this.ctx.fillStyle = '#000000';
-    this.ctx.font = 'bold 16px Press Start 2P';
+    this.ctx.font = 'bold 16px "Press Start 2P", monospace';
     this.ctx.textAlign = 'center';
-    this.ctx.fillText('RESTART', this.canvas.width / 2, this.canvas.height / 2 + 20);
+    this.ctx.fillText('RESTART', this.canvas.width / 2, this.canvas.height / 2 + 45);
 
     // Reset text align
     this.ctx.textAlign = 'left';
@@ -114,24 +117,27 @@ class UIManager {
 
     // Title
     this.ctx.fillStyle = '#FFD700';
-    this.ctx.font = 'bold 48px Press Start 2P';
+    this.ctx.font = 'bold 48px "Press Start 2P", monospace';
     this.ctx.textAlign = 'center';
     this.ctx.fillText('JUMP n RUN', this.canvas.width / 2, this.canvas.height / 2 - 80);
 
     // Subtitle
     this.ctx.fillStyle = '#FFFFFF';
-    this.ctx.font = '20px Press Start 2P';
+    this.ctx.font = '20px "Press Start 2P", monospace';
     this.ctx.fillText('A Platform Adventure', this.canvas.width / 2, this.canvas.height / 2 - 40);
 
     // Instructions
-    this.ctx.font = '16px Press Start 2P';
+    this.ctx.font = '16px "Press Start 2P", monospace';
     this.ctx.fillText('Press SPACE or UP to start', this.canvas.width / 2, this.canvas.height / 2 + 40);
     this.ctx.fillText('Arrow keys or A/D to move', this.canvas.width / 2, this.canvas.height / 2 + 70);
     this.ctx.fillText('ESC to pause', this.canvas.width / 2, this.canvas.height / 2 + 100);
 
     // Version
-    this.ctx.font = '12px Press Start 2P';
+    this.ctx.font = '12px "Press Start 2P", monospace';
     this.ctx.fillText('Version 1.0.1', this.canvas.width / 2, this.canvas.height / 2 + 140);
+
+    // Reset text align
+    this.ctx.textAlign = 'left';
   }
 
   showPause() {
@@ -183,8 +189,7 @@ class UIManager {
     if (this.gameOverVisible) {
       if (x >= this.restartButton.x && x < this.restartButton.x + this.restartButton.width &&
           y >= this.restartButton.y && y < this.restartButton.y + this.restartButton.height) {
-        // Game restart would be handled by the game
-        console.log('Restart requested');
+        this.game?.restartGame?.();
       }
     }
   }
