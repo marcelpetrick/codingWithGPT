@@ -14,7 +14,7 @@ The scripts measure speed, GPU residency, tool calls and retrieval from long pro
 It is a historical round: [v3](../ollamaClaudeCode_v3_qwen3.8/README.md) and
 [v4](../ollamaClaudeCode_v4_tielCoder/README.md) re-measured the field on newer Ollama versions.
 
-- **Use a model:** take the shell function from [`shell_aliases.md`](shell_aliases.md).
+- **Use a model:** [`shell_aliases.md`](shell_aliases.md) lists only one shell function, `claude-ol-nemo` (model #3).
 - **Measure a model:** run `./head2head.sh --host <server> <model>`. See [Reproducing](#reproducing).
 
 ---
