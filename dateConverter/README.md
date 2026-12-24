@@ -1,46 +1,28 @@
 # Date Converter GUI
 
-## Overview
-This is a simple desktop GUI application that helps convert dates from the US format (MM/DD/YYYY) to the German format (DD.MM.YYYY). It's designed for quickly pasting a list of US-formatted dates and getting a clean, converted result.  
-Since the input is mixed sometimes, it is checked line by line.
+A desktop window that converts a pasted list of US dates (MM/DD/YYYY) to German dates (DD.MM.YYYY). It checks each line separately, so you can paste mixed input.
 
-The conversion is dynamic: as you type or paste into the input field, the output updates automatically.
+<img src="dateConverter.png" width="400" alt="Date converter window with US dates in the upper field and the German dates in the lower field">
 
-## Features
-- Converts US-style dates to German format
-- Handles malformed dates gracefully
-- Input and output fields with equal size for clarity
-- Supports common keyboard shortcuts:
-  - **Ctrl+A** to select all text
-  - **Ctrl+C** to copy
-  - **Ctrl+X** to cut
-  - **Delete** to remove selected text
+## Usage
 
-## Use Case
-You might receive a list of dates in US format (e.g., from spreadsheets or web pages) and need them in German format for reporting, documentation, or data entry in systems requiring the DD.MM.YYYY format.
+Requires Python 3.10 or later with Tkinter. No other packages are necessary.
 
-Just paste the dates into the top field and copy the converted result from the bottom.
-
-## How to Run
-### Prerequisites
-Ensure you have Python 3.10 or later installed. This app uses only standard Python libraries.
-
-### Steps
-1. Save the script to a file, for example: `main.py`
-2. Open a terminal and run:
 ```bash
 python main.py
 ```
-3. The application window will open. Paste dates into the top field. The converted dates will appear below automatically.
 
----
+Paste the dates into the upper field. Copy the result from the lower field. A line that is not a valid US date stays as it is.
 
-No installation of external libraries is required.
+Ctrl+A selects all text and Ctrl+C copies it, in both fields. Ctrl+X and Delete work in the upper field.
 
-![](dateConverter.png)
+To run the built-in unit tests:
 
-### Testing
-If you want to execute the builtin unit-tests, run:
 ```bash
 python main.py --tests
 ```
+
+## Known limits
+
+- Text after a date on the same line is dropped from the output.
+- The output updates on a key release. A paste with the mouse does not update it until you press a key.
