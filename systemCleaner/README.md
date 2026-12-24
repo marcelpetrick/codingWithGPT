@@ -15,7 +15,8 @@ The differences that matter:
 * **Cleans before, not after.** `/var/cache/pacman/pkg` lives on `/` and grows
   without bound. If it has eaten the free space, a large `-Syu` can run out of
   disk mid-transaction and leave a half-upgraded system. So the cache is trimmed
-  first, and the script refuses to start an upgrade below a free-space threshold.
+  first. Below a free-space threshold, the script asks before an upgrade, and
+  refuses without a terminal.
 * **`-Syu`, not `-Syyu`.** The doubled `-y` force-redownloads every package
   database even when nothing changed. That only helps after switching mirrors or
   branch; otherwise it is wasted bandwidth and mirror load.
