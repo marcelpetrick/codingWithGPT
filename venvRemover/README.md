@@ -1,13 +1,22 @@
 # venvRemover
 
-While backing up some directories, I noticed that I don't want to transfer the venv too. Of course, cleaning using git would be a possibility, but I wanted to do this selectively.
+A zsh script that finds all `.venv` directories below a path, shows their sizes and deletes them after one confirmation. Use it to keep virtual environments out of a backup.
 
-So therefore we have this shellscript now, which lists all potential directories and offers to delete them all.
+`git clean` can also do this, but this script removes only the `.venv` directories.
 
-Invoke without parameter: use current working directory as root. Else use the given path.
+## Run
+
+Requirements: zsh, plus `realpath`, `du -b` and `numfmt` from GNU coreutils.
+
+```bash
+./venvRemover.sh              # search below the current directory
+./venvRemover.sh /some/path   # search below this path
+```
+
+Example:
 
 ```
-  ./venvRemover.sh                                                                                                                              ✔  1m 12s  
+$ ./venvRemover.sh
 Found the following .venv directories with their sizes:
 15M  ./analyzeGPX/.venv
 247M  ./faceRecognitionForFolder/.venv
@@ -26,3 +35,8 @@ Do you want to delete all of them? [y/N]: n
 Aborted. No directories were deleted.
 ```
 
+## Known limits
+
+- **Do not use it on paths that contain spaces.** The script splits the `find` result at whitespace. It then runs `rm -rf` on the fragments, which can delete the wrong directory.
+- It finds only directories with the exact name `.venv`.
+- You cannot select single directories. The answer `y` deletes all of them.
