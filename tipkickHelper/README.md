@@ -4,6 +4,9 @@ Research notes and data-driven picks for a company-internal **WM 2026**
 Kicktipp pool. Tournament runs **11 June – 19 July 2026** across USA,
 Canada, Mexico.
 
+This project contains documents only. There is no code to install or run.
+Start with [How to use this](#how-to-use-this).
+
 > **Status: TOURNAMENT COMPLETE (2026-07-20).** 35 participants, pool €350.
 >
 > **Final result: 5th / 35 · 228 pts.** Payout €28 on a €10 entry → **net +€18,
@@ -18,6 +21,10 @@ Canada, Mexico.
 >
 > See [`final_results.md`](final_results.md) for the closing record and
 > [`missedGames.md`](missedGames.md) for the forgotten-entry post-mortem.
+
+![Kicktipp round of 16 entry list: six matches have a tip, but Kanada–Marokko and Paraguay–Frankreich have none](Screenshot_20260708_105954.png)
+
+*The two forgotten R16 entries are the first two rows, without a tip.*
 
 ## Live Pick Workflow
 
@@ -47,6 +54,14 @@ The pool's actual entry happens **inside the Kicktipp app**, but
 | [`pick_adjustment_watchlist.md`](pick_adjustment_watchlist.md) | Current "review before entry" queue for future picks |
 | [`StrategyReview20260613.md`](StrategyReview20260613.md) | Superseded early in-tournament review; kept for audit history |
 | [`StrategyReview20260616.md`](StrategyReview20260616.md) | Dated performance review after matches through 15 June 2026 |
+| [`StrategyReview20260617.md`](StrategyReview20260617.md) | ST3 partial scores, pick changes for ST4 and ST5 |
+| [`StrategyReview20260618.md`](StrategyReview20260618.md) | ST3 final scorecard, first ST4 results, missed-draw pattern |
+| [`StrategyReview20260622.md`](StrategyReview20260622.md) | ST4 re-audit, ST5 scorecard, picks for ST6 to ST8 |
+| [`StrategyReview20260625.md`](StrategyReview20260625.md) | Pick-by-pick check of ST8 and ST9 before the last group matches |
+| [`StrategyReview20260627.md`](StrategyReview20260627.md) | ST8 and ST9 scorecards, partial ST10, R32 entry queue |
+| [`R32_analysis_20260627.md`](R32_analysis_20260627.md) | Odds, injuries and pick decision for each R32 match |
+| [`StrategyReview20260628.md`](StrategyReview20260628.md) | ST10 complete, corrected bonus count (44 pts), R32 entry status |
+| [`WM2026_Kicktipp_Executive.pdf`](WM2026_Kicktipp_Executive.pdf) | One-page dashboard after five scoring rounds (rank 1/35, 76 pts) |
 | [`review_20260705.md`](review_20260705.md) | ST11 R32 scorecard (34 pts), ST12 R16 picks locked |
 | [`review_20260706.md`](review_20260706.md) | ST12 partial (Brazil–Norway + Mexico–England), standings update |
 | [`review_20260708.md`](review_20260708.md) | ST12 complete (8/32 pts), ST13 QF picks, QF odds + injury brief |
