@@ -32,7 +32,6 @@ For more Unicode characters, put `DejaVuSans.ttf` in the directory from which yo
 
 ## Known limits
 
-- The `subtitle` value is read but not printed on the certificate.
 - The statement "This certifies that ..." is fixed in `main.py`.
 - A relative output directory starts at the current directory, not at the script directory.
 - Existing PDFs with the same name are overwritten.

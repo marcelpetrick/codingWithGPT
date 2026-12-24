@@ -7,7 +7,7 @@ Requires:
     pip install reportlab
 
 Usage:
-    python generate_certificates.py config.ini
+    python main.py config.ini
 """
 
 import sys
@@ -142,8 +142,6 @@ def draw_logo(c, x, y, size, primary, accent):
         ang = pi/2 + k*pi/spikes
         rad = R if k % 2 == 0 else r_small
         star_pts.append((rad*cos(ang), rad*sin(ang)))
-    c.beginPath()
-    p = c._code
     # Draw polygon manually
     path = c.beginPath()
     path.moveTo(star_pts[0][0], star_pts[0][1])
@@ -176,7 +174,7 @@ def draw_centered_text(c, text, center_x, y, font_name, font_size, color=black, 
     c.drawString(center_x - width/2.0, y, text)
 
 def generate_certificate(
-        out_path, title, name, date_str, issuer,
+        out_path, title, subtitle, name, date_str, issuer,
         primary, accent, border, bg_tint,
         font_heading, font_body):
     w, h = A4  # 595 x 842 points approx
@@ -195,6 +193,8 @@ def generate_certificate(
     draw_centered_text(c, title, w/2, h - 10*cm, font_heading, 28, primary)
     if issuer:
         draw_centered_text(c, f"Issued by {issuer}", w/2, h - 11*cm, font_body, 12, Color(0,0,0,0.7))
+    if subtitle:
+        draw_centered_text(c, subtitle, w/2, h - 12*cm, font_body, 14, accent)
 
     # Recipient name
     draw_centered_text(c, name, w/2, h/2 + 0.7*cm, font_heading, 36, black)
@@ -227,7 +227,7 @@ def generate_certificate(
 
 def main():
     if len(sys.argv) != 2:
-        print("Usage: python generate_certificates.py config.ini")
+        print("Usage: python main.py config.ini")
         sys.exit(1)
 
     cfg_path = sys.argv[1]
@@ -235,7 +235,11 @@ def main():
         print(f"Config file not found: {cfg_path}")
         sys.exit(1)
 
-    data = read_ini(cfg_path)
+    try:
+        data = read_ini(cfg_path)
+    except (OSError, UnicodeDecodeError, configparser.Error) as e:
+        print(f"Cannot read config file {cfg_path}: {e}")
+        sys.exit(1)
 
     if not data["names"]:
         print("No recipients found in [recipients] -> names")
@@ -257,6 +261,7 @@ def main():
         generate_certificate(
             out_path=out_path,
             title=data["title"],
+            subtitle=data["subtitle"],
             name=person,
             date_str=data["date"],
             issuer=data["issuer"],
