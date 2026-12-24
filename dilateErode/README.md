@@ -24,5 +24,4 @@ To try other settings, edit the input file name, the kernel size or `iterations`
 
 - The file names are hard-coded, and the script must run from this directory.
 - Each run overwrites `erosion.png` and `dilation.png`.
-- The code comment gives a kernel size of 5, but the kernel is 3x3.
 - There is no requirements file.
