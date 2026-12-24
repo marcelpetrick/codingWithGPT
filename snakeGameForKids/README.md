@@ -1,39 +1,53 @@
 # Snake Game for Kids
 
-## What is This?
-The Snake Game for Kids is a delightful twist on the classic snake game, designed to be both fun and visually engaging for children. It features a **rainbow-colored snake** that navigates through a blocky, colorful world, growing as it eats randomly spawning fruits. These fruits appear in vibrant colors of orange, blue, and cyan, adding an element of surprise and excitement to the game. The simple yet charming blocky appearance of the game elements makes it appealing and accessible for young gamers.
+A small, calm variant of Snake in Pygame for young children. The walls do not end the game, and the snake starts slowly.
 
-![](snake_ingame.png)
+<img src="snake_ingame.png" alt="Game window with a blue field, a short L-shaped snake in pink, yellow and green blocks, and three square fruits in blue, cyan and orange" width="600">
 
-## How to Configure the Setup
-To get started with the Snake Game for Kids, you need to have Python 3.11 installed on your system. The game relies on the Pygame library, which can be installed via the `requirements.txt` file provided with the game. Follow these steps to set up the game environment:
+The screenshot shows a multicolour snake. The current code draws a pink snake. To get more colours, edit `rainbow_colors`.
 
-1. Ensure you have Python 3.11 installed.
-2. Clone or download the game repository to your local machine.
-3. Navigate to the game directory in your terminal or command prompt.
-4. Run the command `pip install -r requirements.txt` to install the necessary Pygame library.
+## Run
 
-## How to Run?
-To start the game, follow these simple steps:
+Use Python 3 (written for 3.11) with Pygame.
 
-1. Open your terminal or command prompt.
-2. Navigate to the directory where the game files are located.
-3. Run the command `python snakeGameForKids.py` to start the game.
+```bash
+cd snakeGameForKids
+pip install -r requirements.txt
+python snakeGameForKids.py
+```
 
-## Gameplay
-Control the snake using the arrow keys:
-- **Up Arrow**: Move the snake upwards.
-- **Down Arrow**: Move the snake downwards.
-- **Left Arrow**: Move the snake to the left.
-- **Right Arrow**: Move the snake to the right.
-- **Spacebar**: Temporarily double the snake's speed.
-- **Enter Key**: Pause and resume the game.
+## Controls
 
-The game ends when the snake collides with itself. Enjoy navigating the snake through a world of colorful fruits and rainbow segments!
+| Key | Action |
+|---|---|
+| Arrow keys | Steer the snake |
+| Space | Double the speed until the snake eats a fruit |
+| Enter | Pause and resume |
+| P / Q | Play again / quit, on the "You Lost!" screen |
 
-## Author
-Marcel Petrick (mail@marcelpetrick.it)
+The game ends only when the snake hits itself. At an edge, the snake comes back on the opposite side.
+
+## Configuration
+
+Edit these values in `snakeGameForKids.py`:
+
+- `dis_width`, `dis_height`: window size (800 x 600).
+- `snake_block`: size of one block (20).
+- `snake_speed`: start speed (5 steps per second).
+- `rainbow_colors`, `fruit_colors`: colours.
+
+## Known limits
+
+- The first fruit sets the speed to 10, not back to the start value of 5.
+- "Play again" keeps the speed and the fruits of the last game.
+- The window close button does not work during a pause or on the "You Lost!" screen.
+- A fruit can appear on the snake.
 
 ## Future improvements
-* poppy tunes and sound effects when something is eaten
-* configurable wall-elements (left out to prevent confusion)
+
+- poppy tunes and sound effects when something is eaten
+- configurable wall-elements (left out to prevent confusion)
+
+## Author
+
+Marcel Petrick (mail@marcelpetrick.it)
