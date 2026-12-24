@@ -10,7 +10,7 @@ Usage:
 
 import sys
 import os
-from PIL import Image
+from PIL import Image, ImageOps
 from fpdf import FPDF
 
 # A4 dimensions in points (1 point = 1/72 inch)
@@ -35,7 +35,9 @@ def slice_image(image_path, overlap_percent=DEFAULT_OVERLAP_PERCENT, save_parts=
     :param output_dir: Directory to save slices if save_parts is True.
     :return: List of PIL.Image slices.
     """
-    image = Image.open(image_path)
+    # Apply the camera rotation, and put transparent areas on white.
+    image = ImageOps.exif_transpose(Image.open(image_path)).convert("RGBA")
+    image = Image.alpha_composite(Image.new("RGBA", image.size, "white"), image).convert("RGB")
     original_width, original_height = image.size
 
     # Resize image to A4 width while maintaining aspect ratio
@@ -97,9 +99,9 @@ def images_to_pdf(images, output_path):
         for idx, img in enumerate(images):
             pdf.add_page()
             with tempfile.NamedTemporaryFile(delete=False, suffix=".jpg") as tmp:
+                temp_files.append(tmp.name)
                 img.save(tmp.name, "JPEG")
                 pdf.image(tmp.name, x=0, y=0, w=A4_WIDTH_PT, h=A4_HEIGHT_PT)
-                temp_files.append(tmp.name)
         pdf.output(output_path)
     finally:
         # Clean up all temp files
@@ -113,7 +115,10 @@ def main():
     """
     Main function to parse command-line arguments and execute the slicing and PDF generation.
     """
-    if len(sys.argv) < 2:
+    if len(sys.argv) == 2 and sys.argv[1] in ("-h", "--help"):
+        print("Usage: python main.py image.jpg")
+        sys.exit(0)
+    if len(sys.argv) != 2:
         print("Usage: python main.py image.jpg")
         sys.exit(1)
 

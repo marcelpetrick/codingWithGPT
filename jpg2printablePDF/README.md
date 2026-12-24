@@ -39,7 +39,6 @@ A second pair is [QtWs_Day2.png](QtWs_Day2.png) and [QtWs_Day2_sliced.pdf](QtWs_
 - `main()` always saves the JPEG slices.
 - The script overwrites existing output without a question. The example command replaces the committed `QtWs_Day1_sliced.pdf`.
 - The pages have no margin. A printer that cannot print to the edge needs "fit to page".
-- `requirements.txt` lists `pytest`, but the directory has no tests.
 
 ## License
 
