@@ -7,7 +7,7 @@ A short OpenCV experiment with erosion and dilation on a picture of black text o
 The script needs Python 3 with OpenCV (`cv2`) and NumPy:
 
 ```sh
-pip install opencv-python numpy
+pip install -r requirements.txt
 cd dilateErode
 python3 dilateErode.py
 ```
