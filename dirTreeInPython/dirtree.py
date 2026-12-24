@@ -14,7 +14,7 @@ Usage::
     python dirtree.py / -x                  # whole root filesystem (Linux/macOS)
     python dirtree.py / -x --min-mb 500     # hide clutter below 500 MB
 
-Runs on Windows, Linux and macOS with CPython >= 3.7.
+Runs on Windows, Linux and macOS with CPython >= 3.10.
 Only dependency is *plotly* (see requirements.txt).
 """
 
