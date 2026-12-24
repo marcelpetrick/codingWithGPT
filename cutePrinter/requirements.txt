@@ -1,2 +1,2 @@
-PyQt5
-qrcode[pil]
+PyQt5==5.15.12
+qrcode[pil]==8.3.1
