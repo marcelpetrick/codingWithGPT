@@ -10,6 +10,16 @@ one model resident at a time.
 is the survey of what exists; [`plan.md`](plan.md) and [`stage_a_plan.md`](stage_a_plan.md) are
 what we set out to do. This is the summary.
 
+## Quick overview
+
+This round compares local models, including Qwen3.8, as the backend for Claude Code on one shared
+Ollama server. The scripts measure speed, GPU residency, tool calls, retrieval from long prompts and a
+real Claude Code session. It is a historical round: [v4](../ollamaClaudeCode_v4_tielCoder/README.md)
+continues it on newer Ollama versions.
+
+- **Use a model:** take the shell function from [`shell_aliases.md`](shell_aliases.md).
+- **Measure a model:** run `./head2head.sh --host <server> <model>`. See [Reproducing](#reproducing).
+
 > **Read this first: the runtime version is a variable.** `.67` moved from Ollama 0.32.9 to
 > 0.32.15 between the two measurement days, and it **re-ranked the field without any model
 > changing** (§13). Generation @2k: nemotron **+221%**, north-mini **+60%**, gemma4 **+49%**,
@@ -288,9 +298,13 @@ Recorded because the corrections changed the recommendation:
 
 ## Reproducing
 
+You need `bash`, `curl` and `python3`. `pull-queue.sh` also needs `jq`. `cc-session.sh` also needs `claude`
+and `pytest` on `PATH`, and it runs `claude` with `bypassPermissions`. `head2head.sh` calls a script in
+[`../ollamaClaudeCode_v1`](../ollamaClaudeCode_v1/README.md), so keep that directory next to this one.
+
 ```shell
 ./idle.sh        --host 192.168.100.67 --port 11434          # assert the server is empty
-./pull-queue.sh                                              # stage A weights (qwen3.8)
+HOST=192.168.100.67 ./pull-queue.sh                          # pulls the MODELS list in the script (now stage D)
 ./kv-probe.sh    --host 192.168.100.67 --port 11434 --model <M> --ctxs "..."
 ./head2head.sh   --host 192.168.100.67 <model>...            # throughput, residency, gates, needle
 ./needle-v2.sh   --host 192.168.100.67 --port 11434 --model <M> --num-predict 2048 --depths "..."
@@ -300,6 +314,9 @@ Recorded because the corrections changed the recommendation:
 `.67` is **shared**. `idle.sh` unloads only tags this project owns and waits out anything
 else rather than evicting it — `qwen3.6:*` is deliberately treated as foreign, because no
 tag-name test can tell a colleague's `claude-ol2` session from our control run.
+
+**Check before you run it now:** `idle.sh` still counts `ornith:*` as owned and unloads it. Another workflow
+on the box uses that model today.
 
 ## Files
 
