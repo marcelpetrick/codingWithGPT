@@ -1,3 +1,5 @@
+# GitLab activity summary
+
 ## What
 
 Create a **daily, UTC-aligned overview of a GitLab user’s activity stream** (events) for a given time window.
@@ -104,7 +106,35 @@ Count: 2
 
 Each day is emitted as a clearly delimited block, making it straightforward to feed into RAG (retrieval-augmented generation) or summarization pipelines.
 
-![](example_output.png)
+![Terminal output of the daily buckets, with timestamped note, push, milestone and wiki events](example_output.png)
+
+To turn the export into one summary line per day, give it to an LLM with [postprocessingprompt.md](postprocessingprompt.md).
+
+---
+
+## Deep project inspection
+
+`deep_project_inspection.py` searches every project that the token can see for commits and events of one user.
+It writes a report per project. With `--output`, add `--resume` to continue an interrupted run.
+
+```bash
+python3 deep_project_inspection.py \
+  --base-url https://git.example.com \
+  --user mpetrick \
+  --output inspection.jsonl \
+  --format llm-md > inspection.md
+```
+
+The full options are in [README_deep_project_inspection.py](README_deep_project_inspection.py). That file is Markdown text, despite its extension.
+
+---
+
+## Known limits
+
+* Both scripts send the date of `--start` as the `after` filter. If the server excludes that date, events of the first day are missing.
+* The screenshot shows `-` instead of the project path and no URL. The text example shows both.
+* `main.py` stops at the first event older than `--start`. It expects the newest events first.
+* `main.py` does not check the time values. An invalid `--end` causes a crash, and an invalid `--start` is silently replaced by the default.
 
 ---
 
@@ -130,7 +160,7 @@ Each day is emitted as a clearly delimited block, making it straightforward to f
 * **Time window**:
 
   * Use `--start` / `--end` (ISO-8601, UTC recommended).
-  * If omitted, the script defaults to **last 10 days ending now (UTC)**.
+  * If omitted, the script defaults to **last 10 days ending now (UTC)**. Use `--days N` to change the number of days.
   * All bucketing is done strictly in **UTC**.
 
 * **Output formats**:
@@ -139,7 +169,10 @@ Each day is emitted as a clearly delimited block, making it straightforward to f
   * `--format json`: Stable structured schema for piping to tools like `jq` or custom post-processing.
 
 * **Rate limits**:
-  The script paginates through the GitLab Events API and stops early once events fall outside the requested window. A simple heartbeat option is included for slow instances.
+  The script paginates through the GitLab Events API and stops early once events fall outside the requested window. For slow instances, `--heartbeat-secs N` prints a progress message to stderr.
+
+* **Server URL**:
+  Without `--base-url`, the script reads `GITLAB_URL` or `CI_SERVER_URL`.
 
 * **Blocked users**:
   GitLab may not return blocked users via username lookup. In such cases, use `--user-id` to access their events directly.
