@@ -18,9 +18,8 @@ The output is one percentage with one decimal.
 
 ## Known limits
 
-- `-date` always uses the current year. `29.02.` fails in a year that is not a leap year.
+- `-date` always uses the current year. The script rejects `29.02.` in a year that is not a leap year.
 - Only full days that have passed count. 1 January gives `0.0%`.
-- A wrong date format stops the script with a Python traceback.
 
 ## Development
 

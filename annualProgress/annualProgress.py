@@ -94,7 +94,7 @@ class TestYearProgressCalculator(unittest.TestCase):
 
         The test verifies the progress percentage for February 28th in a non-leap year.
         """
-        self.assertAlmostEqual(self.calculator.calculate_progress(datetime(2023, 2, 28)), 15.62, delta=0.05)
+        self.assertAlmostEqual(self.calculator.calculate_progress(datetime(2023, 2, 28)), 15.89, delta=0.05)
 
 def main():
     """
@@ -111,11 +111,15 @@ def main():
     calculator = YearProgressCalculator()
 
     if args.tests:
-        unittest.main(argv=['first-arg-is-ignored'], exit=False)
-    elif args.date:
-        date_str = args.date.strip('.')
-        day, month = map(int, date_str.split('.'))
-        specified_date = datetime(datetime.now().year, month, day)
+        program = unittest.main(argv=['first-arg-is-ignored'], exit=False)
+        if not program.result.wasSuccessful():
+            raise SystemExit(1)
+    elif args.date is not None:
+        try:
+            day, month = map(int, args.date.strip('.').split('.'))
+            specified_date = datetime(datetime.now().year, month, day)
+        except ValueError:
+            parser.error(f"invalid date '{args.date}': use DD.MM. with a date that exists this year")
         print(f"{calculator.calculate_progress(specified_date):.1f}%")
     else:
         print(f"{calculator.calculate_progress(datetime.now()):.1f}%")
