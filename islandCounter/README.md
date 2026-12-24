@@ -12,13 +12,13 @@ The four maps in [`dataset/`](dataset/README.md) are 20 by 20 and have 1, 2, 3 a
 
 ## Usage
 
-You need Python 3 only. Run the unit test from this directory:
+You need Python 3 only. Run the unit tests:
 
 ```sh
 python islandCounter.py
 ```
 
-The test reads all `.txt` files in `dataset/` and compares the island counts with 1, 2, 3 and 4. To count your own map, call `count_islands(read_file_to_matrix(path))`.
+The tests read the `.txt` files in `dataset/` in name order and compare the island counts with 1, 2, 3 and 4. They also count one large island. To count your own map, call `count_islands(read_file_to_matrix(path))`.
 
 ## How it was made
 
@@ -41,8 +41,3 @@ checking now file: dataset\test3_4islandsWithBorders.txt
 
 Process finished with exit code 0
 ```
-
-## Known limits
-
-- The test expects the files in name order, but the code does not sort them. It can fail on some file systems.
-- The search is recursive. A very large island can exceed the Python recursion limit.

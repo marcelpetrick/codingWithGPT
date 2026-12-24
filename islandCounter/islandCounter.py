@@ -1,8 +1,9 @@
 # "I want to find all the files with ending txt which are in a subdirectory called "dataset". Return this as a list."
 def find_txt_files(path: str = "dataset") -> list:
     import pathlib
-    path_obj = pathlib.Path(path)
-    txt_files = list(path_obj.glob("**/*.txt"))
+    # A relative path is relative to the directory of this script.
+    path_obj = pathlib.Path(__file__).parent / path
+    txt_files = sorted(path_obj.glob("**/*.txt"))
     return [str(file) for file in txt_files]
 
 def testcall_for_find_txt_files():
@@ -20,6 +21,8 @@ def read_file_to_matrix(file_path: str) -> list:
     matrix = []
     with open(file_path, 'r') as file:
         lines = file.readlines()
+        if not lines:
+            raise MalformedInputException("The file is empty.")
         line_length = len(lines[0].strip())
 
         for line in lines:
@@ -67,18 +70,23 @@ def print_matrix(matrix: list) -> None:
 # whatever at the border. Cells with _ mean water. So each island is surrounded either by water or border cells."
 def count_islands(matrix: list) -> int:
     def dfs(matrix: list, visited: list, row: int, col: int) -> None:
+        # An explicit stack: recursion fails for large islands.
         rows = len(matrix)
         cols = len(matrix[0])
         directions = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
 
         visited[row][col] = True
+        stack = [(row, col)]
 
-        for dr, dc in directions:
-            new_row = row + dr
-            new_col = col + dc
+        while stack:
+            row, col = stack.pop()
+            for dr, dc in directions:
+                new_row = row + dr
+                new_col = col + dc
 
-            if 0 <= new_row < rows and 0 <= new_col < cols and not visited[new_row][new_col] and matrix[new_row][new_col] == 'X':
-                dfs(matrix, visited, new_row, new_col)
+                if 0 <= new_row < rows and 0 <= new_col < cols and not visited[new_row][new_col] and matrix[new_row][new_col] == 'X':
+                    visited[new_row][new_col] = True
+                    stack.append((new_row, new_col))
 
     rows = len(matrix)
     cols = len(matrix[0])
@@ -107,7 +115,9 @@ class TestCountIslands(unittest.TestCase):
     def test_count_islands(self):
         expected_island_count = 1 # added by me: since I created the testcases that the first file has 1, the second 2, .. the checks are obvious
         # Iterate through the text files
-        for file_path in find_txt_files(): # needed adjustment with the real function
+        txt_files = find_txt_files()
+        self.assertEqual(len(txt_files), 4)
+        for file_path in txt_files: # needed adjustment with the real function
             print("checking now file:", file_path)
             # Read the file into a matrix
             matrix = read_file_to_matrix(file_path)
@@ -121,5 +131,8 @@ class TestCountIslands(unittest.TestCase):
             self.assertEqual(island_count, expected_island_count)
             expected_island_count += 1
 
+    def test_large_island(self):
+        self.assertEqual(count_islands([['X'] * 200 for _ in range(200)]), 1)
+
 if __name__ == "__main__":
-    unittest.main(argv=['first-arg-is-ignored'], exit=False)
+    unittest.main(argv=['first-arg-is-ignored'])
