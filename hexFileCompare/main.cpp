@@ -82,9 +82,23 @@ int main(int argc, char *argv[])
 {
     QCoreApplication a(argc, argv);
 
-    QString file1 = "12074798_000.hex";
-    QString file2 = "2025-05-26_16-38-38_ili2315_afterExport.hex";
-    int chopLastBytes = 1; // set this to whatever you need
+    const QStringList args = a.arguments();
+    bool chopValid = true;
+    const int chopLastBytes = args.size() > 3 ? args.at(3).toInt(&chopValid) : 1;
+    if (args.size() < 3 || args.size() > 4 || !chopValid || chopLastBytes < 0) {
+        QTextStream(stderr) << "Usage: hexfile_compare <file1> <file2> [chopLastBytes (default 1)]\n";
+        return 2;
+    }
+
+    const QString file1 = args.at(1);
+    const QString file2 = args.at(2);
+    for (const QString& path : {file1, file2}) {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly)) {
+            QTextStream(stderr) << "Cannot open " << path << "\n";
+            return 2;
+        }
+    }
 
     bool const result_text = ValidationTest::textbased_filesAreIdentical(file1, file2, chopLastBytes);
     qDebug() << "identical: " << result_text;
