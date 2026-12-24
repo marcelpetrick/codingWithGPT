@@ -36,6 +36,8 @@ EXPECT: dict[str, set[str]] = {
 
 
 def main() -> int:
+    if len(sys.argv) < 2:
+        raise SystemExit(__doc__)
     fx = build_fixture(int(sys.argv[2]) if len(sys.argv) > 2 else 7)
     conn = sqlite3.connect(sys.argv[1])
     by: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
@@ -53,6 +55,8 @@ def main() -> int:
         if key in EXPECT:
             n += 1
             ok += outcome in EXPECT[key]
+    if not n:
+        raise SystemExit("no valid classification of a known scenario in this database")
     versions = sorted({r[2] for r in rows})
     print(f"prompt {versions}: {ok}/{n} = {ok / n:.3f} agreement with the scenario truth")
     print("findings per thread:", dict(sorted(per_thread.items())))

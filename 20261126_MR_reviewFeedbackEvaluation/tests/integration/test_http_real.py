@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from mrreview.http import HttpError, UrllibTransport, request_with_retry
+from mrreview.http import HttpError, TransportError, UrllibTransport, request_with_retry
 
 SEEN: list[dict[str, str]] = []
 
@@ -23,6 +23,8 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return
         self.send_response(200)
+        if self.path == "/truncated":
+            self.send_header("Content-Length", "99")
         self.end_headers()
         self.wfile.write(b"ok")
 
@@ -58,3 +60,8 @@ def test_plain_get(url: str) -> None:
     resp = UrllibTransport().request("GET", url + "/x", {}, None, 5)
     assert resp.status == 200
     assert resp.body == b"ok"
+
+
+def test_truncated_body_is_a_transport_error(url: str) -> None:
+    with pytest.raises(TransportError, match="IncompleteRead"):
+        UrllibTransport().request("GET", url + "/truncated", {}, None, 5)

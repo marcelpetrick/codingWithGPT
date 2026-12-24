@@ -19,6 +19,8 @@ from mrreview.http import UrllibTransport
 
 
 def main() -> int:
+    if len(sys.argv) < 2:
+        raise SystemExit(__doc__)
     path = Path(sys.argv[1])
     limit = int(sys.argv[2]) if len(sys.argv) > 2 else None
     cfg = load_config(None, os.environ)

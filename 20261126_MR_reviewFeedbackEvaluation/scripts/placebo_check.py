@@ -32,6 +32,8 @@ def main(db: str) -> None:
     conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     files = {(p, i): n for p, i, n in conn.execute(FILES_SQL)}
     rows = conn.execute(ROWS_SQL).fetchall()
+    if not rows:
+        raise SystemExit("no thread with a changed file: run collect and evidence first")
     shifts = (10, 25, 50, 100)
     total = {k: [0, 0] for k in shifts}
     real = 0
@@ -56,6 +58,9 @@ def main(db: str) -> None:
                     size[3] += 1
     print(f"threads with a changed file: {len(rows)}, real direct: {100 * real / len(rows):.1f}%")
     for k, (hit, n) in total.items():
+        if not n or not real:
+            print(f"placebo -{k} lines: n/a (n={n})")
+            continue
         print(
             f"placebo -{k} lines: {100 * hit / n:.1f}% (n={n}), chance share {hit / n / (real / len(rows)):.2f}"
         )
@@ -67,4 +72,6 @@ def main(db: str) -> None:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit(__doc__)
     main(sys.argv[1])

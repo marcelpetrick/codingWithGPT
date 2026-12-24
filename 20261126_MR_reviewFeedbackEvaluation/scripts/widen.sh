@@ -14,7 +14,7 @@
 # A failed chunk (any other exit code) stops the chain and is logged; it never deletes data.
 # A box that stays busy or unreachable for 6 checks (1 hour) stops the chain with exit code 4.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 
 DB=${DB:-out/real/mrreview.sqlite3}
 OUT=${OUT:-out/real/dashboard.html}

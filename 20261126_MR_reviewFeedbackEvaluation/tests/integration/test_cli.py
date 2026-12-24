@@ -114,6 +114,17 @@ def test_config_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None
     assert "environment" in capsys.readouterr().err
 
 
+def test_bad_files_give_a_message(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    missing = str(tmp_path / "missing")
+    assert cli.main(["--config", missing, "status"]) == 1
+    assert cli.main(["agreement", missing]) == 1
+    assert capsys.readouterr().err.count("error: ") == 2
+    no_db = tmp_path / "text.sqlite3"
+    no_db.write_text("this is not a database\n" * 100, encoding="utf-8")
+    assert cli.main(["--db", str(no_db), "status"]) == 1
+    assert "not a database" in capsys.readouterr().err
+
+
 def test_focus_flags(servers: None, tmp_path: Path) -> None:
     from mrreview.demo.fixture import HUMANS
 

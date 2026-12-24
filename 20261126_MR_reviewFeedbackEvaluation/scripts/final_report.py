@@ -204,4 +204,6 @@ ul li{{margin:.2rem 0}} .note{{color:var(--mut);font-size:.9rem}}
 
 
 if __name__ == "__main__":
+    if len(sys.argv) != 4:
+        raise SystemExit(__doc__)
     main(*sys.argv[1:4])

@@ -272,7 +272,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif args.cmd == "sample":
             print(f"wrote {quality.write_sample(conn, args.out, args.n)} rows to {args.out}")
         conn.close()
-    except (ConfigError, collect.StopRun, LookupError, RuntimeError, ValueError) as exc:
+    except (
+        ConfigError,
+        collect.StopRun,
+        LookupError,
+        RuntimeError,
+        ValueError,
+        OSError,
+        EOFError,
+        sqlite3.Error,
+    ) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     return 0

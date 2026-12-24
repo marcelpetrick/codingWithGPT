@@ -7,6 +7,7 @@ The transport is an interface, so tests can replace the network.
 
 from __future__ import annotations
 
+import http.client
 import time
 import urllib.error
 import urllib.request
@@ -85,7 +86,12 @@ class UrllibTransport:
         except urllib.error.HTTPError as exc:
             hdrs = {k.lower(): v for k, v in exc.headers.items()} if exc.headers else {}
             return Response(exc.code, hdrs, exc.read() or b"")
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            ConnectionError,
+            http.client.HTTPException,  # for example a truncated body
+        ) as exc:
             reason = getattr(exc, "reason", exc)
             raise TransportError(f"{type(exc).__name__}: {reason} ({redact(url)})") from None
 

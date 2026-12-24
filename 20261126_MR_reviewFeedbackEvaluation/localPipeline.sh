@@ -11,7 +11,7 @@
 #         No GitLab and no Ollama: the tests use fake HTTP servers.
 # Exit:   0 all green; 1 a stage failed (the summary names it).
 set -uo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit 1
 
 declare -a SUMMARY=()
 

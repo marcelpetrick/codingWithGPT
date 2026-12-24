@@ -119,6 +119,7 @@ This is the one living document for this task. Read it first.
 | 2026-11-27 18:23 | Owner: switch to qwen3.8-pi (D-034). qwen3.6 results saved as a local snapshot. Rerun started: 5,611 threads; new threads go first. Quality checks Q1–Q4 fixed before the results; 90-finding fresh holdout sent to three blind Opus annotators. |
 | 2026-11-27 18:54 | Owner: stop here. Chain stopped; `out/widen.STOP` set. 140 threads classified with qwen3.8-pi (12.8 s each), 5,471 still carry the qwen3.6 result. Database integrity check ok. |
 | 2026-11-27 09:47 | Full reclassification with p5 started (5,581 threads, widen chain). Final report generator: scripts/final_report.py. |
+| 2026-12-24 | v0.5.2: a missing or bad file gives an error message, a truncated HTTP reply is retried, the scripts check their arguments. Open: run `uv lock` (the lock file still has the old versions), then the full gate. |
 
 ## Results
 
