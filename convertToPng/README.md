@@ -1,22 +1,10 @@
 # convertToPng
 
-A simple Python 3 script that scans the current directory for image files (`jpg`, `jpeg`, `webp`, `wbp`, `png`), converts them to PNG (if they aren't already), and saves them in a `png/` subfolder.
-
-## Features
-
-- Converts common image formats (JPG, JPEG, WEBP, WBP) to PNG.
-- Copies already existing PNGs without modification.
-- Saves all PNG images into a `png/` subdirectory.
-- Maintains highest quality by converting images to RGBA and optimizing the PNG output.
-- Modular, Pythonic code structure.
-- Unit-testable with `unittest` and `pytest`.
+Two small Python scripts for a folder of pictures. `convertToPng.py` collects all images as PNG files in one subfolder. `toPDF.py` puts PNG files into one PDF.
 
 ## Requirements
 
-- Python 3.12+
-- [Pillow](https://python-pillow.org) (Python Imaging Library)
-
-Install dependencies:
+Python 3.12+ and [Pillow](https://python-pillow.org).
 
 ```bash
 pip install -r requirements.txt
@@ -24,47 +12,33 @@ pip install -r requirements.txt
 
 ## Usage
 
-Run the script in the directory where your images are located:
+Both scripts work on the current directory. They take no arguments. Run them from the image directory and give the path to the script.
 
 ```bash
-python convertToPng
+python /path/to/convertToPng/convertToPng.py
 ```
 
-Converted/copy PNGs will be saved to the `png/` subfolder (created if it doesn't exist).
+This converts `jpg`, `jpeg`, `webp` and `wbp` files to RGBA PNG and copies existing PNG files. The results go to the `png/` subfolder.
 
-## Project Structure
-
-```
-LI_vibecoding/
-├── convertToPng.py   # Main image processing script
-├── test_convertToPng.py # Unit tests
-├── requirements.txt     # Dependencies
-└── README.md            # Project documentation
+```bash
+cd png
+python /path/to/convertToPng/toPDF.py
 ```
 
-## Running Tests
+This writes `result_<YYYYMMDD_HHMMSS>.pdf`. The PNG files are sorted by name, one on each page. Each page is 1080×1080 pixels, with the picture scaled to fit on a white background.
 
-Unit tests are written using Python's `unittest` module. To run the tests:
+To change the page size or colour, edit `TARGET_SIZE` and `BACKGROUND_COLOR` in `toPDF.py`.
+
+## Tests
+
+Five tests cover `convertToPng.py` only. Run them in this directory:
 
 ```bash
 python test_convertToPng.py
 ```
 
-You should see output confirming the successful tests, e.g.
+## Known limits
 
-```
-INFO:convertToPng:Converted ...
-INFO:convertToPng:Processing complete!
-.
-----------------------------------------------------------------------
-Ran 5 tests in 0.01s
-
-OK
-```
-
-## Future Ideas / Improvements
-
-- Add support for recursive directory traversal.
-- Allow user to specify custom output directories.
-- Add CLI options (e.g., `argparse`) for better flexibility.
-- Implement logging levels via CLI flags.
+- Files with the same base name, such as `a.jpg` and `a.png`, both write `png/a.png`. One result is lost.
+- Subdirectories are not searched.
+- `toPDF.py` drops transparency and does not put transparent areas on white.
