@@ -89,23 +89,43 @@ def _strike(text: str) -> str:
 # Converter
 # ---------------------------------------------------------------------------
 
+# Markers inside a code span are hidden behind Unicode noncharacters (reserved
+# for internal use) until all passes are done.
+_MARKERS = "*_~"
+_HIDDEN = "\uFDD0\uFDD1\uFDD2"
+_HIDE = str.maketrans(_MARKERS, _HIDDEN)
+_UNHIDE = str.maketrans(_HIDDEN, _MARKERS)
+
+# A letter or digit that no earlier pass has styled. Next to one, an
+# underscore is part of a word (snake_case) and not a marker.
+_PLAIN = "[^\\W_\U0001D5D4-\U0001D7FF]"
+
+# Span content for asterisks: no space next to the markers, so that list
+# bullets and "5 * 3 * 2" are left alone.
+_TIGHT = r"([^\s*](?:[^*\n]*[^\s*])?)"
+
+_CODE_RE = re.compile(r"`([^`\n]+)`")
+_BOLD_STAR_RE = re.compile(rf"\*\*{_TIGHT}\*\*")
+_BOLD_UNDER_RE = re.compile(rf"(?<!{_PLAIN})__([^\W_][^_\n]*)__(?!{_PLAIN})")
+_ITALIC_STAR_RE = re.compile(rf"\*{_TIGHT}\*")
+_ITALIC_UNDER_RE = re.compile(
+    rf"(?<!{_PLAIN})(?<!{_PLAIN}_)_([^\W_][^_\n]*)_(?!_?{_PLAIN})"
+)
+_STRIKE_RE = re.compile(r"~~([^~\n]+)~~")
+
+
 def convert(text: str) -> str:
     """Return *text* with inline Markdown styling replaced by Unicode chars."""
-    # Order matters: backtick mono first so its content is protected from
-    # further substitution passes (translated chars won't match later patterns).
-    text = re.sub(r"`([^`\n]+)`", lambda m: m.group(1).translate(MONO), text)
-    text = re.sub(
-        r"\*\*([^*\n]+)\*\*", lambda m: m.group(1).translate(BOLD), text
+    # Order matters: code spans first, so that their content is protected.
+    text = _CODE_RE.sub(
+        lambda m: m.group(1).translate(MONO).translate(_HIDE), text
     )
-    text = re.sub(
-        r"__([^\W_][^_\n]*)__", lambda m: m.group(1).translate(BOLD), text
-    )
-    text = re.sub(r"\*([^*\n]+)\*", lambda m: m.group(1).translate(ITALIC), text)
-    text = re.sub(
-        r"_([^\W_][^_\n]*)_", lambda m: m.group(1).translate(ITALIC), text
-    )
-    text = re.sub(r"~~([^~\n]+)~~", lambda m: _strike(m.group(1)), text)
-    return text
+    text = _BOLD_STAR_RE.sub(lambda m: m.group(1).translate(BOLD), text)
+    text = _BOLD_UNDER_RE.sub(lambda m: m.group(1).translate(BOLD), text)
+    text = _ITALIC_STAR_RE.sub(lambda m: m.group(1).translate(ITALIC), text)
+    text = _ITALIC_UNDER_RE.sub(lambda m: m.group(1).translate(ITALIC), text)
+    text = _STRIKE_RE.sub(lambda m: _strike(m.group(1)), text)
+    return text.translate(_UNHIDE)
 
 
 # ---------------------------------------------------------------------------
@@ -135,19 +155,22 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    if args.input:
-        with open(args.input, encoding="utf-8") as fh:
-            text = fh.read()
-    else:
-        text = sys.stdin.read()
+    try:
+        if args.input:
+            with open(args.input, encoding="utf-8") as fh:
+                text = fh.read()
+        else:
+            text = sys.stdin.read()
 
-    result = convert(text)
+        result = convert(text)
 
-    if args.output:
-        with open(args.output, "w", encoding="utf-8") as fh:
-            fh.write(result)
-    else:
-        sys.stdout.write(result)
+        if args.output:
+            with open(args.output, "w", encoding="utf-8") as fh:
+                fh.write(result)
+        else:
+            sys.stdout.write(result)
+    except (OSError, UnicodeError) as exc:
+        sys.exit(f"boldemort: {exc}")
 
 
 if __name__ == "__main__":

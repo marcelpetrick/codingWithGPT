@@ -211,6 +211,27 @@ class TestPassthrough:
     def test_double_asterisk_no_close(self) -> None:
         assert convert("dangling **asterisk") == "dangling **asterisk"
 
+    def test_underscores_inside_words(self) -> None:
+        for text in (
+            "snake_case_name",
+            "snake__case__name",
+            "my__init__file",
+            "_a_b",
+            "a_b_",
+        ):
+            assert convert(text) == text
+
+    def test_underscore_span_next_to_styled_span(self) -> None:
+        assert convert("**a**_b_") == "𝗮𝘣"
+        assert convert("___x___") == "𝘅"
+
+    def test_asterisks_with_spaces(self) -> None:
+        assert convert("5 * 3 * 2") == "5 * 3 * 2"
+        assert convert("a ** b ** c") == "a ** b ** c"
+
+    def test_list_bullet_is_not_a_marker(self) -> None:
+        assert convert("* item *one*") == "* item 𝘰𝘯𝘦"
+
     def test_backtick_no_close(self) -> None:
         assert convert("dangling `backtick") == "dangling `backtick"
 
@@ -224,9 +245,15 @@ class TestPrecedence:
     def test_mono_protects_bold_markers(self) -> None:
         # **text** inside backticks must NOT become bold
         out = convert("`**not bold**`")
-        # Should be monospace, not bold
-        assert "𝟎" not in out  # no bold digits
-        assert "**" not in out  # markers consumed by mono
+        # Should be monospace, not bold, with the markers kept
+        assert out == "**𝚗𝚘𝚝 𝚋𝚘𝚕𝚍**"
+
+    def test_mono_protects_underscores_and_tildes(self) -> None:
+        assert convert("`my_var_x` `~~a~~`") == "𝚖𝚢_𝚟𝚊𝚛_𝚡 ~~𝚊~~"
+
+    def test_mono_inside_bold_and_strike(self) -> None:
+        assert convert("**a `b` c**") == "𝗮 𝚋 𝗰"
+        assert convert("~~`b`~~") == _strike("𝚋")
 
     def test_bold_before_italic(self) -> None:
         # **text** should win over *text* overlap situations
@@ -280,6 +307,13 @@ class TestCLI:
         assert result == "𝚌𝚘𝚍𝚎"
         Path(in_name).unlink()
         Path(out_name).unlink()
+
+    def test_missing_input_file(self) -> None:
+        code, out, err = run_cli("does_not_exist.md")
+        assert code == 1
+        assert out == ""
+        assert err.startswith("boldemort: ")
+        assert "Traceback" not in err
 
     def test_passthrough_plain(self) -> None:
         code, out, _ = run_cli(stdin="plain text")

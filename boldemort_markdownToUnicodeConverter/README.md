@@ -39,7 +39,7 @@ Virtualenv       : PASS .venv is available
 Dependencies     : PASS requirements-dev.txt installed
 mypy             : PASS 0 errors
 flake8           : PASS 0 violations
-pytest           : PASS 44 passed in 0.20s
+pytest           : PASS 51 passed in 0.20s
 =================================================
 ```
 
@@ -180,7 +180,7 @@ python3 -m flake8 boldemort.py tests/ --max-line-length=88
 python3 -m pytest tests/ -v
 ```
 
-All 44 tests must pass before committing. See `agents.md` for the full contributor conventions.
+All tests must pass before committing. See `agents.md` for the full contributor conventions.
 
 ---
 
@@ -205,5 +205,5 @@ Strikethrough uses U+0336 COMBINING LONG STROKE OVERLAY inserted after each char
 - Nested spans (e.g. `**_bold-italic_**`) are not supported; the outermost
   pattern wins.
 - Patterns must not cross newlines.
-- Underscores inside words count as markers. `snake_case_name` loses both underscores, and `case` becomes italic.
-- Backticks do not fully protect markers. A pair of `*`, `_` or `~~` inside a code span is removed. The letters stay monospace, and `~~` also adds strikethrough.
+- An underscore span cannot contain another underscore. `_my_var name_` stays as it is.
+- Fenced code blocks are not recognised. Markers inside them are converted.
