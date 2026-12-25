@@ -25,7 +25,7 @@ python3 -m pip install -r requirements.txt
 
 ```bash
 python3 main.py \
-  --base-url https://git.data-modul.com \
+  --base-url https://git.example.com \
   --token "$GITLAB_TOKEN" \
   --user mpetrick \
   --start 2026-01-01T00:00:00Z \
@@ -36,7 +36,7 @@ python3 main.py \
 ```bash
 # Same call using numeric user ID (works for blocked users)
 python3 main.py \
-  --base-url https://git.data-modul.com \
+  --base-url https://git.example.com \
   --token "$GITLAB_TOKEN" \
   --user-id 17 \
   --start 2026-01-01T00:00:00Z \

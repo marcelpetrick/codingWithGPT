@@ -6,7 +6,7 @@ The call style matches `main.py`:
 
 ```bash
 python3 deep_project_inspection.py \
-  --base-url https://git.data-modul.com \
+  --base-url https://git.example.com \
   --token "$GITLAB_TOKEN" \
   --user mpetrick \
   --start 2020-01-01T00:00:00Z \
@@ -20,7 +20,7 @@ The `--output` file is JSON Lines and is written after each project. If the run 
 
 ```bash
 python3 deep_project_inspection.py \
-  --base-url https://git.data-modul.com \
+  --base-url https://git.example.com \
   --token "$GITLAB_TOKEN" \
   --user mpetrick \
   --start 2020-01-01T00:00:00Z \
@@ -35,7 +35,7 @@ Plain JSON summary to stdout:
 
 ```bash
 python3 deep_project_inspection.py \
-  --base-url https://git.data-modul.com \
+  --base-url https://git.example.com \
   --token "$GITLAB_TOKEN" \
   --user mpetrick \
   --start 2020-01-01T00:00:00Z \
@@ -73,7 +73,7 @@ Commit authorship is often only stored as name/email in Git, so pass additional 
 
 ```bash
 python3 deep_project_inspection.py \
-  --base-url https://git.data-modul.com \
+  --base-url https://git.example.com \
   --token "$GITLAB_TOKEN" \
   --user mpetrick \
   --email marcel.petrick@example.com \
@@ -98,7 +98,7 @@ python3 deep_project_inspection.py \
 - `--heartbeat-secs N`: print progress heartbeats to stderr during long runs.
 - `--format llm-md`: Markdown report for reading or later summarization.
 - `--format json`: structured output for `jq` or follow-up scripts.
-- `--project P135-SW`: inspect only a specific project id or path. Can be repeated and is useful for focused validation.
+- `--project group/project`: inspect only a specific project id or path. Can be repeated and is useful for focused validation.
 
 ## Notes
 
@@ -115,7 +115,7 @@ Some GitLab versions or permission scopes do not expose all metadata, for exampl
 export GITLAB_TOKEN="..."
 
 python3 deep_project_inspection.py \
-  --base-url https://git.data-modul.com \
+  --base-url https://git.example.com \
   --token "$GITLAB_TOKEN" \
   --user mpetrick \
   --start 2020-01-01T00:00:00Z \
@@ -130,7 +130,7 @@ python3 deep_project_inspection.py \
 # If it stops or you interrupt it, resume with:
 
 python3 deep_project_inspection.py \
-  --base-url https://git.data-modul.com \
+  --base-url https://git.example.com \
   --token "$GITLAB_TOKEN" \
   --user mpetrick \
   --start 2020-01-01T00:00:00Z \
