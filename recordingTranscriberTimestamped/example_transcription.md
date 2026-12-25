@@ -365,7 +365,7 @@ _Time range: [00:21:50.000 → 00:32:45.000]_
 [00:24:08.960] gerne bei uns zu melden. Melden Sie sich gerne für Handzeichen oder nutzen Sie einfach eine
 [00:24:13.320] Sprechpause und öffnend das Mikrofon. Die Kontaktdaten habe ich gerade nochmal auch in den Chat
 [00:24:19.000] reingeschrieben für diejenigen, die später dazugekommen sind. Wir haben ein Handzeichen von der
-[00:24:27.680] Vielen Dank, Herr Frau Anita.
+[00:24:27.680] Vielen Dank, Frau [Name 1].
 [00:24:29.680] Bitte schön.
 [00:24:31.680] Ja, guten Tag. Herzlichen Dank für den wertvollen Vortrag.
 [00:24:37.680] Als Einstichwort aus Ihrer Erfahrung.
@@ -404,7 +404,7 @@ _Time range: [00:21:50.000 → 00:32:45.000]_
 [00:26:48.920] Das ist kein Thema.
 [00:26:50.920] Ja, ansonsten sich momentan keine weiteren Fragen im Chat.
 [00:26:55.720] Fragen stellen Sie gerne noch weitere Fragen.
-[00:26:58.220] Frau Schuckler, Sie haben noch die Hand gehoben.
+[00:26:58.220] Frau [Name 2], Sie haben noch die Hand gehoben.
 [00:27:01.220] Ich nehme an, dass...
 [00:27:03.220] Wenn keine weiteren Fragen sind, vielleicht wegen WUKA, weil ich das sehr spannend finde.
 [00:27:09.720] wie man eben die globale Lage einschätzt als Unternehmen, ob man
@@ -430,7 +430,7 @@ _Time range: [00:21:50.000 → 00:32:45.000]_
 [00:28:53.240] Wenn Sie mir eine, also ich bekomme ja Ihre Adress-Listen. Vielleicht genau schreiben Sie
 [00:28:59.960] nochmal kurz rein. Ich sehe jetzt Ihren Namen, dann kann ich Ihnen die im Nachhinein
 [00:29:03.160] ja, mir dann fisch.
-[00:29:04.440] Herr Eckert-Füllzahl hat sich gemeldet.
+[00:29:04.440] Herr [Name 3] hat sich gemeldet.
 [00:29:06.440] Ja, dann doch.
 [00:29:08.440] Ist vielleicht so komplex, aber ich sage es einfach mal.
 [00:29:13.680] Methodisch klingt es ja sehr einfach zu sagen, okay, jetzt reden wir mal über Emotionen.
