@@ -34,6 +34,7 @@ Most reports show the state on their date only. Check that state again before yo
 
 | File | Date | Subject |
 | --- | --- | --- |
+| [NETWORK_TRAFFIC_2026-12-21.md](NETWORK_TRAFFIC_2026-12-21.md) | 2026-12-21 | Source of 144 GiB of loopback traffic |
 | [ROOT_DISK_ANALYSIS_2026-10-15.md](ROOT_DISK_ANALYSIS_2026-10-15.md) | 2026-10-15 | Why the root filesystem was full |
 | [SYSTEM_CRASH_2026-10-01.md](SYSTEM_CRASH_2026-10-01.md) | 2026-10-01 | Cause of a machine reset, and prevention |
 | [HOME_FILESYSTEM_AUDIT_2026-09-30.md](HOME_FILESYSTEM_AUDIT_2026-09-30.md) | 2026-09-30 | Disk space on `/home` and safe cleanup |
