@@ -1,6 +1,6 @@
 import sys
 
-TARGET_NAMES = ['Saketh', 'Prajwal', 'Victor', 'Sandeep', 'Thomas', 'Marcel']
+TARGET_NAMES = ['Person A', 'Person B', 'Person C']
 COLUMNS = ['Department', 'Name', 'Acc. Delta 2025', 'thereof March 2025', 'thereof prior months']
 
 def main():

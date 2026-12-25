@@ -36,7 +36,7 @@ The script exits with code 1 if the input has no usable row for a watched name. 
 
 ## Configuration
 
-Edit `TARGET_NAMES` in [main.py](main.py) to choose the people. A row matches if its name contains one of these strings. The match is case-sensitive.
+Edit `TARGET_NAMES` in [main.py](main.py) to choose the people. The names in the repository are placeholders. A row matches if its name contains one of these strings. The match is case-sensitive.
 
 ## Known limits
 
