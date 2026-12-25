@@ -30,8 +30,7 @@ def get_pat_from_file(file_path):
 # 'Microsoft.VSTS.Common.ClosedDate':
 # also report title and type
 # 'System.WorkItemType': 'Bug',
-#  'System.Title': 'Shutdown - Gerät schaltet sich nicht automatisch ab nach '
-#                  'Beendigung des Garprogramms',
+#  'System.Title': 'Example ticket title',
 
 def parse_metadata_from_ticket(work_item):
     fields = work_item.fields
@@ -63,7 +62,7 @@ def main():
         personal_access_token = get_pat_from_file('test_pat_full_access.txt')
     except OSError as exc:
         sys.exit(f"Error: cannot read the PAT file: {exc}")
-    organization_url = 'https://dev.azure.com/bora-devops'
+    organization_url = 'https://dev.azure.com/your-organization'
 
     # Create a connection to the org
     credentials = BasicAuthentication('', personal_access_token)

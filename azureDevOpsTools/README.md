@@ -13,7 +13,7 @@ pip install -r requirements.txt
 
 1. Save the PAT in `test_pat_full_access.txt` in the directory where you run the scripts.
 2. Set the organization URL in `officialPythonApi.py` or `getAllOurTickets.py`.
-3. In `getAllOurTickets.py`, also set the project in the work item URL.
+3. In `getAllOurTickets.py`, also set `PROJECT_NAME`. The work item URL uses it.
 4. Check the project index and the tags in the script.
 
 ## Scripts

@@ -4,6 +4,10 @@ from msrest.authentication import BasicAuthentication
 from datetime import datetime
 import sys
 
+# Set these two values for your own organization and project.
+ORGANIZATION_URL = 'https://dev.azure.com/your-organization'
+PROJECT_NAME = 'your-project'
+
 
 class AzureDevOpsClient:
     """
@@ -84,7 +88,7 @@ class AzureDevOpsClient:
 
         # Modify title and create URL
         title = f"{work_item_result.id}: {fields.get('System.Title', '')}"
-        url = f"https://dev.azure.com/bora-devops/P118_HMI/_workitems/edit/{work_item_result.id}/"
+        url = f"{ORGANIZATION_URL}/{PROJECT_NAME}/_workitems/edit/{work_item_result.id}/"
 
         return {
             'Title': title,
@@ -112,7 +116,7 @@ class FileWriter:
 
 if __name__ == '__main__':
     try:
-        client = AzureDevOpsClient('test_pat_full_access.txt', 'https://dev.azure.com/bora-devops')
+        client = AzureDevOpsClient('test_pat_full_access.txt', ORGANIZATION_URL)
     except OSError as exc:
         sys.exit(f"Error: cannot read the PAT file: {exc}")
     project = client.get_project()
