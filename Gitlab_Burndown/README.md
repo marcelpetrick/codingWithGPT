@@ -65,7 +65,7 @@ This output is from an earlier run. The current script prints different key name
 The chart above shows 0 remaining hours, but this run reported 70.
 
 ```text
-project: research/wheelondisplay_medical2026
+project: group/project-b
 milestone: 1 — Implementation
 horizon_utc: 2026-01-09 .. 2026-01-27 (inclusive)
 issues: 13
