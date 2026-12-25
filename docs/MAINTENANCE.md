@@ -3,7 +3,16 @@
 This file records the security and dependency state of the codingWithGPT repository. Update it after
 each check. Put the newest result first and add one line to the log at the end.
 
-## Current verdict (2026-12-24)
+## Current verdict (2026-12-25)
+
+- **No fixable vulnerability.** GitHub shows 12 open Dependabot alerts. All are the Pillow advisory about `ImageMath` (CWG-10).
+- **All compatible updates are in place.** This check compared 195 exact pins with PyPI, npm and crates.io.
+- `face_recognition` had no release for almost seven years, then got four in three days. A review of all source changes from 1.3.0 to 1.4.4 found no harmful code.
+- `fanzines-fork` passed lint, type check, build, 210 unit tests and 702 functional tests after its updates.
+- All 1281 relative Markdown links work. All 27 Mermaid diagrams render.
+- **Coverage and mutation gates cover only some projects** (CWG-13).
+
+## Prior verdict (2026-12-24)
 
 - **No fixable vulnerability.** GitHub shows 5 open Dependabot alerts. All are one Pillow advisory about `ImageMath`. No patched Pillow release exists, and no Python file in this repository uses `ImageMath`. New Pillow pins can add more alerts of the same type.
 - `npm audit` and `cargo audit` find nothing.
@@ -19,6 +28,8 @@ each check. Put the newest result first and add one line to the log at the end.
 | `geoLocViz` | matplotlib 3.10.9 | basemap 2.0.0 needs matplotlib below 3.11 and Python below 3.14. |
 | `youtubePlayer` | moviepy 1.0.3 | The code imports `moviepy.editor`, which 2.x removed. |
 | `azureDevOpsTools` | azure-devops 7.1.0b4 | The code needs an API module that no stable release has. |
+| `fanzines-fork` | @adonisjs/bodyparser 11.1.1, @adonisjs/http-server 9.4.1 | The newer patches fail two upstream font-upload tests. |
+| `fanzines-fork` | TypeScript 6.0.3, Fontsource 5.3.x | New major versions (CWG-11, CWG-12). |
 
 Four projects now use `pygame-ce`, because `pygame` 2.6.1 has no wheel for Python 3.14.
 
@@ -275,3 +286,4 @@ Run these commands from the repository root.
 | 2026-12-10 | Cleanup of rebuildable output, environments and caches | 4.9 GB freed; repository 7.5 GB → 2.5 GB |
 | 2026-12-14 | Alert, dependency, and document maintenance | 0 open alerts. Updated dependencies in 21 projects and verified the affected local checks. |
 | 2026-12-24 | README round, code fixes, exact pins and updates in all active projects, independent review | 5 alerts without a patch (Pillow `ImageMath`); 20 review findings fixed |
+| 2026-12-25 | Delta check: pins, alerts, links, diagrams, cleanup | 12 alerts without a patch (Pillow `ImageMath`). Updated 3 projects. |
